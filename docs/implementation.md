@@ -55,3 +55,6 @@ Remaining verification limit: the managed Cloud network currently denies the pro
 The owner requested a synthetic UI preview before official integration. `/demo` is explicitly outside the Supabase proxy/auth flow and imports only a browser component with in-memory sample data. Production routes still require authentication and RLS. No demo submit/support action calls a server or sends messages. Reset or reload restores the sample state.
 
 `node scripts/build-demo.mjs` builds a standalone static preview in ignored `demo-dist/`. The same component powers the private hosted demo. This is for visual review, not a claim that the production flow has completed browser QA. Dashboard, navigation, notifications and a 3/3-correct quiz submission were checked in shared Chrome.
+
+Private hosted demo: https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site
+Sites project ID: `appgprj_6af308f5d76881919b69100a864827a4`. Reuse this Site when updating the demo; do not create a replacement. The current Site checkout is `/workspace/sites/ecorp-lms-demo` with its retained `.openai/hosting.json` and source Git remote. The repository source for the preview is `src/features/demo/demo-app.tsx`; rebuild the static demo with `scripts/build-demo.mjs` after UI changes, synchronize the matching Site source, and follow Sites publication workflow.
