@@ -49,3 +49,9 @@ No production signup/invitation flow or shared default password is introduced. U
 - Shared Chrome: login page rendered correctly on desktop.
 
 Remaining verification limit: the managed Cloud network currently denies the project Supabase host and the supplied hosted design. Browser sign-in → submit → grade → publish was not run. Add `utcjytgbhrjkbixgnpxc.supabase.co`, `supabase.com`, and `ecorp-student-practice-20261110.flatkitten2.chatgpt.site` to Allowed hosts, then refresh readiness and run full browser QA. No network restriction was bypassed. The supplied reference PNG and AGENTS.md tokens guided the UI; the hosted interactive design still needs comparison.
+
+## UI-first demo
+
+The owner requested a synthetic UI preview before official integration. `/demo` is explicitly outside the Supabase proxy/auth flow and imports only a browser component with in-memory sample data. Production routes still require authentication and RLS. No demo submit/support action calls a server or sends messages. Reset or reload restores the sample state.
+
+`node scripts/build-demo.mjs` builds a standalone static preview in ignored `demo-dist/`. The same component powers the private hosted demo. This is for visual review, not a claim that the production flow has completed browser QA. Dashboard, navigation, notifications and a 3/3-correct quiz submission were checked in shared Chrome.
