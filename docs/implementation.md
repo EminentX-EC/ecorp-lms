@@ -86,3 +86,11 @@ The final approved home shell now fills the viewport: a fixed 240px square-corne
 Home banner search/bell controls are replaced with a framed live date. The greeting uses Asia/Ho_Chi_Minh time: morning 05:00–11:59, afternoon 12:00–17:59, evening otherwise. It refreshes every 30 seconds and on visibility changes. Client-only initialization avoids server/browser timezone or hydration mismatches. Other demo views retain their previous header. Home grade-column headings are 11px, right-column task/notification titles are 12px, and card headings stay 17px.
 
 Verification: `node --test tests/home-banner.test.mjs` passes morning/noon/evening boundaries and Vietnam-midnight date rollover. `npm run typecheck` and `npm run build` pass. Shared Chrome was used to inspect full-canvas desktop layout, actual-size typography, evening greeting and framed Vietnamese date. The home-only CSS continues to preserve the middle-only L1–L25 scroll region and the “Check ngay” task labels.
+
+### Final home typography and absence-count pass
+
+The approved final polish increases stat captions to 11.5px, notification item titles to 13.5px, and previous-course titles to 14px. Previous-course dates are removed from the home data/rendering. Notification and previous-course “view all” actions use the same circular chevron button as the gradebook. The date frame is lowered to align with the banner motto, and the current-course blue gradient is more pronounced.
+
+The home gradebook now labels the attendance column “Nghỉ” and shows a simple synthetic absence count of 3 instead of 22/25 and percentages. The class-average absence cell is left unavailable (em dash), rather than defining an unapproved aggregation rule. The row label is “TB Lớp”; row labels are 13px. Header labels are 12px with 1.25 line height: “Lesson” stays one line and Mid/Test, Final/Test, Tổng/kết use explicit two-line labels. Matching header heights preserve alignment across fixed sections and the L1–L25 scroller. This changes the synthetic home presentation only, not attendance rules or database records.
+
+Verification: TypeScript and production build passed. Shared Chrome inspection covered the stronger course gradient, date/motto alignment, synchronized gradebook rows and two-line headers, absence count, larger notification text, circular navigation actions, and course history with no dates.

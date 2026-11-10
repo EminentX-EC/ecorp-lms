@@ -1386,3 +1386,135 @@
       100% auto;
   }
 }
+/* Final home readability and detail adjustments. */
+.reference-home .reference-stat p {
+  font-size: 11.5px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.reference-home .reference-notice-copy strong {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.reference-home .reference-history-name strong {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.reference-home .reference-history-name {
+  justify-content: center;
+}
+.reference-home .reference-grid .reference-course {
+  background: linear-gradient(120deg, #bed8ff 0%, #dceaff 54%, #f5faff 100%);
+  border-color: #9fc5ff;
+  box-shadow: 0 5px 18px #0057ff14;
+}
+.reference-home .home-gradebook {
+  --grade-header: 52px;
+}
+.reference-home .home-gradebook thead th {
+  font-size: 12px;
+  line-height: 1.25;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.reference-home .home-grade-left tbody th {
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.reference-home .home-gradebook .home-absences {
+  font-size: 13px;
+  font-weight: 600;
+  color: #a04c17;
+  background: #fff7ec;
+}
+.reference-home .home-date-frame {
+  position: absolute;
+  right: 28px;
+  top: 99px;
+  bottom: auto;
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .reference-home .home-date-frame {
+    right: 24px;
+    top: 89px;
+    bottom: auto;
+  }
+  .reference-home .reference-stat p {
+    font-size: 11.5px;
+  }
+  .reference-home .reference-grid .reference-stat {
+    height: 88px;
+  }
+  .reference-home .reference-stat > span {
+    width: 30px;
+    height: 36px;
+  }
+  .reference-home .reference-stat strong {
+    font-size: 21px;
+  }
+  .reference-home .reference-history-name strong {
+    font-size: 14px;
+  }
+  .reference-home .home-grade-left tbody th {
+    padding-left: 5px;
+  }
+}
+@media (max-width: 900px) {
+  .reference-home .home-date-frame {
+    top: auto;
+    right: 20px;
+    bottom: 15px;
+  }
+  .reference-home .reference-notice-copy strong {
+    font-size: 13.5px;
+  }
+  .reference-home .reference-history-name strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .reference-home .home-date-frame {
+    right: 16px;
+    top: auto;
+    bottom: 15px;
+  }
+  .reference-home .home-gradebook {
+    grid-template-columns: 66px minmax(30px, 1fr) 160px;
+    --grade-header: 52px;
+  }
+  .reference-home .home-grade-left .home-label-col {
+    width: 36px;
+  }
+  .reference-home .home-gradebook thead th {
+    font-size: 12px;
+    line-height: 1.25;
+    letter-spacing: -0.65px;
+    padding: 0 1px;
+    overflow-wrap: normal;
+  }
+  .reference-home .home-grade-left tbody th {
+    font-size: 13px;
+    white-space: normal;
+    letter-spacing: -0.6px;
+    padding-left: 2px;
+    padding-right: 1px;
+  }
+  .reference-home .home-gradebook .home-absences {
+    font-size: 12px;
+  }
+  .reference-home .reference-history-row {
+    height: 60px;
+  }
+  .reference-home .reference-history-name strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .reference-home .reference-history-row > img {
+    width: 40px;
+  }
+  .reference-home .reference-grid .reference-stat {
+    padding: 10px;
+    gap: 8px;
+  }
+}

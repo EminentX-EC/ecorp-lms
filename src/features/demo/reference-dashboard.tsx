@@ -207,8 +207,12 @@ export function ReferenceDashboard({
           <Heading
             icon={History}
             action={
-              <button className="reference-view-all" onClick={onCourses}>
-                Xem tất cả <span>→</span>
+              <button
+                className="reference-chevron"
+                onClick={onCourses}
+                aria-label="Xem tất cả các khóa đã học"
+              >
+                <ChevronRight />
               </button>
             }
           >
@@ -216,10 +220,10 @@ export function ReferenceDashboard({
           </Heading>
           <div className="reference-history-list">
             {[
-              ["General English A2", "03/2025 – 05/2025", "7.9"],
-              ["General English A1", "01/2025 – 03/2025", "8.1"],
-              ["Pre-IELTS", "10/2024 – 12/2024", "7.6"],
-            ].map(([title, date, score]) => (
+              ["General English A2", "7.9"],
+              ["General English A1", "8.1"],
+              ["Pre-IELTS", "7.6"],
+            ].map(([title, score]) => (
               <button
                 className="reference-history-row"
                 key={title}
@@ -233,7 +237,6 @@ export function ReferenceDashboard({
                 />
                 <span className="reference-history-name">
                   <strong>{title}</strong>
-                  <small>{date}</small>
                 </span>
                 <span className="reference-history-score">{score}</span>
                 <span className="reference-complete">
@@ -272,8 +275,12 @@ export function ReferenceDashboard({
           <Heading
             icon={Megaphone}
             action={
-              <button className="reference-view-all" onClick={onNotifications}>
-                Xem tất cả <span>→</span>
+              <button
+                className="reference-chevron"
+                onClick={onNotifications}
+                aria-label="Xem tất cả thông báo ECORP"
+              >
+                <ChevronRight />
               </button>
             }
           >
@@ -412,7 +419,7 @@ function HomeGradebook() {
       aria-label="Bảng điểm mẫu: chỉ các cột Lesson cuộn ngang"
     >
       <div className="home-grade-fixed home-grade-left">
-        <table aria-label="Thông tin hàng và điểm danh">
+        <table aria-label="Thông tin hàng và số buổi nghỉ">
           <colgroup>
             <col className="home-label-col" />
             <col />
@@ -420,21 +427,24 @@ function HomeGradebook() {
           <thead>
             <tr>
               <th aria-label="Loại điểm" />
-              <th>Điểm danh</th>
+              <th>Nghỉ</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">Điểm</th>
-              <td className="home-attendance">
-                22/25
-                <br />
-                (88%)
+              <td className="home-absences" aria-label="Nghỉ 3 buổi">
+                3
               </td>
             </tr>
             <tr>
-              <th scope="row">Trung bình lớp</th>
-              <td className="home-attendance">90%</td>
+              <th scope="row">TB Lớp</th>
+              <td
+                className="home-absences"
+                aria-label="Chưa có số liệu nghỉ trung bình lớp"
+              >
+                —
+              </td>
             </tr>
           </tbody>
         </table>
@@ -479,10 +489,22 @@ function HomeGradebook() {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">TB Lesson</th>
-              <th scope="col">Mid Test</th>
-              <th scope="col">Final Test</th>
-              <th scope="col">Tổng kết</th>
+              <th scope="col">Lesson</th>
+              <th scope="col">
+                Mid
+                <br />
+                Test
+              </th>
+              <th scope="col">
+                Final
+                <br />
+                Test
+              </th>
+              <th scope="col">
+                Tổng
+                <br />
+                kết
+              </th>
             </tr>
           </thead>
           <tbody>
