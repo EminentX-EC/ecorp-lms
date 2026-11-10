@@ -13,7 +13,7 @@
 - Teachers open a session's time-limited attendance window; students may self-check in only during that window. Validate membership and time on the server.
 - Initial exercise types are automatically graded multiple-choice questions and teacher-graded written responses. A pending written grade is not a zero or a completed Lesson score.
 - An assignment may mix automatically graded quiz questions and teacher-graded written questions. Configure maximum points per question when creating the assignment; assignment maximum points equal their sum. Example: seven quiz questions worth one point each plus a written question worth three points total ten. This is an example, not a mandatory 70/30 split.
-- Store earned points separately from maximum points. Confirmed Lesson score = sum of earned points across its counted assignments / sum of their maximum points * 10. Do not average normalized assignment scores equally when their maximum points differ. Count one eligible attempt per assignment; attempt selection is still unresolved. Do not finalize a Lesson with required written grading outstanding.
+- Store earned points separately from maximum points. Confirmed Lesson score = sum of earned points across its counted assignments / sum of their maximum points * 10. Do not average normalized assignment scores equally when their maximum points differ. Count one eligible attempt per assignment; the first version allows exactly one submission per assignment. Do not finalize a Lesson with required written grading outstanding.
 - Lesson scores derive from assignment results. Teachers and branch quality managers must not manually edit Lesson scores, including through server endpoints or direct user-authorized database requests.
 - Teachers may grade written submissions; the protected calculation path then derives the Lesson score. This does not grant direct Lesson-score editing. Audit written-grade changes and resulting recalculations.
 - Teachers create student accounts, enroll students in assigned classes, enter Experience/Mid/Final scores, and mark their classes ended.
@@ -22,7 +22,7 @@
 - Standard final score = (average Lesson score + Mid + Final) / 3. Do not use the previous 20/30/50 weighting.
 - Only Giao tiếp - Level 1: Elementary uses four Experience scores: average Experience = (Exp1 + Exp2 + Exp3 + Exp4) / 4; its final score = (average Lesson score + average Experience + Mid + Final) / 4.
 - Encode the grading-policy choice on the course version and snapshot/reference its immutable version for each class. Do not select formulas by display-name string matching. Do not apply Experience weighting to other courses.
-- Missing scores are null, not zero. Missing-score eligibility and rounding rules need definition before final-result publication logic.
+- Missing scores are null, not zero. For the first version, missing scores block publication; Mid/Final/Experience use 0–10; preserve calculation precision and display one decimal. Publish only after every session with assignments is fully graded and required components exist. Exclude sessions without assignments from the Lesson average. Source-score changes withdraw publication until republished.
 
 ## Data and authorization
 - Scope teacher access by class assignment and quality-manager access by branch assignment. Support multiple assignments per person.
@@ -47,3 +47,18 @@
 - Validate input on the server. Keep score calculation and authorization rules centralized rather than duplicating them in dashboards.
 - Verify meaningful flows: grading formula, missing scores, forbidden Lesson edits, class/branch access boundaries, assignment-to-grade persistence, and prevention of repeated unauthorized submissions/attendance.
 - Run appropriate checks once implementation exists; document actual commands in this file. Do not claim unrun checks passed.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+## Implemented checks and setup
+- `npm run typecheck` and `npm run build` passed for the first learning slice.
+- `npm test` runs `tests/learning-slice.sql` against a disposable development Supabase database using `DATABASE_URL` (postgres role); fixtures roll back. The SQL suite was also executed successfully through the Supabase connector.
+- See docs/implementation.md for synthetic data setup, applied migrations, actual verification and remaining browser/network limits. Do not claim full browser QA until those limits are resolved.

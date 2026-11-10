@@ -1,11 +1,25 @@
 # ECORP LMS
 
-Class-centered LMS for ECORP.
+Vietnamese, class-centered LMS built with Next.js App Router, TypeScript, Tailwind/shadcn-style UI and Supabase.
 
-Status: requirements and visual references; application implementation has not started.
+The first learning slice implements authenticated student assignments, persisted mixed quiz/written submissions, teacher grading, protected Lesson calculation, assessment entry and score publication. Student access is scoped by enrollment; teacher access by class and quality-manager access by branch.
 
-Stack: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Storage).
+Read [AGENTS.md](AGENTS.md), [product requirements](docs/product-requirements.md) and [implementation/setup notes](docs/implementation.md).
 
-Read AGENTS.md and docs/product-requirements.md before implementing.
+```bash
+npm ci
+cp .env.example .env.local
+# Set the Supabase public URL and publishable key; apply migrations.
+npm run dev
+```
 
-Visual references are stored under references/.
+Synthetic curriculum is in versioned migrations. `ECORP_DEMO=true npm run demo:setup` creates synthetic users only when a server-only Supabase secret is supplied through the process environment; see setup notes. There are no shared default passwords.
+
+```bash
+npm run typecheck
+npm run build
+# Against a disposable development database, with DATABASE_URL set:
+npm test
+```
+
+Reference mockups are in `references/`. The supplied interactive student design is https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site/.

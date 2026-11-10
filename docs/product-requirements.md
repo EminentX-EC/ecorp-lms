@@ -1,6 +1,6 @@
 # ECORP LMS — requirements baseline
 
-Status: requirements recorded; no application implementation yet.
+Status: first learning slice implemented; see docs/implementation.md for setup, verification and remaining limits.
 
 ## Confirmed requirements
 
@@ -41,9 +41,9 @@ Example: an assignment worth 10 points contains seven quiz questions worth 1 poi
 
 Confirmed Lesson score = (sum of earned points across counted assignments / sum of their maximum points) * 10.
 
-For a single 10-point assignment, its completed score is already the Lesson score. For assignments with different maximum points, add earned points and maximum points before normalizing; do not take an unweighted mean of their normalized scores. Use one eligible attempt per assignment; attempt-selection rules remain unresolved. Required written answers must be graded before the Lesson score is finalized. A zero total maximum is invalid for a graded Lesson.
+For a single 10-point assignment, its completed score is already the Lesson score. For assignments with different maximum points, add earned points and maximum points before normalizing; do not take an unweighted mean of their normalized scores. Use one eligible attempt per assignment. For the first version, each assignment permits exactly one submission (confirmed 2026-11-10). Required written answers must be graded before the Lesson score is finalized. A zero total maximum is invalid for a graded Lesson.
 
-Pending: Mid/Final/Experience score scale, precision/rounding, missing-score treatment, averaging across sessions with no assignment, repeated attempts, and conditions for publishing final results. Lesson scores are normalized to 0–10. Never silently replace a missing score with zero.
+Confirmed 2026-11-10 for the first version: Mid/Final/Experience use 0–10; preserve calculation precision and display one decimal; missing scores remain null and block publication. Each assignment permits one submission. Publish only when every Lesson with assignments is fully graded and all required components exist. Sessions with no assignment are excluded from the Lesson average. Lesson scores are normalized to 0–10. Never silently replace a missing score with zero. Regrading or changing inputs withdraws publication until the teacher republishes.
 
 ## Proposed first vertical slice
 
@@ -56,7 +56,7 @@ Use one synthetic branch/class and seeded curriculum, teacher, and students. Imp
 5. System computes the final result when required inputs are available.
 6. Teacher publishes eligible scores; student sees only their own published scores, consistent with the previously accepted publication workflow.
 
-Assignment types, mixed-question assignments, configurable question points, and Lesson normalization are confirmed. Repeated-attempt rules and missing-data/publication policy still need definition before finalizing dependent scoring. Build attendance and private feedback as subsequent complete flows. Do not substitute manual Lesson editing for assignment-derived scores. Verify both the standard three-component formula and the Elementary four-component formula.
+Assignment types, mixed-question assignments, configurable question points, and Lesson normalization are confirmed. First-version attempt and publication rules were confirmed on 2026-11-10, as described above. Build attendance and private feedback as subsequent complete flows. Do not substitute manual Lesson editing for assignment-derived scores. Verify both the standard three-component formula and the Elementary four-component formula.
 
 ## Initial relational model
 
@@ -81,8 +81,7 @@ Do not implement this table list verbatim without resolving policy details. Scop
 ## Decisions still required
 
 ### Needed for the first slice
-- Select the counted attempt per assignment when repeat submissions are allowed.
-- Confirm Mid/Final/Experience score scale, missing-data behavior, rounding, and publication eligibility. Lesson aggregation and normalization to 0–10 are confirmed.
+No blocking first-slice scoring decisions remain for the single-submission version. Rules for future repeat-attempt support remain unresolved.
 
 ### Needed before the related features
 - Self attendance: exact time-window duration, late/absent/excused rules, correction authority. Teacher opening and time-window-based student self-check-in are confirmed.

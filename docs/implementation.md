@@ -1,0 +1,51 @@
+# First learning slice
+
+Implemented on 2026-11-10 using Next.js App Router, TypeScript, Tailwind, a shadcn-style Button primitive, Supabase Auth/Postgres and generated database types.
+
+## Confirmed during implementation
+
+- One submission per assignment in this first version, enforced by a unique database constraint. Repeat attempts are outside this version.
+- Mid, Final and each Experience component use 0–10. Missing values stay null.
+- Publish only after every session with assignments has a finalized Lesson result and all required assessment components exist. Sessions without assignments are excluded from the Lesson average.
+- Keep calculation precision; display one decimal using Vietnamese formatting.
+- Regrading or changing assessment inputs withdraws the previous publication. A teacher must publish again.
+
+The course-version policy is immutable. Standard and Elementary formulas use policy identifiers, never display-name matching. All questions in this version are required. Submission timestamps use timestamptz; the UI displays Asia/Ho_Chi_Minh.
+
+## Implemented routes
+
+- `/login`: Supabase email/password sign-in for existing accounts; server-validated session and cookie refresh.
+- `/`: own enrollments, sessions, assignments, submission status and published score snapshots.
+- `/assignments/[id]`: mixed quiz/written assignment, submit once, automatic quiz grading and persisted written answers. No answer keys in browser data.
+- `/teacher`: assigned classes or assigned branches for quality managers; sticky student-name gradebook; written grading, component entry and publication.
+
+Attendance, private feedback, student provisioning for production, admin workflows and class lifecycle are deferred as specified in the baseline. The synthetic setup script is not a production provisioning policy.
+
+## Database boundaries
+
+Every exposed table enables RLS. Authenticated clients have scoped SELECT only, no direct INSERT/UPDATE/DELETE. Students cannot SELECT unpublished Lesson/component scores. They can read their own submission answers and quiz points; published score snapshots contain only their own results.
+
+Public mutation RPCs are SECURITY INVOKER wrappers. Private SECURITY DEFINER implementations check auth.uid() and enrollment/class/branch authorization, fix search_path, and are executable only by authenticated callers. The internal Lesson recalculation function is not callable by authenticated users. Answer keys live in a non-exposed, default-deny private table. The security advisor reports one informational `rls_enabled_no_policy` finding for that intentional default-deny table; no warning/error findings were reported.
+
+Enrollment locks serialize submission, grading, assessment changes and publication for each student. Composite foreign keys prevent cross-class references. Scores snapshot earned/max points. Written-grade changes, Lesson recalculations, assessments and publication are audited in the same transaction. Source changes remove a published result atomically.
+
+## Setup
+
+1. `npm ci` (in the managed sandbox, use `npm ci --cache /tmp/ecorp-npm` if the default npm cache is not writable).
+2. Copy `.env.example` to `.env.local` and supply the project's public URL and publishable key. No secret/service-role key is needed to run the application.
+3. Apply `supabase/migrations` to a Supabase development project. All three checked-in migrations have already been applied to the connected `ecorp-lms` project (`utcjytgbhrjkbixgnpxc`). Migration filenames match the deployed Supabase migration history. The second migration creates one synthetic branch/class/session and a 2+3+5-point exercise, but no Auth accounts.
+4. To create synthetic Auth users, supply a **server-only** `SUPABASE_SECRET_KEY` via the process environment, then run `ECORP_DEMO=true npm run demo:setup`. This creates one teacher and two students, enrolls/assigns them to the demo class and writes unique random credentials to ignored `.ecorp-demo.json` with mode 0600. Never commit that file or reuse these users for real students. A partial setup stops and retains created identities for inspection; do not delete them automatically.
+5. `npm run dev`; open `http://localhost:3000`. In managed Cloud with a proxy, use `NODE_USE_ENV_PROXY=1 npm run dev` on Node 24+.
+
+No production signup/invitation flow or shared default password is introduced. Use the synthetic accounts only for development. For existing Auth accounts, trusted development setup must create a profile and class/branch assignments; ordinary users cannot assign themselves roles.
+
+## Verification
+
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `tests/learning-slice.sql`: executed successfully through the Supabase connector in one rollback-only transaction. Tests cover auto-grading, pending written grades, variable assignment maximums, standard/Elementary formulas, null eligibility, class isolation, forbidden direct Lesson writes, forbidden Lesson RPC overrides, duplicate submissions, publication invalidation and audits. No test identities/records remain.
+- For repeatable CLI verification: set `DATABASE_URL` to a disposable Supabase development database with the postgres role and run `npm test`. The script rolls back fixtures on both success and failure. Do not use a production database.
+- Supabase security advisor: no warnings/errors; one intentional informational default-deny answer-key finding.
+- Shared Chrome: login page rendered correctly on desktop.
+
+Remaining verification limit: the managed Cloud network currently denies the project Supabase host and the supplied hosted design. Browser sign-in → submit → grade → publish was not run. Add `utcjytgbhrjkbixgnpxc.supabase.co`, `supabase.com`, and `ecorp-student-practice-20261110.flatkitten2.chatgpt.site` to Allowed hosts, then refresh readiness and run full browser QA. No network restriction was bypassed. The supplied reference PNG and AGENTS.md tokens guided the UI; the hosted interactive design still needs comparison.
