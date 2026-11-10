@@ -1,0 +1,405 @@
+"use client";
+import {
+  BookOpen,
+  ClipboardList,
+  Target,
+  Layers,
+  Trophy,
+  TrendingUp,
+  FileBadge,
+  History,
+  ChevronRight,
+  Megaphone,
+  CalendarDays,
+  Gift,
+  Info,
+  CheckCircle2,
+  Search,
+  Bell,
+  Sun,
+} from "lucide-react";
+type Task = { id: number; title: string; status: string };
+type Props = {
+  tasks: Task[];
+  onTask: (id: number) => void;
+  onCourses: () => void;
+  onScores: () => void;
+  onNotifications: () => void;
+  onNotification: (id: number) => void;
+};
+export function ReferenceHero({
+  onSearch,
+  onNotifications,
+}: {
+  onSearch: () => void;
+  onNotifications: () => void;
+}) {
+  return (
+    <header className="reference-hero">
+      <div className="reference-person">
+        <img
+          src="/images/student-avatar.webp"
+          width="129"
+          height="130"
+          alt="Ảnh đại diện học viên mẫu Nguyễn Minh Đức"
+        />
+        <div className="reference-welcome">
+          <p>
+            <Sun aria-hidden="true" /> Chào buổi sáng,
+          </p>
+          <h1>Nguyễn Minh Đức!</h1>
+          <div className="reference-motto">
+            Better English, Greater Opportunities
+          </div>
+        </div>
+      </div>
+      <div className="reference-header-actions">
+        <button aria-label="Tìm bài tập" onClick={onSearch}>
+          <Search />
+        </button>
+        <button aria-label="Xem thông báo" onClick={onNotifications}>
+          <Bell />
+          <i />
+        </button>
+      </div>
+    </header>
+  );
+}
+function Heading({
+  icon: Icon,
+  children,
+  action,
+}: {
+  icon: typeof BookOpen;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="reference-card-heading">
+      <h2>
+        <span className="reference-heading-icon">
+          <Icon />
+        </span>
+        {children}
+      </h2>
+      {action}
+    </div>
+  );
+}
+export function ReferenceDashboard({
+  tasks,
+  onTask,
+  onCourses,
+  onScores,
+  onNotifications,
+  onNotification,
+}: Props) {
+  const outstanding = tasks.filter((t) => t.status === "todo").length;
+  return (
+    <div className="reference-grid">
+      <div className="reference-left">
+        <div className="reference-overview">
+          <section className="card reference-course">
+            <Heading icon={BookOpen}>Khóa đang học</Heading>
+            <div className="reference-course-body">
+              <img
+                src="/images/course-mountains.webp"
+                width="96"
+                height="85"
+                alt="Minh họa núi xanh cho khóa học"
+              />
+              <div>
+                <h3>IELTS Foundation</h3>
+                <p>
+                  Lớp: IELTS F24.11 <span /> GV: Ms. Lan Anh
+                </p>
+              </div>
+              <button
+                className="reference-chevron"
+                aria-label="Xem khóa đang học"
+                onClick={onCourses}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+            <span className="reference-course-status">Đang học</span>
+          </section>
+          <section className="card reference-progress">
+            <Heading icon={Target}>Tiến độ khóa học</Heading>
+            <div className="reference-progress-content">
+              <div className="reference-ring">
+                <strong>64%</strong>
+              </div>
+              <div className="reference-progress-detail">
+                <p>
+                  <strong>16</strong> / 25 bài học
+                </p>
+                <div className="reference-track">
+                  <span />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div className="reference-stats">
+          {[
+            {
+              icon: BookOpen,
+              value: "1",
+              label: "Khóa đang học",
+              kind: "blue",
+            },
+            {
+              icon: Layers,
+              value: "3",
+              label: "Khóa đã hoàn thành",
+              kind: "blue",
+            },
+            {
+              icon: Trophy,
+              value: "7.8",
+              label: "Điểm TB hiện tại",
+              kind: "gold",
+            },
+            {
+              icon: TrendingUp,
+              value: "+0.6",
+              label: "So với kỳ trước",
+              kind: "green",
+            },
+          ].map(({ icon: Icon, value, label, kind }) => (
+            <section className={`card reference-stat ${kind}`} key={label}>
+              <span>
+                <Icon />
+              </span>
+              <div>
+                <strong>{value}</strong>
+                <p>{label}</p>
+              </div>
+            </section>
+          ))}
+        </div>
+        <section className="card reference-grades">
+          <Heading
+            icon={FileBadge}
+            action={
+              <button
+                className="reference-chevron"
+                aria-label="Xem chi tiết bảng điểm"
+                onClick={onScores}
+              >
+                <ChevronRight />
+              </button>
+            }
+          >
+            Bảng điểm khóa học: IELTS Foundation
+          </Heading>
+          <ReferenceGradebook />
+        </section>
+        <section className="card reference-history">
+          <Heading
+            icon={History}
+            action={
+              <button className="reference-view-all" onClick={onCourses}>
+                Xem tất cả <span>→</span>
+              </button>
+            }
+          >
+            Các khóa đã học
+          </Heading>
+          <div className="reference-history-list">
+            {[
+              ["General English A2", "03/2025 – 05/2025", "7.9"],
+              ["General English A1", "01/2025 – 03/2025", "8.1"],
+              ["Pre-IELTS", "10/2024 – 12/2024", "7.6"],
+            ].map(([title, date, score]) => (
+              <button
+                className="reference-history-row"
+                key={title}
+                onClick={onCourses}
+              >
+                <img
+                  src="/images/course-mountains.webp"
+                  width="78"
+                  height="44"
+                  alt=""
+                />
+                <span className="reference-history-name">
+                  <strong>{title}</strong>
+                  <small>{date}</small>
+                </span>
+                <span className="reference-history-score">{score}</span>
+                <span className="reference-complete">
+                  <CheckCircle2 /> Hoàn thành
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+      <aside className="reference-right">
+        <section className="card reference-tasks">
+          <Heading
+            icon={ClipboardList}
+            action={<span className="reference-task-count">{outstanding}</span>}
+          >
+            Bài tập cần làm
+          </Heading>
+          <div>
+            {tasks.map((t, i) => (
+              <button
+                className="reference-task-row"
+                key={t.id}
+                onClick={() => onTask(t.id)}
+              >
+                <span
+                  className={`reference-task-check ${t.status === "done" ? "checked" : ""}`}
+                >
+                  {t.status === "done" && <CheckCircle2 />}
+                </span>
+                <span>{t.title}</span>
+                <small
+                  className={
+                    t.status === "todo"
+                      ? i === 2
+                        ? "tomorrow"
+                        : "today"
+                      : "submitted"
+                  }
+                >
+                  {t.status === "todo"
+                    ? i === 2
+                      ? "Ngày mai"
+                      : "Hôm nay"
+                    : t.status === "pending"
+                      ? "Chờ chấm"
+                      : "Đã nộp"}
+                </small>
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="card reference-notifications">
+          <Heading
+            icon={Megaphone}
+            action={
+              <button className="reference-view-all" onClick={onNotifications}>
+                Xem tất cả <span>→</span>
+              </button>
+            }
+          >
+            Thông báo từ ECORP
+          </Heading>
+          <div className="reference-notification-list">
+            {[
+              {
+                icon: CalendarDays,
+                title: "Lịch khai giảng khóa IELTS tháng 12",
+                text: "Đăng ký sớm để nhận học phí lên đến 15%.",
+                time: "Hôm qua",
+                kind: "calendar",
+              },
+              {
+                icon: Gift,
+                title: "Sự kiện: Speaking Club – Chủ đề “Travel”",
+                text: "Thứ 7, 23/11 tại ECORP Cầu Giấy.",
+                time: "2 ngày trước",
+                kind: "gift",
+              },
+              {
+                icon: Info,
+                title: "Thông báo lịch nghỉ lễ 24/11",
+                text: "ECORP nghỉ 01 ngày – Ngày Văn hóa Việt Nam.",
+                time: "3 ngày trước",
+                kind: "info",
+              },
+            ].map(({ icon: Icon, title, text, time, kind }, i) => (
+              <button
+                key={title}
+                className={`reference-notification-row ${kind}`}
+                onClick={() => onNotification(i)}
+              >
+                <span className="reference-notice-icon">
+                  <Icon />
+                </span>
+                <span className="reference-notice-copy">
+                  {i === 0 && <em>New</em>}
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                  <small>{time}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
+export function ReferenceGradebook() {
+  return (
+    <div className="reference-table-scroll">
+      <table className="reference-grade-table">
+        <colgroup>
+          <col className="row-label" />
+          <col className="attendance-col" />
+          {[1, 2, 3, 4, 5].map((i) => (
+            <col key={i} />
+          ))}
+          <col className="ellipsis-col" />
+          <col className="lesson-col" />
+          <col className="mid-col" />
+          <col className="final-col" />
+          <col className="overall-col" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th aria-label="Loại điểm" />
+            <th>Điểm danh</th>
+            {[1, 2, 3, 4, 5].map((i) => (
+              <th key={i}>L{i}</th>
+            ))}
+            <th>…</th>
+            <th>TB Lesson</th>
+            <th>Mid Test</th>
+            <th>Final Test</th>
+            <th>Tổng kết</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Điểm</th>
+            <td className="reference-attendance">
+              22/25
+              <br />
+              (88%)
+            </td>
+            {[7.5, 8, 7, 8.5, 7.5].map((n, i) => (
+              <td key={i}>{n.toFixed(1)}</td>
+            ))}
+            <td>…</td>
+            <td className="reference-blue-score">7.7</td>
+            <td className="reference-purple-score">7.5</td>
+            <td className="reference-gray-score">8.2</td>
+            <td>
+              <span className="reference-total-score">7.8</span>
+            </td>
+          </tr>
+          <tr>
+            <th>Trung bình lớp</th>
+            <td className="reference-attendance">90%</td>
+            {[7, 7.4, 7.2, 7.6, 7.3].map((n, i) => (
+              <td key={i}>{n.toFixed(1)}</td>
+            ))}
+            <td>…</td>
+            <td className="reference-blue-score">7.3</td>
+            <td className="reference-purple-score">7.1</td>
+            <td className="reference-gray-score">7.4</td>
+            <td className="reference-blue-score">7.3</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}

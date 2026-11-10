@@ -20,28 +20,34 @@ import {
   Send,
   GraduationCap,
 } from "lucide-react";
+import "./reference-dashboard.css";
+import {
+  ReferenceDashboard,
+  ReferenceHero,
+  ReferenceGradebook,
+} from "./reference-dashboard";
 import { Button } from "@/components/ui/button";
 const initialTasks = [
   {
     id: 1,
-    title: "Lesson 17 · Vocabulary",
+    title: "Lesson 17 – Vocabulary",
     subtitle: "Từ vựng chủ đề Travel & Experiences",
     type: "quiz",
     status: "todo",
   },
   {
     id: 2,
-    title: "Lesson 17 · Practice",
+    title: "Lesson 17 – Practice",
     subtitle: "Luyện tập ngữ pháp và viết câu",
     type: "mixed",
     status: "todo",
   },
   {
     id: 3,
-    title: "Writing Task 1 · Homework",
+    title: "Writing Task 1 – Homework",
     subtitle: "Viết về một chuyến đi đáng nhớ",
     type: "written",
-    status: "pending",
+    status: "todo",
   },
 ];
 type Tab =
@@ -63,20 +69,20 @@ const menu = [
 ] as const;
 const notifications = [
   {
-    title: "Lịch học tuần này đã được cập nhật",
-    text: "Lớp IELTS F24.11 học thứ Ba và thứ Năm, 18:30–20:00.",
+    title: "Lịch khai giảng khóa IELTS tháng 12",
+    text: "Đăng ký sớm để nhận ưu đãi học phí lên đến 15%.",
     tag: "LỊCH HỌC",
     time: "Hôm nay",
   },
   {
-    title: "Speaking Club · Chủ đề “Travel”",
-    text: "Cùng luyện nói và chia sẻ những chuyến đi đáng nhớ tại ECORP.",
+    title: "Sự kiện: Speaking Club – Chủ đề “Travel”",
+    text: "Thứ 7, 23/11 tại ECORP Cầu Giấy.",
     tag: "SỰ KIỆN",
     time: "Hôm qua",
   },
   {
-    title: "Bài tập Lesson 17 đã sẵn sàng",
-    text: "Hoàn thành bài luyện tập để củng cố kiến thức sau buổi học.",
+    title: "Thông báo lịch nghỉ lễ 24/11",
+    text: "ECORP nghỉ 01 ngày – Ngày Văn hóa Việt Nam.",
     tag: "HỌC TẬP",
     time: "2 ngày trước",
   },
@@ -171,43 +177,12 @@ export function DemoApp() {
       ))}
     </>
   );
-  const gradebook = (
-    <>
-      <div className="table-scroll">
-        <table className="demo-gradebook">
-          <thead>
-            <tr>
-              <th>Thành phần</th>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <th key={n}>L{n}</th>
-              ))}
-              <th>TB Lesson</th>
-              <th>Mid test</th>
-              <th>Final test</th>
-              <th>Tổng kết</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Điểm của bạn</td>
-              {[7.5, 8, 7, 8.5, 7.5].map((n, i) => (
-                <td key={i}>{n.toFixed(1)}</td>
-              ))}
-              <td className="demo-highlight">7.7</td>
-              <td>7.5</td>
-              <td>8.0</td>
-              <td className="score">7.7</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p className="muted">
-        Dữ liệu minh họa đã công bố · Tổng kết = (TB Lesson + Mid + Final) / 3.
-      </p>
-    </>
-  );
+  const gradebook = <ReferenceGradebook />;
+
   return (
-    <div className="demo-root">
+    <div
+      className={`demo-root reference-demo ${tab === "home" && !active ? "reference-home" : "reference-inner"}`}
+    >
       <div className="demo-strip">
         <span>
           <span className="demo-live-dot" /> DEMO GIAO DIỆN{" "}
@@ -222,12 +197,15 @@ export function DemoApp() {
       <div className="app-shell">
         <aside className="sidebar">
           <button className="brand text-left" onClick={() => navigate("home")}>
-            <span className="brand-mark">E</span>
-            <span>
-              ECORP<small>English</small>
-            </span>
+            <img
+              className="reference-logo"
+              src="/images/ecorp-logo.png"
+              alt="ECORP – Be a better version"
+              width="778"
+              height="302"
+            />
           </button>
-          <div className="sidebar-label">HÀNH TRÌNH CỦA BẠN</div>
+
           <nav>
             {menu.map((m) => (
               <button
@@ -241,44 +219,12 @@ export function DemoApp() {
               </button>
             ))}
           </nav>
-          <div className="sidebar-bottom">
-            <div className="demo-coach">
-              <GraduationCap size={25} />
-              <h3>Từng bước tiến bộ</h3>
-              <p>
-                Dành 15 phút mỗi ngày
-                <br />
-                cho tiếng Anh của bạn.
-              </p>
-            </div>
-            <span className="demo-sidebar-foot">
-              ECORP ENGLISH · STUDENT PORTAL
-            </span>
-          </div>
         </aside>
         <div className="main-shell">
-          <header className="topbar">
-            <span>
-              Không gian học viên{" "}
-              <span className="crumb">
-                / {active ? "Luyện tập" : menu.find((m) => m.id === tab)?.label}
-              </span>
-            </span>
-            <div className="flex items-center gap-4">
-              <button
-                className="demo-round"
-                aria-label="Xem thông báo"
-                onClick={() => navigate("notifications")}
-              >
-                <Bell size={18} />
-                <i />
-              </button>
-              <span className="avatar">Đ</span>
-              <span className="demo-profile">
-                Nguyễn Minh Đức<small>Học viên · IELTS F24.11</small>
-              </span>
-            </div>
-          </header>
+          <ReferenceHero
+            onSearch={() => navigate("assignments")}
+            onNotifications={() => navigate("notifications")}
+          />
           <main>
             {active && task ? (
               <>
@@ -323,8 +269,13 @@ export function DemoApp() {
                         <span className="eyebrow">THÊM MỘT BƯỚC TIẾN</span>
                         <h2>Đã nộp bài thành công!</h2>
                         <p>
-                          Trắc nghiệm: <strong>{quizPoints}/3 câu đúng</strong>.{" "}
-                          {task.type === "mixed"
+                          {task.type !== "written" && (
+                            <>
+                              Trắc nghiệm:{" "}
+                              <strong>{quizPoints}/3 câu đúng</strong>.{" "}
+                            </>
+                          )}
+                          {task.type !== "quiz"
                             ? "Phần tự luận đang chờ giáo viên chấm. Chưa có điểm Lesson hoàn tất."
                             : "Bạn đã hoàn thành bài luyện tập từ vựng."}
                         </p>
@@ -364,44 +315,47 @@ export function DemoApp() {
                           <span className="pill">
                             {task.type === "mixed"
                               ? "3 trắc nghiệm + 1 tự luận"
-                              : "3 câu trắc nghiệm"}
+                              : task.type === "written"
+                                ? "1 câu tự luận"
+                                : "3 câu trắc nghiệm"}
                           </span>
                         </div>
-                        {quiz.map((q, i) => (
-                          <fieldset className="question" key={i}>
-                            <legend>
-                              Câu {i + 1}. {q.prompt}
-                            </legend>
-                            {q.options.map((o, j) => (
-                              <label className="option" key={j}>
-                                <input
-                                  type="radio"
-                                  name={`question-${i}`}
-                                  required
-                                  value={j}
-                                  checked={answers[i] === String(j)}
-                                  onChange={(e) =>
-                                    setAnswers({
-                                      ...answers,
-                                      [i]: e.target.value,
-                                    })
-                                  }
-                                />
-                                <span>
-                                  <b className="demo-option-letter">
-                                    {String.fromCharCode(65 + j)}
-                                  </b>
-                                  {o}
-                                </span>
-                              </label>
-                            ))}
-                          </fieldset>
-                        ))}
-                        {task.type === "mixed" && (
+                        {task.type !== "written" &&
+                          quiz.map((q, i) => (
+                            <fieldset className="question" key={i}>
+                              <legend>
+                                Câu {i + 1}. {q.prompt}
+                              </legend>
+                              {q.options.map((o, j) => (
+                                <label className="option" key={j}>
+                                  <input
+                                    type="radio"
+                                    name={`question-${i}`}
+                                    required
+                                    value={j}
+                                    checked={answers[i] === String(j)}
+                                    onChange={(e) =>
+                                      setAnswers({
+                                        ...answers,
+                                        [i]: e.target.value,
+                                      })
+                                    }
+                                  />
+                                  <span>
+                                    <b className="demo-option-letter">
+                                      {String.fromCharCode(65 + j)}
+                                    </b>
+                                    {o}
+                                  </span>
+                                </label>
+                              ))}
+                            </fieldset>
+                          ))}
+                        {task.type !== "quiz" && (
                           <fieldset className="question">
                             <legend>
-                              Câu 4. Write 3–5 sentences about your dream
-                              holiday.
+                              {task.type === "written" ? "Câu 1." : "Câu 4."}{" "}
+                              Write 3–5 sentences about your dream holiday.
                             </legend>
                             <textarea
                               value={writing}
@@ -463,199 +417,29 @@ export function DemoApp() {
               </>
             ) : (
               <>
-                <div className="page-heading demo-heading">
-                  <div>
-                    <span className="eyebrow">
-                      BETTER ENGLISH, GREATER OPPORTUNITIES
+                {tab !== "home" && (
+                  <div className="page-heading demo-heading">
+                    <div>
+                      <span className="eyebrow">
+                        BETTER ENGLISH, GREATER OPPORTUNITIES
+                      </span>
+                      <h1>{menu.find((m) => m.id === tab)?.label}</h1>
+                      <p>Tiếp tục hành trình học tiếng Anh cùng ECORP.</p>
+                    </div>
+                    <span className="pill">
+                      <span className="demo-live-dot" /> Sẵn sàng học tập
                     </span>
-                    <h1>
-                      {tab === "home"
-                        ? "Chào buổi sáng, Minh Đức!"
-                        : menu.find((m) => m.id === tab)?.label}
-                    </h1>
-                    <p>
-                      {tab === "home"
-                        ? "Hôm nay là một ngày tuyệt vời để học thêm điều mới."
-                        : "Tiếp tục hành trình học tiếng Anh cùng ECORP."}
-                    </p>
                   </div>
-                  <span className="pill">
-                    <span className="demo-live-dot" /> Sẵn sàng học tập
-                  </span>
-                </div>
+                )}
                 {tab === "home" ? (
-                  <>
-                    <div className="class-grid">
-                      <section className="card course-card">
-                        <div className="flex justify-between">
-                          <span className="eyebrow">KHÓA ĐANG HỌC</span>
-                          <span className="demo-course-label">Đang học</span>
-                        </div>
-                        <h2>IELTS Foundation</h2>
-                        <p>
-                          Lớp IELTS F24.11 <span className="mx-2">·</span> GV:
-                          Ms. Lan Anh
-                        </p>
-                        <button
-                          className="demo-course-cta"
-                          onClick={() => navigate("courses")}
-                        >
-                          Tiếp tục hành trình <ArrowUpRight size={17} />
-                        </button>
-                      </section>
-                      <section className="card demo-progress-card">
-                        <div className="section-title">
-                          <h2>Tiến độ khóa học</h2>
-                          <span className="icon-box">
-                            <BookOpen size={20} />
-                          </span>
-                        </div>
-                        <div className="demo-progress-body">
-                          <div className="demo-progress-ring">
-                            <strong>
-                              64<small>%</small>
-                            </strong>
-                          </div>
-                          <div>
-                            <strong>16 / 25 buổi học</strong>
-                            <p>Bạn đang tiến bộ rất tốt!</p>
-                            <div className="demo-progress-track">
-                              <span />
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                    <div className="demo-stats">
-                      <div className="card stat">
-                        <span className="icon-box">
-                          <BookOpen />
-                        </span>
-                        <div>
-                          <strong>1</strong>
-                          <p>Khóa đang học</p>
-                        </div>
-                      </div>
-                      <div className="card stat">
-                        <span className="icon-box">
-                          <CheckCircle2 />
-                        </span>
-                        <div>
-                          <strong>3</strong>
-                          <p>Khóa đã hoàn thành</p>
-                        </div>
-                      </div>
-                      <div className="card stat">
-                        <span className="icon-box demo-gold">
-                          <Trophy />
-                        </span>
-                        <div>
-                          <strong>7.7</strong>
-                          <p>Điểm tổng kết mẫu</p>
-                        </div>
-                      </div>
-                      <div className="card stat">
-                        <span className="icon-box demo-green">
-                          <Clock3 />
-                        </span>
-                        <div>
-                          <strong>{todo}</strong>
-                          <p>Bài tập cần làm</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="content-grid">
-                      <div className="stack">
-                        <section className="card">
-                          <div className="section-title">
-                            <h2>
-                              <BarChart3 size={22} /> Bảng điểm · IELTS
-                              Foundation
-                            </h2>
-                            <button
-                              className="demo-round"
-                              aria-label="Xem bảng điểm"
-                              onClick={() => navigate("scores")}
-                            >
-                              <ChevronRight size={18} />
-                            </button>
-                          </div>
-                          {gradebook}
-                        </section>
-                        <section className="card">
-                          <div className="section-title">
-                            <h2>
-                              <CheckCircle2 size={22} /> Những chặng đường đã
-                              qua
-                            </h2>
-                            <button
-                              className="demo-text-link"
-                              onClick={() => navigate("courses")}
-                            >
-                              Xem tất cả →
-                            </button>
-                          </div>
-                          {[
-                            ["General English A2", "03/2025 – 05/2025", "7.9"],
-                            ["General English A1", "01/2025 – 03/2025", "8.1"],
-                            ["Pre-IELTS", "10/2024 – 12/2024", "7.6"],
-                          ].map(([title, date, score]) => (
-                            <div key={title} className="assignment-row">
-                              <div className="flex gap-3 items-center">
-                                <span className="demo-course-thumb">
-                                  <BookOpen size={24} />
-                                </span>
-                                <div>
-                                  <h3>{title}</h3>
-                                  <p>{date}</p>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-4">
-                                <strong className="score">{score}</strong>
-                                <span className="status done">Hoàn thành</span>
-                              </div>
-                            </div>
-                          ))}
-                        </section>
-                      </div>
-                      <div className="stack">
-                        <section className="card">
-                          <div className="section-title">
-                            <h2>
-                              <ClipboardList size={22} /> Bài tập cần làm
-                            </h2>
-                            <span className="demo-count">{todo}</span>
-                          </div>
-                          {taskList(true)}
-                        </section>
-                        <section className="card">
-                          <div className="section-title">
-                            <h2>
-                              <Bell size={21} /> Thông báo từ ECORP
-                            </h2>
-                            <button
-                              className="demo-text-link"
-                              onClick={() => navigate("notifications")}
-                            >
-                              Xem tất cả
-                            </button>
-                          </div>
-                          {notifications.slice(0, 2).map((n, i) => (
-                            <button
-                              className="demo-notification"
-                              key={i}
-                              onClick={() => setNotification(i)}
-                            >
-                              <span className="eyebrow">{n.tag}</span>
-                              <h3>{n.title}</h3>
-                              <p>{n.text}</p>
-                              <small>{n.time}</small>
-                            </button>
-                          ))}
-                        </section>
-                      </div>
-                    </div>
-                  </>
+                  <ReferenceDashboard
+                    tasks={tasks}
+                    onTask={openTask}
+                    onCourses={() => navigate("courses")}
+                    onScores={() => navigate("scores")}
+                    onNotifications={() => navigate("notifications")}
+                    onNotification={setNotification}
+                  />
                 ) : tab === "assignments" ? (
                   <section className="card">
                     <div className="section-title">

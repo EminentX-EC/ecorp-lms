@@ -13,6 +13,7 @@ await build({
     loader: "tsx",
   },
   bundle: true,
+  external: ["/images/*"],
   minify: true,
   outfile: path.join(out, "app.js"),
   define: { "process.env.NODE_ENV": '"production"' },
@@ -25,11 +26,19 @@ const result = await postcss([
   from: path.join(root, "src/app/globals.css"),
   to: path.join(out, "app.css"),
 });
-await writeFile(path.join(out, "app.css"), result.css);
-await copyFile(
-  path.join(root, "public/images/ec-banner-bg.webp"),
-  path.join(out, "images/ec-banner-bg.webp"),
-);
+const moduleCss = await readFile(path.join(out, "app.css"), "utf8");
+await writeFile(path.join(out, "app.css"), result.css + "\n" + moduleCss);
+for (const image of [
+  "ec-banner-bg.webp",
+  "ecorp-logo.png",
+  "student-avatar.webp",
+  "course-mountains.webp",
+]) {
+  await copyFile(
+    path.join(root, "public/images", image),
+    path.join(out, "images", image),
+  );
+}
 await writeFile(
   path.join(out, "index.html"),
   `<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ECORP LMS · Demo giao diện học viên</title><meta name="description" content="Demo giao diện ECORP LMS với dữ liệu mẫu để trải nghiệm và góp ý."><link rel="stylesheet" href="/app.css"></head><body><div id="root"></div><script src="/app.js" defer></script></body></html>`,

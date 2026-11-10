@@ -58,3 +58,13 @@ The owner requested a synthetic UI preview before official integration. `/demo` 
 
 Private hosted demo: https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site
 Sites project ID: `appgprj_6af308f5d76881919b69100a864827a4`. Reuse this Site when updating the demo; do not create a replacement. The current Site checkout is `/workspace/sites/ecorp-lms-demo` with its retained `.openai/hosting.json` and source Git remote. The repository source for the preview is `src/features/demo/demo-app.tsx`; rebuild the static demo with `scripts/build-demo.mjs` after UI changes, synchronize the matching Site source, and follow Sites publication workflow.
+
+### Reference fidelity pass
+
+The demo Dashboard now follows `references/Dashboard hoc vien.png`: 256/1280 sidebar/content proportion at 1536px, a 198px greeting/banner header, left-side course/progress/statistics/gradebook/history blocks, and right-side assignment/notification blocks. The extra demo toolbar is a small bottom control instead of shifting the reference layout. Desktop sizes scale together; narrow layouts stack cards and keep the gradebook horizontally scrollable with the row-label column pinned.
+
+The logo is the actual supplied `references/logo ecorp psd.png`, trimmed to its transparent bounds and rendered white on blue (no traced or typeset imitation). The supplied logo's slogan is “BE A BETTER VERSION”, while the mockup has an older “ECORP English” lockup; the supplied asset takes precedence. The banner uses `references/ec-banner-bg.png` at its original aspect ratio, with a CSS fade into the canvas. Avatar and course thumbnail assets are extracted from the supplied mockup, not substituted stock imagery. `public/images` contains the prepared assets; their original references remain intact.
+
+The sample Final Test is 8.2 so the shown standard overall score 7.8 agrees with (7.7 + 7.5 + 8.2) / 3; the mockup's 8.0/7.8 arithmetic is not treated as a business rule. Attendance and class-average rows are synthetic visual samples only. No attendance or peer-score access was added to the authenticated data flows.
+
+Shared Chrome verification: desktop reference layout and a narrow browser window; header/menu, assignment navigation and written-only form were inspected. TypeScript and production build are rechecked for this update. Browser DevTools is organization-blocked, so native window resizing was used for the narrow-layout check.
