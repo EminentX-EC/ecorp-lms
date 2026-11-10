@@ -736,3 +736,18 @@ fieldset {
     display: none;
   }
 }
+.main-shell {
+  background-image: url("/images/ec-banner-bg.webp");
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: 0 76px;
+}
+.page-heading > .pill {
+  background: #ffffffd9;
+}
+@media (max-width: 700px) {
+  .main-shell {
+    background-position: 0 57px;
+    background-size: auto 250px;
+  }
+}
