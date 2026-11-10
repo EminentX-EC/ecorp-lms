@@ -21,6 +21,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import "./reference-dashboard.css";
+import "./home-layout.css";
 import {
   ReferenceDashboard,
   ReferenceHero,

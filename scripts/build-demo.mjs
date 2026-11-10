@@ -1,7 +1,7 @@
 import { build } from "esbuild";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
-import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, copyFile, cp } from "node:fs/promises";
 import path from "node:path";
 const root = process.cwd();
 const out = path.resolve(process.argv[2] ?? "demo-dist");
@@ -13,7 +13,7 @@ await build({
     loader: "tsx",
   },
   bundle: true,
-  external: ["/images/*"],
+  external: ["/images/*", "/fonts/*"],
   minify: true,
   outfile: path.join(out, "app.js"),
   define: { "process.env.NODE_ENV": '"production"' },
@@ -39,6 +39,9 @@ for (const image of [
     path.join(out, "images", image),
   );
 }
+await cp(path.join(root, "public/fonts"), path.join(out, "fonts"), {
+  recursive: true,
+});
 await writeFile(
   path.join(out, "index.html"),
   `<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ECORP LMS · Demo giao diện học viên</title><meta name="description" content="Demo giao diện ECORP LMS với dữ liệu mẫu để trải nghiệm và góp ý."><link rel="stylesheet" href="/app.css"></head><body><div id="root"></div><script src="/app.js" defer></script></body></html>`,

@@ -194,7 +194,7 @@ export function ReferenceDashboard({
           >
             Bảng điểm khóa học: IELTS Foundation
           </Heading>
-          <ReferenceGradebook />
+          <ReferenceGradebook scrollLessons />
         </section>
         <section className="card reference-history">
           <Heading
@@ -252,29 +252,11 @@ export function ReferenceDashboard({
                 key={t.id}
                 onClick={() => onTask(t.id)}
               >
-                <span
-                  className={`reference-task-check ${t.status === "done" ? "checked" : ""}`}
-                >
-                  {t.status === "done" && <CheckCircle2 />}
+                <span className="reference-task-icon">
+                  <ClipboardList aria-hidden="true" />
                 </span>
                 <span>{t.title}</span>
-                <small
-                  className={
-                    t.status === "todo"
-                      ? i === 2
-                        ? "tomorrow"
-                        : "today"
-                      : "submitted"
-                  }
-                >
-                  {t.status === "todo"
-                    ? i === 2
-                      ? "Ngày mai"
-                      : "Hôm nay"
-                    : t.status === "pending"
-                      ? "Chờ chấm"
-                      : "Đã nộp"}
-                </small>
+                <small className="reference-check-now">Check ngay</small>
               </button>
             ))}
           </div>
@@ -337,7 +319,12 @@ export function ReferenceDashboard({
   );
 }
 
-export function ReferenceGradebook() {
+export function ReferenceGradebook({
+  scrollLessons = false,
+}: {
+  scrollLessons?: boolean;
+}) {
+  if (scrollLessons) return <HomeGradebook />;
   return (
     <div className="reference-table-scroll">
       <table className="reference-grade-table">
@@ -400,6 +387,115 @@ export function ReferenceGradebook() {
           </tr>
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const lessonSamples = [
+  7.5, 8, 7, 8.5, 7.5, 8, 7.5, 8, 7, 8.5, 7.5, 8, 7.5, 8, 7, 7.7,
+];
+const classSamples = [
+  7, 7.4, 7.2, 7.6, 7.3, 7.5, 7.1, 7.4, 7.2, 7.6, 7.3, 7.4, 7, 7.5, 7.2, 7.1,
+];
+function HomeGradebook() {
+  return (
+    <div
+      className="home-gradebook"
+      role="group"
+      aria-label="Bảng điểm mẫu: chỉ các cột Lesson cuộn ngang"
+    >
+      <div className="home-grade-fixed home-grade-left">
+        <table aria-label="Thông tin hàng và điểm danh">
+          <colgroup>
+            <col className="home-label-col" />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th aria-label="Loại điểm" />
+              <th>Điểm danh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Điểm</th>
+              <td className="home-attendance">
+                22/25
+                <br />
+                (88%)
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Trung bình lớp</th>
+              <td className="home-attendance">90%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div
+        className="home-lessons-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label="Điểm Lesson L1 đến L25. Cuộn ngang để xem các buổi học."
+      >
+        <table aria-label="Điểm các buổi học L1 đến L25">
+          <thead>
+            <tr>
+              {Array.from({ length: 25 }, (_, i) => (
+                <th scope="col" key={i}>
+                  L{i + 1}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr aria-label="Điểm của học viên">
+              {Array.from({ length: 25 }, (_, i) => (
+                <td key={i}>{lessonSamples[i]?.toFixed(1) ?? "—"}</td>
+              ))}
+            </tr>
+            <tr aria-label="Trung bình lớp">
+              {Array.from({ length: 25 }, (_, i) => (
+                <td key={i}>{classSamples[i]?.toFixed(1) ?? "—"}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="home-grade-fixed home-grade-summary">
+        <table aria-label="Điểm tổng hợp cố định">
+          <colgroup>
+            <col className="home-summary-lesson" />
+            <col className="home-summary-mid" />
+            <col className="home-summary-final" />
+            <col className="home-summary-total" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">TB Lesson</th>
+              <th scope="col">Mid Test</th>
+              <th scope="col">Final Test</th>
+              <th scope="col">Tổng kết</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr aria-label="Điểm của học viên">
+              <td>7.7</td>
+              <td>7.5</td>
+              <td>8.2</td>
+              <td>
+                <span>7.8</span>
+              </td>
+            </tr>
+            <tr aria-label="Trung bình lớp">
+              <td>7.3</td>
+              <td>7.1</td>
+              <td>7.4</td>
+              <td>7.3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

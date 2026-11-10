@@ -68,3 +68,13 @@ The logo is the actual supplied `references/logo ecorp psd.png`, trimmed to its 
 The sample Final Test is 8.2 so the shown standard overall score 7.8 agrees with (7.7 + 7.5 + 8.2) / 3; the mockup's 8.0/7.8 arithmetic is not treated as a business rule. Attendance and class-average rows are synthetic visual samples only. No attendance or peer-score access was added to the authenticated data flows.
 
 Shared Chrome verification: desktop reference layout and a narrow browser window; header/menu, assignment navigation and written-only form were inspected. TypeScript and production build are rechecked for this update. Browser DevTools is organization-blocked, so native window resizing was used for the narrow-layout check.
+
+### Home-only layout refinement
+
+The approved home refinement caps the complete shell at 1440px, centers it with side gutters, uses a 240px square-corner sidebar on full desktop, and sets card titles to 17px. The course/progress cards share the left-column width equally. Home task rows use document icons in pale blue icon tiles and every call-to-action label says “Check ngay”. These overrides are scoped to `.reference-home`; other demo views retain their existing structure and fonts.
+
+SVN-Poppins is served from the full TTF files uploaded under `references/fonts` (regular 400, medium 500, semibold 600 and bold 700). The supplied smaller WOFF2 subsets omit Vietnamese glyphs, so they are deliberately not used. Fonts are local static assets and require no external font service.
+
+The home gradebook has fixed attendance/row-label and summary sections with matching header/row heights, plus a separate keyboard-focusable horizontal scroll region containing L1–L25. Later unscored lessons show an em dash, not zero. Only this middle region has a scrollbar. The standalone build copies the local fonts along with the original brand assets.
+
+Verification: shared Chrome showed the centered capped shell at an effective viewport wider than 1440px, equal course/progress cards, SVN-Poppins Vietnamese text, narrow layout, and scrolling to L25 while both fixed sections stayed in place. TypeScript and production build were run for the final source.
