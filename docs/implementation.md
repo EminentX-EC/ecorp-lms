@@ -78,3 +78,11 @@ SVN-Poppins is served from the full TTF files uploaded under `references/fonts` 
 The home gradebook has fixed attendance/row-label and summary sections with matching header/row heights, plus a separate keyboard-focusable horizontal scroll region containing L1–L25. Later unscored lessons show an em dash, not zero. Only this middle region has a scrollbar. The standalone build copies the local fonts along with the original brand assets.
 
 Verification: shared Chrome showed the centered capped shell at an effective viewport wider than 1440px, equal course/progress cards, SVN-Poppins Vietnamese text, narrow layout, and scrolling to L25 while both fixed sections stayed in place. TypeScript and production build were run for the final source.
+
+### Full-canvas home and live Vietnam banner
+
+The final approved home shell now fills the viewport: a fixed 240px square-corner sidebar at the left edge and the remaining full-width work canvas, with no top gap or outer corner rounding. Only the card content and banner inner content are capped at 1440px, share 28px desktop side padding, and center inside the work canvas. Desktop columns favor the gradebook at approximately 70/30, with narrower responsive layouts stacking when necessary. The original course/progress card heights and typography remain; the current-course card has a subtle blue-to-white gradient.
+
+Home banner search/bell controls are replaced with a framed live date. The greeting uses Asia/Ho_Chi_Minh time: morning 05:00–11:59, afternoon 12:00–17:59, evening otherwise. It refreshes every 30 seconds and on visibility changes. Client-only initialization avoids server/browser timezone or hydration mismatches. Other demo views retain their previous header. Home grade-column headings are 11px, right-column task/notification titles are 12px, and card headings stay 17px.
+
+Verification: `node --test tests/home-banner.test.mjs` passes morning/noon/evening boundaries and Vietnam-midnight date rollover. `npm run typecheck` and `npm run build` pass. Shared Chrome was used to inspect full-canvas desktop layout, actual-size typography, evening greeting and framed Vietnamese date. The home-only CSS continues to preserve the middle-only L1–L25 scroll region and the “Check ngay” task labels.

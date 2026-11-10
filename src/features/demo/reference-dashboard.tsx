@@ -1,4 +1,6 @@
 "use client";
+import { useEffect, useState } from "react";
+import { getHomeBannerTime } from "./home-banner-time";
 import {
   BookOpen,
   ClipboardList,
@@ -17,6 +19,8 @@ import {
   Search,
   Bell,
   Sun,
+  Sunset,
+  Moon,
 } from "lucide-react";
 type Task = { id: number; title: string; status: string };
 type Props = {
@@ -28,12 +32,15 @@ type Props = {
   onNotification: (id: number) => void;
 };
 export function ReferenceHero({
+  home = false,
   onSearch,
   onNotifications,
 }: {
+  home?: boolean;
   onSearch: () => void;
   onNotifications: () => void;
 }) {
+  if (home) return <HomeBanner />;
   return (
     <header className="reference-hero">
       <div className="reference-person">
@@ -497,5 +504,60 @@ function HomeGradebook() {
         </table>
       </div>
     </div>
+  );
+}
+
+function HomeBanner() {
+  const [clock, setClock] = useState<ReturnType<
+    typeof getHomeBannerTime
+  > | null>(null);
+  useEffect(() => {
+    const update = () => setClock(getHomeBannerTime(new Date()));
+    update();
+    const interval = setInterval(update, 30000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  const GreetingIcon =
+    clock?.period === "evening"
+      ? Moon
+      : clock?.period === "afternoon"
+        ? Sunset
+        : Sun;
+  return (
+    <header className="reference-hero home-banner">
+      <div className="home-banner-inner">
+        <div className="reference-person">
+          <img
+            src="/images/student-avatar.webp"
+            width="129"
+            height="130"
+            alt="Ảnh đại diện học viên mẫu Nguyễn Minh Đức"
+          />
+          <div className="reference-welcome">
+            <p>
+              <GreetingIcon aria-hidden="true" />
+              {clock?.greeting ?? "Chào bạn,"}
+            </p>
+            <h1>Nguyễn Minh Đức!</h1>
+            <div className="reference-motto">
+              Better English, Greater Opportunities
+            </div>
+          </div>
+        </div>
+        <div
+          className="home-date-frame"
+          aria-label="Ngày hiện tại theo giờ Việt Nam"
+        >
+          <CalendarDays aria-hidden="true" />
+          <time dateTime={clock?.dateTime}>
+            {clock?.dateLabel ?? "Đang cập nhật ngày…"}
+          </time>
+        </div>
+      </div>
+    </header>
   );
 }

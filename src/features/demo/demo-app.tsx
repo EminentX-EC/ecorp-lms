@@ -223,6 +223,7 @@ export function DemoApp() {
         </aside>
         <div className="main-shell">
           <ReferenceHero
+            home={tab === "home" && !active}
             onSearch={() => navigate("assignments")}
             onNotifications={() => navigate("notifications")}
           />
