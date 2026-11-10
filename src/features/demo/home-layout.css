@@ -42,8 +42,8 @@
 }
 .reference-home .sidebar {
   position: sticky;
-  top: 0;
   inset: auto;
+  top: 0;
   flex: 0 0 240px;
   width: 240px;
   height: 100vh;
