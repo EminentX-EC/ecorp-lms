@@ -284,16 +284,16 @@
   width: 20px;
   height: 20px;
 }
-/* Course art is always a real 16:9 image; status participates in normal flow. */
+/* Course art is always a real 4:3 image; status participates in normal flow. */
 .reference-home .reference-grid .reference-course {
   min-height: 180px;
   padding: 16px;
-  background: linear-gradient(120deg, #f0f6ff 0%, #f9fbff 55%, #fff 100%);
+  background: linear-gradient(120deg, #e3efff 0%, #f3f8ff 55%, #fff 100%);
   border-color: #dce8fb;
   box-shadow: 0 4px 14px #0057ff07;
 }
 .reference-home .reference-course .reference-card-heading {
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 .reference-home .reference-course-body {
   display: grid;
@@ -306,7 +306,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16/9;
+  aspect-ratio: 4/3;
   max-width: 160px;
   object-fit: cover;
   border-radius: 12px;
@@ -1017,7 +1017,7 @@
   }
   .reference-home .reference-course-body > img {
     display: block;
-    aspect-ratio: 16/9;
+    aspect-ratio: 4/3;
     height: auto;
     max-width: 160px;
   }

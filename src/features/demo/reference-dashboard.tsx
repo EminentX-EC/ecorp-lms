@@ -110,10 +110,10 @@ export function ReferenceDashboard({
             <Heading icon={BookOpen}>Khóa đang học</Heading>
             <div className="reference-course-body">
               <img
-                src="/images/course-blue-book.webp"
+                src="/images/course-ielts-foundation.webp"
                 width="768"
-                height="432"
-                alt="Minh họa sách mở trên những đường cong xanh, tượng trưng cho hành trình học tiếng Anh"
+                height="576"
+                alt="Minh họa IELTS Foundation với sách và các biểu tượng nghe, nói, đọc, viết"
               />
               <div>
                 <h3>IELTS Foundation</h3>
