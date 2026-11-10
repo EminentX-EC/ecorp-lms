@@ -33,6 +33,7 @@ for (const image of [
   "ecorp-logo.png",
   "student-avatar.webp",
   "course-mountains.webp",
+  "course-blue-book.webp",
 ]) {
   await copyFile(
     path.join(root, "public/images", image),
