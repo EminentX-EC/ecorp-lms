@@ -1,0 +1,49 @@
+# ECORP LMS
+
+## Product and approved stack
+- Build a class-centered LMS for ECORP. A course supplies reusable curriculum; a class owns its sessions, enrollments, assignments, attendance, scores, and feedback.
+- Use Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, and Supabase (Postgres, Auth, Storage).
+- User-facing language: Vietnamese. Display dates and times in Asia/Ho_Chi_Minh; store timestamps with time zone.
+- Build complete vertical slices backed by persisted data. Do not build all role dashboards before implementing business logic.
+- See docs/product-requirements.md for confirmed rules and unresolved decisions. Do not invent answers to unresolved rules.
+
+## Confirmed domain rules
+- One Lesson (L) represents one actual class session. Reusable curriculum content is a separate entity.
+- Students mark their own attendance, complete assignments to earn Lesson scores, submit private feedback, and only view scores.
+- Teachers open a session's time-limited attendance window; students may self-check in only during that window. Validate membership and time on the server.
+- Initial exercise types are automatically graded multiple-choice questions and teacher-graded written responses. A pending written grade is not a zero or a completed Lesson score.
+- An assignment may mix automatically graded quiz questions and teacher-graded written questions. Configure maximum points per question when creating the assignment; assignment maximum points equal their sum. Example: seven quiz questions worth one point each plus a written question worth three points total ten. This is an example, not a mandatory 70/30 split.
+- Store earned points separately from maximum points. Confirmed Lesson score = sum of earned points across its counted assignments / sum of their maximum points * 10. Do not average normalized assignment scores equally when their maximum points differ. Count one eligible attempt per assignment; attempt selection is still unresolved. Do not finalize a Lesson with required written grading outstanding.
+- Lesson scores derive from assignment results. Teachers and branch quality managers must not manually edit Lesson scores, including through server endpoints or direct user-authorized database requests.
+- Teachers may grade written submissions; the protected calculation path then derives the Lesson score. This does not grant direct Lesson-score editing. Audit written-grade changes and resulting recalculations.
+- Teachers create student accounts, enroll students in assigned classes, enter Experience/Mid/Final scores, and mark their classes ended.
+- Branch quality managers create/delete classes and have teacher capabilities across classes in their assigned branches.
+- Admins create branches and learning content. Other admin powers require explicit definition; do not infer a manual Lesson-score override.
+- Standard final score = (average Lesson score + Mid + Final) / 3. Do not use the previous 20/30/50 weighting.
+- Only Giao tiếp - Level 1: Elementary uses four Experience scores: average Experience = (Exp1 + Exp2 + Exp3 + Exp4) / 4; its final score = (average Lesson score + average Experience + Mid + Final) / 4.
+- Encode the grading-policy choice on the course version and snapshot/reference its immutable version for each class. Do not select formulas by display-name string matching. Do not apply Experience weighting to other courses.
+- Missing scores are null, not zero. Missing-score eligibility and rounding rules need definition before final-result publication logic.
+
+## Data and authorization
+- Scope teacher access by class assignment and quality-manager access by branch assignment. Support multiple assignments per person.
+- Use Supabase RLS and server-side authorization. Hiding UI controls is not authorization.
+- Scores and attendance reference an enrollment, preserving student class history.
+- Keep curriculum lessons distinct from class sessions. Keep assignment templates distinct from class-specific assignment instances and submissions.
+- Persist grading-policy versions, assignment attempts, and audit trails for score changes, account/enrollment changes, and class lifecycle changes.
+- Restrict private feedback access explicitly; recipients and anonymity policy are unresolved. Do not expose feedback to teachers by default.
+- Treat class deletion as an unresolved lifecycle requirement; do not implement cascading destruction of learning records.
+- Account creation is a privileged server operation. Never ship Supabase secret/service-role keys to browsers or commit credentials. Prefer an invitation/activation flow; exact flow remains unresolved.
+- Store schema changes as versioned migrations. Use synthetic students in development.
+
+## Design
+- Follow the supplied ECORP mockups: blue sidebar, pale background, white cards, restrained shadows, rounded corners, professional iOS-inspired web UI.
+- Proposed tokens: primary #0057FF; sidebar #003DA6; background #F3F7FF; surface #FFFFFF; text #101449; border #E2EAF8. Validate against brand assets before treating as official brand colors.
+- Keep student names visible while horizontally scrolling the gradebook. Use labels/icons as well as color for statuses.
+- Responsive web first. Prioritize mobile attendance/assignment flows and desktop teacher gradebook workflows.
+
+## Conventions and structure
+- TypeScript identifiers: camelCase; React components/types: PascalCase; SQL tables/columns: snake_case; filenames: kebab-case except framework-required conventions.
+- Suggested structure: src/app for routes, src/features for domain modules, src/components/ui for shared primitives, src/lib for shared clients/utilities, supabase/migrations for schema, docs for business/design decisions.
+- Validate input on the server. Keep score calculation and authorization rules centralized rather than duplicating them in dashboards.
+- Verify meaningful flows: grading formula, missing scores, forbidden Lesson edits, class/branch access boundaries, assignment-to-grade persistence, and prevention of repeated unauthorized submissions/attendance.
+- Run appropriate checks once implementation exists; document actual commands in this file. Do not claim unrun checks passed.

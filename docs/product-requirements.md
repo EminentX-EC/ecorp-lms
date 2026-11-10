@@ -1,0 +1,107 @@
+# ECORP LMS — requirements baseline
+
+Status: requirements recorded; no application implementation yet.
+
+## Confirmed requirements
+
+The class is the operational center. Each class belongs to a branch and follows a reusable course/program. Each actual class session is a Lesson, shown as L1, L2, and so on in its gradebook.
+
+| Role | Confirmed actions | Scope |
+| --- | --- | --- |
+| Student | Self attendance, assignments producing Lesson scores, private feedback, read-only score viewing | Own enrollments and personal records |
+| Teacher | Create student accounts, enroll students, open attendance windows, grade written responses, enter applicable Experience/Mid/Final, mark class ended | Assigned classes |
+| Branch quality manager | Create/delete classes and all teacher actions | All classes in assigned branches |
+| Admin | Create branches and learning content | System scope; remaining capabilities to define |
+
+Lesson grades cannot be manually edited by teachers or quality managers. Their source is assignment results: multiple-choice is automatically graded and written responses are graded by teachers. Teachers grade the underlying responses; the system calculates the resulting Lesson score. Record grading changes and resulting recalculations in the audit trail.
+
+Teachers open a time-limited attendance window for each session. Students self-check in during that window. Validate the window against server time and ensure the student's enrollment is eligible. Exact duration, late-arrival rules, and correction handling remain to be specified.
+
+Private feedback and Experience scores remain separate data concepts; no relationship has been specified.
+
+## Grading
+
+Standard courses:
+
+Overall score = (average Lesson score + Mid test score + Final test score) / 3.
+
+Only **Giao tiếp - Level 1: Elementary**:
+
+Average Experience = (Exp1 + Exp2 + Exp3 + Exp4) / 4.
+
+Overall score = (average Lesson score + average Experience + Mid test score + Final test score) / 4.
+
+Teachers enter the four Experience scores. Store them individually instead of accepting only a manually entered average. Configure the formula by a stable grading-policy identifier on the course version and preserve it for the class; never infer it by matching the displayed course name.
+
+The earlier weighted 20%/30%/50% proposal is superseded. Do not extend the Elementary exception to other communication courses. Keep the Final test score distinct from the computed overall score in data and UI labels.
+
+One assignment can contain both quiz questions and written-response questions. Configure maximum points for each question when creating the assignment. Assignment maximum points equal the sum of question maximum points; earned points equal the sum of graded question scores. Store these separately.
+
+Example: an assignment worth 10 points contains seven quiz questions worth 1 point each and one written-response question worth 3 points. If a student earns 5 quiz points and 2 written points, the assignment result is 7/10. The 7+3 distribution is illustrative and must not be hardcoded for all assignments.
+
+Confirmed Lesson score = (sum of earned points across counted assignments / sum of their maximum points) * 10.
+
+For a single 10-point assignment, its completed score is already the Lesson score. For assignments with different maximum points, add earned points and maximum points before normalizing; do not take an unweighted mean of their normalized scores. Use one eligible attempt per assignment; attempt-selection rules remain unresolved. Required written answers must be graded before the Lesson score is finalized. A zero total maximum is invalid for a graded Lesson.
+
+Pending: Mid/Final/Experience score scale, precision/rounding, missing-score treatment, averaging across sessions with no assignment, repeated attempts, and conditions for publishing final results. Lesson scores are normalized to 0–10. Never silently replace a missing score with zero.
+
+## Proposed first vertical slice
+
+Use one synthetic branch/class and seeded curriculum, teacher, and students. Implement:
+
+1. Sign in with real authentication and enforce class membership.
+2. Student opens a session assignment and submits multiple-choice and written responses; the system persists the attempt and automatically grades multiple-choice responses.
+3. Teacher grades the written responses. While any required grading is outstanding, show the attempt as awaiting grading rather than a completed Lesson result. The system then derives the Lesson score using the agreed aggregation policy; the teacher sees the read-only Lesson result.
+4. Teacher enters Mid/Final and, only for the Elementary exception, Exp1 through Exp4.
+5. System computes the final result when required inputs are available.
+6. Teacher publishes eligible scores; student sees only their own published scores, consistent with the previously accepted publication workflow.
+
+Assignment types, mixed-question assignments, configurable question points, and Lesson normalization are confirmed. Repeated-attempt rules and missing-data/publication policy still need definition before finalizing dependent scoring. Build attendance and private feedback as subsequent complete flows. Do not substitute manual Lesson editing for assignment-derived scores. Verify both the standard three-component formula and the Elementary four-component formula.
+
+## Initial relational model
+
+| Tables | Purpose |
+| --- | --- |
+| branches, profiles, role_assignments | Organization, user profiles, scoped roles |
+| courses, course_versions, curriculum_lessons, learning_resources | ECORP-authored reusable/versioned content |
+| classes, class_teachers, enrollments | Class operation and memberships |
+| class_sessions | Actual class sessions, each corresponding to an L column; attendance window opening/closing timestamps |
+| session_content | Curriculum content used in each actual session |
+| attendance_records | One attendance record per eligible enrollment/session |
+| assignment_templates, class_assignments | Reusable exercises and their assignment to a class/session |
+| assignment_questions, question_options | Ordered quiz/written questions with individual maximum points; quiz options and protected answer keys |
+| submissions, submission_answers | Attempts, multiple-choice/written responses, auto-grades, teacher grades, grading status |
+| grading_policies, grade_items, grade_entries | Versioned standard/Elementary rules, Lesson/Mid/Final and four individual Experience score items |
+| feedback_entries | Private feedback; access policy pending |
+| notifications, notification_recipients | Targeted notifications and read status |
+| audit_logs | Important changes and actors |
+
+Do not implement this table list verbatim without resolving policy details. Scope cross-table references so that a submission, attendance record, or grade cannot link an enrollment from another class. Derived Lesson grades must have a protected computation path; ordinary user writes must not override them.
+
+## Decisions still required
+
+### Needed for the first slice
+- Select the counted attempt per assignment when repeat submissions are allowed.
+- Confirm Mid/Final/Experience score scale, missing-data behavior, rounding, and publication eligibility. Lesson aggregation and normalization to 0–10 are confirmed.
+
+### Needed before the related features
+- Self attendance: exact time-window duration, late/absent/excused rules, correction authority. Teacher opening and time-window-based student self-check-in are confirmed.
+- Feedback: recipient, anonymity, frequency, visibility to teachers/managers/admins.
+- Student provisioning: invitation/activation, login identifier, existing-account matching, and reset process. No shared default passwords.
+- Class deletion: archive versus permanent deletion, especially when grades or submissions already exist.
+- Class ended: prerequisite checks, effect on attendance/submissions/score edits, and who can reopen.
+- Admin's remaining powers, including curriculum publishing and system role management.
+- Enrollment transfers, withdrawal, preservation of prior attendance and scores.
+
+## Recommended defaults, not yet confirmed
+
+- Use 0–10 for Mid/Final/Experience as well as the confirmed Lesson scale; round only the displayed overall score to one decimal.
+- Archive classes with learning records instead of deleting history.
+- Restrict private feedback to authorized quality managers/admins until visibility is agreed.
+- Activate student accounts through invitations rather than distributing passwords.
+
+## Design references
+
+Root reference files: Bang diem lop hoc.png; Dashboard Giao vien.png; Dashboard hoc vien.png; logo ecorp psd.png.
+
+Use the mockups as visual references. Their sample values, percentages, and implied permissions do not override confirmed business rules.
