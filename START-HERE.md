@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `2f318e7863a92abbad733c24d48ba5d4e001fa8e`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_b70bb9d0e5f081918689dea081a6d186`.
-- Deployment thành công: `appgdep_6af492ca196c81919010a27459aface8`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `0578839d32ed5fc3f81af33c38b7414e03e20303`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_49737afadbc48191807c20c760252400`.
+- Deployment thành công: `appgdep_6af49417c5308191b2054ee55386be07`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -172,3 +172,9 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - Giảm chiều cao hai card Khóa đang học/Tiến độ khóa học bằng khoảng cách gọn hơn, thumbnail tối đa 112px (4:3), vòng tiến độ 78px; giữ cỡ chữ. Mục tiêu giảm khoảng 20%, chưa đo trực quan do browser Cloud đang lỗi kết nối ở lần kiểm tra gần nhất.
 - Typecheck/build/diff check qua; source `2f318e7863a92abbad733c24d48ba5d4e001fa8e`, deployment succeeded `appgdep_6af492ca196c81919010a27459aface8`.
 - CHƯA XONG: thay avatar bằng ảnh người dùng gửi inline. Ảnh thấy trong chat nhưng không có file ID/path truy cập qua tools và không có trong workspace. Cần người dùng đính kèm JPG/PNG dạng tệp; không tạo ảnh thay thế hoặc tuyên bố đã thay. Giữ avatar cũ đến khi nhận được file.
+
+## Tên khóa đã học mới — 11/11/2026
+
+- Theo đúng thứ tự: Level 1: Elementary; Level 0: Starter; Level 2: Pre-Intermediate. Đồng bộ Dashboard, thư viện khóa và chữ trên thumbnail; giữ điểm mẫu hiện tại.
+- Build/TypeScript/diff check qua. Source Site `0578839d32ed5fc3f81af33c38b7414e03e20303`, deployment succeeded `appgdep_6af49417c5308191b2054ee55386be07`.
+- Avatar vẫn chưa thay: người dùng đính kèm `avatar.jpg` nhưng metadata chỉ có đường dẫn Windows `E:/ECORP LMS/avatar.jpg`, không có file ID/path Cloud có thể đọc; tìm trong workspace không thấy tệp. Cần bản file truy cập được, ví dụ upload vào GitHub `public/images/avatar.jpg`. Không yêu cầu gửi lại inline cùng cách mà không giải thích lỗi chuyển tệp.
