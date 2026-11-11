@@ -1,5 +1,8 @@
 # ECORP LMS
 
+Read START-HERE.md first when continuing on another device. It records the latest accepted product/UI decisions, published Sites source identity, current limitations, and recovery workflow. Recent explicit user decisions recorded there supersede older proposed defaults below.
+
+
 ## Product and approved stack
 - Build a class-centered LMS for ECORP. A course supplies reusable curriculum; a class owns its sessions, enrollments, assignments, attendance, scores, and feedback.
 - Use Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, and Supabase (Postgres, Auth, Storage).
@@ -8,6 +11,9 @@
 - See docs/product-requirements.md for confirmed rules and unresolved decisions. Do not invent answers to unresolved rules.
 
 ## Confirmed domain rules
+- Assignment authoring is restricted to admins and quality managers explicitly granted authoring permission. Teachers and other quality managers cannot author assignments; branch-manager status alone does not grant authoring.
+- Course assignments are centrally authored and shared across students following that curriculum. Teachers open the prescribed Lesson assignment for their whole assigned class, not separately per student. Publication of content does not automatically open it to students. Class opening, submissions, and grades remain class/enrollment-specific.
+- Assignments contain ordered exercise sections with shared text/image/audio and individually scored questions. Support single-choice, multiple-choice, passage gap-fill, matching, ordering, teacher-graded Speaking recordings, listening combined with questions, and previously confirmed written responses. Detailed partial-credit and answer-matching rules remain to be defined.
 - One Lesson (L) represents one actual class session. Reusable curriculum content is a separate entity.
 - Students mark their own attendance, complete assignments to earn Lesson scores, submit private feedback, and only view scores.
 - Teachers open a session's time-limited attendance window; students may self-check in only during that window. Validate membership and time on the server.
@@ -37,7 +43,7 @@
 
 ## Design
 - Follow the supplied ECORP mockups: blue sidebar, pale background, white cards, restrained shadows, rounded corners, professional iOS-inspired web UI.
-- Proposed tokens: primary #0057FF; sidebar #003DA6; background #F3F7FF; surface #FFFFFF; text #101449; border #E2EAF8. Validate against brand assets before treating as official brand colors.
+- Proposed tokens: primary #0C4FB3; sidebar #003DA6; background #F3F7FF; surface #FFFFFF; text #101449; border #E2EAF8. Validate against brand assets before treating as official brand colors.
 - Keep student names visible while horizontally scrolling the gradebook. Use labels/icons as well as color for statuses.
 - Responsive web first. Prioritize mobile attendance/assignment flows and desktop teacher gradebook workflows.
 
