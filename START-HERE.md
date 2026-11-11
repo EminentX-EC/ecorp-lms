@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `e2082de424ef41a7fba251b7283aeee9b6e9c78b`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_5c79477700b08191b9b2f36870d4bb0e`.
-- Deployment thành công: `appgdep_6af49975d9cc8191a75d70e604672b56`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `3391617179168c67914096b409ad915dbc363a81`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_a4f4f9b490248191a3c42248cbe236b8`.
+- Deployment thành công: `appgdep_6af4f7c548988191a9290eae453d5aa3`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -206,3 +206,12 @@ Nút Vào học/Làm bài trong accordion khóa học dùng xanh #0C4FB3, chữ 
 ## Chữ trang chi tiết khóa dễ đọc hơn — 11/11/2026
 
 Scope `.course-detail-page`: tăng khoảng 1.5px và làm đậm màu chữ thông tin lớp (11.5px), giới thiệu (14px), mô tả/nhãn Lesson, breadcrumb, chip và các chữ phụ; metadata banner vẫn trắng rõ trên nền xanh. Giữ responsive với cỡ chữ riêng từng breakpoint. TypeScript/build/diff check qua, chưa xác minh browser mới. Source `e2082de424ef41a7fba251b7283aeee9b6e9c78b`, deployment succeeded `appgdep_6af49975d9cc8191a75d70e604672b56`.
+
+## THỬ bảng màu mới ngoài Dashboard — 12/11/2026 (giờ Việt Nam)
+
+- Người dùng yêu cầu thử, bắt buộc lưu bản cũ để back nếu không hợp. BẢN KHÔI PHỤC: Sites version 21, ID `appgprj_6af308f5d76881919b69100a864827a4~appgver_5c79477700b08191b9b2f36870d4bb0e`, source `e2082de424ef41a7fba251b7283aeee9b6e9c78b`. Đã xác minh version có archive build. Có thể deploy_private_site_version với ID này để khôi phục ngay. Sau đó revert commit thử màu trong source để các chỉnh sửa tiếp theo không khôi phục nhầm bảng màu thử.
+- Có thêm bản bundle/source archive tại `/workspace/sites/ecorp-backups/pre-color-v21*`, chỉ là bản local bổ sung. Durable restore point là saved version và source Git trên cloud. Hướng dẫn chi tiết trong source Site `docs/ui-color-experiment.md`.
+- CSS thử màu riêng `color-experiment.css`, chỉ bật khi tab khác home. Dashboard không nhận class này, giữ nguyên. Tím cho học/nội dung, cam cho bài tập/hoạt động, xanh ngọc cho tài liệu/ôn tập; nút chính/trạng thái đang chọn vẫn xanh ECORP. Card trắng rõ hơn, chữ đậm, các trang thông báo/tài liệu/hỗ trợ và Lesson có accents đa dạng hơn.
+- Make a connection: Useful expressions và giải thích tăng 1px; text ô nối tăng 1.5px. Đang chọn xanh đậm/chữ trắng; từng cặp đã nối dùng chung màu viền/badge tím/xanh ngọc/cam với ký hiệu A/B/C, không dấu tick. Số Exercise vẫn là số khi làm đủ, không thay bằng tick.
+- Đã chạy TypeScript/build/diff check thành công. Preview static qua sites-preview tiếp tục lỗi relay readiness, chưa xác minh trực quan/tương tác/responsive bằng browser cho bản này. Không nói đã có browser QA.
+- Source thử màu `3391617179168c67914096b409ad915dbc363a81`, deployment succeeded `appgdep_6af4f7c548988191a9290eae453d5aa3`, giữ owner-private và URL cũ. Đây là bản đang chờ người dùng review, chưa coi bảng màu là quyết định cuối cùng.
