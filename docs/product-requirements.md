@@ -119,3 +119,7 @@ Use the mockups as visual references. Their sample values, percentages, and impl
 ### Student demo navigation — confirmed 11 November 2026
 
 Desktop and mobile navigation contain exactly Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. The three supporting pages follow the approved Dashboard branding and shared navigation typography. Supporting-page interactions are UI demonstrations; notification read state, document previews and support forms do not imply persisted backend features. Current published source and recovery instructions are recorded in START-HERE.md.
+
+### Course navigation demo — confirmed 11 November 2026
+
+Bài học opens My Courses, then the selected course curriculum, then a Lesson player. The approved UI demonstration uses fifteen already-open Lessons, with working content/exercises only for Lesson 1. Lessons 2–15 show curriculum structure without lesson implementation. This all-open fixture does not replace the production teacher-opening rule. Course thumbnails use branded blue text treatments matching the supplied reference, including Dashboard current/completed courses. Course progress remains sample data until the backend slice is connected.

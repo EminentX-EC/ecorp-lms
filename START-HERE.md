@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `7b05282443c52a67eee26883198c90623178cbba`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_50e9bdb5cecc81919ec5a208e4916159`.
-- Deployment thành công: `appgdep_6af47e668b888191bb23fb79fcaae0f3`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `8f98e3e451a4342cadd82fce86f1e41d6878caf1`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_f85d372035d08191af360889ecb00041`.
+- Deployment thành công: `appgdep_6af48f5678d08191be894ba99d74e726`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -153,3 +153,15 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - Đã kiểm tra TypeScript, build, diff; duyệt trực quan desktop và responsive qua browser zoom, thử thông báo chi tiết, dialog tài liệu/Escape, form mẫu và chọn đáp án Lesson. Chưa kiểm tra trên thiết bị điện thoại thật.
 - Source Site commit `7b05282443c52a67eee26883198c90623178cbba`, phiên bản 12; deployment thành công `appgdep_6af47e668b888191bb23fb79fcaae0f3`. Source mới gồm `student-pages.tsx` và `student-pages.css` trong `src/features/demo/`.
 - GitHub lưu bàn giao; source UI hiện hành vẫn ở repository riêng của Site, không ghi đè bằng frontend cũ trong PR #1.
+
+## Trang khóa học và lộ trình 15 Lesson — 11/11/2026
+
+- Menu Bài học mở trang Khóa học của tôi, có card Tiếp tục học, tab Đang học/Đã kết thúc và tìm khóa.
+- IELTS Foundation mở trang chi tiết khóa: danh sách 15 Lesson dạng accordion, vùng tiến độ/thông tin lớp bên cạnh. Tất cả Lesson giả định đã mở cho demo; không đổi quy tắc giáo viên mở bài của sản phẩm thật.
+- Lesson 1 Who are you? nối vào nội dung và bốn Exercise hiện có; có thể vào thẳng tab Nội dung hoặc Bài tập. Lesson 2–15 chỉ tên/cấu trúc minh họa, không dựng nội dung.
+- Khi vào Lesson, sidebar chính thu nhỏ; có nút quay về khóa và ngăn Danh sách bài học. Nháp Lesson vẫn dùng localStorage hiện tại. Chọn Lesson 1 trong ngăn chỉ đóng ngăn, giữ bài đang xem.
+- Thumbnail khóa trên Dashboard và trang khóa dùng chữ trực tiếp, tỷ lệ 4:3, nền xanh, viền bo nhẹ theo ảnh tham chiếu. Ghi tên IELTS Foundation / General English A2 / General English A1 / Pre-IELTS tương ứng. Không cần gọi dịch vụ ảnh bên ngoài.
+- Tiến độ khóa và danh sách đều là mẫu UI; chưa nối dữ liệu. Dashboard giữ các số liệu minh họa cũ, trang khóa dùng lộ trình 15 bài để review bố cục, chưa đồng nhất thành dữ liệu chương trình thật.
+- Source: `course-pages.tsx`, `course-pages.css`, `course-thumbnail.tsx`, `course-thumbnail.css`; điều hướng tích hợp trong demo-app, bổ sung vào lesson-player và reference-dashboard.
+- TypeScript, build standalone và git diff --check đã qua. Browser QA lần này chưa xác minh: preview daemon lỗi relay readiness; Chrome mở Site báo ERR_TUNNEL_CONNECTION_FAILED. Không khẳng định đã kiểm tra trực quan/responsive hoặc tương tác trên browser cho bản mới.
+- Đã push source Site `8f98e3e451a4342cadd82fce86f1e41d6878caf1`; Sites xác nhận deployment succeeded `appgdep_6af48f5678d08191be894ba99d74e726`, giữ owner-private và URL cũ.
