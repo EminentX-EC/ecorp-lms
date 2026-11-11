@@ -136,3 +136,11 @@ Sau đó mới mở rộng sắp xếp từ/câu, tự luận, ghi âm Speaking.
 - 11/11: nối Lesson 1 vào demo chính; chốt 4 dạng; hai cột đề dài/Quiz; style trang chủ, màu mới, logo, menu đáy, sidebar linh hoạt; cuối cùng gom header ba hàng và thêm avatar.
 
 Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Site/commit đã xuất bản. Chỉ khẳng định đã lưu lên cloud sau khi đọc lại remote/kiểm tra deployment.
+
+## Kiểm tra tiếp tục trên Cloud — 11/11/2026
+
+- Đã fetch tài liệu mới nhất từ GitHub main và đọc lại tài liệu bàn giao trước khi tiếp tục.
+- Đã khôi phục source Site tại commit `b2dfc932498c449e4dfe89a99b902cfadd47976f`, đúng mốc bàn giao; checkout Cloud hiện ở `/workspace/sites/ecorp-lms-demo`. Đường dẫn này là của phiên Cloud, không phải đường dẫn dùng chung mọi máy.
+- Đã chạy thành công `node node_modules/typescript/bin/tsc --noEmit` và `node scripts/build-demo.mjs /tmp/ecorp-current-ui-check` trên source được khôi phục. Build kiểm tra nằm riêng trong `/tmp`, không sửa bản `dist` đã xuất bản.
+- Chưa thay UI, chưa xuất bản phiên bản Site mới, chưa sửa database trong phiên tiếp tục này. Bước tiếp theo vẫn là review UI bài học/bốn dạng bài và chốt quy tắc còn thiếu.
+- Nhánh GitHub `codex/first-learning-slice` / PR #1 chứa baseline ứng dụng cũ và tài liệu đã đồng bộ; không dùng frontend cũ của nhánh này để ghi đè source Site mới hơn.

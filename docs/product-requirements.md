@@ -1,6 +1,17 @@
 # ECORP LMS — requirements baseline
 
-Status: first learning slice implemented; see docs/implementation.md for setup, verification and remaining limits.
+Status: this file includes the earlier implemented first-slice baseline. Read [START-HERE.md](../START-HERE.md) first for the latest accepted UI/product decisions and the authoritative current Sites source. The current work is reviewing the synthetic student/Lesson UI before further backend integration.
+
+## Current student learning experience — continuation notes
+
+The accepted student-facing hierarchy is Lesson → Bài tập → Exercise (also described as “Câu”, a shared exercise section) → Quiz (an individually answered/scored item). Text, image, audio/video instructions belong to the Exercise and can be shared by its Quiz items. Lesson review/“Ôn luyện” summarizes the lesson; reading it is optional and does not itself produce a score.
+
+After submission, students should see earned points from automatically graded items immediately. Teacher-graded items remain pending, not zero; later grading adds their earned points. Distinguish this partial earned-points display from a finalized normalized Lesson or published overall result. Do not normalize only the already-graded subset as though it were the complete Lesson. Detailed scoring/partial-credit and production publication policies still require the confirmations listed in START-HERE.md.
+
+Course/lesson UI takes Tutor LMS as an interaction reference while preserving ECORP branding. Only the main system sidebar collapses to an icon rail; students can expand it again. Course/Lesson navigation is separate. Hide Dashboard side information in the learning view. Newer accepted mobile/header/authoring details and the four prioritized exercise types are recorded in START-HERE.md and take precedence over older defaults below.
+
+The current published UI includes Lesson 1 “Who are you?” and is stored in the private Sites source repository, not in the older frontend snapshot on this GitHub branch. Use that current source for subsequent UI changes; do not rebuild or overwrite the accepted Dashboard from the original independent practice mockup.
+
 
 ## Confirmed requirements
 
