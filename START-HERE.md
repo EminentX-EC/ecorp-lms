@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `8f98e3e451a4342cadd82fce86f1e41d6878caf1`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_f85d372035d08191af360889ecb00041`.
-- Deployment thành công: `appgdep_6af48f5678d08191be894ba99d74e726`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `2f318e7863a92abbad733c24d48ba5d4e001fa8e`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_b70bb9d0e5f081918689dea081a6d186`.
+- Deployment thành công: `appgdep_6af492ca196c81919010a27459aface8`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -165,3 +165,10 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - Source: `course-pages.tsx`, `course-pages.css`, `course-thumbnail.tsx`, `course-thumbnail.css`; điều hướng tích hợp trong demo-app, bổ sung vào lesson-player và reference-dashboard.
 - TypeScript, build standalone và git diff --check đã qua. Browser QA lần này chưa xác minh: preview daemon lỗi relay readiness; Chrome mở Site báo ERR_TUNNEL_CONNECTION_FAILED. Không khẳng định đã kiểm tra trực quan/responsive hoặc tương tác trên browser cho bản mới.
 - Đã push source Site `8f98e3e451a4342cadd82fce86f1e41d6878caf1`; Sites xác nhận deployment succeeded `appgdep_6af48f5678d08191be894ba99d74e726`, giữ owner-private và URL cũ.
+
+## Thu gọn overview Dashboard — 11/11/2026
+
+- Bỏ sọc dọc trang trí trong thumbnail xanh trên toàn demo.
+- Giảm chiều cao hai card Khóa đang học/Tiến độ khóa học bằng khoảng cách gọn hơn, thumbnail tối đa 112px (4:3), vòng tiến độ 78px; giữ cỡ chữ. Mục tiêu giảm khoảng 20%, chưa đo trực quan do browser Cloud đang lỗi kết nối ở lần kiểm tra gần nhất.
+- Typecheck/build/diff check qua; source `2f318e7863a92abbad733c24d48ba5d4e001fa8e`, deployment succeeded `appgdep_6af492ca196c81919010a27459aface8`.
+- CHƯA XONG: thay avatar bằng ảnh người dùng gửi inline. Ảnh thấy trong chat nhưng không có file ID/path truy cập qua tools và không có trong workspace. Cần người dùng đính kèm JPG/PNG dạng tệp; không tạo ảnh thay thế hoặc tuyên bố đã thay. Giữ avatar cũ đến khi nhận được file.
