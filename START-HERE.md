@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `ba6269ef72042133c637fc22fc6cc8e85439e994`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_955e8438d7d08191a877e156a0e0378f`.
-- Deployment thành công: `appgdep_6af49806e87c81918582794258e9aff2`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `14a3d3cebe414d3b7aac183babb18ad0ef42542e`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_74e30121a5e88191978be8065dc0224e`.
+- Deployment thành công: `appgdep_6af498d49af0819196d2968c745dfc69`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -198,3 +198,7 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - CourseDetail: bỏ thumbnail ở header; banner thông tin gọn (min-height 124px desktop, 110–112px mobile), xanh bên trái chuyển mượt sang kiến trúc Big Ben bên phải. Asset được tạo bằng imagegen, lưu `public/images/ielts-uk-banner.png`, build copy vào dist. Đây là minh họa, không phải ảnh cơ sở ECORP.
 - Giới thiệu khóa chỉ còn hai câu đầu; bỏ hai câu Develop listening… và Build confidence… theo yêu cầu.
 - TypeScript/build/diff check qua; browser vẫn chưa xác minh cho bản mới (giới hạn Cloud trước đó). Source `ba6269ef72042133c637fc22fc6cc8e85439e994`, deployment succeeded `appgdep_6af49806e87c81918582794258e9aff2`.
+
+## Nút Lesson rõ hơn — 11/11/2026
+
+Nút Vào học/Làm bài trong accordion khóa học dùng xanh #0C4FB3, chữ trắng. Nhãn Nội dung bài học/Bài tập tăng từ 11px lên 12.5px, màu #111, opacity 1. TypeScript/build/diff check qua; chưa xác minh browser mới. Source `14a3d3cebe414d3b7aac183babb18ad0ef42542e`, deployment succeeded `appgdep_6af498d49af0819196d2968c745dfc69`.
