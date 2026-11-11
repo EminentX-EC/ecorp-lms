@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `14a3d3cebe414d3b7aac183babb18ad0ef42542e`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_74e30121a5e88191978be8065dc0224e`.
-- Deployment thành công: `appgdep_6af498d49af0819196d2968c745dfc69`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `e2082de424ef41a7fba251b7283aeee9b6e9c78b`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_5c79477700b08191b9b2f36870d4bb0e`.
+- Deployment thành công: `appgdep_6af49975d9cc8191a75d70e604672b56`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -202,3 +202,7 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 ## Nút Lesson rõ hơn — 11/11/2026
 
 Nút Vào học/Làm bài trong accordion khóa học dùng xanh #0C4FB3, chữ trắng. Nhãn Nội dung bài học/Bài tập tăng từ 11px lên 12.5px, màu #111, opacity 1. TypeScript/build/diff check qua; chưa xác minh browser mới. Source `14a3d3cebe414d3b7aac183babb18ad0ef42542e`, deployment succeeded `appgdep_6af498d49af0819196d2968c745dfc69`.
+
+## Chữ trang chi tiết khóa dễ đọc hơn — 11/11/2026
+
+Scope `.course-detail-page`: tăng khoảng 1.5px và làm đậm màu chữ thông tin lớp (11.5px), giới thiệu (14px), mô tả/nhãn Lesson, breadcrumb, chip và các chữ phụ; metadata banner vẫn trắng rõ trên nền xanh. Giữ responsive với cỡ chữ riêng từng breakpoint. TypeScript/build/diff check qua, chưa xác minh browser mới. Source `e2082de424ef41a7fba251b7283aeee9b6e9c78b`, deployment succeeded `appgdep_6af49975d9cc8191a75d70e604672b56`.
