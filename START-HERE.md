@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `3391617179168c67914096b409ad915dbc363a81`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_a4f4f9b490248191a3c42248cbe236b8`.
-- Deployment thành công: `appgdep_6af4f7c548988191a9290eae453d5aa3`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `046373c6da5b23be8627a3721f3f18b18c5903c9`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_95867a80db748191b88d3288c59021a7`.
+- Deployment thành công: `appgdep_6af4fa1f80bc81919a73eb64fef2c784`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -215,3 +215,11 @@ Scope `.course-detail-page`: tăng khoảng 1.5px và làm đậm màu chữ th�
 - Make a connection: Useful expressions và giải thích tăng 1px; text ô nối tăng 1.5px. Đang chọn xanh đậm/chữ trắng; từng cặp đã nối dùng chung màu viền/badge tím/xanh ngọc/cam với ký hiệu A/B/C, không dấu tick. Số Exercise vẫn là số khi làm đủ, không thay bằng tick.
 - Đã chạy TypeScript/build/diff check thành công. Preview static qua sites-preview tiếp tục lỗi relay readiness, chưa xác minh trực quan/tương tác/responsive bằng browser cho bản này. Không nói đã có browser QA.
 - Source thử màu `3391617179168c67914096b409ad915dbc363a81`, deployment succeeded `appgdep_6af4f7c548988191a9290eae453d5aa3`, giữ owner-private và URL cũ. Đây là bản đang chờ người dùng review, chưa coi bảng màu là quyết định cuối cùng.
+
+## Hủy bảng màu thử, trở lại trắng–xanh — 12/11/2026
+
+- Người dùng không thích bản 22 nhiều màu. Đã bỏ color-experiment.css và class; dùng blue-refinement.css để trở lại surfaces gốc và tăng điểm nhấn xanh ECORP. Không tím/cam/xanh ngọc. Dashboard giữ nguyên.
+- Bỏ viền màu trang trí trên đầu card sidebar phải. Các cỡ chữ tăng trước đó được giữ, gồm matching trái +1px/phải +1.5px và toàn bộ typography CourseDetail đã chốt.
+- Matching dùng đồng nhất xanh: ô đang chọn xanh đậm/chữ trắng, ô đã ghép nền xanh nhạt/viền xanh rõ và badge A/B/C. Không dùng dấu tick, không có màu riêng từng cặp. Chọn phương án một màu theo yêu cầu thay thế của người dùng, chưa thêm đường nối SVG.
+- Mốc version 21 gốc vẫn được lưu; hướng dẫn rollback trong docs/ui-color-experiment.md của source Site. Bản nhiều màu chỉ là lịch sử đã bị từ chối.
+- TypeScript/build/diff check qua, chưa xác minh browser mới do giới hạn preview đã ghi. Source `046373c6da5b23be8627a3721f3f18b18c5903c9`, deployment succeeded `appgdep_6af4fa1f80bc81919a73eb64fef2c784`.
