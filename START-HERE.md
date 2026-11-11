@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `b2dfc932498c449e4dfe89a99b902cfadd47976f`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_ecb59381333c81919f325c93b96a0cb4`.
-- Deployment thành công: `appgdep_6af438566e0881919d89c12a9c28ad8f`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `7b05282443c52a67eee26883198c90623178cbba`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_50e9bdb5cecc81919ec5a208e4916159`.
+- Deployment thành công: `appgdep_6af47e668b888191bb23fb79fcaae0f3`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -102,7 +102,7 @@ Sau đó mới mở rộng sắp xếp từ/câu, tự luận, ghi âm Speaking.
 - Who are you? giữ riêng, giảm 2px so với trước (desktop 30px, mobile 25px). Bỏ LET’S START WITH YOU và dòng Lesson 01 · Chào hỏi & giới thiệu bản thân vì đã có breadcrumb.
 - Breadcrumb + tên Lesson bên trái, hai tab bên phải trên desktop. Tên Exercise, nút số, tiến độ và menu các phần gộp trong đầu thẻ. Không tái tạo nhiều hàng thừa khiến bài nằm sâu.
 - Sidebar desktop có nút thu/mở, lưu lựa chọn trên trình duyệt. Thu gọn dùng logo biểu tượng ECORP (asset `ecorp-symbol.png`, đã copy từ ảnh user gửi), mở rộng dùng logo đầy đủ.
-- MOBILE: menu luôn cố định dưới màn hình, cả trang chủ lẫn bài học. 5 mục: Trang chủ, Khóa học, Bài học, Bảng điểm, Thêm; Thêm mở Thông báo/Tài liệu/Hỗ trợ. Sidebar trái ẩn. Chừa safe-area và khoảng tránh che nút bài làm.
+- MOBILE: menu luôn cố định dưới màn hình, cả trang chủ lẫn bài học. 5 mục trực tiếp: Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. Không còn menu Thêm. Sidebar trái ẩn. Chừa safe-area và khoảng tránh che nút bài làm.
 - Mobile banner: lời chào/tên trái, ngày nhỏ dưới lời chào, avatar phải. Tabs xuống hàng gọn. Đề trên/đáp án dưới, đề có chiều cao giới hạn khi dài.
 - Mọi câu động viên kiểu “Cứ tự tin thử sức…” dùng đúng: **With ECORP, be your better version.**
 
@@ -144,3 +144,12 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - Đã chạy thành công `node node_modules/typescript/bin/tsc --noEmit` và `node scripts/build-demo.mjs /tmp/ecorp-current-ui-check` trên source được khôi phục. Build kiểm tra nằm riêng trong `/tmp`, không sửa bản `dist` đã xuất bản.
 - Chưa thay UI, chưa xuất bản phiên bản Site mới, chưa sửa database trong phiên tiếp tục này. Bước tiếp theo vẫn là review UI bài học/bốn dạng bài và chốt quy tắc còn thiếu.
 - Nhánh GitHub `codex/first-learning-slice` / PR #1 chứa baseline ứng dụng cũ và tài liệu đã đồng bộ; không dùng frontend cũ của nhánh này để ghi đè source Site mới hơn.
+
+## Cập nhật menu và ba trang phụ — 11/11/2026
+
+- Menu desktop/mobile thống nhất đúng năm mục: Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. Khóa học/Bảng điểm không còn trong menu; các liên kết xem từ dashboard vẫn giữ.
+- Chữ, icon, khoảng cách và trạng thái menu Bài học dùng chung CSS với Dashboard (SVN-Poppins).
+- Ba trang Thông báo/Tài liệu/Hỗ trợ dùng cùng màu, font, banner gọn, container và thẻ với demo gốc. Có bộ lọc/tìm thông báo, trạng thái đã đọc trong trang; xem tài liệu mẫu bằng dialog; FAQ và form hỗ trợ mô phỏng. Không gửi yêu cầu thật, chưa kết nối backend.
+- Đã kiểm tra TypeScript, build, diff; duyệt trực quan desktop và responsive qua browser zoom, thử thông báo chi tiết, dialog tài liệu/Escape, form mẫu và chọn đáp án Lesson. Chưa kiểm tra trên thiết bị điện thoại thật.
+- Source Site commit `7b05282443c52a67eee26883198c90623178cbba`, phiên bản 12; deployment thành công `appgdep_6af47e668b888191bb23fb79fcaae0f3`. Source mới gồm `student-pages.tsx` và `student-pages.css` trong `src/features/demo/`.
+- GitHub lưu bàn giao; source UI hiện hành vẫn ở repository riêng của Site, không ghi đè bằng frontend cũ trong PR #1.

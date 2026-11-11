@@ -115,3 +115,7 @@ No blocking first-slice scoring decisions remain for the single-submission versi
 Root reference files: Bang diem lop hoc.png; Dashboard Giao vien.png; Dashboard hoc vien.png; logo ecorp psd.png.
 
 Use the mockups as visual references. Their sample values, percentages, and implied permissions do not override confirmed business rules.
+
+### Student demo navigation — confirmed 11 November 2026
+
+Desktop and mobile navigation contain exactly Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. The three supporting pages follow the approved Dashboard branding and shared navigation typography. Supporting-page interactions are UI demonstrations; notification read state, document previews and support forms do not imply persisted backend features. Current published source and recovery instructions are recorded in START-HERE.md.
