@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `c5e3b85a7848e8140d32ba0e3dd19deb60d82dc6`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_ee5af4a39bb481918a350e76e3a3b6b9`.
-- Deployment thành công: `appgdep_6af494bbbfac8191bf8227af80315c25`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `ee8c0cd6c0d39127f724083bfede54d0e44d2659`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_97beefea6a48819187ff5519931f5d2a`.
+- Deployment thành công: `appgdep_6af4965555c081919a80ce7322356e0f`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -184,3 +184,10 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - Đã giải quyết việc chuyển ảnh: lấy trực tiếp `references/avatar.jpg` từ GitHub main, blob `11c3b9022b283a000104981003a60bc386e37b5e`.
 - Site lưu bản gốc tại `public/images/student-avatar.jpg`, build copy sang dist; Dashboard và CompactBanner đều dùng JPG mới. Không chỉnh sửa/generate lại ảnh người dùng.
 - TypeScript/build/diff check qua; đã xem và xác nhận đúng ảnh gốc. Source `c5e3b85a7848e8140d32ba0e3dd19deb60d82dc6`, deployment succeeded `appgdep_6af494bbbfac8191bf8227af80315c25`. Các ghi chú avatar chưa xong phía trên chỉ là lịch sử, không còn là việc chờ xử lý.
+
+## Tinh gọn header khóa và giới thiệu — 11/11/2026
+
+- Dashboard: bỏ khung/viền/padding nền ngoài thumbnail, giữ panel xanh; thumbnail khóa đang học tối đa 96px. Metadata lớp/GV tăng 1.5px lên 12.5px, giá trị IELTS F24.11 và Ms. Lan Anh in đậm; nhãn Lớp/GV normal. Yêu cầu mới nhất là BOLD, thay cho đề nghị viết hoa trước đó.
+- CourseDetail: bỏ YOUR LEARNING JOURNEY, hai câu mô tả dưới tên khóa và TỪNG BƯỚC TRÊN HÀNH TRÌNH. Chữ 15 Lesson/Ms. Lan Anh tăng 1.5px ở từng breakpoint.
+- Card Hành trình của bạn đổi hẳn thành Giới thiệu khóa học, bốn câu tiếng Anh về nền tảng kỹ năng, từ vựng/ngữ pháp và luyện tập. Không còn progress/CTA trong card này; vẫn vào học từ Lesson hoặc card tiếp tục ở trang thư viện.
+- TypeScript/build/diff check qua; chưa xác minh browser mới do lỗi kết nối Cloud đã ghi trước. Source Site `ee8c0cd6c0d39127f724083bfede54d0e44d2659`, deployment succeeded `appgdep_6af4965555c081919a80ce7322356e0f`.
