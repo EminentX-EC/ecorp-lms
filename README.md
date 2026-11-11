@@ -1,11 +1,13 @@
 # ECORP LMS
 
-Class-centered LMS for ECORP.
+## Tiếp tục dự án trên máy khác
 
-Status: requirements and visual references; application implementation has not started.
+**Đọc [START-HERE.md](START-HERE.md) trước.** File này ghi toàn bộ quyết định đã chốt, trạng thái hiện tại, link demo, cách khôi phục đầy đủ source Site và prompt để tiếp tục trong chat mới.
 
-Stack: Next.js, TypeScript, Tailwind CSS, shadcn/ui, Supabase (Postgres, Auth, Storage).
+- [Demo Student hiện tại](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/)
+- [Hướng dẫn cho coding agent](AGENTS.md)
+- [Đặc tả nghiệp vụ nền](docs/product-requirements.md)
 
-Read AGENTS.md and docs/product-requirements.md before implementing.
+Source UI và assets được lưu trong kho nguồn private của Site; đọc START-HERE.md để lấy lại. GitHub này là nơi lưu tài liệu bàn giao. Demo hiện chưa ghi bài nộp/điểm thật vào Supabase.
 
-Visual references are stored under references/.
+Stack: Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Supabase.
