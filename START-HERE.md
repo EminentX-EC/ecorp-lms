@@ -18,9 +18,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `ee8c0cd6c0d39127f724083bfede54d0e44d2659`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_97beefea6a48819187ff5519931f5d2a`.
-- Deployment thành công: `appgdep_6af4965555c081919a80ce7322356e0f`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `ba6269ef72042133c637fc22fc6cc8e85439e994`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_955e8438d7d08191a877e156a0e0378f`.
+- Deployment thành công: `appgdep_6af49806e87c81918582794258e9aff2`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -191,3 +191,10 @@ Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Si
 - CourseDetail: bỏ YOUR LEARNING JOURNEY, hai câu mô tả dưới tên khóa và TỪNG BƯỚC TRÊN HÀNH TRÌNH. Chữ 15 Lesson/Ms. Lan Anh tăng 1.5px ở từng breakpoint.
 - Card Hành trình của bạn đổi hẳn thành Giới thiệu khóa học, bốn câu tiếng Anh về nền tảng kỹ năng, từ vựng/ngữ pháp và luyện tập. Không còn progress/CTA trong card này; vẫn vào học từ Lesson hoặc card tiếp tục ở trang thư viện.
 - TypeScript/build/diff check qua; chưa xác minh browser mới do lỗi kết nối Cloud đã ghi trước. Source Site `ee8c0cd6c0d39127f724083bfede54d0e44d2659`, deployment succeeded `appgdep_6af4965555c081919a80ce7322356e0f`.
+
+## Banner Anh quốc và liên kết khóa — 11/11/2026
+
+- Dashboard: nhãn Đang học đặt bên phải cùng hàng tiêu đề Khóa đang học. Nội dung thumbnail/tên khóa căn giữa theo chiều dọc vùng body. Thumbnail, tên khóa và mũi tên đều mở CourseDetail; dùng button có focus bàn phím.
+- CourseDetail: bỏ thumbnail ở header; banner thông tin gọn (min-height 124px desktop, 110–112px mobile), xanh bên trái chuyển mượt sang kiến trúc Big Ben bên phải. Asset được tạo bằng imagegen, lưu `public/images/ielts-uk-banner.png`, build copy vào dist. Đây là minh họa, không phải ảnh cơ sở ECORP.
+- Giới thiệu khóa chỉ còn hai câu đầu; bỏ hai câu Develop listening… và Build confidence… theo yêu cầu.
+- TypeScript/build/diff check qua; browser vẫn chưa xác minh cho bản mới (giới hạn Cloud trước đó). Source `ba6269ef72042133c637fc22fc6cc8e85439e994`, deployment succeeded `appgdep_6af49806e87c81918582794258e9aff2`.
