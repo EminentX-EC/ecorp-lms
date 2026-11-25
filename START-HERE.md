@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Điểm tiếp tục mới nhất — 25/11/2026
+
+- [Mở thẳng dashboard QLCL](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/?view=qlcl). Demo chính đã xuất bản phiên bản **73** và kiểm tra trực tiếp.
+- Dashboard QLCL bỏ biểu đồ, giữ bốn thẻ tổng quan riêng. Bảng Theo dõi lớp nằm ngay dưới các thẻ. Sidebar có Thông báo từ ECORP và Thao tác nhanh mở Lớp học, Theo dõi lớp và Thông báo.
+- Tiếp tục chỉnh từ bản nguồn Sites đã xuất bản, commit `de533ed366751e9ee90a56bb326a6e409212fdfd`. Giữ nguyên Site chính và quyền truy cập hiện tại. Thông tin về một bản xuất bản cũ trong các mục dưới được giữ để tra cứu.
+
 ## Tiếp tục trên máy khác
 
 1. Đăng nhập đúng tài khoản/workspace có kết nối GitHub, Sites và Supabase.
