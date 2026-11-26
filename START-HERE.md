@@ -2,7 +2,24 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 79 — 26/11/2026
+## Đang dùng phiên bản 81 — 26/11/2026
+
+- Học viên: hai card Khóa đang học/Tiến độ khóa học width 50/50 từ desktop 751px trở lên; mobile vẫn xếp dọc. Tiêu đề các grid weight 600.
+- Chỉ các khối lớn (Bảng điểm, Các khóa đã học, Bài tập, Thông báo) giữ bóng rõ; giảm bóng thẻ Tiến độ, thống kê và thẻ khóa nhỏ. Giữ viền khóa đang học dày hơn và thanh 100% từ bản 80.
+- Thay ảnh kiến trúc thật trong banner Khóa đang học bằng minh họa Big Ben tông xanh tạo bằng imagegen. Asset `public/images/course-bigben-illustration.png`; ảnh vẽ minh họa, không phải ảnh cơ sở ECORP.
+- TypeScript/build/diff check qua. Đã xem ảnh minh họa gốc; chưa xác minh browser UI mới do giới hạn preview ghi ở bản 80.
+- Source `0ceebb64c1c0eae02bdc829a91765baf5454cf2d`; saved version `appgprj_6af308f5d76881919b69100a864827a4~appgver_e95340c2999c8191b33802ce241d986a`; deployment succeeded `appgdep_6b080aaef00c8191950814899804f7a8`. Giữ URL/audience public hiện tại.
+
+## Cập nhật trước — 26/11/2026, phiên bản 80
+
+- Lấy source Site mới nhất bản 79 làm nền, giữ nguyên các thay đổi dashboard/role đã có. Các khóa đã học thêm Hoàn thành 100% và thanh xanh, giữ tên/icon/lộ trình và cuộn ngang trên màn hình nhỏ. Tiến độ 100% chỉ là dữ liệu minh họa cho nhóm khóa đã học.
+- Viền thẻ Khóa đang học dày 2px, bóng các card trong grid rõ hơn vừa phải. Không thêm các widget trong ảnh tham chiếu vào sản phẩm.
+- Dải dưới bảng điểm tại hai vùng cố định kéo dài đúng màu từng cột xuống khoảng đệm scrollbar. Bên trái khớp độ rộng nhãn theo container 83/65/36px; bên phải khớp bốn cột 25%. Chỉ Lesson cuộn ngang như trước.
+- TypeScript, standalone build và git diff --check qua. npm ci dùng cache /tmp vì thư mục cache mặc định không ghi được. Preview sites-preview bị lỗi relay readiness, chưa xác minh trực quan browser cho bản mới.
+- Source Site `ea976a78d3edbb077c823cd042ae8d73c85346f8`; version ID `appgprj_6af308f5d76881919b69100a864827a4~appgver_6125f50cc73c8191b33241e9bbfb071c`, deployment succeeded `appgdep_6b08065eb93c8191b02d3cb85ed932cc`.
+- Audience hiện tại là public theo get_site (đã thay từ trước), giữ nguyên. Demo https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/ . Bản 79 và source `d5dda7e4a4890d9dc3da3d908444c82ea1acdde9` vẫn là mốc phục hồi.
+
+## Cập nhật trước — 26/11/2026, phiên bản 79
 
 - Dashboard Học viên: bốn thẻ số liệu giữ nội dung cũ và lên hàng đầu. Thẻ Khóa đang học ngay dưới là banner xanh ECORP với ảnh kiến trúc mờ về bên phải, viền trắng, bóng mềm và nút Vào khóa học. Phần trăm chỉ nằm ở thẻ Tiến độ khóa học.
 - Các khóa đã học chỉ hiện tên trong các thẻ cuộn ngang, nền pastel và icon đậm hơn theo lộ trình. Bảng điểm và Thông báo vẫn thẳng hàng trên desktop.
