@@ -2,7 +2,13 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Điểm tiếp tục mới nhất — 25/11/2026
+## Điểm tiếp tục mới nhất — 26/11/2026
+
+- [Mở Dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/). Bản 74 dùng ảnh tòa nhà kính ECORP cho banner. Sidebar giữ kiểu hiện tại và có nút thu gọn/mở rộng ở trang chủ. Điện thoại giữ menu dưới.
+- Chuyên cần hiển thị số buổi đã nghỉ trong khóa. Demo dùng 3 buổi, cùng số với bảng điểm mẫu. Đã kiểm tra giao diện ở hai kích thước.
+- Bản nguồn Sites đã xuất bản: `c9b3debb0737c0b0a2339e37af1aae04a4a72281`. Tiếp tục từ bản này.
+
+## Cập nhật trước — 25/11/2026
 
 - [Mở thẳng dashboard QLCL](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/?view=qlcl). Demo chính đã xuất bản phiên bản **73** và kiểm tra trực tiếp.
 - Dashboard QLCL bỏ biểu đồ, giữ bốn thẻ tổng quan riêng. Bảng Theo dõi lớp nằm ngay dưới các thẻ. Sidebar có Thông báo từ ECORP và Thao tác nhanh mở Lớp học, Theo dõi lớp và Thông báo.
