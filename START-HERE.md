@@ -2,7 +2,13 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 78 — 26/11/2026
+## Đang dùng phiên bản 79 — 26/11/2026
+
+- Dashboard Học viên: bốn thẻ số liệu giữ nội dung cũ và lên hàng đầu. Thẻ Khóa đang học ngay dưới là banner xanh ECORP với ảnh kiến trúc mờ về bên phải, viền trắng, bóng mềm và nút Vào khóa học. Phần trăm chỉ nằm ở thẻ Tiến độ khóa học.
+- Các khóa đã học chỉ hiện tên trong các thẻ cuộn ngang, nền pastel và icon đậm hơn theo lộ trình. Bảng điểm và Thông báo vẫn thẳng hàng trên desktop.
+- Đã xác nhận bản xuất bản và thử nút Vào khóa học trên màn hình hẹp. Mã nguồn Sites: `d5dda7e4a4890d9dc3da3d908444c82ea1acdde9`. [Mở demo từ máy khác](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 78
 
 - Học viên: thẻ Khóa đang học dùng ảnh minh họa kiến trúc đại học mờ ở bên phải, kiểu chữ giữ theo bản 77. Phần trăm tiến độ chỉ hiện ở thẻ Tiến độ khóa học. Icon có nền nổi và bóng nhẹ.
 - Các khóa đã học giữ dãy thẻ cuộn ngang, chỉ hiện tên. Màu lấy theo lộ trình: IELTS và mặc định xanh ECORP–navy, Giao tiếp teal, TOEIC chàm. Level 0–2 cùng thuộc Giao tiếp nên đều dùng teal.
