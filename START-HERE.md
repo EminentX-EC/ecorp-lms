@@ -2,7 +2,13 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 77 — 26/11/2026
+## Đang dùng phiên bản 78 — 26/11/2026
+
+- Học viên: thẻ Khóa đang học dùng ảnh minh họa kiến trúc đại học mờ ở bên phải, kiểu chữ giữ theo bản 77. Phần trăm tiến độ chỉ hiện ở thẻ Tiến độ khóa học. Icon có nền nổi và bóng nhẹ.
+- Các khóa đã học giữ dãy thẻ cuộn ngang, chỉ hiện tên. Màu lấy theo lộ trình: IELTS và mặc định xanh ECORP–navy, Giao tiếp teal, TOEIC chàm. Level 0–2 cùng thuộc Giao tiếp nên đều dùng teal.
+- Đã xem bản demo đã xuất bản. Bảng điểm tiếp tục hiển thị Vlog ở mỗi Lesson thứ ba. Mã nguồn Sites: `587ff84de8edb9183bfcb768462ba6ae066ebc3a`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 77
 
 - Dashboard Học viên thay chỉ số so với kỳ trước bằng số buổi nghỉ trong khóa. Tiêu đề thẻ đậm 700. Trên desktop, Bảng điểm và Thông báo bắt đầu cùng hàng.
 - Điểm Lesson cá nhân là 1.0 khi đã làm, 0 khi chưa làm và dấu gạch cho buổi chưa có kết quả. Hàng TB Lớp hiển thị tỷ lệ hoàn thành theo Lesson. Cứ ba Lesson có một Vlog, buổi đã học còn lại hiển thị ngày mẫu.
