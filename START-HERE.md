@@ -2,7 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 73 — khôi phục ngày 26/11/2026
+## Đang dùng phiên bản 75 — 26/11/2026
+
+- Demo Học viên dùng giao diện bản 73 làm nền. Hai nhãn Điểm và TB Lớp đậm 700. Các khóa đã học là dãy banner xanh cùng kích thước, cuộn ngang trên màn hình hẹp và chỉ hiện tên khóa. Banner chào mừng giữ kiểu bản 73.
+- Mã nguồn Sites đã xuất bản: `67f3b7cec0ef15dfc1b965f41bfdd379172aa68a`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Mốc khôi phục phiên bản 73 — 26/11/2026
 
 - Demo đã khôi phục đúng bản 73 theo yêu cầu. Bản nguồn để tiếp tục thiết kế là `de533ed366751e9ee90a56bb326a6e409212fdfd`. [Mở demo](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
 - Bản 74 nằm trong lịch sử phiên bản. Khi sửa tiếp, dùng giao diện bản 73 làm nền.
