@@ -2,7 +2,13 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 75 — 26/11/2026
+## Đang dùng phiên bản 77 — 26/11/2026
+
+- Dashboard Học viên thay chỉ số so với kỳ trước bằng số buổi nghỉ trong khóa. Tiêu đề thẻ đậm 700. Trên desktop, Bảng điểm và Thông báo bắt đầu cùng hàng.
+- Điểm Lesson cá nhân là 1.0 khi đã làm, 0 khi chưa làm và dấu gạch cho buổi chưa có kết quả. Hàng TB Lớp hiển thị tỷ lệ hoàn thành theo Lesson. Cứ ba Lesson có một Vlog, buổi đã học còn lại hiển thị ngày mẫu.
+- Mã nguồn Sites đã xuất bản: `3a16a999937323e8aead26f4dcf9087e11e9c3b2`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 75
 
 - Demo Học viên dùng giao diện bản 73 làm nền. Hai nhãn Điểm và TB Lớp đậm 700. Các khóa đã học là dãy banner xanh cùng kích thước, cuộn ngang trên màn hình hẹp và chỉ hiện tên khóa. Banner chào mừng giữ kiểu bản 73.
 - Mã nguồn Sites đã xuất bản: `67f3b7cec0ef15dfc1b965f41bfdd379172aa68a`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
