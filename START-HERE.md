@@ -2,11 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Điểm tiếp tục mới nhất — 26/11/2026
+## Đang dùng phiên bản 73 — khôi phục ngày 26/11/2026
+
+- Demo đã khôi phục đúng bản 73 theo yêu cầu. Bản nguồn để tiếp tục thiết kế là `de533ed366751e9ee90a56bb326a6e409212fdfd`. [Mở demo](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+- Bản 74 nằm trong lịch sử phiên bản. Khi sửa tiếp, dùng giao diện bản 73 làm nền.
+
+## Bản thử trước — 26/11/2026, phiên bản 74
 
 - [Mở Dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/). Bản 74 dùng ảnh tòa nhà kính ECORP cho banner. Sidebar giữ kiểu hiện tại và có nút thu gọn/mở rộng ở trang chủ. Điện thoại giữ menu dưới.
 - Chuyên cần hiển thị số buổi đã nghỉ trong khóa. Demo dùng 3 buổi, cùng số với bảng điểm mẫu. Đã kiểm tra giao diện ở hai kích thước.
-- Bản nguồn Sites đã xuất bản: `c9b3debb0737c0b0a2339e37af1aae04a4a72281`. Tiếp tục từ bản này.
+- Bản nguồn Sites đã xuất bản: `c9b3debb0737c0b0a2339e37af1aae04a4a72281`. 
 
 ## Cập nhật trước — 25/11/2026
 
