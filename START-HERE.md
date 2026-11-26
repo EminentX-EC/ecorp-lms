@@ -2,7 +2,15 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 80 — 26/11/2026
+## Đang dùng phiên bản 81 — 26/11/2026
+
+- Học viên: hai card Khóa đang học/Tiến độ khóa học width 50/50 từ desktop 751px trở lên; mobile vẫn xếp dọc. Tiêu đề các grid weight 600.
+- Chỉ các khối lớn (Bảng điểm, Các khóa đã học, Bài tập, Thông báo) giữ bóng rõ; giảm bóng thẻ Tiến độ, thống kê và thẻ khóa nhỏ. Giữ viền khóa đang học dày hơn và thanh 100% từ bản 80.
+- Thay ảnh kiến trúc thật trong banner Khóa đang học bằng minh họa Big Ben tông xanh tạo bằng imagegen. Asset `public/images/course-bigben-illustration.png`; ảnh vẽ minh họa, không phải ảnh cơ sở ECORP.
+- TypeScript/build/diff check qua. Đã xem ảnh minh họa gốc; chưa xác minh browser UI mới do giới hạn preview ghi ở bản 80.
+- Source `0ceebb64c1c0eae02bdc829a91765baf5454cf2d`; saved version `appgprj_6af308f5d76881919b69100a864827a4~appgver_e95340c2999c8191b33802ce241d986a`; deployment succeeded `appgdep_6b080aaef00c8191950814899804f7a8`. Giữ URL/audience public hiện tại.
+
+## Cập nhật trước — 26/11/2026, phiên bản 80
 
 - Lấy source Site mới nhất bản 79 làm nền, giữ nguyên các thay đổi dashboard/role đã có. Các khóa đã học thêm Hoàn thành 100% và thanh xanh, giữ tên/icon/lộ trình và cuộn ngang trên màn hình nhỏ. Tiến độ 100% chỉ là dữ liệu minh họa cho nhóm khóa đã học.
 - Viền thẻ Khóa đang học dày 2px, bóng các card trong grid rõ hơn vừa phải. Không thêm các widget trong ảnh tham chiếu vào sản phẩm.
