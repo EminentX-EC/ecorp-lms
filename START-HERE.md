@@ -2,7 +2,15 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Đang dùng phiên bản 79 — 26/11/2026
+## Đang dùng phiên bản 82 — 27/11/2026
+
+- Lesson 1 và Lesson 2 dùng chung bộ bài tập Lesson 2, gồm 3 Part và 31 Question. Bản nháp, highlight và trạng thái đã nộp tách riêng theo Lesson trên trình duyệt. Bài cũ của Lesson 1, gồm transcript mẫu, đã rời khỏi demo.
+- Bắt buộc trả lời toàn bộ trước khi nộp. Hộp thoại dẫn tới câu thiếu đầu tiên. Xem bài đã nộp ở chế độ chỉ đọc. Nút Previous và Next có thêm khoảng cách với đường kẻ.
+- Banner có nút chuyển giữa Học viên, Giáo viên và QLCL. Giáo viên và QLCL dùng cùng kiểu thẻ, icon và màu lộ trình với Học viên. Cột tổng điểm bài tập đổi thành Homework. Chi tiết lớp có cảnh báo theo ô, danh sách ngày dạy theo tháng và form chăm sóc lưu mẫu trên trình duyệt.
+- [Đặc tả mẫu nhập bài tập](docs/assignment-import-template.md) theo Part → Task → Question. Luồng import Excel, cho làm lại theo học viên và dữ liệu điểm thật cần nối với hệ thống lớp.
+- Đã kiểm tra hai Lesson, chặn nộp thiếu, đổi vai trò và chi tiết lớp trên bản công khai. Mã nguồn Sites: `c29c8bef42fefbee9b88d90a22d4afa4e17354be`. [Mở demo từ máy khác](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 79
 
 - Dashboard Học viên: bốn thẻ số liệu giữ nội dung cũ và lên hàng đầu. Thẻ Khóa đang học ngay dưới là banner xanh ECORP với ảnh kiến trúc mờ về bên phải, viền trắng, bóng mềm và nút Vào khóa học. Phần trăm chỉ nằm ở thẻ Tiến độ khóa học.
 - Các khóa đã học chỉ hiện tên trong các thẻ cuộn ngang, nền pastel và icon đậm hơn theo lộ trình. Bảng điểm và Thông báo vẫn thẳng hàng trên desktop.
