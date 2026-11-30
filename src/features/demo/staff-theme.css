@@ -1,0 +1,93 @@
+.teacher-demo {
+  --staff-ink: #101449;
+  --staff-blue: #0c4fb3;
+  --staff-surface: linear-gradient(140deg, #fffffffa, #f7faffed);
+  --staff-raised: inset 0 1px 1px #fffc, 0 2px 0 #163e7a10, 0 4px 8px #164b8a12;
+}
+
+.teacher-demo .teacher-card {
+  border-color: #fff;
+  border-radius: 20px;
+  background: var(--staff-surface);
+  box-shadow: 0 5px 13px #153d7b14;
+}
+
+.teacher-demo .teacher-card :is(h2, h3) {
+  color: var(--staff-ink);
+  font-weight: 700;
+}
+
+.teacher-demo :is(.teacher-icon, .teacher-class-shortcuts button > span) {
+  box-shadow: var(--staff-raised);
+}
+
+.teacher-demo .teacher-panel > :is(h2, h3) > svg {
+  box-sizing: content-box;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  padding: 6px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #fafdff, #e3eeff);
+  color: var(--staff-blue);
+  box-shadow: var(--staff-raised);
+}
+
+.teacher-demo .teacher-class {
+  background: linear-gradient(135deg, #fbfdff, #eaf2ff);
+}
+
+.teacher-demo .teacher-class:has(.teacher-pill[data-track="Giao tiếp"]) {
+  background: linear-gradient(135deg, #fbfefd, #e6f5f2);
+}
+
+.teacher-demo .teacher-class:has(.teacher-pill[data-track="TOEIC"]) {
+  background: linear-gradient(135deg, #fdfbff, #eeeafb);
+}
+
+.teacher-demo .teacher-class:hover {
+  border-color: #abcded;
+  box-shadow: 0 6px 15px #153d7b25;
+}
+
+.teacher-demo .teacher-grade-grid tr[data-alert="true"] > :is(th, td) {
+  background: #fff2f3;
+}
+
+.teacher-demo .teacher-grade-grid tr > td[data-alert-cell="true"] {
+  background: #fbd4d9;
+  color: #922837;
+  font-weight: 700;
+}
+
+.teacher-demo .teacher-monthly-dates,
+.teacher-demo .teacher-caution-list,
+.teacher-demo .teacher-care-list {
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.teacher-demo :is(.teacher-monthly-dates, .teacher-care-log) summary {
+  cursor: pointer;
+  color: var(--staff-blue);
+  font-weight: 600;
+}
+
+.teacher-demo :is(.teacher-monthly-dates, .teacher-care-list) li {
+  margin-top: 5px;
+}
+
+.teacher-demo .teacher-care-log form {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.teacher-demo .teacher-care-log select,
+.teacher-demo .teacher-care-log textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d1e2f8;
+  border-radius: 8px;
+  background: #fff;
+}

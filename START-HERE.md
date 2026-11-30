@@ -2,9 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Netlify test host — 30/11/2026
+## Giao diện trên Netlify — 30/11/2026
 
-Người dùng đã tạo https://lms-ecorp.netlify.app và kết nối GitHub. Repo đã chuyển sang EminentX-EC/ecorp-lms; connector và Cloud dry-run push đã xác nhận hoạt động. Mã backend nằm ở codex/database-foundation-20261130, main hiện chưa có app nên phải chọn đúng branch hoặc merge PR #3 trước khi deploy main. Đã thêm netlify.toml (Node24, .next, npm run build:netlify) và script webpack đã kiểm tra build. docs/netlify-deployment.md mô tả biến Supabase public, Auth redirect và kiểm thử. Chưa xác minh build/log/login trên Netlify: kết nối mạng Cloud tới host bị chặn và yêu cầu cấp quyền chưa hoàn tất; chưa có phiên Netlify được đăng nhập. Không khẳng định website đã chạy backend. Cần chọn branch, cấu hình env và deploy, sau đó xác minh. Demo Sites vẫn nguyên; backend frontend chưa đồng bộ UI mới nhất.
+- PR #3 đã merge database foundation vào main. Production branch cần là main, không còn là nhánh database cũ.
+- Đã đưa nguồn UI Sites bản 82 (`c29c8bef42fefbee9b88d90a22d4afa4e17354be`) vào Next.js tại `/demo`, gồm preview học viên/GV/QLCL và Lesson. Đây là dữ liệu minh họa, role switch không cấp quyền thật và kết quả preview không lưu vào Supabase.
+- Dashboard đăng nhập dùng cùng sidebar, banner, font và card, lấy lớp/bài tập/điểm đã công bố từ Supabase. Không lấy tên/điểm mẫu làm hồ sơ thật. Thông tin, Quản lý lớp và bài tập backend dùng chung khung ECORP; nội dung chức năng hiện là lát cắt backend, chưa đồng bộ toàn bộ màn Lesson/GV của preview.
+- Login có logo ECORP, SVN-Poppins và liên kết rõ tới preview. Nếu thiếu biến public Supabase, hiển thị hướng dẫn cấu hình thay vì lỗi trang.
+- TypeScript, build webpack, kiểm tra HTTP assets/redirect và xem demo/login bằng trình duyệt local đã qua. Chưa kiểm thử đăng nhập trình duyệt xuyên suốt; cấu hình biến Netlify, deploy logs và website live chưa xác minh do Cloud chặn host. Không khẳng định deploy live thành công chỉ từ push GitHub.
+- Xem `docs/netlify-deployment.md` và `docs/ui-integration.md`. Site demo cũ giữ nguyên; imports danh sách và editor production còn chờ làm.
 
 ## Admin Auth và quy tắc bài tập — 30/11/2026
 

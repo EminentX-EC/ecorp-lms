@@ -1,6 +1,6 @@
 /* Reference: references/Dashboard hoc vien.png (1536 × 1024). */
 .reference-demo {
-  --ref-blue: #0057ff;
+  --ref-blue: #0c4fb3;
   --ref-ink: #080941;
   color: var(--ref-ink);
   font-size: clamp(13px, 1.172vw, 18px);
@@ -299,7 +299,7 @@
 .reference-heading-icon {
   display: grid;
   place-items: center;
-  color: #0057ff;
+  color: #0c4fb3;
   width: 45px;
   height: 39px;
   flex-shrink: 0;
@@ -404,7 +404,7 @@
   background: conic-gradient(
     from 0deg,
     #43aeff 0deg,
-    #0057ff 230deg,
+    #0c4fb3 230deg,
     #eaf1ff 230deg 360deg
   );
   position: relative;
@@ -484,7 +484,7 @@
   background: linear-gradient(130deg, #ecf6ff, #e3edff);
   display: grid;
   place-items: center;
-  color: #0057ff;
+  color: #0c4fb3;
   flex-shrink: 0;
 }
 .reference-stat > span svg {
@@ -623,7 +623,7 @@
 }
 .reference-total-score {
   display: inline-block;
-  background: #0057ff;
+  background: #0c4fb3;
   border-radius: 18px;
   color: white;
   padding: 2px 15px;
@@ -842,7 +842,7 @@
   border-radius: 18px;
   display: grid;
   place-items: center;
-  color: #0057ff;
+  color: #0c4fb3;
   background: linear-gradient(135deg, #f0f7ff, #e1ecff);
   flex-shrink: 0;
 }
@@ -917,7 +917,7 @@
 .reference-demo button:hover .reference-history-name strong,
 .reference-task-row:hover > span:nth-child(2),
 .reference-notification-row:hover strong {
-  color: #0057ff;
+  color: #0c4fb3;
 }
 @media (min-width: 1700px) {
   .reference-grid {

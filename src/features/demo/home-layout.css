@@ -203,7 +203,7 @@
 .home-date-frame svg {
   width: 19px;
   height: 19px;
-  color: #0057ff;
+  color: #0c4fb3;
   flex-shrink: 0;
 }
 /* The main/right columns split only when both have enough usable space. */
@@ -259,7 +259,7 @@
   font-size: 17px;
   line-height: 1.4;
   letter-spacing: -0.55px;
-  font-weight: 600;
+  font-weight: 700;
   gap: 9px;
   white-space: normal;
   min-width: 0;
@@ -284,34 +284,53 @@
   width: 20px;
   height: 20px;
 }
-/* Course art is always a real 4:3 image; status participates in normal flow. */
-.reference-home .reference-grid .reference-course {
-  min-height: 180px;
-  padding: 16px;
-  background: linear-gradient(120deg, #e3efff 0%, #f3f8ff 55%, #fff 100%);
-  border-color: #dce8fb;
-  box-shadow: 0 4px 14px #0057ff07;
+.reference-home:not(.teacher-demo) .reference-grid .reference-course {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(125deg, #093577, #0c4fb3 52%, #267cd0);
+  border-color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff36, 0 6px 14px #153d7b29;
+  color: #fff;
 }
-.reference-home .reference-course .reference-card-heading {
-  margin-bottom: 24px;
+.reference-home:not(.teacher-demo) .reference-course::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 29%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, #0c4fb3 5%, #0c4fb390 54%, #175db54d),
+    url("/images/course-bigben-illustration.png") right 49% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #0007 42%, #000 88%);
 }
-.reference-home .reference-course-body {
-  display: grid;
-  grid-template-columns: minmax(112px, 32%) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+.reference-home:not(.teacher-demo) .reference-course :is(.reference-card-heading h2, h3, .reference-course-body p) {
+  color: #fff;
 }
-.reference-home .reference-course-body > img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4/3;
-  max-width: 160px;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid #dce9ff;
-  flex-shrink: 0;
+.reference-home:not(.teacher-demo) .reference-card-heading .reference-course-status {
+  background: #ffffff26;
+  border: 1px solid #ffffff59;
+  color: #fff;
+}
+.reference-home:not(.teacher-demo) .reference-grid :is(
+  .reference-heading-icon, .reference-task-icon, .reference-notice-icon, .reference-stat > span
+) {
+  box-shadow: inset 0 1px 1px #fffc, 0 2px 0 #163e7a10, 0 4px 8px #164b8a12;
+}
+.reference-home:not(.teacher-demo) .reference-grid .reference-heading-icon {
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(145deg, #fafdff, #e3eeff);
+  color: #0c4fb3;
+}
+.reference-home:not(.teacher-demo) .reference-grid .reference-heading-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.reference-home:not(.teacher-demo) .reference-grid .reference-course .reference-heading-icon {
+  background: #ffffff24;
+  color: #fff;
+  box-shadow: inset 0 1px 0 #ffffff45;
 }
 .reference-home .reference-course-body > div {
   min-width: 0;
@@ -338,9 +357,31 @@
   width: 1px;
   margin: 0 4px;
 }
-.reference-home .reference-course-body .reference-chevron {
-  display: grid;
-  margin: 0;
+.reference-home .reference-course-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0c4fb3;
+  box-shadow: 0 3px 7px #05275b40;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.reference-home .reference-course-action:hover {
+  background: #e8f1ff;
+}
+.reference-home .reference-course-action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.reference-home .reference-course-action svg {
+  width: 15px;
+  height: 15px;
 }
 .reference-home .reference-course-status {
   position: static;
@@ -450,16 +491,35 @@
 .reference-home .reference-grades .reference-card-heading {
   margin: 0 0 14px;
 }
+.reference-home {
+  --grade-ink: #101449;
+  --grade-surface: #f9fbff;
+  --grade-header-fill: #f1f5fc;
+  --grade-fixed-fill: #f4f7fc;
+  --grade-edge: #e6edfa;
+  --grade-divider: #e7edf84d;
+  --grade-scroll-thumb: #96b4e8;
+  --grade-scroll-track: #e9eff9;
+  --grade-absence-fill: #fff7ec;
+  --grade-absence-ink: #a04c17;
+  --grade-lesson-fill: #e5edff;
+  --grade-lesson-ink: #003dff;
+  --grade-mid-fill: #eee7ff;
+  --grade-mid-ink: #430cc9;
+  --grade-final-fill: #fff0df;
+  --grade-final-ink: #58616f;
+  --grade-total-fill: #e0eaff;
+}
 .home-gradebook {
   --grade-header: 52px;
   --grade-row: 50px;
   display: grid;
   grid-template-columns: 154px minmax(0, 1fr) 284px;
   min-width: 0;
-  border: 1px solid #e6edfa;
+  border: 1px solid var(--grade-edge);
   border-radius: 14px;
   overflow: hidden;
-  background: #f9fbff;
+  background: var(--grade-surface);
   isolation: isolate;
 }
 .home-gradebook table {
@@ -480,11 +540,11 @@
   text-align: center;
   font-size: 11px;
   font-weight: 400;
-  color: #101449;
+  color: var(--grade-ink);
   background: transparent;
   border: 0;
-  border-right: 1px solid #e7edf84d;
-  border-bottom: 1px solid #e7edf84d;
+  border-right: 1px solid var(--grade-divider);
+  border-bottom: 1px solid var(--grade-divider);
 }
 .home-gradebook th {
   font-weight: 500;
@@ -496,8 +556,18 @@
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
-  background: #f1f5fc;
+  background: var(--grade-header-fill);
   letter-spacing: -0.3px;
+}
+.home-lesson-number,
+.home-lesson-date {
+  display: block;
+}
+.home-lesson-date {
+  margin-top: 3px;
+  color: #365682;
+  font-size: 10px;
+  font-weight: 500;
 }
 .home-gradebook tbody tr:last-child > * {
   border-bottom: 0;
@@ -507,7 +577,7 @@
   z-index: 2;
   overflow: hidden;
   padding-bottom: 12px;
-  background: #f4f7fc;
+  background: var(--grade-fixed-fill);
 }
 .home-grade-left {
   box-shadow: 3px 0 8px #284a8d09;
@@ -519,7 +589,7 @@
   padding-left: 9px;
   text-align: left;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.4px;
   white-space: normal;
@@ -527,26 +597,26 @@
 .reference-home .home-gradebook .home-absences {
   font-size: 13px;
   font-weight: 600;
-  color: #a04c17;
-  background: #fff7ec;
+  color: var(--grade-absence-ink);
+  background: var(--grade-absence-fill);
 }
 .home-lessons-scroll {
   min-width: 0;
   overflow-x: scroll;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: #96b4e8 #e9eff9;
+  scrollbar-color: var(--grade-scroll-thumb) var(--grade-scroll-track);
   outline-offset: -2px;
 }
 .home-lessons-scroll::-webkit-scrollbar {
   height: 12px;
 }
 .home-lessons-scroll::-webkit-scrollbar-track {
-  background: #e9eff9;
+  background: var(--grade-scroll-track);
 }
 .home-lessons-scroll::-webkit-scrollbar-thumb {
-  background: #96b4e8;
-  border: 3px solid #e9eff9;
+  background: var(--grade-scroll-thumb);
+  border: 3px solid var(--grade-scroll-track);
   border-radius: 20px;
 }
 .home-lessons-scroll table {
@@ -565,16 +635,16 @@
   width: 25%;
 }
 .home-grade-summary .home-summary-lesson {
-  background: #e5edff;
+  background: var(--grade-lesson-fill);
 }
 .home-grade-summary .home-summary-mid {
-  background: #eee7ff;
+  background: var(--grade-mid-fill);
 }
 .home-grade-summary .home-summary-final {
-  background: #fff0df;
+  background: var(--grade-final-fill);
 }
 .home-grade-summary .home-summary-total {
-  background: #e0eaff;
+  background: var(--grade-total-fill);
 }
 .reference-home .home-grade-summary thead th {
   background: transparent;
@@ -582,18 +652,18 @@
 .home-grade-summary td {
   font-size: 14px;
   font-weight: 600;
-  color: #003dff;
+  color: var(--grade-lesson-ink);
 }
 .home-grade-summary td:nth-child(2) {
-  color: #430cc9;
+  color: var(--grade-mid-ink);
 }
 .home-grade-summary td:nth-child(3) {
-  color: #58616f;
+  color: var(--grade-final-ink);
 }
-.home-grade-summary td span {
+.grade-total-pill {
   display: inline-block;
   padding: 3px 12px;
-  background: #0057ff;
+  background: #0c4fb3;
   color: white;
   border-radius: 20px;
   font-weight: 600;
@@ -606,49 +676,68 @@
 .reference-home .reference-history .reference-card-heading {
   margin-bottom: 12px;
 }
-.reference-home .reference-history-list {
-  padding: 0 12px;
-  border-radius: 13px;
-}
-.reference-home .reference-history-row {
-  height: auto;
-  min-height: 55px;
-  padding: 7px 0;
-  gap: 14px;
-}
-.reference-home .reference-history-row > img {
-  width: 66px;
-  height: 40px;
-  border-radius: 7px;
-  flex-shrink: 0;
-}
-.reference-home .reference-history-name {
+.reference-home .reference-history-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3);
+  gap: 10px;
   min-width: 0;
-  justify-content: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #adc7ee transparent;
+  padding: 2px 2px 7px;
 }
-.reference-home .reference-history-name strong {
+.reference-home .reference-history-banner {
+  --history-start: #f6faff;
+  --history-end: #e5eeff;
+  --history-icon-start: #2779df;
+  --history-icon-end: #0c4fb3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  padding: 9px 10px;
+  border: 1px solid #fff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--history-start), var(--history-end));
+  box-shadow: 0 3px 8px #153d7b18;
+  color: #102651;
+  text-align: left;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.4;
-  letter-spacing: -0.4px;
-  overflow-wrap: break-word;
+  scroll-snap-align: start;
 }
-.reference-home .reference-history-score {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.8;
-  min-width: 46px;
-  margin-right: 16px;
-  flex-shrink: 0;
+.reference-home .reference-history-banner[data-track="communication"] {
+  --history-start: #f4fbfa;
+  --history-end: #e0f3f0;
+  --history-icon-start: #32a99c;
+  --history-icon-end: #117c78;
 }
-.reference-home .reference-complete {
-  font-size: 12px;
-  gap: 4px;
-  flex-shrink: 0;
+.reference-home .reference-history-banner[data-track="toeic"] {
+  --history-start: #f9f7ff;
+  --history-end: #eeebfc;
+  --history-icon-start: #7869ce;
+  --history-icon-end: #5146a9;
 }
-.reference-home .reference-complete svg {
-  height: 16px;
-  width: 16px;
+.reference-home .reference-history-banner:hover {
+  box-shadow: 0 4px 9px #153d7b2b;
+}
+.reference-home .reference-history-banner:focus-visible {
+  outline: 2px solid #0c4fb3;
+  outline-offset: -3px;
+}
+.reference-home .reference-history-banner svg {
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, var(--history-icon-start), var(--history-icon-end));
+  box-shadow: inset 0 1px 0 #ffffff59, 0 2px 5px #163e7a2a;
+  color: #fff;
 }
 /* Right-column item typography is deliberately the same in both cards. */
 .reference-home .reference-grid .reference-tasks,
@@ -680,7 +769,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #0057ff;
+  color: #0c4fb3;
   background: linear-gradient(135deg, #f0f7ff, #e1ecff);
 }
 .reference-home .reference-task-icon svg {
@@ -756,6 +845,35 @@
   .reference-home .reference-grid {
     grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
   }
+  .reference-home:not(.teacher-demo) .reference-overview {
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 1fr);
+  }
+  @supports (grid-template-rows: subgrid) {
+    .reference-home:not(.teacher-demo) .reference-grid > .reference-left,
+    .reference-home:not(.teacher-demo) .reference-grid > .reference-right {
+      display: grid;
+      grid-row: 1 / span 4;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+    }
+    .reference-home:not(.teacher-demo) .reference-grid > .reference-left {
+      grid-column: 1;
+      container-type: normal;
+    }
+    .reference-home:not(.teacher-demo) .reference-left > :is(.reference-grades, .reference-history) {
+      container-type: inline-size;
+    }
+    .reference-home:not(.teacher-demo) .reference-grid > .reference-right {
+      grid-column: 2;
+    }
+    .reference-home:not(.teacher-demo) .reference-right > .reference-tasks {
+      grid-row: 1 / span 2;
+      align-self: stretch;
+    }
+    .reference-home:not(.teacher-demo) .reference-right > .reference-notifications {
+      grid-row: 3 / span 2;
+    }
+  }
 }
 @container (max-width:620px) {
   .reference-home .home-gradebook {
@@ -775,19 +893,9 @@
   }
 }
 @container (max-width:500px) {
-  .reference-home .reference-history-row {
-    gap: 10px;
-  }
-  .reference-home .reference-history-row > img {
-    width: 48px;
-  }
-  .reference-home .reference-history-score {
-    margin-right: 0;
-    min-width: 40px;
-  }
-  .reference-home .reference-complete {
-    font-size: 0;
-    gap: 0;
+  .reference-home .reference-history-track {
+    grid-auto-columns: minmax(145px, 59%);
+    padding-bottom: 5px;
   }
   .reference-home .home-gradebook {
     grid-template-columns: 66px minmax(30px, 1fr) 160px;
@@ -1011,16 +1119,6 @@
   .reference-home .reference-grid .reference-history {
     padding: 15px 12px;
   }
-  .reference-home .reference-course-body {
-    grid-template-columns: minmax(105px, 32%) minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-  .reference-home .reference-course-body > img {
-    display: block;
-    aspect-ratio: 4/3;
-    height: auto;
-    max-width: 160px;
-  }
   .reference-home .reference-course-body h3 {
     font-size: 17px;
   }
@@ -1040,21 +1138,84 @@
   }
 }
 @media (max-width: 360px) {
-  .reference-home .reference-course-body {
-    grid-template-columns: 105px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .reference-home .reference-course-body .reference-chevron {
-    grid-column: 2;
-    justify-self: end;
-  }
-  .reference-home .reference-course-body > img {
-    align-self: start;
-  }
   .reference-home .reference-stat > span {
     width: 34px;
   }
   .reference-home .reference-stat strong {
     font-size: 22px;
   }
+}
+
+/* Compact dashboard overview. */
+.reference-home .reference-grid .reference-course,
+.reference-home .reference-grid .reference-progress {
+  min-height: 144px;
+  padding: 14px 16px;
+}
+.reference-home .reference-course .reference-card-heading,
+.reference-home .reference-progress .reference-card-heading {
+  margin-bottom: 12px;
+}
+.reference-home .reference-grid .reference-progress { display: flex; flex-direction: column; }
+.reference-home .reference-progress-content { flex: 1; margin: 0; }
+.reference-home .reference-ring { width: 78px; height: 78px; flex-shrink: 0; }
+.reference-home .course-thumbnail { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.reference-home .reference-course-body p { font-size: 12.5px; font-weight: 400; }
+.reference-home .reference-course-body p strong { font-weight: 600; }
+
+/* Header status and generous, clickable course details. */
+.reference-home .reference-grid .reference-course { display: flex; flex-direction: column; }
+.reference-home .reference-course .reference-card-heading { align-items: center; }
+.reference-home .reference-card-heading .reference-course-status { margin: 0 0 0 auto; display: inline-flex; flex-shrink: 0; white-space: nowrap; }
+.reference-home .reference-course-body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+  padding: 6px 0 3px;
+}
+.reference-home .reference-course-body > div {
+  flex: 1 0 180px;
+  max-width: 100%;
+}
+
+/* Dashboard finish: restrained depth, completed-course progress, continuous grade fills. */
+.reference-home .reference-grid .card {
+  box-shadow: 0 8px 22px #19478414, 0 2px 5px #1947840b, inset 0 1px 0 #ffffffb8;
+}
+.reference-home .reference-grid .reference-course {
+  border-width: 2px;
+  border-color: #a7c7f4;
+  box-shadow: 0 8px 22px #1947841a, 0 2px 6px #0c4fb311;
+}
+.reference-home .reference-history-banner {
+  min-height: 84px;
+  border-color: #ffffffeb;
+  box-shadow: 0 5px 12px #153d7b1c, 0 1px 3px #153d7b0a;
+}
+.history-course-copy { display: flex; flex-direction: column; align-self: stretch; min-width: 0; gap: 6px; }
+.history-course-copy > strong { flex: 1; font: inherit; line-height: 1.4; }
+.history-completion-label { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 400; color: #375674; }
+.history-completion-label b { color: #167b54; font-weight: 600; }
+.history-completion-track { display: block; width: 100%; height: 6px; border-radius: 20px; overflow: hidden; background: #cce6dc; }
+.history-completion-track > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#39b482,#15834e); }
+/* Fixed columns reserve the middle scrollbar's height. Extend each column's own fill into that strip. */
+.home-gradebook { --grade-label-width: 83px; }
+.home-grade-left { background: linear-gradient(to right,var(--grade-fixed-fill) 0 var(--grade-label-width),var(--grade-absence-fill) var(--grade-label-width) 100%); }
+.home-grade-summary { background: linear-gradient(to right,var(--grade-lesson-fill) 0 25%,var(--grade-mid-fill) 25% 50%,var(--grade-final-fill) 50% 75%,var(--grade-total-fill) 75% 100%); }
+@container (max-width:620px) { .home-gradebook { --grade-label-width: 65px; } }
+@container (max-width:500px) { .home-gradebook { --grade-label-width: 36px; } }
+
+/* Final student Dashboard balance. Larger surfaces carry the depth. */
+.reference-home:not(.teacher-demo) .reference-grid .card { box-shadow: 0 3px 9px #19478409; }
+.reference-home:not(.teacher-demo) .reference-grid :is(.reference-grades,.reference-history,.reference-tasks,.reference-notifications) {
+  box-shadow: 0 8px 22px #19478414, 0 2px 5px #1947840b, inset 0 1px 0 #ffffffb8;
+}
+.reference-home:not(.teacher-demo) .reference-grid .reference-course { box-shadow: 0 4px 10px #19478410, inset 0 1px 0 #ffffff36; }
+.reference-home:not(.teacher-demo) .reference-grid .reference-progress { box-shadow: 0 2px 6px #19478407; }
+.reference-home:not(.teacher-demo) .reference-history-banner { box-shadow: 0 2px 5px #153d7b0b; }
+.reference-home:not(.teacher-demo) .reference-card-heading h2 { font-weight: 600; }
+@media(min-width:751px) {
+ .reference-home:not(.teacher-demo) .reference-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
