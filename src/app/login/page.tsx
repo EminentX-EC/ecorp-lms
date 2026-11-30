@@ -1,14 +1,22 @@
+import "@/features/demo/home-layout.css";
+import "@/features/portal/portal.css";
 import { ActionForm } from "@/components/action-form";
 import { login } from "../actions";
 export default function LoginPage() {
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
   return (
-    <main className="login-layout">
+    <main className="login-layout portal-login">
       <section className="login-story">
         <div className="brand">
-          <span className="brand-mark">E</span>
-          <span>
-            ECORP<small>English</small>
-          </span>
+          <img
+            src="/images/ecorp-logo.png"
+            alt="ECORP"
+            width="200"
+            height="78"
+          />
         </div>
         <div>
           <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
@@ -33,27 +41,38 @@ export default function LoginPage() {
         <span className="pill">KHÔNG GIAN HỌC TẬP</span>
         <h2>Chào mừng trở lại</h2>
         <p>Đăng nhập bằng tài khoản ECORP của bạn.</p>
-        <ActionForm action={login} label="Đăng nhập →">
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="username"
-              placeholder="ban@example.com"
-              required
-            />
-          </label>
-          <label>
-            Mật khẩu
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </label>
-        </ActionForm>
+        {!configured ? (
+          <p className="notice">
+            Website đang chờ cấu hình kết nối Supabase. Quản trị viên cần thiết
+            lập NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+            trên Netlify, rồi triển khai lại.
+          </p>
+        ) : (
+          <ActionForm action={login} label="Đăng nhập →">
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="username"
+                placeholder="ban@example.com"
+                required
+              />
+            </label>
+            <label>
+              Mật khẩu
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+          </ActionForm>
+        )}
+        <a href="/demo" className="live-link">
+          Xem giao diện mẫu · dữ liệu minh họa
+        </a>
         <p className="muted">
           Chưa có tài khoản hoặc cần đặt lại mật khẩu? Liên hệ giáo viên hoặc
           trung tâm ECORP để được hỗ trợ.

@@ -1,6 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 export async function authenticated() {
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )
+    redirect("/login?setup=required");
   const db = await createClient();
   const { data, error } = await db.auth.getUser();
   if (error || !data.user) redirect("/login");

@@ -1,0 +1,171 @@
+/* Return to version 21 surfaces, with restrained ECORP blue accents.
+   Dashboard remains untouched. Keep all previously requested font increases. */
+.blue-refinement .student-page-symbol {
+  background: #dfeaff;
+  color: #0c4fb3;
+}
+.blue-refinement .student-item-icon {
+  background: #e1ecff;
+  color: #0c4fb3;
+}
+.blue-refinement .student-chip {
+  background: #e0ebff;
+  color: #124b94;
+}
+.blue-refinement .student-filter-group button:not([aria-pressed="true"]) {
+  background: #e1ebfc;
+  border-color: #cbdcf4;
+  color: #254f85;
+}
+.blue-refinement .student-search {
+  background: #fff;
+  border-color: #c9d9ee;
+}
+.blue-refinement .student-notice-row.is-selected {
+  background: #e7f0ff;
+}
+.blue-refinement .student-notice-row:nth-of-type(2) .student-item-icon,
+.blue-refinement .student-notice-row:nth-of-type(3) .student-item-icon {
+  background: #e1ecff;
+  color: #0c4fb3;
+}
+.blue-refinement .student-resource-art {
+  background: linear-gradient(135deg, #deebff, #c8ddfa);
+  color: #0c4fb3;
+}
+.blue-refinement .student-course-context {
+  background: linear-gradient(115deg, #eaf2ff, #fff);
+  border-color: #d6e3f5;
+}
+.blue-refinement .student-help-note {
+  background: #e5efff;
+  color: #285285;
+}
+.blue-refinement .student-faq details[open] {
+  background: #eff5ff;
+  border-radius: 10px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.blue-refinement .course-resume {
+  background: linear-gradient(115deg, #fafdff, #e0edff) !important;
+}
+.blue-refinement .course-resume-number {
+  background: #d6e5ff;
+  color: #0c4fb3;
+}
+.blue-refinement .course-lesson.is-open .course-lesson-toggle {
+  background: #eaf2ff;
+}
+.blue-refinement .course-lesson.is-open {
+  border-color: #9fbfe9;
+}
+.blue-refinement .course-lesson.is-open .course-lesson-number {
+  background: #0c4fb3;
+  border-color: #0c4fb3;
+  color: #fff;
+}
+.blue-refinement .course-demo-banner {
+  background: #e7f0ff;
+}
+.blue-refinement .course-introduction .student-page-symbol {
+  background: #dce9ff;
+  color: #0c4fb3;
+}
+/* No decorative top borders on the right-column cards. */
+.blue-refinement .course-detail-aside > .student-card {
+  border-top-width: 1px;
+  border-top-color: #e2eaf7;
+}
+.blue-refinement .lp-tag {
+  background: #dfeaff;
+  color: #174d96;
+}
+.blue-refinement .lp-tabs > button:not(.active) {
+  background: #e0ebff;
+  color: #315c96;
+}
+.blue-refinement .lp-tabs > button.active {
+  background: #0c4fb3;
+  color: #fff;
+}
+.blue-refinement .lp-goals {
+  background: #edf4ff;
+  border-color: #cfdef4;
+}
+.blue-refinement .lp-course-art {
+  background: linear-gradient(135deg, #0c4fb3, #377cdd);
+}
+.blue-refinement .lp-section-tabs > button:not(.active) {
+  background: #dfeaff;
+  border-color: #bfd3f2;
+  color: #28578f;
+}
+.blue-refinement .lp-section-tabs > button.active {
+  background: #0c4fb3;
+  border-color: #0c4fb3;
+  color: #fff;
+}
+.blue-refinement .lp-option.chosen {
+  background: #deebff;
+  border-color: #0c4fb3;
+  box-shadow: 0 0 0 1px #0c4fb3;
+  color: #153c73;
+}
+.blue-refinement .lp-option.chosen .lp-letter {
+  background: #0c4fb3;
+  color: #fff;
+}
+.blue-refinement .lp-word-bank span {
+  background: #dfeaff;
+  color: #214f8b;
+}
+/* Matching: one blue palette; letters identify pairs without suggesting correctness. */
+.blue-refinement .lp-matching-mode .lp-source-note h4 {
+  font-size: 14px;
+}
+.blue-refinement .lp-matching-mode .lp-source-note p {
+  font-size: 13px;
+  color: #43516a;
+}
+.blue-refinement .lp-match-row > button {
+  font-size: 12.5px;
+  color: #25364a;
+  background: #fff;
+  border: 1px solid #bdcce1;
+}
+.blue-refinement .lp-match-row > button > span {
+  background: #e8eef7;
+  color: #496487;
+}
+.blue-refinement .lp-match-row button.matched {
+  background: #deebff;
+  border: 2px solid #4985d4;
+  color: #193e73;
+  box-shadow: none;
+}
+.blue-refinement .lp-match-row button.matched > span,
+.blue-refinement .lp-match-row button.matched small {
+  background: #2867ba;
+  color: #fff;
+}
+.blue-refinement .lp-match-row button.selected {
+  background: #0c4fb3;
+  border: 2px solid #0c4fb3;
+  color: #fff;
+  box-shadow: 0 0 0 3px #0c4fb326;
+}
+.blue-refinement .lp-match-row button.selected > span,
+.blue-refinement .lp-match-row button.selected small {
+  background: #fff;
+  color: #0c4fb3;
+}
+.blue-refinement .lp-match-row button:focus-visible {
+  outline: 2px solid #0c4fb3;
+  outline-offset: 4px;
+}
+@media (max-width: 750px) {
+  .blue-refinement .lp-match-row > button {
+    font-size: 10.5px;
+  }
+}

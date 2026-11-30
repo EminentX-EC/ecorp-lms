@@ -2,9 +2,9 @@
 
 Target: https://lms-ecorp.netlify.app
 Repository: EminentX-EC/ecorp-lms
-Application branch: codex/database-foundation-20261130
+Production branch: main
 
-Main currently contains project documents, not the Next.js application. Until PR #3 is merged, select the application branch above in Netlify's production/deploy branch setting. Do not build main or upload the Sites static dist as the live backend.
+PR #3 merged the database foundation into main. The approved Sites UI version 82 is now integrated into the Next.js app: /demo is the complete sample preview, while authenticated routes use Supabase data. Set Netlify's production branch to main. Do not upload the Sites static dist as the live backend.
 
 ## Build settings
 
@@ -36,7 +36,8 @@ Admin password authentication is already verified against Supabase, but the host
 - Admin signs in and can reach /teacher; logout removes access to protected pages.
 - /information displays own-account data, and anonymous API requests cannot read learner records.
 - Teacher opens an assignment; student is restricted to the class and the 72-hour window.
-- Dashboard UI integration with the latest approved Sites demo is still pending: this deployment is the functional backend frontend, not a claim of completed UI parity.
+- /demo displays the approved version 82 sample UI. Role switches and browser-local exercise results there are previews, not real permissions or saved grades.
+- Authenticated Dashboard uses the approved visual shell with real enrollments, assignments and published results. Remaining live lesson layouts, imports and authoring still require further integration.
 
 ## Current verification
 

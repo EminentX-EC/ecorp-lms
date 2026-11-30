@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  Menu,
+  PanelLeftClose,
   BookOpen,
   House,
-  BarChart3,
   ClipboardList,
   Bell,
   FolderOpen,
@@ -25,9 +26,20 @@ import "./home-layout.css";
 import {
   ReferenceDashboard,
   ReferenceHero,
+  type DemoRole,
   ReferenceGradebook,
 } from "./reference-dashboard";
 import { Button } from "@/components/ui/button";
+import { LessonPlayer } from "./lesson-player";
+import { readingDraftKeys } from "./highlightable-reading";
+import { MyCourses, CourseDetail, type LessonTab } from "./course-pages";
+import "./navigation-refresh.css";
+import "./compact-lesson-header.css";
+import { CompactBanner } from "./compact-banner";
+import { NotificationsPage, ResourcesPage, SupportPage } from "./student-pages";
+import "./student-pages.css";
+import "./blue-refinement.css";
+import { TeacherDashboard } from "./teacher-dashboard";
 const initialTasks = [
   {
     id: 1,
@@ -60,10 +72,8 @@ type Tab =
   | "resources"
   | "support";
 const menu = [
-  { id: "home", label: "Trang chủ", icon: House },
-  { id: "courses", label: "Khóa học", icon: BookOpen },
-  { id: "scores", label: "Bảng điểm", icon: BarChart3 },
-  { id: "assignments", label: "Bài tập", icon: ClipboardList },
+  { id: "home", label: "Dashboard", icon: House },
+  { id: "assignments", label: "Bài học", icon: BookOpen },
   { id: "notifications", label: "Thông báo", icon: Bell },
   { id: "resources", label: "Tài liệu", icon: FolderOpen },
   { id: "support", label: "Hỗ trợ", icon: Headphones },
@@ -106,6 +116,22 @@ const quiz = [
   },
 ];
 export function DemoApp() {
+  const [view, setView] = useState(() =>
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("view"),
+  );
+  function switchRole(next: DemoRole) {
+    const url = new URL(window.location.href);
+
+    if (next === "student") url.searchParams.delete("view");
+    else url.searchParams.set("view", next);
+    window.history.replaceState(null, "", url);
+    setView(next === "student" ? null : next);
+    window.scrollTo(0, 0);
+  }
+  const [expanded, setExpanded] = useState(true);
+  function toggleSidebar() {
+    if (tab !== "home") setExpanded((v) => !v);
+  }
   const [tab, setTab] = useState<Tab>("home");
   const [tasks, setTasks] = useState(initialTasks);
   const [active, setActive] = useState<number | null>(null);
@@ -115,21 +141,68 @@ export function DemoApp() {
   const [quizPoints, setQuizPoints] = useState(0);
   const [toast, setToast] = useState("");
   const [notification, setNotification] = useState<number | null>(null);
-  const task = tasks.find((t) => t.id === active);
-  const todo = tasks.filter((t) => t.status === "todo").length;
-  function openTask(id: number) {
-    setActive(id);
-    setAnswers({});
-    setWriting("");
-    setSubmitted(false);
+  const [lessonReset, setLessonReset] = useState(0);
+  const [courseView, setCourseView] = useState<"list" | "course" | "lesson">(
+    "list",
+  );
+  const [courseFilter, setCourseFilter] = useState<"current" | "past">(
+    "current",
+  );
+  const [lessonNumber, setLessonNumber] = useState<1 | 2>(1);
+  const [lessonTab, setLessonTab] = useState<LessonTab>("content");
+  const inLesson = tab === "assignments" && courseView === "lesson";
+  const supporting =
+    ["notifications", "resources", "support", "courses"].includes(tab) ||
+    (tab === "assignments" && !inLesson);
+  function openCourse() {
+    setExpanded(false);
+    setTab("assignments");
+    setCourseView("course");
+    setActive(null);
     window.scrollTo({ top: 0 });
   }
+  function openLesson(nextTab: LessonTab, lesson: 1 | 2 = 1) {
+    setLessonNumber(lesson);
+    setTab("assignments");
+    setCourseView("lesson");
+    setLessonTab(nextTab);
+    setExpanded(false);
+    setActive(null);
+    window.scrollTo({ top: 0 });
+  }
+  function openCourseList(filter: "current" | "past" = "current") {
+    setExpanded(false);
+    setTab("assignments");
+    setCourseView("list");
+    setCourseFilter(filter);
+    setActive(null);
+    window.scrollTo({ top: 0 });
+  }
+  const menuTab =
+    tab === "courses" ? "assignments" : tab === "scores" ? "home" : tab;
+  const task = tasks.find((t) => t.id === active);
+  const todo = tasks.filter((t) => t.status === "todo").length;
+  function openTask(_id: number) {
+    openLesson("practice");
+  }
   function navigate(id: Tab) {
+    setExpanded(id === "home");
+    if (id === "assignments" || id === "courses") {
+      openCourseList();
+      return;
+    }
     setTab(id);
     setActive(null);
     window.scrollTo({ top: 0 });
   }
   function reset() {
+    try {
+      localStorage.removeItem("ecorp-who-are-you-draft-v1");
+      localStorage.removeItem("ecorp-lesson-one-standard-draft-v1");
+      localStorage.removeItem("ecorp-lesson-two-draft-v1");
+      Object.values(readingDraftKeys).forEach(key => localStorage.removeItem(key));
+    } catch {}
+    setLessonReset((value) => value + 1);
     setTasks(initialTasks);
     setActive(null);
     setAnswers({});
@@ -179,10 +252,13 @@ export function DemoApp() {
     </>
   );
   const gradebook = <ReferenceGradebook />;
+  if (view === "teacher" || view === "qlcl") {
+    return <TeacherDashboard key={view} quality={view === "qlcl"} onSwitchRole={switchRole} />;
+  }
 
   return (
     <div
-      className={`demo-root reference-demo ${tab === "home" && !active ? "reference-home" : "reference-inner"}`}
+      className={`demo-root reference-demo ${tab !== "home" ? "blue-refinement" : ""} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${inLesson ? "lesson-mode" : tab === "home" && !active ? "reference-home" : "reference-inner"} ${supporting ? "reference-supporting" : ""}`}
     >
       <div className="demo-strip">
         <span>
@@ -197,7 +273,20 @@ export function DemoApp() {
       </div>
       <div className="app-shell">
         <aside className="sidebar">
+          {tab !== "home" && <button
+            className="sidebar-toggle"
+            aria-label={expanded ? "Thu gọn menu" : "Mở rộng menu"}
+            aria-expanded={expanded}
+            onClick={toggleSidebar}
+          >
+            {expanded ? <PanelLeftClose size={19} /> : <Menu size={19} />}
+          </button>}
           <button className="brand text-left" onClick={() => navigate("home")}>
+            <img
+              className="compact-ecorp-logo"
+              src="/images/ecorp-symbol.png"
+              alt="ECORP"
+            />
             <img
               className="reference-logo"
               src="/images/ecorp-logo.png"
@@ -210,8 +299,11 @@ export function DemoApp() {
           <nav>
             {menu.map((m) => (
               <button
-                className={`demo-nav ${tab === m.id && !active ? "active" : ""}`}
+                className={`demo-nav ${menuTab === m.id && !active ? "active" : ""}`}
                 key={m.id}
+                aria-current={menuTab === m.id ? "page" : undefined}
+                title={m.label}
+                aria-label={m.label}
                 onClick={() => navigate(m.id)}
               >
                 <m.icon size={20} />
@@ -221,14 +313,62 @@ export function DemoApp() {
             ))}
           </nav>
         </aside>
+        <nav className="mobile-bottom-nav" aria-label="Menu chính điện thoại">
+          {menu.map((m) => (
+            <button
+              key={m.id}
+              className={menuTab === m.id ? "selected" : ""}
+              aria-current={menuTab === m.id ? "page" : undefined}
+              onClick={() => navigate(m.id)}
+            >
+              <m.icon size={21} />
+              <span>{m.label}</span>
+            </button>
+          ))}
+        </nav>
         <div className="main-shell">
-          <ReferenceHero
-            home={tab === "home" && !active}
-            onSearch={() => navigate("assignments")}
-            onNotifications={() => navigate("notifications")}
-          />
+          {supporting ? (
+            <CompactBanner />
+          ) : (
+            tab !== "assignments" && (
+              <ReferenceHero
+                home={tab === "home" && !active}
+                onSearch={() => navigate("assignments")}
+                onNotifications={() => navigate("notifications")}
+                onSwitchRole={switchRole}
+              />
+            )
+          )}
           <main>
-            {active && task ? (
+            {tab === "assignments" ? (
+              courseView === "lesson" ? (
+                <LessonPlayer
+                  key={`${lessonReset}-${lessonNumber}-${lessonTab}`}
+                  lesson={lessonNumber}
+                  initialTab={lessonTab}
+                  onBack={openCourse}
+                  onOpenLesson={openLesson}
+                />
+              ) : courseView === "course" ? (
+                <CourseDetail
+                  onBack={() => openCourseList()}
+                  onOpenLesson={openLesson}
+                />
+              ) : (
+                <MyCourses
+                  key={courseFilter}
+                  initialFilter={courseFilter}
+                  onOpenCourse={openCourse}
+                  onOpenLesson={openLesson}
+                />
+              )
+            ) : tab === "notifications" ? (
+              <NotificationsPage items={notifications} />
+            ) : tab === "resources" ? (
+              <ResourcesPage />
+            ) : tab === "support" ? (
+              <SupportPage />
+            ) : active && task ? (
               <>
                 <button
                   className="back-link flex items-center gap-2"
@@ -425,7 +565,7 @@ export function DemoApp() {
                       <span className="eyebrow">
                         BETTER ENGLISH, GREATER OPPORTUNITIES
                       </span>
-                      <h1>{menu.find((m) => m.id === tab)?.label}</h1>
+                      <h1>{tab === "courses" ? "Khóa học" : "Bảng điểm"}</h1>
                       <p>Tiếp tục hành trình học tiếng Anh cùng ECORP.</p>
                     </div>
                     <span className="pill">
@@ -437,23 +577,12 @@ export function DemoApp() {
                   <ReferenceDashboard
                     tasks={tasks}
                     onTask={openTask}
-                    onCourses={() => navigate("courses")}
+                    onCourses={openCourse}
+                    onHistory={() => openCourseList("past")}
                     onScores={() => navigate("scores")}
                     onNotifications={() => navigate("notifications")}
                     onNotification={setNotification}
                   />
-                ) : tab === "assignments" ? (
-                  <section className="card">
-                    <div className="section-title">
-                      <h2>Bài tập của bạn</h2>
-                      <span className="pill">IELTS F24.11</span>
-                    </div>
-                    {taskList()}
-                    <p className="notice mt-5">
-                      Bấm vào bài tập để thử giao diện làm bài. Dữ liệu chỉ thay
-                      đổi trong phiên demo.
-                    </p>
-                  </section>
                 ) : tab === "scores" ? (
                   <section className="card">
                     <div className="section-title">
@@ -506,80 +635,7 @@ export function DemoApp() {
                       </p>
                     </section>
                   </div>
-                ) : tab === "notifications" ? (
-                  <section className="card">
-                    <h2>Thông báo dành cho bạn</h2>
-                    {notifications.map((n, i) => (
-                      <button
-                        className="demo-notification"
-                        key={i}
-                        onClick={() => setNotification(i)}
-                      >
-                        <span className="eyebrow">{n.tag}</span>
-                        <h3>{n.title}</h3>
-                        <p>{n.text}</p>
-                        <small>{n.time}</small>
-                      </button>
-                    ))}
-                  </section>
-                ) : tab === "resources" ? (
-                  <section className="card">
-                    <h2>Tài liệu học tập</h2>
-                    {[
-                      "Travel vocabulary · Từ vựng du lịch",
-                      "Present perfect · Ghi chú ngữ pháp",
-                      "Study planner · Kế hoạch học tập",
-                    ].map((title, i) => (
-                      <div className="assignment-row" key={title}>
-                        <div className="assignment-link">
-                          <span className="icon-box">
-                            <FolderOpen size={20} />
-                          </span>
-                          <h3>{title}</h3>
-                        </div>
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setToast(
-                              `Tài liệu mẫu: ${title}. Nội dung minh họa sẽ được bổ sung sau khi chốt giao diện.`,
-                            );
-                          }}
-                        >
-                          Xem tài liệu
-                        </Button>
-                      </div>
-                    ))}
-                  </section>
-                ) : (
-                  <section className="card">
-                    <span className="icon-box">
-                      <Headphones />
-                    </span>
-                    <h2 className="mt-4">ECORP luôn đồng hành cùng bạn</h2>
-                    <p className="mt-3">
-                      Bạn cần hỗ trợ về lớp học hoặc bài tập? Gửi nội dung để
-                      trải nghiệm giao diện hỗ trợ.
-                    </p>
-                    <form
-                      className="mt-5 space-y-4"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setToast(
-                          "Đã ghi nhận nội dung trong bản demo. Không có tin nhắn nào được gửi.",
-                        );
-                      }}
-                    >
-                      <label>
-                        Nội dung cần hỗ trợ
-                        <textarea
-                          required
-                          placeholder="Chia sẻ điều bạn cần hỗ trợ…"
-                        />
-                      </label>
-                      <Button>Gửi yêu cầu mẫu</Button>
-                    </form>
-                  </section>
-                )}
+                ) : null}
               </>
             )}
           </main>

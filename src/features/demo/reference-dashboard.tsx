@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { pastCourses } from "./course-pages";
 import { getHomeBannerTime } from "./home-banner-time";
 import {
   BookOpen,
@@ -7,7 +8,7 @@ import {
   Target,
   Layers,
   Trophy,
-  TrendingUp,
+  CalendarX2,
   FileBadge,
   History,
   ChevronRight,
@@ -15,18 +16,57 @@ import {
   CalendarDays,
   Gift,
   Info,
-  CheckCircle2,
   Search,
   Bell,
   Sun,
   Sunset,
   Moon,
 } from "lucide-react";
+const demoCourseAbsences = 3;
+const studentLessonScores = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1];
+const classLessonRates = [
+  75, 80, 70, 85, 75, 70, 65, 80, 70, 75, 65, 75, 70, 80, 70, 65,
+];
+const demoClassDates = [
+  "02/11",
+  "04/11",
+  null,
+  "06/11",
+  "09/11",
+  null,
+  "11/11",
+  "13/11",
+  null,
+  "16/11",
+  "18/11",
+  null,
+  "20/11",
+  "23/11",
+  null,
+  "25/11",
+];
+const studentLessonAverage =
+  (studentLessonScores.reduce((sum, score) => sum + score, 0) * 10) /
+  studentLessonScores.length;
+const classLessonAverage =
+  classLessonRates.reduce((sum, rate) => sum + rate, 0) /
+  (10 * classLessonRates.length);
+const studentTotal = ((studentLessonAverage + 7.5 + 8.2) / 3).toFixed(1);
+const classTotal = ((classLessonAverage + 7.1 + 7.4) / 3).toFixed(1);
+
+export type DemoRole = "student" | "teacher" | "qlcl";
+const demoRoles: { id: DemoRole; label: string }[] = [
+  { id: "student", label: "Học viên" },
+  { id: "teacher", label: "Giáo viên" },
+  { id: "qlcl", label: "QLCL" },
+];
+
 type Task = { id: number; title: string; status: string };
 type Props = {
   tasks: Task[];
   onTask: (id: number) => void;
   onCourses: () => void;
+  onHistory: () => void;
   onScores: () => void;
   onNotifications: () => void;
   onNotification: (id: number) => void;
@@ -35,17 +75,19 @@ export function ReferenceHero({
   home = false,
   onSearch,
   onNotifications,
+  onSwitchRole,
 }: {
   home?: boolean;
   onSearch: () => void;
   onNotifications: () => void;
+  onSwitchRole?: (role: DemoRole) => void;
 }) {
-  if (home) return <HomeBanner />;
+  if (home) return <HomeBanner onSwitchRole={onSwitchRole} />;
   return (
     <header className="reference-hero">
       <div className="reference-person">
         <img
-          src="/images/student-avatar.webp"
+          src="/images/student-avatar.jpg"
           width="129"
           height="130"
           alt="Ảnh đại diện học viên mẫu Nguyễn Minh Đức"
@@ -56,7 +98,7 @@ export function ReferenceHero({
           </p>
           <h1>Nguyễn Minh Đức!</h1>
           <div className="reference-motto">
-            Better English, Greater Opportunities
+            With ECORP, be your better version.
           </div>
         </div>
       </div>
@@ -97,6 +139,7 @@ export function ReferenceDashboard({
   tasks,
   onTask,
   onCourses,
+  onHistory,
   onScores,
   onNotifications,
   onNotification,
@@ -105,31 +148,68 @@ export function ReferenceDashboard({
   return (
     <div className="reference-grid">
       <div className="reference-left">
+        <div className="reference-stats">
+          {[
+            {
+              icon: BookOpen,
+              value: "1",
+              label: "Khóa đang học",
+              kind: "blue",
+            },
+            {
+              icon: Layers,
+              value: "3",
+              label: "Khóa đã hoàn thành",
+              kind: "blue",
+            },
+            {
+              icon: Trophy,
+              value: studentTotal,
+              label: "Điểm TB hiện tại",
+              kind: "gold",
+            },
+            {
+              icon: CalendarX2,
+              value: String(demoCourseAbsences),
+              label: "Buổi nghỉ khóa này",
+              kind: "blue",
+            },
+          ].map(({ icon: Icon, value, label, kind }) => (
+            <section className={`card reference-stat ${kind}`} key={label}>
+              <span>
+                <Icon />
+              </span>
+              <div>
+                <strong>{value}</strong>
+                <p>{label}</p>
+              </div>
+            </section>
+          ))}
+        </div>
         <div className="reference-overview">
           <section className="card reference-course">
-            <Heading icon={BookOpen}>Khóa đang học</Heading>
+            <Heading
+              icon={BookOpen}
+              action={<span className="reference-course-status">Đang học</span>}
+            >
+              Khóa đang học
+            </Heading>
             <div className="reference-course-body">
-              <img
-                src="/images/course-ielts-foundation.webp"
-                width="768"
-                height="576"
-                alt="Minh họa IELTS Foundation với sách và các biểu tượng nghe, nói, đọc, viết"
-              />
               <div>
                 <h3>IELTS Foundation</h3>
                 <p>
-                  Lớp: IELTS F24.11 <span /> GV: Ms. Lan Anh
+                  Lớp: <strong>IELTS F24.11</strong> <span /> GV:{" "}
+                  <strong>Ms. Lan Anh</strong>
                 </p>
               </div>
               <button
-                className="reference-chevron"
-                aria-label="Xem khóa đang học"
+                type="button"
+                className="reference-course-action"
                 onClick={onCourses}
               >
-                <ChevronRight />
+                Vào khóa học <ChevronRight aria-hidden="true" />
               </button>
             </div>
-            <span className="reference-course-status">Đang học</span>
           </section>
           <section className="card reference-progress">
             <Heading icon={Target}>Tiến độ khóa học</Heading>
@@ -147,44 +227,6 @@ export function ReferenceDashboard({
               </div>
             </div>
           </section>
-        </div>
-        <div className="reference-stats">
-          {[
-            {
-              icon: BookOpen,
-              value: "1",
-              label: "Khóa đang học",
-              kind: "blue",
-            },
-            {
-              icon: Layers,
-              value: "3",
-              label: "Khóa đã hoàn thành",
-              kind: "blue",
-            },
-            {
-              icon: Trophy,
-              value: "7.8",
-              label: "Điểm TB hiện tại",
-              kind: "gold",
-            },
-            {
-              icon: TrendingUp,
-              value: "+0.6",
-              label: "So với kỳ trước",
-              kind: "green",
-            },
-          ].map(({ icon: Icon, value, label, kind }) => (
-            <section className={`card reference-stat ${kind}`} key={label}>
-              <span>
-                <Icon />
-              </span>
-              <div>
-                <strong>{value}</strong>
-                <p>{label}</p>
-              </div>
-            </section>
-          ))}
         </div>
         <section className="card reference-grades">
           <Heading
@@ -209,7 +251,7 @@ export function ReferenceDashboard({
             action={
               <button
                 className="reference-chevron"
-                onClick={onCourses}
+                onClick={onHistory}
                 aria-label="Xem tất cả các khóa đã học"
               >
                 <ChevronRight />
@@ -218,29 +260,35 @@ export function ReferenceDashboard({
           >
             Các khóa đã học
           </Heading>
-          <div className="reference-history-list">
-            {[
-              ["General English A2", "7.9"],
-              ["General English A1", "8.1"],
-              ["Pre-IELTS", "7.6"],
-            ].map(([title, score]) => (
+          <div
+            className="reference-history-track"
+            role="group"
+            aria-label="Các khóa đã học"
+          >
+            {pastCourses.map(({ title, track }) => (
               <button
-                className="reference-history-row"
+                type="button"
+                className="reference-history-banner"
+                data-track={track}
                 key={title}
-                onClick={onCourses}
+                onClick={onHistory}
               >
-                <img
-                  src="/images/course-mountains.webp"
-                  width="78"
-                  height="44"
-                  alt=""
-                />
-                <span className="reference-history-name">
+                <BookOpen aria-hidden="true" />
+                <span className="history-course-copy">
                   <strong>{title}</strong>
-                </span>
-                <span className="reference-history-score">{score}</span>
-                <span className="reference-complete">
-                  <CheckCircle2 /> Hoàn thành
+                  <span className="history-completion-label">
+                    Hoàn thành <b>100%</b>
+                  </span>
+                  <span
+                    className="history-completion-track"
+                    role="progressbar"
+                    aria-label={`Tiến độ ${title}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={100}
+                  >
+                    <span />
+                  </span>
                 </span>
               </button>
             ))}
@@ -362,7 +410,7 @@ export function ReferenceGradebook({
               <th key={i}>L{i}</th>
             ))}
             <th>…</th>
-            <th>TB Lesson</th>
+            <th>Homework</th>
             <th>Mid Test</th>
             <th>Final Test</th>
             <th>Tổng kết</th>
@@ -376,28 +424,32 @@ export function ReferenceGradebook({
               <br />
               (88%)
             </td>
-            {[7.5, 8, 7, 8.5, 7.5].map((n, i) => (
-              <td key={i}>{n.toFixed(1)}</td>
+            {studentLessonScores.slice(0, 5).map((score, i) => (
+              <td key={i}>{score ? "1.0" : "0"}</td>
             ))}
             <td>…</td>
-            <td className="reference-blue-score">7.7</td>
+            <td className="reference-blue-score">
+              {studentLessonAverage.toFixed(1)}
+            </td>
             <td className="reference-purple-score">7.5</td>
             <td className="reference-gray-score">8.2</td>
             <td>
-              <span className="reference-total-score">7.8</span>
+              <span className="reference-total-score">{studentTotal}</span>
             </td>
           </tr>
           <tr>
             <th>Trung bình lớp</th>
             <td className="reference-attendance">90%</td>
-            {[7, 7.4, 7.2, 7.6, 7.3].map((n, i) => (
-              <td key={i}>{n.toFixed(1)}</td>
+            {classLessonRates.slice(0, 5).map((rate, i) => (
+              <td key={i}>{rate}%</td>
             ))}
             <td>…</td>
-            <td className="reference-blue-score">7.3</td>
+            <td className="reference-blue-score">
+              {classLessonAverage.toFixed(1)}
+            </td>
             <td className="reference-purple-score">7.1</td>
             <td className="reference-gray-score">7.4</td>
-            <td className="reference-blue-score">7.3</td>
+            <td className="reference-blue-score">{classTotal}</td>
           </tr>
         </tbody>
       </table>
@@ -405,12 +457,6 @@ export function ReferenceGradebook({
   );
 }
 
-const lessonSamples = [
-  7.5, 8, 7, 8.5, 7.5, 8, 7.5, 8, 7, 8.5, 7.5, 8, 7.5, 8, 7, 7.7,
-];
-const classSamples = [
-  7, 7.4, 7.2, 7.6, 7.3, 7.5, 7.1, 7.4, 7.2, 7.6, 7.3, 7.4, 7, 7.5, 7.2, 7.1,
-];
 function HomeGradebook() {
   return (
     <div
@@ -433,8 +479,11 @@ function HomeGradebook() {
           <tbody>
             <tr>
               <th scope="row">Điểm</th>
-              <td className="home-absences" aria-label="Nghỉ 3 buổi">
-                3
+              <td
+                className="home-absences"
+                aria-label={`Nghỉ ${demoCourseAbsences} buổi`}
+              >
+                {demoCourseAbsences}
               </td>
             </tr>
             <tr>
@@ -460,7 +509,10 @@ function HomeGradebook() {
             <tr>
               {Array.from({ length: 25 }, (_, i) => (
                 <th scope="col" key={i}>
-                  L{i + 1}
+                  <span className="home-lesson-number">L{i + 1}</span>
+                  <span className="home-lesson-date">
+                    {(i + 1) % 3 === 0 ? "Vlog" : (demoClassDates[i] ?? "—")}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -468,12 +520,22 @@ function HomeGradebook() {
           <tbody>
             <tr aria-label="Điểm của học viên">
               {Array.from({ length: 25 }, (_, i) => (
-                <td key={i}>{lessonSamples[i]?.toFixed(1) ?? "—"}</td>
+                <td key={i}>
+                  {i >= studentLessonScores.length
+                    ? "—"
+                    : studentLessonScores[i]
+                      ? "1.0"
+                      : "0"}
+                </td>
               ))}
             </tr>
             <tr aria-label="Trung bình lớp">
               {Array.from({ length: 25 }, (_, i) => (
-                <td key={i}>{classSamples[i]?.toFixed(1) ?? "—"}</td>
+                <td key={i}>
+                  {i >= classLessonRates.length
+                    ? "—"
+                    : `${classLessonRates[i]}%`}
+                </td>
               ))}
             </tr>
           </tbody>
@@ -489,7 +551,7 @@ function HomeGradebook() {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Lesson</th>
+              <th scope="col">Homework</th>
               <th scope="col">
                 Mid
                 <br />
@@ -509,18 +571,18 @@ function HomeGradebook() {
           </thead>
           <tbody>
             <tr aria-label="Điểm của học viên">
-              <td>7.7</td>
+              <td>{studentLessonAverage.toFixed(1)}</td>
               <td>7.5</td>
               <td>8.2</td>
               <td>
-                <span>7.8</span>
+                <span className="grade-total-pill">{studentTotal}</span>
               </td>
             </tr>
             <tr aria-label="Trung bình lớp">
-              <td>7.3</td>
+              <td>{classLessonAverage.toFixed(1)}</td>
               <td>7.1</td>
               <td>7.4</td>
-              <td>7.3</td>
+              <td>{classTotal}</td>
             </tr>
           </tbody>
         </table>
@@ -529,7 +591,17 @@ function HomeGradebook() {
   );
 }
 
-function HomeBanner() {
+export function HomeBanner({
+  teacher = false,
+  quality = false,
+  onSwitchRole,
+  name,
+}: {
+  name?: string;
+  teacher?: boolean;
+  quality?: boolean;
+  onSwitchRole?: (role: DemoRole) => void;
+} = {}) {
   const [clock, setClock] = useState<ReturnType<
     typeof getHomeBannerTime
   > | null>(null);
@@ -553,23 +625,77 @@ function HomeBanner() {
     <header className="reference-hero home-banner">
       <div className="home-banner-inner">
         <div className="reference-person">
-          <img
-            src="/images/student-avatar.webp"
-            width="129"
-            height="130"
-            alt="Ảnh đại diện học viên mẫu Nguyễn Minh Đức"
-          />
+          {name ? (
+            <span
+              className="live-person-initial"
+              aria-label="Ảnh đại diện chưa thiết lập"
+            >
+              {name.charAt(0).toUpperCase()}
+            </span>
+          ) : (
+            <>
+              <img
+                src={
+                  teacher
+                    ? "/images/lan-anh-avatar.jpg"
+                    : "/images/student-avatar.jpg"
+                }
+                width="129"
+                height="130"
+                alt={
+                  quality
+                    ? ""
+                    : teacher
+                      ? "Ảnh đại diện giáo viên mẫu Lan Anh"
+                      : "Ảnh đại diện học viên mẫu Nguyễn Minh Đức"
+                }
+              />
+            </>
+          )}
           <div className="reference-welcome">
             <p>
               <GreetingIcon aria-hidden="true" />
               {clock?.greeting ?? "Chào bạn,"}
             </p>
-            <h1>Nguyễn Minh Đức!</h1>
+            <h1>
+              {name ??
+                (quality
+                  ? "Quản lý chất lượng"
+                  : teacher
+                    ? "Ms. Lan Anh"
+                    : "Nguyễn Minh Đức!")}
+            </h1>
             <div className="reference-motto">
-              Better English, Greater Opportunities
+              {quality
+                ? "Cơ sở Cầu Giấy"
+                : "With ECORP, be your better version."}
             </div>
           </div>
         </div>
+        {onSwitchRole && (
+          <div
+            className="demo-role-actions"
+            role="group"
+            aria-label="Đổi giao diện demo"
+          >
+            {demoRoles
+              .filter(
+                (role) =>
+                  role.id !==
+                  (quality ? "qlcl" : teacher ? "teacher" : "student"),
+              )
+              .map((role) => (
+                <button
+                  key={role.id}
+                  type="button"
+                  className="demo-role-switch"
+                  onClick={() => onSwitchRole(role.id)}
+                >
+                  Xem giao diện {role.label}
+                </button>
+              ))}
+          </div>
+        )}
         <div
           className="home-date-frame"
           aria-label="Ngày hiện tại theo giờ Việt Nam"

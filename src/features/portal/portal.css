@@ -1,0 +1,322 @@
+.live-portal {
+  font-family: "SVN-Poppins", Arial, sans-serif;
+  color: #101449;
+  background: #f1f6ff;
+  min-height: 100dvh;
+}
+.live-portal .sidebar .brand {
+  display: flex;
+  align-items: center;
+}
+.live-portal .sidebar .demo-nav {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  gap: 15px;
+}
+.live-portal .sidebar .demo-nav svg {
+  fill: none;
+  flex-shrink: 0;
+}
+.live-portal .sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 25px 12px;
+}
+.live-portal .sidebar .reference-logo {
+  max-width: 100%;
+  height: auto;
+}
+.live-sidebar-logout {
+  margin: 20px 12px;
+}
+.live-sidebar-logout button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: white;
+}
+.live-portal .main-shell > main {
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.live-portal .main-shell > footer {
+  max-width: 1440px;
+  margin: auto;
+  padding: 15px 24px 25px;
+  font-size: 12px;
+  color: #536784;
+}
+.live-portal .reference-grid > .reference-left,
+.live-portal .reference-grid > .reference-right {
+  display: flex !important;
+  flex-direction: column;
+  gap: 18px;
+}
+.live-portal .reference-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.live-portal .reference-card-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.live-portal .reference-card-heading h2 > svg {
+  color: #0c4fb3;
+  flex-shrink: 0;
+}
+.live-portal .reference-course .reference-card-heading h2 > svg {
+  color: white;
+}
+.live-portal .reference-course-action {
+  text-decoration: none;
+}
+.live-progress-number {
+  font-size: 32px;
+  color: #0c4fb3;
+}
+.live-portal progress {
+  width: 100%;
+  height: 9px;
+  accent-color: #0c4fb3;
+}
+.live-empty {
+  font-size: 14px;
+  line-height: 1.85;
+  color: #465974;
+  margin: 10px 0;
+}
+.live-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e5ecf8;
+  text-decoration: none;
+  color: #142349;
+}
+.live-task strong {
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+}
+.live-task div > span {
+  font-size: 12px;
+  color: #526987;
+  display: block;
+  margin-top: 5px;
+}
+.live-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #e4edff;
+  color: #0c4fb3;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.live-course-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e4ebf7;
+}
+.live-course-row > svg {
+  color: #0c4fb3;
+}
+.live-course-row h3 {
+  font-size: 15px;
+}
+.live-course-row p {
+  font-size: 13px;
+  color: #506481;
+  margin-top: 5px;
+}
+.live-grade-scroll {
+  overflow-x: auto;
+}
+.live-grade-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: #edf3ff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.live-grade-scroll td,
+.live-grade-scroll th {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #dce6f8;
+}
+.live-completed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.live-completed li {
+  padding: 14px;
+  background: #e7f1ed;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.live-completed li > span:nth-child(2) {
+  font-size: 12px;
+  color: #19774e;
+}
+.live-person-initial {
+  display: grid;
+  place-items: center;
+  width: 114px;
+  height: 114px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: #e3edff;
+  color: #0c4fb3;
+  font-size: 40px;
+  font-weight: 600;
+  border: 2px solid white;
+  box-shadow: 0 5px 14px #16468020;
+}
+.live-compact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 28px;
+  background: linear-gradient(100deg, #deebff, #f1f6ff);
+  font-size: 15px;
+  gap: 12px;
+}
+.live-compact-header a {
+  color: #0c4fb3;
+  font-weight: 600;
+  text-decoration: none;
+}
+.live-mobile-account {
+  display: none;
+}
+.live-portal .mobile-bottom-nav > a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  text-decoration: none;
+  color: #6380a6;
+  font-size: 10px;
+  padding: 10px 3px;
+  border-radius: 12px;
+}
+.live-portal .mobile-bottom-nav > a.selected {
+  background: #e4edff;
+  color: #0c4fb3;
+}
+.live-portal .reference-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.live-portal .reference-course-body h3 {
+  overflow-wrap: anywhere;
+}
+.live-portal .reference-person .reference-welcome h1 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1100px) {
+  .live-portal .reference-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 750px) {
+  .live-portal .main-shell > main {
+    padding: 18px 14px;
+  }
+  .live-portal .reference-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .live-portal .reference-overview {
+    grid-template-columns: 1fr;
+  }
+  .live-person-initial {
+    width: 70px;
+    height: 75px;
+    font-size: 27px;
+    border-radius: 15px;
+  }
+  .live-mobile-account {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 15px;
+    background: #e7effb;
+    font-size: 12px;
+  }
+  .live-mobile-account button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 0;
+    color: #0c4fb3;
+  }
+  .live-portal .main-shell {
+    padding-bottom: 90px !important;
+  }
+  .live-portal .reference-stats .reference-stat {
+    padding: 13px;
+  }
+  .live-portal .reference-card-heading h2 {
+    font-size: 17px;
+  }
+  .live-compact-header {
+    padding: 18px 15px;
+  }
+  .live-compact-header strong {
+    font-size: 12px;
+  }
+}
+.portal-login {
+  font-family: "SVN-Poppins", Arial, sans-serif;
+}
+.portal-login .login-story {
+  background:
+    linear-gradient(90deg, #08357aed, #0c4fb3b0),
+    url("/images/ielts-uk-banner.png") center/cover;
+}
+.portal-login .brand:after {
+  display: none;
+}
+.portal-login .brand img {
+  object-fit: contain;
+  max-width: 200px;
+  height: auto;
+}
+.portal-login .login-form input {
+  font-size: 16px;
+}
+.portal-login .login-story h1 {
+  line-height: 1.3;
+}
+.portal-login .login-form {
+  background: #fff;
+}
