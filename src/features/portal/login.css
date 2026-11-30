@@ -7,9 +7,8 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
-  background:
-    radial-gradient(ellipse at 0 5%, #d9e8ff 0, transparent 48%),
-    radial-gradient(ellipse at 100% 100%, #dfebff 0, transparent 45%), #f2f6fc;
+  background: #f2f6fc url("/images/login-background.png") center / cover
+    no-repeat;
   color: #122447;
   font-family: "SVN-Poppins", Arial, sans-serif;
   line-height: 1.6;
@@ -29,8 +28,8 @@
   border-radius: 28px;
   background: #fff;
   box-shadow:
-    0 24px 80px #244f8b15,
-    0 3px 12px #244f8b08;
+    0 20px 55px #0c4fb32b,
+    0 0 10px #b7dfff80;
 }
 .ecorp-login-story {
   position: relative;
@@ -48,7 +47,15 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(150deg, #07498c, #004190 55%, #0754a2);
+  background:
+    linear-gradient(
+      180deg,
+      #004793 0%,
+      #004793fc 42%,
+      #004793c9 65%,
+      #00479325 100%
+    ),
+    url("/images/login-background.png") left bottom / auto 85% no-repeat;
 }
 .ecorp-login-story::after {
   content: "";
@@ -158,12 +165,29 @@
   color: #b9d8ff;
 }
 .ecorp-login-panel {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 52px 58px 30px;
   min-width: 0;
-  background: #fff;
+  background:
+    linear-gradient(#ffffffc7, #ffffffc7),
+    url("/images/login-background.png") right center / auto 100% no-repeat;
+}
+.ecorp-login-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 390px;
+  height: 140px;
+  right: -105px;
+  bottom: -88px;
+  border-top: 12px solid #e9b745;
+  border-radius: 50%;
+  transform: rotate(-22deg);
+  pointer-events: none;
 }
 .ecorp-login-panel-inner {
   margin: auto 0;

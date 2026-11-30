@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đã ghép nền login gốc — 30/11/2026
+
+- Người dùng upload ảnh vào develop, commit bf3ab91; đã fast-forward giữ cả hai tệp người dùng tải lên. Dùng đúng references/login-background.png (1671×941 PNG), copy nguyên byte sang public/images/login-background.png, không tái tạo ảnh.
+- Nền toàn trang dùng ảnh gốc; panel xanh căn crop địa cầu/skyline ở đáy với overlay xanh để chữ vẫn rõ; panel form lấy họa tiết bên phải với lớp trắng và điểm nhấn vàng. Giữ logo trắng, chữ đậm và nút đã chốt, cùng responsive hiện có.
+- Đã xem trực quan login qua browser local, TypeScript/build webpack và diff check qua. Login vẫn đọc Supabase config lúc request; chưa xác minh deploy/browser login trên Netlify ở lượt này. Các ghi chú phía dưới về ảnh nền chưa có file đã hết hiệu lực.
+
 ## Login runtime config và mẫu mới — 30/11/2026
 
 - /login dùng connection() để kiểm tra cấu hình ở request time. getSupabaseConfig() đọc live process.env gián tiếp (không inline NEXT_PUBLIC_* khi build), trim giá trị và dùng thống nhất cho login/server client/auth guard/proxy. Không hardcode key và không thay quyền/RLS. Netlify vẫn phải cấp hai biến cho đúng Branch deploys và runtime Functions; code không tự đổi cài đặt Netlify.

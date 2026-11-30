@@ -67,10 +67,6 @@ export default async function LoginPage() {
               </span>
             </span>
           </div>
-          <div className="ecorp-login-story-footer">
-            <span>With ECORP, be your better version.</span>
-            <span aria-hidden="true">✦</span>
-          </div>
         </section>
         <section className="ecorp-login-panel" aria-labelledby="signin-title">
           <div className="ecorp-login-panel-inner">
