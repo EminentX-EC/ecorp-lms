@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -87,10 +86,10 @@ export default async function TeacherClass({
             className="teacher-class-breadcrumb"
             aria-label="Đường dẫn lớp học"
           >
-            <Link href="/teacher/classes">
+            <a href="/teacher/classes">
               <ArrowLeft size={16} />
               Lớp học
-            </Link>
+            </a>
             <ChevronRight size={14} />
             <span aria-current="page">{group.code}</span>
           </nav>
@@ -111,14 +110,14 @@ export default async function TeacherClass({
                   {label}
                 </button>
               ) : (
-                <Link
+                <a
                   key={key}
                   href={`/teacher/classes/${id}?tab=${key}`}
                   aria-current={tab === key ? "page" : undefined}
                 >
                   <Icon size={17} />
                   {label}
-                </Link>
+                </a>
               ),
             )}
           </div>
@@ -579,12 +578,12 @@ export default async function TeacherClass({
                 </span>
                 Điểm danh
               </button>
-              <Link href={`/teacher/classes/${id}?tab=assignments`}>
+              <a href={`/teacher/classes/${id}?tab=assignments`}>
                 <span>
                   <ClipboardList size={20} />
                 </span>
                 Bài tập
-              </Link>
+              </a>
               <button disabled>
                 <span>
                   <Send size={20} />
@@ -600,7 +599,7 @@ export default async function TeacherClass({
             </h3>
             <div className="teacher-notice-tabs">
               <button disabled>Thông báo lớp</button>
-              <Link href="/teacher/notifications">Thông báo ECORP</Link>
+              <a href="/teacher/notifications">Thông báo ECORP</a>
             </div>
             {sampleNotices.slice(0, 2).map((n) => (
               <article className="teacher-class-notice" key={n.title}>

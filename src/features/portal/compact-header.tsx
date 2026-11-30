@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
@@ -43,13 +42,13 @@ export function CompactHeader({
               {clock?.dateLabel ?? "Đang cập nhật ngày…"}
             </time>
           </div>
-          <Link
+          <a
             href={profileHref}
             className="portal-avatar"
             aria-label={`Hồ sơ ${name}`}
           >
             {avatarInitials(name)}
-          </Link>
+          </a>
         </div>
       </div>
     </header>

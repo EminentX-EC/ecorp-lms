@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   BookOpen,
@@ -23,7 +22,7 @@ export default async function CoursePage({
   return (
     <div className="course-page course-detail-page">
       <nav className="course-breadcrumb" aria-label="Đường dẫn">
-        <Link href="/courses">Khóa học của tôi</Link>
+        <a href="/courses">Khóa học của tôi</a>
         <ChevronRight size={14} />
         <span>{course.title}</span>
       </nav>
@@ -100,13 +99,13 @@ export default async function CoursePage({
                       <BookOpen size={17} />
                       <span>Nội dung bài học</span>
                       {s.number === 1 ? (
-                        <Link
+                        <a
                           className="portal-lesson-button"
                           href={`/courses/${course.id}/lessons/${s.id}`}
                         >
                           Vào học
                           <ChevronRight size={16} />
-                        </Link>
+                        </a>
                       ) : (
                         <small>—</small>
                       )}
@@ -127,13 +126,13 @@ export default async function CoursePage({
                               Locked
                             </span>
                           ) : (
-                            <Link
+                            <a
                               className="portal-lesson-button"
                               href={`/assignments/${t.id}`}
                             >
                               {t.submitted ? "Xem bài" : "Làm bài"}
                               <ChevronRight size={16} />
-                            </Link>
+                            </a>
                           )}
                         </div>
                       ))

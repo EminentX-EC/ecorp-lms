@@ -1,7 +1,6 @@
 import { PersistedLesson } from "@/features/learning/persisted-lesson";
 import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
 import { z } from "zod";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   authenticated,
@@ -96,9 +95,9 @@ export default async function AssignmentPage({
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
       <div className="assignment-page">
-        <Link href={`/courses/${assignment.class_id}`} className="back-link">
+        <a href={`/courses/${assignment.class_id}`} className="back-link">
           ← Trở về khóa học
-        </Link>
+        </a>
         <section className="card">
           <span className="eyebrow">
             {[catalog?.learning_path, catalog?.course_name, classRow.name]

@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import type { TeacherClassSummary } from "./teacher-data";
 import { pageItems } from "./attention";
@@ -25,9 +24,9 @@ export function TeacherProfileClasses({
           </span>
           Lớp đang dạy
         </h2>
-        <Link href="/teacher/classes" aria-label="Xem tất cả lớp học">
+        <a href="/teacher/classes" aria-label="Xem tất cả lớp học">
           <ChevronRight />
-        </Link>
+        </a>
       </div>
       {current.items.map((c) => (
         <div
@@ -45,12 +44,12 @@ export function TeacherProfileClasses({
             </p>
             <small>{c.students} học viên</small>
           </div>
-          <Link
+          <a
             href={`/teacher/classes/${c.id}`}
             aria-label={`Vào lớp ${c.code}`}
           >
             <ChevronRight />
-          </Link>
+          </a>
         </div>
       ))}
       {!current.items.length && (

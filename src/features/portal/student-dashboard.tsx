@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   LockKeyhole,
   BookOpen,
@@ -44,9 +43,9 @@ export function Heading({
 }
 function Arrow({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="reference-chevron" aria-label={label}>
+    <a href={href} className="reference-chevron" aria-label={label}>
       <ChevronRight />
-    </Link>
+    </a>
   );
 }
 const score = (n: number | null | undefined) =>
@@ -118,20 +117,20 @@ export function StudentDashboard(data: DashboardData) {
               <div className="reference-course-body">
                 <div>
                   <h3>
-                    <Link href={course ? `/courses/${course.id}` : "/courses"}>
+                    <a href={course ? `/courses/${course.id}` : "/courses"}>
                       {course?.title ?? "Chưa có khóa đang học"}
-                    </Link>
+                    </a>
                   </h3>
                   <p>
                     Lớp: <strong>{course?.name ?? "—"}</strong>
                   </p>
                 </div>
-                <Link
+                <a
                   className="reference-course-action"
                   href={course ? `/courses/${course.id}` : "/courses"}
                 >
                   Vào khóa học <ChevronRight />
-                </Link>
+                </a>
               </div>
             </section>
             <section className="card reference-progress">
@@ -301,7 +300,7 @@ export function StudentDashboard(data: DashboardData) {
             </Heading>
             <div className="reference-history-track">
               {completed.map(({ title, path }) => (
-                <Link
+                <a
                   className="reference-history-banner"
                   data-track={learningPathColor(path)}
                   key={title}
@@ -324,7 +323,7 @@ export function StudentDashboard(data: DashboardData) {
                       <span />
                     </span>
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
             {!completed.length && (
@@ -343,7 +342,7 @@ export function StudentDashboard(data: DashboardData) {
               Bài tập cần làm
             </Heading>
             {tasks.map((t) => (
-              <Link
+              <a
                 key={t.id}
                 className="reference-task-row"
                 href={`/assignments/${t.id}`}
@@ -374,14 +373,14 @@ export function StudentDashboard(data: DashboardData) {
                     "Check ngay"
                   )}
                 </small>
-              </Link>
+              </a>
             ))}
             {!tasks.length && (
               <p className="live-empty">Chưa có bài tập được giao.</p>
             )}
-            <Link className="live-link" href="/courses">
+            <a className="live-link" href="/courses">
               Tất cả bài học <ChevronRight size={15} />
-            </Link>
+            </a>
           </section>
           <section className="card reference-notifications">
             <Heading
@@ -399,7 +398,7 @@ export function StudentDashboard(data: DashboardData) {
             {sampleNotices.map((n, i) => {
               const Icon = [CalendarDays, Gift, Info][i];
               return (
-                <Link
+                <a
                   href="/notifications"
                   key={n.title}
                   className={`reference-notification-row ${["calendar", "gift", "info"][i]}`}
@@ -412,7 +411,7 @@ export function StudentDashboard(data: DashboardData) {
                     <span>{n.text}</span>
                     <small>{n.time}</small>
                   </span>
-                </Link>
+                </a>
               );
             })}
           </section>

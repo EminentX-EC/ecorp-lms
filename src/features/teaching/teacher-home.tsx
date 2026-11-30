@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import {
   Bell,
   BookOpen,
@@ -194,7 +193,7 @@ export function TeacherHome({
             className={`teacher-class-grid ${listView ? "teacher-class-grid--list" : ""}`}
           >
             {shown.map((c) => (
-              <Link
+              <a
                 href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
                 className="teacher-card teacher-class"
                 key={c.id}
@@ -240,7 +239,7 @@ export function TeacherHome({
                   </span>
                   <ChevronRight size={17} />
                 </div>
-              </Link>
+              </a>
             ))}
           </div>
           {!shown.length && (
@@ -257,7 +256,7 @@ export function TeacherHome({
             Thông báo từ ECORP
           </h2>
           {sampleNotices.slice(0, 2).map((n) => (
-            <Link
+            <a
               href="/teacher/notifications"
               className="teacher-panel-row"
               key={n.title}
@@ -270,7 +269,7 @@ export function TeacherHome({
                 <small>{n.tag}</small>
               </span>
               <ChevronRight size={15} />
-            </Link>
+            </a>
           ))}
         </section>
         <section className="teacher-card teacher-panel teacher-schedule">
@@ -279,7 +278,7 @@ export function TeacherHome({
             Lịch giảng dạy
           </h2>
           {upcoming.map((s) => (
-            <Link
+            <a
               className="teacher-panel-row"
               href={`/teacher/classes/${s.classId}`}
               key={s.id}
@@ -300,7 +299,7 @@ export function TeacherHome({
                 </small>
               </span>
               <ChevronRight size={15} />
-            </Link>
+            </a>
           ))}
           {!upcoming.length && <p className="teacher-empty">—</p>}
         </section>
@@ -310,7 +309,7 @@ export function TeacherHome({
             Học viên cần chăm sóc
           </h2>
           {care.map((c) => (
-            <Link
+            <a
               key={c.id}
               className="teacher-panel-row teacher-care-row"
               href={`/teacher/classes/${c.classId}?tab=assignments`}
@@ -321,7 +320,7 @@ export function TeacherHome({
                 <small>{c.note}</small>
               </span>
               <ChevronRight size={15} />
-            </Link>
+            </a>
           ))}
           {!care.length && <p className="teacher-empty">—</p>}
         </section>

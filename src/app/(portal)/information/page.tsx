@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { portalViewer } from "@/lib/data";
 import {
@@ -167,9 +166,9 @@ export default async function InformationPage() {
               </span>
               Khóa học của tôi
             </h2>
-            <Link href="/courses" aria-label="Xem tất cả khóa học">
+            <a href="/courses" aria-label="Xem tất cả khóa học">
               <ChevronRight />
-            </Link>
+            </a>
           </div>
           {info.classes.map((c) => {
             const current = data.courses.find((x) => x.name === c.name);
@@ -211,12 +210,12 @@ export default async function InformationPage() {
                   )}
                 </div>
                 {current ? (
-                  <Link
+                  <a
                     href={`/courses/${current.id}`}
                     aria-label={`Vào lớp ${c.name}`}
                   >
                     <ChevronRight />
-                  </Link>
+                  </a>
                 ) : c.status === "completed" ? (
                   <CheckCircle2 aria-label="Đã học" />
                 ) : null}
@@ -247,15 +246,15 @@ export default async function InformationPage() {
               aria-hidden="true"
             />
           </div>
-          <Link href="/courses">
+          <a href="/courses">
             <BookOpen />
             <span>
               <strong>Tiếp tục học tập</strong>
               <small>Xem các Lesson của bạn</small>
             </span>
             <ChevronRight />
-          </Link>
-          <Link href="/">
+          </a>
+          <a href="/">
             <Clock />
             <span>
               <strong>Nhắc nhở bài tập</strong>
@@ -264,7 +263,7 @@ export default async function InformationPage() {
               </small>
             </span>
             <ChevronRight />
-          </Link>
+          </a>
         </section>
       </div>
     </div>

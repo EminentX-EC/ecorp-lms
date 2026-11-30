@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, type ReactNode } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
@@ -97,7 +96,7 @@ export function PortalShell({
     >
       <div className="app-shell">
         <aside className="sidebar">
-          <Link href={teacher ? "/teacher" : "/"} className="brand">
+          <a href={teacher ? "/teacher" : "/"} className="brand">
             <img
               className="reference-logo"
               src="/images/ecorp-logo.png"
@@ -108,10 +107,10 @@ export function PortalShell({
               src="/images/ecorp-symbol.png"
               alt="ECORP"
             />
-          </Link>
+          </a>
           <nav aria-label="Menu LMS">
             {items.map(({ href, label, icon: Icon }) => (
-              <Link
+              <a
                 key={href}
                 href={href}
                 className={`demo-nav ${active(href) ? "active" : ""}`}
@@ -120,7 +119,7 @@ export function PortalShell({
               >
                 <Icon size={22} />
                 <span>{label}</span>
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="live-sidebar-controls">
@@ -170,14 +169,14 @@ export function PortalShell({
         </div>
         <nav className="mobile-bottom-nav" aria-label="Menu điện thoại">
           {items.map(({ href, label, icon: Icon }) => (
-            <Link
+            <a
               key={href}
               href={href}
               className={active(href) ? "selected" : ""}
             >
               <Icon size={21} />
               <span>{label}</span>
-            </Link>
+            </a>
           ))}
         </nav>
       </div>

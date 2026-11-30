@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Điều hướng click trái — 30/11/2026
+
+Người dùng báo click trái link trên Dashboard không chuyển trang, nhưng mở link tab mới được. Chưa tái hiện chính xác lỗi hosted vì proxy Cloud chặn Netlify HTTP CONNECT 403. Không phát hiện preventDefault/overlay chặn trong code portal. Đã chuyển link của khu vực đăng nhập (sidebar/mobile, dashboard GV/HV, hồ sơ, catalog, course, assignment back và tabs lớp) từ Next Link sang anchor HTML để tránh phụ thuộc client-router/prefetch; URL/class/style giữ nguyên. Đây là phương án ổn định điều hướng, chưa kết luận nguyên nhân gốc của Netlify. Chuyển mục tải toàn trang; filter/pagination/nút thao tác vẫn dùng React tại trang. Không đổi auth, RLS, DB hoặc chấm điểm.
+
+Build webpack và 9 regression Node qua. Browser fixture dùng source component hiện tại: click trái Dashboard→Thông tin→lớp→tab Bài tập thành công, không lớp phủ chặn. Fixture không thay thế kiểm tra live authenticated Netlify; cần người dùng thử lại sau branch deploy. Khi phục hồi điều hướng client trong tương lai phải kiểm tra click bằng browser trên bản deploy, không chỉ kiểm tra GET URL.
+
 ## Không gian giáo viên theo demo — 30/11/2026
 
 Đã thay trang quản lý dạng form cũ bằng Dashboard/Lớp học/Thông báo/Thông tin theo source demo giáo viên có sẵn. Banner, stats, bộ lọc lộ trình/khóa, tab đang dạy/đã kết thúc, lưới/danh sách và các panel bên phải dùng cùng CSS demo. Chi tiết lớp có Bảng điểm/Danh sách học viên/Bài tập; Chuyên cần disabled. Chỉ phần Lesson cuộn ngang; tên học viên và điểm tổng hợp cố định. Hồ sơ có lớp đang dạy phân trang 3 lớp/trang.

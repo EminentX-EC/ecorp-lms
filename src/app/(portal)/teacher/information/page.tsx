@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   UserRound,
   Mail,
@@ -139,22 +138,22 @@ export default async function TeacherInformation() {
               aria-hidden="true"
             />
           </div>
-          <Link href="/teacher/classes">
+          <a href="/teacher/classes">
             <BookOpen />
             <span>
               <strong>Xem lớp học</strong>
               <small>Các lớp đang phụ trách</small>
             </span>
             <ChevronRight />
-          </Link>
-          <Link href="/teacher/classes?tab=assignments">
+          </a>
+          <a href="/teacher/classes?tab=assignments">
             <ClipboardList />
             <span>
               <strong>Chấm bài</strong>
               <small>{data.pending} bài đang chờ chấm</small>
             </span>
             <ChevronRight />
-          </Link>
+          </a>
         </section>
       </div>
     </div>

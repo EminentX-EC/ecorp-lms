@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookOpen, ClipboardList, LockKeyhole } from "lucide-react";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
@@ -16,7 +15,7 @@ export default async function LessonContent({
   return (
     <div className="course-page portal-review">
       <nav className="course-breadcrumb">
-        <Link href={`/courses/${c.id}`}>← {c.title}</Link>
+        <a href={`/courses/${c.id}`}>← {c.title}</a>
         <span>Lesson {s.number}</span>
       </nav>
       <div className="student-page-heading">
@@ -60,13 +59,13 @@ export default async function LessonContent({
               Locked
             </span>
           ) : (
-            <Link
+            <a
               key={t.id}
               className="portal-lesson-button"
               href={`/assignments/${t.id}`}
             >
               {t.submitted ? "Xem bài làm" : "Làm bài"}
-            </Link>
+            </a>
           ),
         )}
       </section>

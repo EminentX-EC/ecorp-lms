@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import {
   BookOpen,
   Search,
@@ -69,12 +68,12 @@ export function CourseCatalog({
                   key={c.id}
                   data-track={learningPathColor(c.path)}
                 >
-                  <Link
+                  <a
                     className="course-cover-button"
                     href={`/courses/${c.id}`}
                   >
                     <CourseThumbnail title={c.title} />
-                  </Link>
+                  </a>
                   <div className="course-catalog-body">
                     <div className="course-card-labels">
                       <span className="student-chip">
@@ -86,7 +85,7 @@ export function CourseCatalog({
                       </span>
                     </div>
                     <h2>
-                      <Link href={`/courses/${c.id}`}>{c.title}</Link>
+                      <a href={`/courses/${c.id}`}>{c.title}</a>
                     </h2>
                     <p>Xây nền tảng vững vàng, tự tin chinh phục tiếng Anh.</p>
                     <div className="course-card-meta">
@@ -97,10 +96,10 @@ export function CourseCatalog({
                     </div>
                     <div className="course-card-bottom">
                       <span>Lớp {c.name}</span>
-                      <Link className="course-link" href={`/courses/${c.id}`}>
+                      <a className="course-link" href={`/courses/${c.id}`}>
                         Vào khóa học
                         <ArrowRight size={17} />
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </article>
@@ -129,10 +128,10 @@ export function CourseCatalog({
                     <h2>{c.title}</h2>
                     <div className="course-card-bottom">
                       <span>Lớp {c.className}</span>
-                      <Link href="/information" className="course-link">
+                      <a href="/information" className="course-link">
                         Xem lịch sử
                         <ArrowRight size={17} />
-                      </Link>
+                      </a>
                     </div>
                   </div>
                 </article>
