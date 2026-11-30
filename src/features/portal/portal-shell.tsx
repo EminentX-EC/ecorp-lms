@@ -10,7 +10,6 @@ import {
   PanelLeftClose,
   Menu,
   LogOut,
-  FlaskConical,
 } from "lucide-react";
 import { logout } from "@/app/actions";
 import { HomeBanner } from "@/features/demo/reference-dashboard";
@@ -50,7 +49,6 @@ export function PortalShell({
     ...(teacher
       ? [{ href: "/teacher", label: "Quản lý lớp", icon: GraduationCap }]
       : []),
-    { href: "/demo", label: "Giao diện mẫu", icon: FlaskConical },
   ];
   return (
     <div

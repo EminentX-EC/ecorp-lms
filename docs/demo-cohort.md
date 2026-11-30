@@ -1,3 +1,17 @@
+# Current dataset after reset — 30 November 2026
+
+User explicitly requested all previous demo work removed and learners starting with no completed assignments. The eight existing accounts, names, role scopes, two active classes, memberships and three historical completed-course enrollments per learner are retained as the starting dataset. The owner's original Admin remains unchanged. Credentials are unchanged and remain outside Git.
+
+Removed from the cohort: all assignment questions and answer keys, assignments and opening windows, submissions and responses, Lesson results, Mid/Final/Experience scores, published results and seeded scoring audit events. The unused FOUNDATION-DEMO-01 class and its dependent fixture content/branch were deleted. Its now-unreferenced immutable course version remains internally to respect the version-protection trigger; it is not an active class or learner record.
+
+All four learners now have no submitted work or grades. No missing score is replaced by zero. Historical course completion is enrollment metadata only; it does not claim past homework or a published result. The course/session outline remains available for future real content setup. No sample exercises are pre-opened or expired.
+
+`/demo` redirects into the persisted app. Login and navigation no longer offer the independent sample-data preview. Shared ECORP design components remain in source to preserve the approved styling; the external Sites reference is unchanged. Legacy account and scoring seed scripts now fail explicitly instead of recreating old fixtures. The earlier setup documentation below is historical and superseded by this reset.
+
+Reset: `scripts/reset-demo-learning.sql`, trusted-operator execution only. Its one-time marker prevents a repeat run from deleting subsequent learner work. Validation: transactional local PostgreSQL dry run with rollback, hosted reset and zero-count checks for all assignments/questions/submissions/grades; eight Auth accounts and two active demo classes preserved. Application TypeScript and build checked after removing preview entry points. Previous role/login checks remain applicable because passwords and scopes were not changed.
+
+---
+
 # Demo cohort — 30 November 2026
 
 Eight synthetic Auth identities were provisioned via the server-only Admin API with individual random passwords and confirmed emails; no emails were sent. Their app metadata carries `ecorp_demo_cohort=20261130`. Authorization is stored in the application role/scope tables, never trusted from editable user metadata. The owner's existing Admin is preserved and is separate from this eight-account demo set.

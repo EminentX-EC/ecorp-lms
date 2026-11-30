@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Reset dữ liệu demo — quyết định mới nhất 30/11/2026
+
+- Người dùng yêu cầu bỏ toàn bộ bài làm/điểm mẫu: đã xóa questions/answer keys/assignments, submissions/answers, Lesson results, Mid/Final/Experience và published results của bộ demo. Cả 4 HV chưa làm bài nào, không có điểm; không thay null bằng 0.
+- Giữ 8 tài khoản và mật khẩu cũ, tên, vai trò, 2 lớp hiện tại, phân công GV/HV và metadata 3 khóa completed mỗi HV. Admin thật không đổi. Lớp FOUNDATION-DEMO-01 và nội dung mẫu phụ thuộc đã xóa. Phiên bản khóa cũ immutable không còn được lớp nào tham chiếu vẫn lưu nội bộ, không bỏ trigger bảo vệ.
+- /demo chuyển hướng vào ứng dụng thật, bỏ liên kết Giao diện mẫu. Thành phần thiết kế chung vẫn giữ để không mất styling đã duyệt; Site tham chiếu bên ngoài không thay đổi. scripts/setup-demo.mjs và seed-demo-cohort.sql retired; không tái tạo samplework.
+- scripts/reset-demo-learning.sql có marker chặn chạy lại sau lần reset này; dữ liệu học viên làm mới từ đây phải giữ nguyên. Các trạng thái điểm/bài mẫu mô tả ở những ghi chú cũ phía dưới đã hết hiệu lực.
+- Đã xác minh hosted: assignments/questions/submissions/answers/Lesson/assessments/published đều 0, đủ 8 tài khoản và 2 lớp active. Xem đầu docs/demo-cohort.md.
+
 ## Bộ tài khoản demo thật — 30/11/2026
 
 - Có 8 tài khoản demo Auth riêng: 1 Admin, 1 QLCL, 2 GV, 4 HV; giữ nguyên Admin thật của chủ tài khoản. Cơ sở ECORP · DEMO Testing có 2 lớp IELTS-DEMO-01/02, mỗi lớp 1 GV và 2 HV, 15 Lesson.

@@ -70,9 +70,6 @@ export default function LoginPage() {
             </label>
           </ActionForm>
         )}
-        <a href="/demo" className="live-link">
-          Xem giao diện mẫu · dữ liệu minh họa
-        </a>
         <p className="muted">
           Chưa có tài khoản hoặc cần đặt lại mật khẩu? Liên hệ giáo viên hoặc
           trung tâm ECORP để được hỗ trợ.
