@@ -295,28 +295,67 @@
     font-size: 12px;
   }
 }
-.portal-login {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+/* One shared control placement for Dashboard and all authenticated pages. */
+.live-portal .sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 16px;
+  scrollbar-width: thin;
 }
-.portal-login .login-story {
-  background:
-    linear-gradient(90deg, #08357aed, #0c4fb3b0),
-    url("/images/ielts-uk-banner.png") center/cover;
+.live-portal .sidebar .brand,
+.live-portal .sidebar nav {
+  flex-shrink: 0;
 }
-.portal-login .brand:after {
-  display: none;
+.live-portal .sidebar .live-sidebar-controls {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 24px 12px 0;
+  flex-shrink: 0;
 }
-.portal-login .brand img {
-  object-fit: contain;
-  max-width: 200px;
+.live-portal .sidebar .live-sidebar-logout {
+  margin: 0;
+}
+.live-portal .sidebar .live-sidebar-toggle {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 10px 0 0;
+  width: 100%;
+  min-height: 44px;
   height: auto;
+  padding: 12px 18px;
+  border: 1px solid #ffffff30;
+  border-radius: 12px;
+  color: #fff;
+  background: #ffffff12;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  cursor: pointer;
 }
-.portal-login .login-form input {
-  font-size: 16px;
+.live-portal .sidebar .live-sidebar-toggle svg {
+  flex-shrink: 0;
 }
-.portal-login .login-story h1 {
-  line-height: 1.3;
+.live-portal .sidebar .live-sidebar-toggle:hover {
+  background: #ffffff25;
 }
-.portal-login .login-form {
-  background: #fff;
+.live-portal .sidebar .live-sidebar-toggle:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.live-portal.sidebar-collapsed .sidebar .live-sidebar-controls {
+  padding: 24px 10px 0;
+}
+.live-portal.sidebar-collapsed .sidebar .live-sidebar-toggle {
+  width: 54px;
+  padding: 12px;
+  justify-content: center;
+}
+.live-portal.sidebar-collapsed .live-sidebar-toggle span {
+  display: none;
 }

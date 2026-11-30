@@ -2,6 +2,13 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Login và nút sidebar — 30/11/2026
+
+- Trang /login thiết kế lại theo ECORP: khung hai cột trên desktop, nền sáng xanh nhạt, panel xanh có ảnh cơ sở từ asset Dashboard; dùng đúng ecorp-logo.png với filter trắng như sidebar. SVN-Poppins, responsive một cột dưới 750px, cỡ input 16px trên mobile.
+- Form đăng nhập giữ server action/Auth cũ, có hiện/ẩn mật khẩu với nhãn accessible, trạng thái pending và lỗi. Không thêm đăng ký/quên mật khẩu giả hoặc nội dung demo.
+- PortalShell dùng chung cho Dashboard/Thông tin/Quản lý lớp/Bài tập: nút thu/phóng chuyển xuống cuối sidebar sau nav và Đăng xuất, có icon/tooltip/aria-expanded; giữ trạng thái qua `ecorp-live-sidebar`. Khi thu nhỏ vẫn có nút mở lại. Sidebar cuộn khi chiều cao nhỏ; mobile giữ bottom nav hiện có.
+- TypeScript, build webpack, diff check đã qua. Browser local đã xem login/logo và thử nút hiện/ẩn mật khẩu. HTTP sau đăng nhập xác minh Dashboard/Thông tin có control cuối sidebar. Chưa có browser QA tương tác thu/phóng sau đăng nhập hoặc trên thiết bị mobile thật; không khẳng định đã kiểm thử chúng. Chỉ đẩy develop, chờ Netlify deploy trước khi xác nhận host live.
+
 ## Reset dữ liệu demo — quyết định mới nhất 30/11/2026
 
 - Người dùng yêu cầu bỏ toàn bộ bài làm/điểm mẫu: đã xóa questions/answer keys/assignments, submissions/answers, Lesson results, Mid/Final/Experience và published results của bộ demo. Cả 4 HV chưa làm bài nào, không có điểm; không thay null bằng 0.

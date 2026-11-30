@@ -8,7 +8,7 @@ import {
   UserRound,
   GraduationCap,
   PanelLeftClose,
-  Menu,
+  PanelLeftOpen,
   LogOut,
 } from "lucide-react";
 import { logout } from "@/app/actions";
@@ -56,14 +56,6 @@ export function PortalShell({
     >
       <div className="app-shell">
         <aside className="sidebar">
-          <button
-            className="sidebar-toggle"
-            onClick={toggle}
-            aria-label={expanded ? "Thu menu" : "Mở menu"}
-            aria-expanded={expanded}
-          >
-            {expanded ? <PanelLeftClose size={19} /> : <Menu size={19} />}
-          </button>
           <Link href="/" className="brand">
             <img
               className="reference-logo"
@@ -90,12 +82,29 @@ export function PortalShell({
               </Link>
             ))}
           </nav>
-          <form action={logout} className="live-sidebar-logout">
-            <button className="demo-nav" title="Đăng xuất">
-              <LogOut size={21} />
-              <span>Đăng xuất</span>
+          <div className="live-sidebar-controls">
+            <form action={logout} className="live-sidebar-logout">
+              <button className="demo-nav" title="Đăng xuất">
+                <LogOut size={21} />
+                <span>Đăng xuất</span>
+              </button>
+            </form>
+            <button
+              type="button"
+              className="sidebar-toggle live-sidebar-toggle"
+              onClick={toggle}
+              aria-label={expanded ? "Thu gọn menu" : "Mở rộng menu"}
+              title={expanded ? "Thu gọn menu" : "Mở rộng menu"}
+              aria-expanded={expanded}
+            >
+              {expanded ? (
+                <PanelLeftClose size={21} />
+              ) : (
+                <PanelLeftOpen size={21} />
+              )}
+              <span>{expanded ? "Thu gọn menu" : "Mở rộng menu"}</span>
             </button>
-          </form>
+          </div>
         </aside>
         <div className="main-shell">
           {path === "/" ? (

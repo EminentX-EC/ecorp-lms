@@ -1,80 +1,104 @@
+import {
+  BookOpen,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  GraduationCap,
+  Headphones,
+  ShieldCheck,
+} from "lucide-react";
 import "@/features/demo/home-layout.css";
-import "@/features/portal/portal.css";
-import { ActionForm } from "@/components/action-form";
-import { login } from "../actions";
+import "@/features/portal/login.css";
+import { LoginForm } from "@/features/portal/login-form";
+
 export default function LoginPage() {
   const configured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
   return (
-    <main className="login-layout portal-login">
-      <section className="login-story">
-        <div className="brand">
+    <main className="ecorp-login">
+      <div className="ecorp-login-card">
+        <section className="ecorp-login-story" aria-label="ECORP Learning">
           <img
+            className="ecorp-login-logo"
             src="/images/ecorp-logo.png"
-            alt="ECORP"
-            width="200"
-            height="78"
+            alt="ECORP — Be a better version"
+            width={200}
+            height={78}
           />
-        </div>
-        <div>
-          <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
-          <h1>
-            Học tập hôm nay.
-            <br />
-            Mở lối ngày mai.
-          </h1>
-          <p>
-            Mỗi bài học là một bước tiến. Tiếp tục hành trình chinh phục tiếng
-            Anh cùng ECORP.
-          </p>
-          <div className="story-lines">
-            <span>01 / HỌC TẬP</span>
-            <span>02 / LUYỆN TẬP</span>
-            <span>03 / TIẾN BỘ</span>
+          <div className="ecorp-login-message">
+            <span className="ecorp-login-eyebrow">
+              <span />
+              YOUR NEXT CHAPTER
+            </span>
+            <h1>
+              Mỗi ngày học tập.
+              <br />
+              Một bước tiến xa.
+            </h1>
+            <p>
+              Tiếp tục hành trình chinh phục tiếng Anh và trở thành phiên bản
+              tốt hơn cùng ECORP.
+            </p>
           </div>
-        </div>
-        <p>Better English, Greater Opportunities</p>
-      </section>
-      <section className="login-form">
-        <span className="pill">KHÔNG GIAN HỌC TẬP</span>
-        <h2>Chào mừng trở lại</h2>
-        <p>Đăng nhập bằng tài khoản ECORP của bạn.</p>
-        {!configured ? (
-          <p className="notice">
-            Website đang chờ cấu hình kết nối Supabase. Quản trị viên cần thiết
-            lập NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-            trên Netlify, rồi triển khai lại.
-          </p>
-        ) : (
-          <ActionForm action={login} label="Đăng nhập →">
-            <label>
-              Email
-              <input
-                name="email"
-                type="email"
-                autoComplete="username"
-                placeholder="ban@example.com"
-                required
-              />
-            </label>
-            <label>
-              Mật khẩu
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-              />
-            </label>
-          </ActionForm>
-        )}
-        <p className="muted">
-          Chưa có tài khoản hoặc cần đặt lại mật khẩu? Liên hệ giáo viên hoặc
-          trung tâm ECORP để được hỗ trợ.
-        </p>
-      </section>
+          <div className="ecorp-login-journey" aria-label="Hành trình học tập">
+            <span>
+              <BookOpen size={20} aria-hidden="true" />
+              Học tập
+            </span>
+            <span>
+              <ClipboardCheck size={20} aria-hidden="true" />
+              Luyện tập
+            </span>
+            <span>
+              <ChartNoAxesCombined size={20} aria-hidden="true" />
+              Tiến bộ
+            </span>
+          </div>
+          <div className="ecorp-login-story-footer">
+            <span>With ECORP, be your better version.</span>
+            <span aria-hidden="true">✦</span>
+          </div>
+        </section>
+        <section className="ecorp-login-panel" aria-labelledby="signin-title">
+          <div className="ecorp-login-panel-inner">
+            <span className="ecorp-login-emblem">
+              <GraduationCap size={28} aria-hidden="true" />
+            </span>
+            <span className="ecorp-signin-eyebrow">KHÔNG GIAN HỌC TẬP</span>
+            <h2 id="signin-title">Chào mừng trở lại!</h2>
+            <p className="ecorp-signin-description">
+              Đăng nhập để tiếp tục hành trình của bạn.
+            </p>
+            {configured ? (
+              <LoginForm />
+            ) : (
+              <p className="ecorp-signin-setup" role="status">
+                Website đang chờ cấu hình kết nối Supabase. Quản trị viên cần
+                thiết lập NEXT_PUBLIC_SUPABASE_URL và
+                NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY trên Netlify, rồi triển
+                khai lại.
+              </p>
+            )}
+            <div className="ecorp-signin-help">
+              <Headphones size={19} aria-hidden="true" />
+              <p>
+                Cần hỗ trợ đăng nhập?
+                <br />
+                <span>Liên hệ giáo viên hoặc trung tâm ECORP.</span>
+              </p>
+            </div>
+          </div>
+          <div className="ecorp-signin-footer">
+            <ShieldCheck size={15} aria-hidden="true" />
+            Tài khoản được cung cấp bởi ECORP
+          </div>
+        </section>
+      </div>
+      <footer className="ecorp-login-footer">
+        ECORP English<span aria-hidden="true">·</span>Better English, Greater
+        Opportunities
+      </footer>
     </main>
   );
 }
