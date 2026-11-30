@@ -68,3 +68,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `npm run typecheck` and `npm run build` passed for the first learning slice.
 - `npm test` runs `tests/learning-slice.sql` against a disposable development Supabase database using `DATABASE_URL` (postgres role); fixtures roll back. The SQL suite was also executed successfully through the Supabase connector.
 - See docs/implementation.md for synthetic data setup, applied migrations, actual verification and remaining browser/network limits. Do not claim full browser QA until those limits are resolved.
+
+## Confirmed update — 30 November 2026
+
+Teachers open each assignment class-wide for exactly 72 hours. Repeated opening does not extend its deadline. Students cannot submit before opening or at/after the deadline. Missing submissions after expiry and fully graded work with fewer than 50% correct Questions count as not completed with effective assignment score zero. Correctness ratio is by number of Questions, not weighted earned points. Existing two-type backend treats a Question as correct when earned points equal its maximum; partial credit does not count as a fully correct Question. Pending teacher grading stays pending, not zero. Teachers may override machine-graded answer points with a mandatory reason and audit trail; Lesson grades remain computed and cannot be edited directly. Preserve raw answer scores even when effective score is zero.

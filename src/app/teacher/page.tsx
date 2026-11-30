@@ -7,7 +7,12 @@ import {
 } from "@/lib/data";
 import { Shell } from "@/components/shell";
 import { ActionForm } from "@/components/action-form";
-import { gradeWritten, saveAssessments, publishScores } from "@/app/actions";
+import {
+  overrideAnswerScore,
+  openAssignment,
+  saveAssessments,
+  publishScores,
+} from "@/app/actions";
 export const dynamic = "force-dynamic";
 export default async function TeacherPage() {
   const { db, user } = await authenticated();
@@ -23,13 +28,19 @@ export default async function TeacherPage() {
       .select("branch_id")
       .eq("manager_id", user.id),
   );
-  if (!teachers.length && !managers.length) redirect("/");
+  const admins = requireData(await db.from("platform_admins").select("*"));
+  const isAdmin = admins.some((a) => a.user_id === user.id);
+  if (!isAdmin && !teachers.length && !managers.length) redirect("/");
   const classes = requireData(
     await db.from("classes").select("*, course_versions(title,policy_id)"),
   ).filter(
     (c) =>
+      isAdmin ||
       teachers.some((t) => t.class_id === c.id) ||
       managers.some((m) => m.branch_id === c.branch_id),
+  );
+  const assignments = requireData(
+    await db.from("class_assignments").select("*"),
   );
   const profile = requireData(
     await db
@@ -79,6 +90,22 @@ export default async function TeacherPage() {
               <h2>{c.name}</h2>
               <span className="pill">{c.course_versions.title}</span>
             </div>
+            <section className="card mb">
+              <h3>Mở bài tập cho cả lớp · thời hạn 72 giờ</h3>
+              {assignments
+                .filter((a) => a.class_id === c.id)
+                .map((a) => (
+                  <div className="mt-4" key={a.id}>
+                    <strong>{a.title}</strong>
+                    <ActionForm
+                      action={openAssignment.bind(null, a.id)}
+                      label="Mở bài (không gia hạn khi bấm lại)"
+                    >
+                      <p>Cả lớp dùng cùng thời điểm mở và hạn nộp.</p>
+                    </ActionForm>
+                  </div>
+                ))}
+            </section>
             <section className="card mb">
               <h3>Bảng điểm lớp học</h3>
               <div className="table-scroll">
@@ -144,12 +171,7 @@ export default async function TeacherPage() {
                 );
                 const written = submissionRows
                   .filter((s) => s.enrollment_id === e.id)
-                  .flatMap((s) => s.submission_answers)
-                  .filter(
-                    (a) =>
-                      questionRows.find((q) => q.id === a.question_id)?.kind ===
-                      "written",
-                  );
+                  .flatMap((s) => s.submission_answers);
                 return (
                   <details key={e.id} className="card teacher-student">
                     <summary>
@@ -164,9 +186,9 @@ export default async function TeacherPage() {
                     </summary>
                     <div className="teacher-panels">
                       <section>
-                        <h3>Chấm câu tự luận</h3>
+                        <h3>Chấm bài và điều chỉnh kết quả máy</h3>
                         {!written.length && (
-                          <p>Học viên chưa nộp câu tự luận.</p>
+                          <p>Học viên chưa có câu trả lời.</p>
                         )}
                         {written.map((a) => (
                           <div key={a.id} className="written-answer">
@@ -178,8 +200,8 @@ export default async function TeacherPage() {
                             </h3>
                             <blockquote>{a.response}</blockquote>
                             <ActionForm
-                              action={gradeWritten.bind(null, a.id)}
-                              label="Lưu điểm tự luận"
+                              action={overrideAnswerScore.bind(null, a.id)}
+                              label="Lưu điểm và lý do sửa"
                             >
                               <label>
                                 Điểm / {a.max_points}
@@ -191,6 +213,15 @@ export default async function TeacherPage() {
                                   step="any"
                                   required
                                   defaultValue={a.earned_points ?? ""}
+                                />
+                              </label>
+                              <label>
+                                Lý do chấm hoặc sửa điểm
+                                <textarea
+                                  name="reason"
+                                  minLength={3}
+                                  maxLength={2000}
+                                  required
                                 />
                               </label>
                             </ActionForm>

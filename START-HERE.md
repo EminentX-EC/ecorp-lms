@@ -2,6 +2,15 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Admin Auth và quy tắc bài tập — 30/11/2026
+
+- Đã tạo tài khoản Admin qua Supabase Auth, email đã xác minh, cấp platform_admins đúng user sau khi xác minh và thử password login thành công. Không lưu mật khẩu/token trong source, docs hoặc cấu hình frontend. Không cần gửi lại link xác nhận một lần.
+- Cloud đã được thêm đúng host API project Supabase bằng request_changes theo yêu cầu người dùng; giữ các quyền mạng cũ. Đăng nhập HTTP hoạt động. Auth redirect hiện localhost của bản phát triển, chưa có URL LMS chạy thật; Site công khai vẫn là demo cũ, chưa có Auth live.
+- Migration 20261130012346: giáo viên mở bài cho cả lớp trong 72 giờ, bấm lại không gia hạn; chặn nộp trước mở/sau hạn. Dưới 50% SỐ CÂU ĐÚNG là chưa hoàn thành, effective score 0.0; không phải tỷ lệ điểm. Câu đúng hiện là đạt đủ điểm tối đa; partial không tính một câu đúng trọn vẹn. Chờ chấm tay vẫn pending.
+- GV sửa được điểm chấm máy qua RPC chấm từng câu, bắt buộc lý do, audit before/after/actor. Không sửa trực tiếp Lesson. Điểm thô vẫn giữ để xem lại; Lesson dùng điểm bài sau completion gate. Khi đọc tiến độ/công bố, bài quá hạn chưa nộp cập nhật zero theo học viên.
+- Backend /teacher có nút mở bài và form điều chỉnh mọi loại câu; /assignments/[id] hiển thị deadline/trạng thái/điểm tính. Đây là frontend backend riêng, chưa deploy và chưa ghép Site mới nhất. Import danh sách vẫn chưa hoàn tất.
+- 3 SQL suite local/Supabase qua, rollback fixtures; TypeScript/build --webpack qua. Security advisor có WARN Auth leaked-password protection chưa bật và INFO answer_keys default-deny; xem docs/database-foundation.md. Chưa browser end-to-end.
+
 ## Backend foundation — 30/11/2026
 
 - Đã khôi phục Supabase project utcjytgbhrjkbixgnpxc từ trạng thái paused, kiểm tra ba migration cũ và áp dụng migration class_identity_foundation phiên bản 20261130010417. Database đã có nền Admin, staff theo cơ sở, quyền soạn riêng cho GV/QLCL, số điện thoại, trạng thái ghi danh và lớp lưu trữ.

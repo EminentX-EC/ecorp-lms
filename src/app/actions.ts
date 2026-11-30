@@ -29,6 +29,8 @@ export async function logout() {
 }
 async function mutation(
   name:
+    | "open_assignment"
+    | "override_answer_score"
     | "submit_assignment"
     | "grade_written"
     | "save_assessments"
@@ -107,4 +109,33 @@ export async function publishScores(
   if (!z.uuid().safeParse(id).success)
     return { error: "Học viên không hợp lệ." };
   return mutation("publish_scores", { eid: id });
+}
+
+export async function openAssignment(
+  id: string,
+  _: ActionState,
+  _form: FormData,
+): Promise<ActionState> {
+  if (!z.uuid().safeParse(id).success)
+    return { error: "Bài tập không hợp lệ." };
+  return mutation("open_assignment", { aid: id });
+}
+export async function overrideAnswerScore(
+  id: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const value = z
+    .object({
+      points: z.coerce.number().finite().min(0),
+      reason: z.string().trim().min(3).max(2000),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (
+    !z.uuid().safeParse(id).success ||
+    !value.success ||
+    form.get("points") === ""
+  )
+    return { error: "Nhập điểm và lý do sửa (tối thiểu 3 ký tự)." };
+  return mutation("override_answer_score", { answer_id: id, ...value.data });
 }

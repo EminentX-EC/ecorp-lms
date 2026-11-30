@@ -1,3 +1,4 @@
+import { z } from "zod";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -35,6 +36,19 @@ export default async function AssignmentPage({
       .maybeSingle(),
   );
   if (!enrollment) notFound();
+  const progress = z
+    .object({
+      status: z.string(),
+      due_at: z.string().nullable(),
+      score: z.number().nullable(),
+      correct_questions: z.number(),
+      total_questions: z.number(),
+    })
+    .parse(
+      requireData(
+        await db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
+      ),
+    );
   const classRow = requireData(
     await db
       .from("classes")
@@ -82,7 +96,25 @@ export default async function AssignmentPage({
             {questions.length} câu hỏi ·{" "}
             {questions.reduce((sum, q) => sum + q.max_points, 0)} điểm tối đa
           </p>
-          {submission ? (
+          <p className="notice mt-4">
+            {progress.due_at
+              ? `Hạn nộp: ${displayDate(progress.due_at)}`
+              : "Giáo viên chưa mở bài."}{" "}
+            · Đạt từ 50% số câu đúng.
+          </p>
+          {progress.status === "completed" && (
+            <p>
+              Đã hoàn thành · {progress.correct_questions}/
+              {progress.total_questions} câu đúng ·{" "}
+              {displayScore(progress.score)}
+            </p>
+          )}
+          {progress.status === "not_completed" && (
+            <p>Chưa hoàn thành · Điểm tính: 0.0</p>
+          )}
+          {!submission && progress.status !== "open" ? (
+            <p className="mt-4">Bài chưa mở hoặc đã hết thời hạn nộp.</p>
+          ) : submission ? (
             <>
               <p className="notice mt-5">
                 Đã nộp {displayDate(submission.submitted_at)} ·{" "}

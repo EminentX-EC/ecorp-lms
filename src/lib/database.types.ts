@@ -14,6 +14,12 @@ export type Database = {
   };
   public: {
     Tables: {
+      platform_admins: {
+        Row: { user_id: string };
+        Insert: { user_id: string };
+        Update: { user_id?: string };
+        Relationships: [];
+      };
       assessment_scores: {
         Row: {
           enrollment_id: string;
@@ -627,6 +633,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      open_assignment: { Args: { aid: string }; Returns: string };
+      override_answer_score: {
+        Args: { answer_id: string; points: number; reason: string };
+        Returns: undefined;
+      };
+      assignment_progress: {
+        Args: { aid: string; eid: string };
+        Returns: Json;
+      };
       my_student_information: { Args: Record<string, never>; Returns: Json };
       grade_written: {
         Args: { answer_id: string; points: number };

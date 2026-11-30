@@ -12,6 +12,9 @@ insert into public.class_assignments(id,class_id,session_id,title) values ('6000
 insert into public.assignment_questions(id,assignment_id,position,kind,prompt,max_points,options) values ('70000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',1,'quiz','Quiz',7,'["Correct","Wrong"]'),('70000000-0000-4000-8000-000000000002','60000000-0000-4000-8000-000000000001',2,'written','Written',3,null),('70000000-0000-4000-8000-000000000003','60000000-0000-4000-8000-000000000002',1,'quiz','Quiz 2',20,'["Correct","Wrong"]');
 insert into private.answer_keys values ('70000000-0000-4000-8000-000000000001',0),('70000000-0000-4000-8000-000000000003',0);
 set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select public.open_assignment('60000000-0000-4000-8000-000000000001');
+select public.open_assignment('60000000-0000-4000-8000-000000000002');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$begin
  if (select count(*) from public.classes)<>1 then raise exception 'FAIL: class isolation'; end if;
@@ -64,6 +67,8 @@ insert into public.class_assignments(id,class_id,session_id,title) values ('6000
 insert into public.assignment_questions(id,assignment_id,position,kind,prompt,max_points,options) values ('70000000-0000-4000-8000-000000000004','60000000-0000-4000-8000-000000000003',1,'quiz','Quiz',5,'["Correct","Wrong"]');
 insert into private.answer_keys values ('70000000-0000-4000-8000-000000000004',0);
 set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+select public.open_assignment('60000000-0000-4000-8000-000000000003');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 select public.submit_assignment('60000000-0000-4000-8000-000000000003','{"70000000-0000-4000-8000-000000000004":"0"}');
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
