@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Netlify test host — 30/11/2026
+
+Người dùng đã tạo https://lms-ecorp.netlify.app và kết nối GitHub. Repo đã chuyển sang EminentX-EC/ecorp-lms; connector và Cloud dry-run push đã xác nhận hoạt động. Mã backend nằm ở codex/database-foundation-20261130, main hiện chưa có app nên phải chọn đúng branch hoặc merge PR #3 trước khi deploy main. Đã thêm netlify.toml (Node24, .next, npm run build:netlify) và script webpack đã kiểm tra build. docs/netlify-deployment.md mô tả biến Supabase public, Auth redirect và kiểm thử. Chưa xác minh build/log/login trên Netlify: kết nối mạng Cloud tới host bị chặn và yêu cầu cấp quyền chưa hoàn tất; chưa có phiên Netlify được đăng nhập. Không khẳng định website đã chạy backend. Cần chọn branch, cấu hình env và deploy, sau đó xác minh. Demo Sites vẫn nguyên; backend frontend chưa đồng bộ UI mới nhất.
+
 ## Admin Auth và quy tắc bài tập — 30/11/2026
 
 - Đã tạo tài khoản Admin qua Supabase Auth, email đã xác minh, cấp platform_admins đúng user sau khi xác minh và thử password login thành công. Không lưu mật khẩu/token trong source, docs hoặc cấu hình frontend. Không cần gửi lại link xác nhận một lần.

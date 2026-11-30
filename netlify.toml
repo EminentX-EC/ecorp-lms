@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Netlify automatically detects Next.js and supplies its server runtime.
+# Supabase browser-safe URL/publishable key belong in Netlify environment variables.
+# Never configure static export or redirect every path to index.html: this app uses SSR.

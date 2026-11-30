@@ -8,7 +8,8 @@
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-database.mjs",
-    "demo:setup": "node --env-file=.env.local scripts/setup-demo.mjs"
+    "demo:setup": "node --env-file=.env.local scripts/setup-demo.mjs",
+    "build:netlify": "next build --webpack"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.5.0",
