@@ -55,7 +55,12 @@ export default async function StudentPage() {
   );
   const published = requireData(publishedResult);
   const sessions = requireData(sessionsResult);
+  const admin =
+    requireData(
+      await db.from("platform_admins").select("user_id").eq("user_id", user.id),
+    ).length > 0;
   const teacher =
+    admin ||
     requireData(teacherResult).length > 0 ||
     requireData(managerResult).length > 0;
   const name = profile?.full_name ?? "bạn";
