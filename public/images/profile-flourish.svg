@@ -1,9 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" preserveAspectRatio="none" fill="none">
   <defs>
-    <linearGradient id="blue" x1="0" y1="290" x2="900" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#DCEAFF" stop-opacity=".55"/><stop offset="1" stop-color="#ECF3FF" stop-opacity=".12"/></linearGradient>
-    <linearGradient id="gold" x1="450" y1="300" x2="900" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#D4A443" stop-opacity="0"/><stop offset=".6" stop-color="#F4CE72" stop-opacity=".8"/><stop offset="1" stop-color="#E3B34E" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="wave" x1="70" y1="220" x2="900" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DCE9FD" stop-opacity=".58"/>
+      <stop offset=".55" stop-color="#F7FAFF" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#E7EFFF" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="350" y1="275" x2="940" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3CD77" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#F1C86C" stop-opacity=".48"/>
+      <stop offset=".8" stop-color="#E6B554" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#F9E7B7" stop-opacity=".28"/>
+    </linearGradient>
   </defs>
-  <path d="M0 233C254 198 470 321 900 169V360H0Z" fill="url(#blue)"/>
-  <path d="M398 309C609 305 783 246 900 175V190C744 272 577 312 398 309Z" fill="url(#gold)"/>
-  <path d="M0 258C270 223 560 342 900 223" stroke="white" stroke-opacity=".6" stroke-width="2"/>
+  <path d="M-60 223C170 187 360 297 615 258C779 233 886 157 960 65V420H-60Z" fill="url(#wave)"/>
+  <path d="M350 283C589 291 812 205 960 75V102C784 236 568 302 350 283Z" fill="url(#gold)"/>
+  <path d="M-60 227C172 190 368 302 620 260C786 232 888 155 960 69" stroke="white" stroke-opacity=".65" stroke-width="2"/>
 </svg>

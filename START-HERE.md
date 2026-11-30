@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Hai card Hồ sơ 50/50 — 30/11/2026
+
+Hai card identity/tiến độ chia 50/50 trên desktop, giữ breakpoint xếp dọc khi hẹp. Họa tiết nền identity vẽ lại với đường cong xanh–trắng và dải vàng mảnh nối ra mép card. SVG preserveAspectRatio=none để phủ đúng toàn bộ vùng nền theo tỉ lệ card, không còn khoảng trống/cạnh cắt do letterboxing. Giữ watermark, typography và nội dung. Kiểm tra build webpack và fixture browser local.
+
 ## Hồ sơ gọn và bỏ ghi chú triển khai trên giao diện — 30/11/2026
 
 Nút đổi ảnh/mật khẩu đậm 600, màu #101449, không giảm độ rõ do disabled. Hai card trên align-start, bỏ khoảng kéo giãn dưới nút; vòng tiến độ giảm 170→142px desktop/124px mobile, bỏ chú thích dài dưới chart. Tiêu đề bốn grid dùng reference-heading-icon với nền xanh nhạt, shape và bóng như Dashboard. Theo yêu cầu mới, bỏ các banner/nhãn minh họa/demo/bổ sung sau ở Dashboard, supporting pages, tài liệu, ôn luyện và course; dữ liệu chưa có dùng —, trạng thái thật Locked/điểm thiếu vẫn giữ. Support không còn xác nhận gửi mẫu: nút gửi disabled vì chưa có backend; không tạo xác nhận gửi thành công giả. Tên tài khoản trong dữ liệu không đổi. Build webpack và kiểm tra fixture profile desktop/mobile; không sửa schema hoặc điểm.
