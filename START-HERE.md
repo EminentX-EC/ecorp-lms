@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Bộ tài khoản demo thật — 30/11/2026
+
+- Có 8 tài khoản demo Auth riêng: 1 Admin, 1 QLCL, 2 GV, 4 HV; giữ nguyên Admin thật của chủ tài khoản. Cơ sở ECORP · DEMO Testing có 2 lớp IELTS-DEMO-01/02, mỗi lớp 1 GV và 2 HV, 15 Lesson.
+- Mỗi HV có 3 khóa completed (Starter, Elementary, Pre-Intermediate), 15 Lesson/khóa và đủ điểm công bố qua RPC. Ba lớp lịch sử archived tách khỏi hai lớp đang học. Mật khẩu riêng, không có trong Git; không gửi email. Endpoint tạo tài khoản một lần đã retired (410).
+- L1 hiện có 1 HV đạt 9, 2 HV chờ chấm, 1 HV dưới 50% đúng nên effective 0. L2 chưa mở; L3 hết hạn; L4 mở cho thử nghiệm, thời hạn 72 giờ tự chạy, không tự reset. Nội dung backend đang hỗ trợ quiz/written, không phải toàn bộ module Lesson demo.
+- Dashboard thật lọc bài tập/tiến độ theo lớp active, giữ lịch sử điểm/khóa completed; staff đăng nhập tới /teacher. /demo vẫn là dữ liệu minh họa độc lập, dùng /login cho bộ tài khoản mới.
+- Đã xác minh SQL, đăng nhập/API scopes cả 8 tài khoản, build/TypeScript và HTTP local sau đăng nhập. Chưa xác nhận browser login trên host Netlify. Xem docs/demo-cohort.md; script seed idempotent scripts/seed-demo-cohort.sql, chỉ chạy như trusted operator.
+
 ## Sửa 404 Netlify trên develop — 30/11/2026
 
 Log người dùng gửi cho develop@07e920b xác nhận Next build có /demo nhưng không chạy adapter Next.js, tải nguyên .next và báo 0 functions; URL trả Netlify 404. Đã thêm @netlify/plugin-nextjs vào devDependencies và khai báo [[plugins]] trong netlify.toml để đóng gói route/assets/runtime. Chỉ đẩy develop; chưa merge main. Kiểm tra log adapter và mở /demo, /login sau deploy mới trước khi coi đã sửa live. Không thêm catch-all index.html hoặc export tĩnh. Xem docs/netlify-deployment.md.

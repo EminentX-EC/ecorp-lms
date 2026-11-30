@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { StudentDashboard } from "@/features/portal/student-dashboard";
 import { z } from "zod";
 import { authenticated, requireData } from "@/lib/data";
@@ -31,12 +32,6 @@ export default async function StudentPage() {
   const classes = requireData(classesResult).filter((c) =>
     enrollments.some((e) => e.class_id === c.id),
   );
-  const assignments = requireData(assignmentsResult).filter((a) =>
-    classes.some((c) => c.id === a.class_id),
-  );
-  const submissions = requireData(submissionsResult).filter((s) =>
-    enrollments.some((e) => e.id === s.enrollment_id),
-  );
   const published = requireData(publishedResult);
   const admin =
     requireData(
@@ -46,6 +41,7 @@ export default async function StudentPage() {
     admin ||
     requireData(teacherResult).length > 0 ||
     requireData(managerResult).length > 0;
+  if (teacher) redirect("/teacher");
   const name = profile?.full_name ?? "bạn";
   const info = z
     .object({
@@ -54,6 +50,21 @@ export default async function StudentPage() {
       ),
     })
     .parse(requireData(await db.rpc("my_student_information")));
+  const activeClasses = classes.filter((c) =>
+    enrollments.some(
+      (e) =>
+        e.class_id === c.id &&
+        info.classes.some((i) => i.id === e.id && i.status === "active"),
+    ),
+  );
+  const assignments = requireData(assignmentsResult).filter((a) =>
+    activeClasses.some((c) => c.id === a.class_id),
+  );
+  const submissions = requireData(submissionsResult).filter(
+    (s) =>
+      enrollments.some((e) => e.id === s.enrollment_id) &&
+      assignments.some((a) => a.id === s.assignment_id),
+  );
   const completed = Array.from(
     new Set(
       info.classes.filter((c) => c.status === "completed").map((c) => c.course),
@@ -63,19 +74,11 @@ export default async function StudentPage() {
     <StudentDashboard
       name={name}
       teacher={teacher}
-      courses={classes
-        .filter((c) =>
-          enrollments.some(
-            (e) =>
-              e.class_id === c.id &&
-              info.classes.some((i) => i.id === e.id && i.status === "active"),
-          ),
-        )
-        .map((c) => ({
-          id: c.id,
-          name: c.name,
-          title: c.course_versions.title,
-        }))}
+      courses={activeClasses.map((c) => ({
+        id: c.id,
+        name: c.name,
+        title: c.course_versions.title,
+      }))}
       tasks={assignments.map((a) => ({
         id: a.id,
         title: a.title,
