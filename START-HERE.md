@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Backend foundation — 30/11/2026
+
+- Đã khôi phục Supabase project utcjytgbhrjkbixgnpxc từ trạng thái paused, kiểm tra ba migration cũ và áp dụng migration class_identity_foundation phiên bản 20261130010417. Database đã có nền Admin, staff theo cơ sở, quyền soạn riêng cho GV/QLCL, số điện thoại, trạng thái ghi danh và lớp lưu trữ.
+- Đã có RPC tạo lớp, cập nhật ghi danh/hồ sơ và cấp/thu quyền soạn. Chặn trùng tên chuẩn hóa trong cùng cơ sở và chặn nộp mới khi ghi danh không active. Không xóa lịch sử học.
+- Trang backend /information có sidebar/grid, lấy hồ sơ của chính tài khoản đăng nhập; phân loại lớp active/completed/on_hold, khóa hoàn thành và tiến độ Lesson có bài đã nộp. Đây là trang backend riêng, chưa tích hợp giao diện Site bản 82. Không ghi đè demo hiện tại.
+- Đã kiểm thử hai SQL suite trên PostgreSQL 17 riêng và Supabase thật, tất cả fixtures rollback. TypeScript qua và Next build --webpack qua; build Turbopack bị giới hạn symlink node_modules ngoài root. Chưa có browser/login end-to-end.
+- Email Admin do người dùng chọn chưa tồn tại trong Supabase Auth. Chưa tạo tài khoản hay gửi email. Cần mời/kích hoạt tài khoản qua Supabase Auth trước, sau đó trusted operator chạy scripts/bootstrap-admin.sql với email đã xác minh. Không lấy role từ user_metadata, không mật khẩu chung.
+- Import CSV/XLSX + mời tài khoản, màn hình quản lý và trình soạn versioned theo Part/Task/Question vẫn là việc tiếp theo; quyền soạn đã có nền nhưng chưa có editor chạy thật. Không nói LMS đã hoàn tất hoặc demo đã nối database.
+- docs/database-foundation.md ghi phạm vi/kiểm thử. scripts/test-database.mjs chạy cả tests/learning-slice.sql và tests/class-identity.sql.
+
 ## Đang dùng phiên bản 82 — 27/11/2026
 
 - Lesson 1 và Lesson 2 dùng chung bộ bài tập Lesson 2, gồm 3 Part và 31 Question. Bản nháp, highlight và trạng thái đã nộp tách riêng theo Lesson trên trình duyệt. Bài cũ của Lesson 1, gồm transcript mẫu, đã rời khỏi demo.
