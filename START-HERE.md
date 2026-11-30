@@ -2,6 +2,54 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đang dùng phiên bản 82 — 27/11/2026
+
+- Lesson 1 và Lesson 2 dùng chung bộ bài tập Lesson 2, gồm 3 Part và 31 Question. Bản nháp, highlight và trạng thái đã nộp tách riêng theo Lesson trên trình duyệt. Bài cũ của Lesson 1, gồm transcript mẫu, đã rời khỏi demo.
+- Bắt buộc trả lời toàn bộ trước khi nộp. Hộp thoại dẫn tới câu thiếu đầu tiên. Xem bài đã nộp ở chế độ chỉ đọc. Nút Previous và Next có thêm khoảng cách với đường kẻ.
+- Banner có nút chuyển giữa Học viên, Giáo viên và QLCL. Giáo viên và QLCL dùng cùng kiểu thẻ, icon và màu lộ trình với Học viên. Cột tổng điểm bài tập đổi thành Homework. Chi tiết lớp có cảnh báo theo ô, danh sách ngày dạy theo tháng và form chăm sóc lưu mẫu trên trình duyệt.
+- [Đặc tả mẫu nhập bài tập](docs/assignment-import-template.md) theo Part → Task → Question. Luồng import Excel, cho làm lại theo học viên và dữ liệu điểm thật cần nối với hệ thống lớp.
+- Đã kiểm tra hai Lesson, chặn nộp thiếu, đổi vai trò và chi tiết lớp trên bản công khai. Mã nguồn Sites: `c29c8bef42fefbee9b88d90a22d4afa4e17354be`. [Mở demo từ máy khác](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 79
+
+- Dashboard Học viên: bốn thẻ số liệu giữ nội dung cũ và lên hàng đầu. Thẻ Khóa đang học ngay dưới là banner xanh ECORP với ảnh kiến trúc mờ về bên phải, viền trắng, bóng mềm và nút Vào khóa học. Phần trăm chỉ nằm ở thẻ Tiến độ khóa học.
+- Các khóa đã học chỉ hiện tên trong các thẻ cuộn ngang, nền pastel và icon đậm hơn theo lộ trình. Bảng điểm và Thông báo vẫn thẳng hàng trên desktop.
+- Đã xác nhận bản xuất bản và thử nút Vào khóa học trên màn hình hẹp. Mã nguồn Sites: `d5dda7e4a4890d9dc3da3d908444c82ea1acdde9`. [Mở demo từ máy khác](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 78
+
+- Học viên: thẻ Khóa đang học dùng ảnh minh họa kiến trúc đại học mờ ở bên phải, kiểu chữ giữ theo bản 77. Phần trăm tiến độ chỉ hiện ở thẻ Tiến độ khóa học. Icon có nền nổi và bóng nhẹ.
+- Các khóa đã học giữ dãy thẻ cuộn ngang, chỉ hiện tên. Màu lấy theo lộ trình: IELTS và mặc định xanh ECORP–navy, Giao tiếp teal, TOEIC chàm. Level 0–2 cùng thuộc Giao tiếp nên đều dùng teal.
+- Đã xem bản demo đã xuất bản. Bảng điểm tiếp tục hiển thị Vlog ở mỗi Lesson thứ ba. Mã nguồn Sites: `587ff84de8edb9183bfcb768462ba6ae066ebc3a`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 77
+
+- Dashboard Học viên thay chỉ số so với kỳ trước bằng số buổi nghỉ trong khóa. Tiêu đề thẻ đậm 700. Trên desktop, Bảng điểm và Thông báo bắt đầu cùng hàng.
+- Điểm Lesson cá nhân là 1.0 khi đã làm, 0 khi chưa làm và dấu gạch cho buổi chưa có kết quả. Hàng TB Lớp hiển thị tỷ lệ hoàn thành theo Lesson. Cứ ba Lesson có một Vlog, buổi đã học còn lại hiển thị ngày mẫu.
+- Mã nguồn Sites đã xuất bản: `3a16a999937323e8aead26f4dcf9087e11e9c3b2`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Cập nhật trước — 26/11/2026, phiên bản 75
+
+- Demo Học viên dùng giao diện bản 73 làm nền. Hai nhãn Điểm và TB Lớp đậm 700. Các khóa đã học là dãy banner xanh cùng kích thước, cuộn ngang trên màn hình hẹp và chỉ hiện tên khóa. Banner chào mừng giữ kiểu bản 73.
+- Mã nguồn Sites đã xuất bản: `67f3b7cec0ef15dfc1b965f41bfdd379172aa68a`. [Mở dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+
+## Mốc khôi phục phiên bản 73 — 26/11/2026
+
+- Demo đã khôi phục đúng bản 73 theo yêu cầu. Bản nguồn để tiếp tục thiết kế là `de533ed366751e9ee90a56bb326a6e409212fdfd`. [Mở demo](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/).
+- Bản 74 nằm trong lịch sử phiên bản. Khi sửa tiếp, dùng giao diện bản 73 làm nền.
+
+## Bản thử trước — 26/11/2026, phiên bản 74
+
+- [Mở Dashboard Học viên](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/). Bản 74 dùng ảnh tòa nhà kính ECORP cho banner. Sidebar giữ kiểu hiện tại và có nút thu gọn/mở rộng ở trang chủ. Điện thoại giữ menu dưới.
+- Chuyên cần hiển thị số buổi đã nghỉ trong khóa. Demo dùng 3 buổi, cùng số với bảng điểm mẫu. Đã kiểm tra giao diện ở hai kích thước.
+- Bản nguồn Sites đã xuất bản: `c9b3debb0737c0b0a2339e37af1aae04a4a72281`. 
+
+## Cập nhật trước — 25/11/2026
+
+- [Mở thẳng dashboard QLCL](https://ecorp-lms-ui-demo-20261110.flatkitten2.chatgpt.site/?view=qlcl). Demo chính đã xuất bản phiên bản **73** và kiểm tra trực tiếp.
+- Dashboard QLCL bỏ biểu đồ, giữ bốn thẻ tổng quan riêng. Bảng Theo dõi lớp nằm ngay dưới các thẻ. Sidebar có Thông báo từ ECORP và Thao tác nhanh mở Lớp học, Theo dõi lớp và Thông báo.
+- Tiếp tục chỉnh từ bản nguồn Sites đã xuất bản, commit `de533ed366751e9ee90a56bb326a6e409212fdfd`. Giữ nguyên Site chính và quyền truy cập hiện tại. Thông tin về một bản xuất bản cũ trong các mục dưới được giữ để tra cứu.
+
 ## Tiếp tục trên máy khác
 
 1. Đăng nhập đúng tài khoản/workspace có kết nối GitHub, Sites và Supabase.
