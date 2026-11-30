@@ -10,13 +10,13 @@ import {
   Bell,
   Send,
   ChevronRight,
-  LockKeyhole,
 } from "lucide-react";
 import { loadTeacherWorkspace } from "@/features/teaching/teacher-data";
 import { StudentGradePanels } from "@/features/teaching/grade-panels";
 import { updateLearner, updateMembership } from "@/features/teaching/actions";
 import { ActionForm } from "@/components/action-form";
 import { openAssignment } from "@/app/actions";
+import { AssignmentUnlock } from "@/features/teaching/assignment-unlock";
 import { displayDate, displayScore } from "@/lib/data";
 import { sampleNotices } from "@/features/portal/sample-notices";
 export const dynamic = "force-dynamic";
@@ -379,88 +379,75 @@ export default async function TeacherClass({
               </>
             ) : (
               <>
-                {sessions.map((s) => {
-                  const items = assignments.filter(
-                    (a) => a.session_id === s.id,
-                  );
-                  return (
-                    <section className="teacher-assignment" key={s.id}>
-                      <header>
-                        <h4>
-                          Lesson {s.number} · {s.title}
-                        </h4>
-                        {!items.length && (
-                          <span className="teacher-live-status">—</span>
-                        )}
-                      </header>
-                      {items.map((a) => {
-                        const expired = Boolean(
-                          a.due_at &&
-                          new Date(a.due_at).getTime() <= Date.now(),
-                        );
-                        const members = students.filter(
-                          (e) => e.status === "active",
-                        );
-                        const submitted = data.submissions.filter(
-                          (s) =>
-                            s.assignment_id === a.id &&
-                            members.some((e) => e.id === s.enrollment_id),
-                        );
-                        return (
-                          <div key={a.id}>
-                            <p>{a.title}</p>
-                            <p>
-                              {submitted.length}/{members.length} học viên đã
-                              nộp ·{" "}
-                              {
-                                data.questions.filter(
-                                  (q) => q.assignment_id === a.id,
-                                ).length
-                              }{" "}
-                              câu hỏi
-                            </p>
-                            <span
-                              className="teacher-live-status"
-                              data-state={
-                                expired
-                                  ? "expired"
-                                  : a.opened_at
-                                    ? "open"
-                                    : "locked"
-                              }
-                            >
-                              {!a.opened_at ? (
-                                <>
-                                  <LockKeyhole size={12} />
-                                  Locked
-                                </>
-                              ) : expired ? (
-                                "Đã hết hạn"
-                              ) : (
-                                "Đang mở"
-                              )}
-                            </span>
-                            {a.due_at && (
-                              <p>Hạn nộp: {displayDate(a.due_at)}</p>
-                            )}
-                            {!a.opened_at && !group.ended && (
-                              <ActionForm
-                                action={openAssignment.bind(null, a.id)}
-                                label="Mở bài tập · 72 giờ"
-                              >
-                                <input
-                                  type="hidden"
-                                  name="assignment"
-                                  value={a.id}
-                                />
-                              </ActionForm>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </section>
-                  );
-                })}
+                <div className="teacher-assignment-container">
+                  <div className="teacher-assignment-grid">
+                    {sessions.map((session) => {
+                      const items = assignments.filter(
+                        (a) => a.session_id === session.id,
+                      );
+                      const members = students.filter(
+                        (e) => e.status === "active",
+                      );
+                      return (
+                        <section
+                          className="teacher-assignment-tile"
+                          key={session.id}
+                        >
+                          <span className="teacher-assignment-number">
+                            <ClipboardList size={20} />
+                            {String(session.number).padStart(2, "0")}
+                          </span>
+                          <h4>
+                            Lesson {session.number} · {session.title}
+                          </h4>
+                          {items.length ? (
+                            items.map((a) => {
+                              const submitted = data.submissions.filter(
+                                (s) =>
+                                  s.assignment_id === a.id &&
+                                  members.some((e) => e.id === s.enrollment_id),
+                              );
+                              const questions = data.questions.filter(
+                                (q) => q.assignment_id === a.id,
+                              ).length;
+                              return (
+                                <div
+                                  className="teacher-assignment-item"
+                                  key={a.id}
+                                >
+                                  {items.length > 1 && <h5>{a.title}</h5>}
+                                  <p>
+                                    {submitted.length}/{members.length} học viên
+                                    đã nộp · {questions} câu hỏi
+                                  </p>
+                                  {a.due_at && (
+                                    <small>
+                                      {new Date(a.due_at).getTime() <=
+                                      Date.now()
+                                        ? "Đã qua 72 giờ"
+                                        : "Hạn nộp"}
+                                      : {displayDate(a.due_at)}
+                                    </small>
+                                  )}
+                                  <AssignmentUnlock
+                                    action={openAssignment.bind(null, a.id)}
+                                    opened={Boolean(a.opened_at)}
+                                    disabled={group.ended}
+                                  />
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <div className="teacher-assignment-item">
+                              <p>—</p>
+                              <AssignmentUnlock disabled />
+                            </div>
+                          )}
+                        </section>
+                      );
+                    })}
+                  </div>
+                </div>
                 <h3 className="mt-5">Bài nộp và chấm điểm</h3>
                 <StudentGradePanels
                   data={data}
@@ -470,6 +457,59 @@ export default async function TeacherClass({
               </>
             )}
           </section>
+          {tab === "grades" && (
+            <div className="teacher-class-insights">
+              <section className="teacher-card teacher-panel teacher-monthly-lessons">
+                <h3>
+                  <CalendarDays size={18} />
+                  Số buổi dạy theo tháng
+                </h3>
+                <select disabled aria-label="Tháng thống kê">
+                  <option>
+                    {new Date().toLocaleDateString("vi-VN", {
+                      timeZone: "Asia/Ho_Chi_Minh",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </option>
+                </select>
+                <p className="teacher-disabled-value">—</p>
+              </section>
+              <section className="teacher-card teacher-panel">
+                <h3>
+                  <Info size={18} />
+                  Học viên cần chú ý
+                </h3>
+                {ownCare.length ? (
+                  ownCare.map((c) => (
+                    <p className="teacher-disabled-value" key={c.id}>
+                      {c.name} · {c.note}
+                    </p>
+                  ))
+                ) : (
+                  <p className="teacher-disabled-value">—</p>
+                )}
+              </section>
+              <section className="teacher-card teacher-panel">
+                <h3>
+                  <Users size={18} />
+                  Chăm sóc học viên
+                </h3>
+                <details className="teacher-care-log" inert>
+                  <summary>Ghi nhận chăm sóc</summary>
+                  <fieldset disabled>
+                    <select aria-label="Học viên">
+                      <option>Chọn học viên</option>
+                    </select>
+                    <textarea aria-label="Nội dung chăm sóc" />
+                    <button type="button" disabled>
+                      Lưu kết quả
+                    </button>
+                  </fieldset>
+                </details>
+              </section>
+            </div>
+          )}
         </div>
         <aside
           className="teacher-secondary"
@@ -484,7 +524,6 @@ export default async function TeacherClass({
               {[
                 ["Tên lớp", group.code],
                 ["Khóa học", group.course],
-                ["Giáo viên", group.teacherName],
                 ["Cơ sở", group.room],
                 ["Lịch học", `${group.days} · ${group.time}`],
                 ["Sĩ số", `${group.students} học viên`],
@@ -492,7 +531,15 @@ export default async function TeacherClass({
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{value}</dd>
+                  <dd>
+                    {label === "Trạng thái" ? (
+                      <span className="teacher-status" data-ended={group.ended}>
+                        {value}
+                      </span>
+                    ) : (
+                      value
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -516,55 +563,6 @@ export default async function TeacherClass({
                 </p>
               </div>
             </div>
-          </section>
-          <section className="teacher-card teacher-panel teacher-monthly-lessons">
-            <h3>
-              <CalendarDays size={18} />
-              Số buổi dạy theo tháng
-            </h3>
-            <select disabled aria-label="Tháng thống kê">
-              <option>
-                {new Date().toLocaleDateString("vi-VN", {
-                  timeZone: "Asia/Ho_Chi_Minh",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </option>
-            </select>
-            <p className="teacher-disabled-value">—</p>
-          </section>
-          <section className="teacher-card teacher-panel">
-            <h3>
-              <Info size={18} />
-              Học viên cần chú ý
-            </h3>
-            {ownCare.length ? (
-              ownCare.map((c) => (
-                <p className="teacher-disabled-value" key={c.id}>
-                  {c.name} · {c.note}
-                </p>
-              ))
-            ) : (
-              <p className="teacher-disabled-value">—</p>
-            )}
-          </section>
-          <section className="teacher-card teacher-panel">
-            <h3>
-              <Users size={18} />
-              Chăm sóc học viên
-            </h3>
-            <details className="teacher-care-log" inert>
-              <summary>Ghi nhận chăm sóc</summary>
-              <fieldset disabled>
-                <select aria-label="Học viên">
-                  <option>Chọn học viên</option>
-                </select>
-                <textarea aria-label="Nội dung chăm sóc" />
-                <button type="button" disabled>
-                  Lưu kết quả
-                </button>
-              </fieldset>
-            </details>
           </section>
           <section className="teacher-card teacher-panel">
             <h3>

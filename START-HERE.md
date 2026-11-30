@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Chi tiết lớp và card bài tập — 01/12/2026
+
+Thông tin lớp bỏ Giáo viên; trạng thái đang dạy nền xanh, đã kết thúc nền đỏ (áp dụng cả card lớp Dashboard). Số buổi dạy theo tháng/Học viên cần chú ý/Chăm sóc học viên chuyển xuống dưới bảng điểm, ba cột desktop, xếp dọc khi hẹp; chỉ hiện ở tab Bảng điểm. Chuyên cần/chăm sóc chưa có backend giữ disabled.
+
+Tab Bài tập dùng card gần vuông, tên Lesson + số học viên nộp/số câu hỏi, bỏ dòng tiêu đề bài tập phụ khi Lesson chỉ có một bài. Container query theo chiều rộng thật: >=960px 4 cột, >=690px 3, >=440px 2, nhỏ hơn 1; màu hàng lặp xanh nhạt/cam kem ở từng breakpoint. Unlock gradient xanh, pending khóa chống gửi lại, thành công Unlocked xanh ngọc và không bấm lại/gia hạn; bài chưa tạo hoặc lớp đã kết thúc khóa nút. Hạn nộp/đã qua 72 giờ vẫn hiển thị với bài đã mở. Dùng nguyên RPC open_assignment và luật 72h, không thay DB/cohort.
+
+Build webpack và diff check qua. Browser fixture source hiện tại xác nhận 4 cột ở viewport1600, 3 cột ở viewport1152, 1 cột mobile390, màu hàng lặp đúng và ba grid nằm dưới bảng điểm; không thực hiện mở bài trên dữ liệu thật. Chưa xác minh Netlify live.
+
 ## Điều hướng click trái — 30/11/2026
 
 Người dùng báo click trái link trên Dashboard không chuyển trang, nhưng mở link tab mới được. Chưa tái hiện chính xác lỗi hosted vì proxy Cloud chặn Netlify HTTP CONNECT 403. Không phát hiện preventDefault/overlay chặn trong code portal. Đã chuyển link của khu vực đăng nhập (sidebar/mobile, dashboard GV/HV, hồ sơ, catalog, course, assignment back và tabs lớp) từ Next Link sang anchor HTML để tránh phụ thuộc client-router/prefetch; URL/class/style giữ nguyên. Đây là phương án ổn định điều hướng, chưa kết luận nguyên nhân gốc của Netlify. Chuyển mục tải toàn trang; filter/pagination/nút thao tác vẫn dùng React tại trang. Không đổi auth, RLS, DB hoặc chấm điểm.
