@@ -11,7 +11,7 @@ Read START-HERE.md first when continuing on another device. It records the lates
 - See docs/product-requirements.md for confirmed rules and unresolved decisions. Do not invent answers to unresolved rules.
 
 ## Confirmed domain rules
-- Assignment authoring is restricted to admins and quality managers explicitly granted authoring permission. Teachers and other quality managers cannot author assignments; branch-manager status alone does not grant authoring.
+- Assignment authoring belongs to admins and may be explicitly delegated by an admin to quality managers OR teachers (confirmed 30 November 2026). Branch-manager or teacher status alone does not grant authoring.
 - Course assignments are centrally authored and shared across students following that curriculum. Teachers open the prescribed Lesson assignment for their whole assigned class, not separately per student. Publication of content does not automatically open it to students. Class opening, submissions, and grades remain class/enrollment-specific.
 - Assignments contain ordered exercise sections with shared text/image/audio and individually scored questions. Support single-choice, multiple-choice, passage gap-fill, matching, ordering, teacher-graded Speaking recordings, listening combined with questions, and previously confirmed written responses. Detailed partial-credit and answer-matching rules remain to be defined.
 - One Lesson (L) represents one actual class session. Reusable curriculum content is a separate entity.

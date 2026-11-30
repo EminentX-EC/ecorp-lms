@@ -7,13 +7,10 @@ if (!process.env.DATABASE_URL)
 const client = new Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 try {
-  const results = await client.query(
-    await readFile(
-      new URL("../tests/learning-slice.sql", import.meta.url),
-      "utf8",
-    ),
-  );
-  console.log(results.at(-1).rows[0].result);
+  for (const file of ["learning-slice", "class-identity"]) {
+    const results = await client.query(await readFile(new URL(`../tests/${file}.sql`, import.meta.url), "utf8"));
+    console.log(results.at(-1).rows[0]);
+  }
 } finally {
   await client.query("rollback");
   await client.end();

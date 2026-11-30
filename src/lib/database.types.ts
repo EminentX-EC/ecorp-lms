@@ -627,6 +627,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      my_student_information: { Args: Record<string, never>; Returns: Json };
       grade_written: {
         Args: { answer_id: string; points: number };
         Returns: undefined;

@@ -6,6 +6,7 @@ import {
   LogOut,
   ArrowUpRight,
   ShieldCheck,
+  UserRound,
 } from "lucide-react";
 import { logout } from "@/app/actions";
 export function Shell({
@@ -28,6 +29,9 @@ export function Shell({
         </Link>
         <div className="sidebar-label">KHÔNG GIAN HỌC TẬP</div>
         <nav>
+          <Link href="/information">
+            <UserRound size={20} /> Thông tin
+          </Link>
           <Link href="/">
             <House size={20} /> Trang học viên
           </Link>
