@@ -56,26 +56,26 @@ export default async function InformationPage() {
               </p>
               <p>
                 <Mail size={18} />
-                {data.email || "Chưa cập nhật"}
+                {data.email || "—"}
               </p>
               <p>
                 <Phone size={18} />
-                {info.phone || "Chưa cập nhật"}
+                {info.phone || "—"}
               </p>
             </div>
           </div>
           <div className="profile-actions">
-            <button disabled title="Chức năng sẽ được bổ sung">
+            <button disabled>
               <Camera size={18} />
-              Đổi ảnh đại diện <small>Sắp có</small>
+              Đổi ảnh đại diện
             </button>
-            <button disabled title="Chức năng sẽ được bổ sung">
+            <button disabled>
               <LockKeyhole size={18} />
-              Đổi mật khẩu <small>Sắp có</small>
+              Đổi mật khẩu
             </button>
-            <button disabled title="Chức năng sẽ được bổ sung">
+            <button disabled className="profile-attendance">
               <CalendarDays size={18} />
-              Điểm danh <small>Sắp có</small>
+              Điểm danh
             </button>
           </div>
         </section>
@@ -144,10 +144,10 @@ export default async function InformationPage() {
           <dl className="profile-personal">
             {[
               ["Họ và tên", data.name],
-              ["Email", data.email || "Chưa cập nhật"],
-              ["Số điện thoại", info.phone || "Chưa cập nhật"],
-              ["Ngày sinh", "Chưa cập nhật"],
-              ["Giới tính", "Chưa cập nhật"],
+              ["Email", data.email || "—"],
+              ["Số điện thoại", info.phone || "—"],
+              ["Ngày sinh", "—"],
+              ["Giới tính", "—"],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>

@@ -735,31 +735,48 @@ summary:focus-visible {
 .profile-top-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  gap: 22px;
-  margin-bottom: 22px;
+  gap: 18px;
+  margin-bottom: 18px;
 }
 .profile-bottom-grid {
   display: grid;
   grid-template-columns: 1fr 1.1fr 0.95fr;
-  gap: 22px;
+  gap: 18px;
   align-items: start;
 }
 .live-portal .profile-page .student-card {
-  padding: 24px;
+  padding: 20px;
   border: 1px solid #e6edfa;
   border-radius: 24px;
   background: #ffffffed;
   box-shadow: 0 7px 22px #19478410;
 }
 .live-portal .profile-page .profile-identity {
-  background: linear-gradient(145deg, #ffffff, #eaf1ff 68%, #ffffff);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    url("/images/profile-flourish.svg") center/100% 100% no-repeat,
+    linear-gradient(145deg, #ffffff, #eaf1ff 68%, #ffffff);
+}
+.profile-identity::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  width: 90px;
+  height: 90px;
+  background: url("/images/ecorp-symbol.png") center/contain no-repeat;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: -1;
 }
 .profile-person {
   display: flex;
   align-items: center;
   gap: 23px;
-  padding: 8px 0 22px;
-  min-height: 175px;
+  padding: 6px 0 18px;
+  min-height: 165px;
 }
 .profile-person > div {
   min-width: 0;
@@ -815,10 +832,19 @@ summary:focus-visible {
   font-size: 12px;
   cursor: default;
 }
-.profile-actions small {
-  width: 100%;
-  color: #536b8d;
-  font-size: 10px;
+.profile-actions button {
+  min-height: 48px;
+}
+.profile-actions button:disabled {
+  opacity: 1;
+}
+.profile-actions .profile-attendance:disabled {
+  background: linear-gradient(135deg, #0878ef, #0849b3);
+  border-color: #1263c9;
+  color: #fff;
+  box-shadow:
+    0 5px 12px #0c4fb329,
+    inset 0 1px 0 #ffffff4d;
 }
 .profile-progress-body {
   display: flex;
@@ -876,7 +902,7 @@ summary:focus-visible {
 .profile-personal > div {
   display: grid;
   grid-template-columns: minmax(85px, 0.8fr) minmax(0, 1.2fr);
-  padding: 16px 0;
+  padding: 13px 0;
   border-bottom: 1px solid #e6edfa;
   gap: 12px;
   font-size: 13px;
@@ -899,7 +925,7 @@ summary:focus-visible {
   min-width: 0;
 }
 .profile-course strong {
-  font-size: 15px;
+  font-size: 14.5px;
 }
 .profile-course p,
 .profile-course small {
@@ -965,9 +991,12 @@ summary:focus-visible {
   align-items: center;
   gap: 12px;
   border-top: 1px solid #e3eafa;
-  padding-top: 16px;
-  margin-top: 16px;
+  padding-top: 13px;
+  margin-top: 13px;
   color: #102651;
+}
+.profile-inspiration > a strong {
+  font-size: calc(1em - 1px);
 }
 .profile-inspiration > a > svg {
   color: #1265ff;
@@ -1047,7 +1076,7 @@ summary:focus-visible {
     gap: 13px;
   }
   .live-portal .profile-page .student-card {
-    padding: 18px;
+    padding: 16px;
   }
   .profile-actions {
     gap: 6px;

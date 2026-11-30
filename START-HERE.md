@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tinh chỉnh Hồ sơ học viên — 30/11/2026
+
+Bỏ nhãn Sắp có/tooltip tính năng ở ba nút hồ sơ; giữ disabled khi chưa triển khai, không tạo hành động điểm danh giả. Thông tin thiếu dùng —. Card identity có watermark ECORP chìm, họa tiết sóng xanh và cung vàng SVG riêng; nút Điểm danh xanh/chữ trắng. Tên lớp 14.5px (giảm 0.5px), hai tiêu đề link ở góc truyền cảm hứng giảm 1px theo cỡ kế thừa. Padding card 24→20px, mobile 18→16px, grid gap 22→18px và khoảng cách hàng gọn hơn. Chỉ UI học viên; không đổi DB/giáo viên/điểm. Kiểm tra build webpack và đối chiếu fixture browser local; chưa xác minh Netlify live.
+
 ## Đồng bộ khóa học, hồ sơ và điều hướng — 30/11/2026
 
 - /courses là catalog đang học/đã kết thúc có lọc/tìm kiếm; /courses/[classId] dùng bố cục CSS demo chính xác (header mỏng, banner Big Ben, curriculum accordion, giới thiệu và thông tin lớp bên phải). Nội dung ôn luyện L1 có trang riêng minh họa, không tạo điểm; L2–15 giữ cấu trúc/chưa phát hành. Bài tập khóa hiện Locked, không có CTA làm bài; khi mở vẫn dẫn module persisted 31 câu. Không đổi opening/submission/grading rules.
