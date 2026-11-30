@@ -22,10 +22,10 @@
   display: grid;
   grid-template-columns: 1.04fr 1fr;
   width: 100%;
-  max-width: 1120px;
-  min-height: 660px;
+  max-width: 1160px;
+  min-height: 650px;
   overflow: hidden;
-  border: 1px solid #fff;
+  border: 2px solid #fff;
   border-radius: 28px;
   background: #fff;
   box-shadow:
@@ -48,15 +48,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    linear-gradient(
-      180deg,
-      #07377f 0%,
-      #0c4fb3f0 35%,
-      #0c4fb378 75%,
-      #07377fef 100%
-    ),
-    url("/images/ec-banner-bg.webp") 73% 100% / auto 66% no-repeat;
+  background: linear-gradient(150deg, #07498c, #004190 55%, #0754a2);
 }
 .ecorp-login-story::after {
   content: "";
@@ -81,59 +73,74 @@
   filter: brightness(0) invert(1);
 }
 .ecorp-login-message {
-  margin-top: 66px;
+  margin-top: 46px;
   max-width: 410px;
 }
 .ecorp-login-eyebrow {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 2.2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3.2px;
   color: #dae9ff;
 }
 .ecorp-login-eyebrow > span {
-  width: 6px;
+  width: 40px;
   height: 6px;
-  border-radius: 50%;
-  background: #b5d8ff;
-  box-shadow: 0 0 0 4px #ffffff13;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #d58b16, #ffe48c);
+  box-shadow: 0 1px 5px #ffc45645;
 }
 .ecorp-login-message h1 {
-  font-size: 35px;
-  line-height: 1.45;
-  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.28;
+  font-weight: 700;
   letter-spacing: -1.1px;
   color: #fff;
   margin: 17px 0;
 }
+.ecorp-login-message h1 > span {
+  display: inline-block;
+  margin-top: 6px;
+  color: #ffda75;
+}
 .ecorp-login-message p {
-  color: #dfebff;
-  font-size: 13px;
-  line-height: 1.9;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.7;
   max-width: 350px;
 }
 .ecorp-login-journey {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  width: 100%;
+  margin-top: 28px;
 }
 .ecorp-login-journey > span {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  border: 1px solid #ffffff30;
-  border-radius: 10px;
-  background: #ffffff0e;
-  backdrop-filter: blur(10px);
-  padding: 10px 11px;
-  color: #f4f8ff;
-  font-size: 11px;
+  justify-content: center;
+  gap: 9px;
+  min-height: 98px;
+  padding: 13px 8px;
+  text-align: center;
+  border: 1px solid #6fabf040;
+  border-radius: 17px;
+  background: linear-gradient(150deg, #227bd73d, #2463ad30);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
 }
 .ecorp-login-journey svg {
-  width: 17px;
+  width: 28px;
+  height: 28px;
+  color: #ffda75;
+  stroke-width: 1.8;
 }
 .ecorp-login-story-footer {
   display: flex;
@@ -154,7 +161,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 52px 54px 28px;
+  padding: 52px 58px 30px;
   min-width: 0;
   background: #fff;
 }
@@ -175,30 +182,39 @@
 }
 .ecorp-signin-eyebrow {
   display: block;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 1.9px;
-  color: #51759f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  color: #0057ff;
   margin-bottom: 11px;
 }
 .ecorp-login-panel h2 {
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.45;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -0.75px;
   color: #122447;
   margin: 0 0 10px;
 }
+.ecorp-login-panel h2::after {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #d58b16, #ffe48c);
+  margin-top: 12px;
+}
 .ecorp-signin-description {
-  font-size: 12px;
-  color: #63758d;
+  font-size: 13px;
+  color: #102c65;
   margin: 0;
 }
 .ecorp-signin-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 32px;
+  gap: 14px;
+  margin-top: 25px;
 }
 .ecorp-field {
   display: flex;
@@ -207,18 +223,23 @@
   min-width: 0;
 }
 .ecorp-field > label {
-  font-size: 12px;
-  font-weight: 500;
-  color: #243957;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .ecorp-input-wrap {
   display: flex;
   align-items: center;
   gap: 11px;
   min-height: 52px;
-  border: 1px solid #dce5f2;
+  border: 1px solid #c6dafe;
   border-radius: 12px;
-  background: #f9fbfe;
+  background: #f2f6ff;
   padding: 0 14px;
   transition:
     border-color 0.15s,
@@ -227,7 +248,7 @@
 }
 .ecorp-input-wrap > svg {
   flex-shrink: 0;
-  color: #7d92af;
+  color: #143e83;
 }
 .ecorp-input-wrap:focus-within {
   background: #fff;
@@ -250,7 +271,7 @@
   color: #122447;
 }
 .ecorp-input-wrap input::placeholder {
-  color: #8a9ab0;
+  color: #173b76;
   opacity: 1;
   font-size: 12px;
 }
@@ -264,7 +285,7 @@
   padding: 0;
   border: 0;
   border-radius: 8px;
-  color: #7287a5;
+  color: #143e83;
   background: transparent;
   cursor: pointer;
 }
@@ -283,15 +304,17 @@
   gap: 11px;
   width: 100%;
   min-height: 52px;
-  margin-top: 3px;
+  margin-top: 16px;
   padding: 13px 20px;
   border: 1px solid #0c4fb3;
   border-radius: 12px;
-  background: linear-gradient(110deg, #0c4fb3, #1565d2);
-  box-shadow: 0 6px 16px #0c4fb324;
+  background: linear-gradient(110deg, #005bbd, #004393);
+  box-shadow:
+    0 7px 15px #0c4fb338,
+    inset 0 1px 0 #ffffff35;
   color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background 0.15s,
@@ -312,8 +335,8 @@
   margin-top: 28px;
   padding-top: 23px;
   border-top: 1px solid #edf1f7;
-  color: #556e91;
-  font-size: 11px;
+  color: #132d61;
+  font-size: 12px;
   line-height: 1.85;
 }
 .ecorp-signin-help > svg {
@@ -323,11 +346,11 @@
 }
 .ecorp-signin-help p {
   margin: 0;
-  font-weight: 500;
+  font-weight: 700;
 }
 .ecorp-signin-help span {
   font-weight: 400;
-  color: #74849a;
+  color: #264273;
 }
 .ecorp-signin-footer {
   display: flex;
@@ -362,8 +385,9 @@
   flex-wrap: wrap;
   gap: 9px;
   padding: 0 10px;
-  font-size: 10px;
-  color: #8392a8;
+  font-size: 12px;
+  font-weight: 500;
+  color: #0c4fb3;
   text-align: center;
 }
 .ecorp-loading {
@@ -376,7 +400,7 @@
 }
 @media (min-width: 1600px) {
   .ecorp-login-card {
-    min-height: 700px;
+    min-height: 650px;
   }
 }
 @media (max-width: 1000px) {

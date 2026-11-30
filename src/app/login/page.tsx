@@ -1,7 +1,9 @@
+import { connection } from "next/server";
+import { getSupabaseConfig } from "@/lib/supabase/config";
 import {
   BookOpen,
   ChartNoAxesCombined,
-  ClipboardCheck,
+  Rocket,
   GraduationCap,
   Headphones,
   ShieldCheck,
@@ -10,11 +12,9 @@ import "@/features/demo/home-layout.css";
 import "@/features/portal/login.css";
 import { LoginForm } from "@/features/portal/login-form";
 
-export default function LoginPage() {
-  const configured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  );
+export default async function LoginPage() {
+  await connection();
+  const configured = Boolean(getSupabaseConfig());
   return (
     <main className="ecorp-login">
       <div className="ecorp-login-card">
@@ -34,7 +34,7 @@ export default function LoginPage() {
             <h1>
               Mỗi ngày học tập.
               <br />
-              Một bước tiến xa.
+              <span>Một bước tiến xa.</span>
             </h1>
             <p>
               Tiếp tục hành trình chinh phục tiếng Anh và trở thành phiên bản
@@ -43,16 +43,28 @@ export default function LoginPage() {
           </div>
           <div className="ecorp-login-journey" aria-label="Hành trình học tập">
             <span>
-              <BookOpen size={20} aria-hidden="true" />
-              Học tập
+              <BookOpen size={28} aria-hidden="true" />
+              <span>
+                Học tập
+                <br />
+                hiệu quả
+              </span>
             </span>
             <span>
-              <ClipboardCheck size={20} aria-hidden="true" />
-              Luyện tập
+              <ChartNoAxesCombined size={28} aria-hidden="true" />
+              <span>
+                Luyện tập
+                <br />
+                cá nhân hóa
+              </span>
             </span>
             <span>
-              <ChartNoAxesCombined size={20} aria-hidden="true" />
-              Tiến bộ
+              <Rocket size={28} aria-hidden="true" />
+              <span>
+                Tiến bộ
+                <br />
+                bền vững
+              </span>
             </span>
           </div>
           <div className="ecorp-login-story-footer">

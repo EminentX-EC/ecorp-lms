@@ -50,3 +50,9 @@ The supplied develop@07e920b build log compiled all routes including /demo, but 
 The fix explicitly registers @netlify/plugin-nextjs and installs its dependency. Validate the next branch build log includes its packaging steps and generated route/server infrastructure; then open /demo and /login. Do not treat a successful next build or Published badge alone as runtime validation. No SPA index.html redirect or static export is appropriate for this SSR app. If runtime steps are still skipped, inspect Netlify settings and any NETLIFY_NEXT_PLUGIN_SKIP variable rather than repeatedly redeploying.
 
 Fix validation: TOML plugin/dependency consistency, TypeScript and Next production build locally. The hosted adapter build and browser response still require verification after the branch push.
+
+## Runtime configuration check
+
+/login renders at request time using connection(). Login, server client and proxy share getSupabaseConfig(), which reads the current server environment without build-time public-variable substitution. The same production build was tested with configuration absent (setup notice) and supplied only at runtime (real login form).
+
+Both NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must apply to the branch-deploy context and runtime/functions; selecting All scopes and All deploy contexts covers production and develop. A deployment made before changing variables must be replaced by a new deployment. Inspect the branch deploy itself, not only the production deploy. This code fix does not establish that Netlify has received the variables.

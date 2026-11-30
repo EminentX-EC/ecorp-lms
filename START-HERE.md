@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Login runtime config và mẫu mới — 30/11/2026
+
+- /login dùng connection() để kiểm tra cấu hình ở request time. getSupabaseConfig() đọc live process.env gián tiếp (không inline NEXT_PUBLIC_* khi build), trim giá trị và dùng thống nhất cho login/server client/auth guard/proxy. Không hardcode key và không thay quyền/RLS. Netlify vẫn phải cấp hai biến cho đúng Branch deploys và runtime Functions; code không tự đổi cài đặt Netlify.
+- Đã xác minh cùng production build tạo khi thiếu biến: chạy không config hiện setup notice; chạy với runtime config hiện form. TypeScript/build/diff qua. Chưa kiểm tra lại trên Netlify live.
+- Login đã chỉnh theo mẫu người dùng: chữ đậm, dòng slogan vàng, icon vàng trong ba card tính năng, nút xanh đậm rõ. Chưa ghép nền ảnh 2: ảnh chỉ có inline trong chat, không có file ID tải được và không tồn tại trong workspace. Không tuyên bố đã dùng đúng ảnh; cần tệp gốc hoặc references/login-background.png trước khi hoàn tất phần nền. Đã giữ nền gradient tạm, không tạo URL asset lỗi.
+
 ## Login và nút sidebar — 30/11/2026
 
 - Trang /login thiết kế lại theo ECORP: khung hai cột trên desktop, nền sáng xanh nhạt, panel xanh có ảnh cơ sở từ asset Dashboard; dùng đúng ecorp-logo.png với filter trắng như sidebar. SVN-Poppins, responsive một cột dưới 750px, cỡ input 16px trên mobile.

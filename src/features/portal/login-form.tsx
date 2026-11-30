@@ -29,7 +29,7 @@ export function LoginForm() {
             name="email"
             type="email"
             autoComplete="username"
-            placeholder="Nhập email của bạn"
+            placeholder="Email đăng nhập"
             maxLength={254}
             required
           />
@@ -44,7 +44,7 @@ export function LoginForm() {
             name="password"
             type={visible ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Nhập mật khẩu"
+            placeholder="Mật khẩu"
             maxLength={1024}
             required
           />
