@@ -1,0 +1,790 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18";
+  };
+  public: {
+    Tables: {
+      platform_admins: {
+        Row: { user_id: string };
+        Insert: { user_id: string };
+        Update: { user_id?: string };
+        Relationships: [];
+      };
+      assessment_scores: {
+        Row: {
+          enrollment_id: string;
+          exp1: number | null;
+          exp2: number | null;
+          exp3: number | null;
+          exp4: number | null;
+          final: number | null;
+          mid: number | null;
+        };
+        Insert: {
+          enrollment_id: string;
+          exp1?: number | null;
+          exp2?: number | null;
+          exp3?: number | null;
+          exp4?: number | null;
+          final?: number | null;
+          mid?: number | null;
+        };
+        Update: {
+          enrollment_id?: string;
+          exp1?: number | null;
+          exp2?: number | null;
+          exp3?: number | null;
+          exp4?: number | null;
+          final?: number | null;
+          mid?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assessment_scores_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assignment_questions: {
+        Row: {
+          assignment_id: string;
+          id: string;
+          kind: string;
+          max_points: number;
+          options: Json | null;
+          position: number;
+          prompt: string;
+        };
+        Insert: {
+          assignment_id: string;
+          id?: string;
+          kind: string;
+          max_points: number;
+          options?: Json | null;
+          position: number;
+          prompt: string;
+        };
+        Update: {
+          assignment_id?: string;
+          id?: string;
+          kind?: string;
+          max_points?: number;
+          options?: Json | null;
+          position?: number;
+          prompt?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assignment_questions_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "class_assignments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      audit_logs: {
+        Row: {
+          actor_id: string | null;
+          after_value: Json | null;
+          before_value: Json | null;
+          class_id: string | null;
+          created_at: string;
+          entity_id: string | null;
+          event: string;
+          id: number;
+        };
+        Insert: {
+          actor_id?: string | null;
+          after_value?: Json | null;
+          before_value?: Json | null;
+          class_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          event: string;
+          id?: never;
+        };
+        Update: {
+          actor_id?: string | null;
+          after_value?: Json | null;
+          before_value?: Json | null;
+          class_id?: string | null;
+          created_at?: string;
+          entity_id?: string | null;
+          event?: string;
+          id?: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "audit_logs_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      branch_managers: {
+        Row: {
+          branch_id: string;
+          manager_id: string;
+        };
+        Insert: {
+          branch_id: string;
+          manager_id: string;
+        };
+        Update: {
+          branch_id?: string;
+          manager_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "branch_managers_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "branch_managers_manager_id_fkey";
+            columns: ["manager_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      branches: {
+        Row: {
+          id: string;
+          name: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      class_assignments: {
+        Row: {
+          class_id: string;
+          id: string;
+          session_id: string;
+          title: string;
+        };
+        Insert: {
+          class_id: string;
+          id?: string;
+          session_id: string;
+          title: string;
+        };
+        Update: {
+          class_id?: string;
+          id?: string;
+          session_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_assignments_session_id_class_id_fkey";
+            columns: ["session_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id", "class_id"];
+          },
+        ];
+      };
+      class_sessions: {
+        Row: {
+          class_id: string;
+          curriculum_lesson_id: string | null;
+          id: string;
+          number: number;
+          starts_at: string;
+          title: string;
+        };
+        Insert: {
+          class_id: string;
+          curriculum_lesson_id?: string | null;
+          id?: string;
+          number: number;
+          starts_at: string;
+          title: string;
+        };
+        Update: {
+          class_id?: string;
+          curriculum_lesson_id?: string | null;
+          id?: string;
+          number?: number;
+          starts_at?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_sessions_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_sessions_curriculum_lesson_id_fkey";
+            columns: ["curriculum_lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "curriculum_lessons";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      class_teachers: {
+        Row: {
+          class_id: string;
+          teacher_id: string;
+        };
+        Insert: {
+          class_id: string;
+          teacher_id: string;
+        };
+        Update: {
+          class_id?: string;
+          teacher_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_teachers_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_teachers_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      classes: {
+        Row: {
+          branch_id: string;
+          course_version_id: string;
+          id: string;
+          name: string;
+        };
+        Insert: {
+          branch_id: string;
+          course_version_id: string;
+          id?: string;
+          name: string;
+        };
+        Update: {
+          branch_id?: string;
+          course_version_id?: string;
+          id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "classes_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "classes_course_version_id_fkey";
+            columns: ["course_version_id"];
+            isOneToOne: false;
+            referencedRelation: "course_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      course_versions: {
+        Row: {
+          id: string;
+          policy_id: string;
+          title: string;
+        };
+        Insert: {
+          id?: string;
+          policy_id: string;
+          title: string;
+        };
+        Update: {
+          id?: string;
+          policy_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_versions_policy_id_fkey";
+            columns: ["policy_id"];
+            isOneToOne: false;
+            referencedRelation: "grading_policies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      curriculum_lessons: {
+        Row: {
+          course_version_id: string;
+          id: string;
+          title: string;
+        };
+        Insert: {
+          course_version_id: string;
+          id?: string;
+          title: string;
+        };
+        Update: {
+          course_version_id?: string;
+          id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "curriculum_lessons_course_version_id_fkey";
+            columns: ["course_version_id"];
+            isOneToOne: false;
+            referencedRelation: "course_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      enrollments: {
+        Row: {
+          class_id: string;
+          id: string;
+          student_id: string;
+        };
+        Insert: {
+          class_id: string;
+          id?: string;
+          student_id: string;
+        };
+        Update: {
+          class_id?: string;
+          id?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrollments_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      grading_policies: {
+        Row: {
+          experience: boolean;
+          id: string;
+          version: number;
+        };
+        Insert: {
+          experience: boolean;
+          id: string;
+          version: number;
+        };
+        Update: {
+          experience?: boolean;
+          id?: string;
+          version?: number;
+        };
+        Relationships: [];
+      };
+      lesson_results: {
+        Row: {
+          class_id: string;
+          earned_points: number;
+          enrollment_id: string;
+          max_points: number;
+          score: number | null;
+          session_id: string;
+        };
+        Insert: {
+          class_id: string;
+          earned_points: number;
+          enrollment_id: string;
+          max_points: number;
+          score?: number | null;
+          session_id: string;
+        };
+        Update: {
+          class_id?: string;
+          earned_points?: number;
+          enrollment_id?: string;
+          max_points?: number;
+          score?: number | null;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_results_enrollment_id_class_id_fkey";
+            columns: ["enrollment_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id", "class_id"];
+          },
+          {
+            foreignKeyName: "lesson_results_session_id_class_id_fkey";
+            columns: ["session_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id", "class_id"];
+          },
+        ];
+      };
+      profiles: {
+        Row: {
+          full_name: string;
+          id: string;
+        };
+        Insert: {
+          full_name: string;
+          id: string;
+        };
+        Update: {
+          full_name?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
+      published_results: {
+        Row: {
+          enrollment_id: string;
+          experience_average: number | null;
+          final: number;
+          lesson_average: number;
+          lesson_scores: Json;
+          mid: number;
+          overall: number;
+          published_at: string;
+          published_by: string;
+        };
+        Insert: {
+          enrollment_id: string;
+          experience_average?: number | null;
+          final: number;
+          lesson_average: number;
+          lesson_scores: Json;
+          mid: number;
+          overall: number;
+          published_at?: string;
+          published_by: string;
+        };
+        Update: {
+          enrollment_id?: string;
+          experience_average?: number | null;
+          final?: number;
+          lesson_average?: number;
+          lesson_scores?: Json;
+          mid?: number;
+          overall?: number;
+          published_at?: string;
+          published_by?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "published_results_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "published_results_published_by_fkey";
+            columns: ["published_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      submission_answers: {
+        Row: {
+          earned_points: number | null;
+          graded_by: string | null;
+          id: string;
+          max_points: number;
+          question_id: string;
+          response: string;
+          submission_id: string;
+        };
+        Insert: {
+          earned_points?: number | null;
+          graded_by?: string | null;
+          id?: string;
+          max_points: number;
+          question_id: string;
+          response: string;
+          submission_id: string;
+        };
+        Update: {
+          earned_points?: number | null;
+          graded_by?: string | null;
+          id?: string;
+          max_points?: number;
+          question_id?: string;
+          response?: string;
+          submission_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "submission_answers_graded_by_fkey";
+            columns: ["graded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "submission_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "assignment_questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "submission_answers_submission_id_fkey";
+            columns: ["submission_id"];
+            isOneToOne: false;
+            referencedRelation: "submissions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      submissions: {
+        Row: {
+          assignment_id: string;
+          class_id: string;
+          enrollment_id: string;
+          id: string;
+          submitted_at: string;
+        };
+        Insert: {
+          assignment_id: string;
+          class_id: string;
+          enrollment_id: string;
+          id?: string;
+          submitted_at?: string;
+        };
+        Update: {
+          assignment_id?: string;
+          class_id?: string;
+          enrollment_id?: string;
+          id?: string;
+          submitted_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "submissions_assignment_id_class_id_fkey";
+            columns: ["assignment_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "class_assignments";
+            referencedColumns: ["id", "class_id"];
+          },
+          {
+            foreignKeyName: "submissions_enrollment_id_class_id_fkey";
+            columns: ["enrollment_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id", "class_id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      open_assignment: { Args: { aid: string }; Returns: string };
+      override_answer_score: {
+        Args: { answer_id: string; points: number; reason: string };
+        Returns: undefined;
+      };
+      assignment_progress: {
+        Args: { aid: string; eid: string };
+        Returns: Json;
+      };
+      my_student_information: { Args: Record<string, never>; Returns: Json };
+      grade_written: {
+        Args: { answer_id: string; points: number };
+        Returns: undefined;
+      };
+      publish_scores: { Args: { eid: string }; Returns: undefined };
+      save_assessments: {
+        Args: { eid: string; values_json: Json };
+        Returns: undefined;
+      };
+      submit_assignment: {
+        Args: { aid: string; answers: Json };
+        Returns: string;
+      };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

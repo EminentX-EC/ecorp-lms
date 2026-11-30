@@ -5,3 +5,8 @@ out/
 .env.*
 !.env.example
 *.tsbuildinfo
+.ecorp-demo.json
+playwright-report/
+test-results/
+supabase/.temp/
+demo-dist/

@@ -2,6 +2,29 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Netlify test host — 30/11/2026
+
+Người dùng đã tạo https://lms-ecorp.netlify.app và kết nối GitHub. Repo đã chuyển sang EminentX-EC/ecorp-lms; connector và Cloud dry-run push đã xác nhận hoạt động. Mã backend nằm ở codex/database-foundation-20261130, main hiện chưa có app nên phải chọn đúng branch hoặc merge PR #3 trước khi deploy main. Đã thêm netlify.toml (Node24, .next, npm run build:netlify) và script webpack đã kiểm tra build. docs/netlify-deployment.md mô tả biến Supabase public, Auth redirect và kiểm thử. Chưa xác minh build/log/login trên Netlify: kết nối mạng Cloud tới host bị chặn và yêu cầu cấp quyền chưa hoàn tất; chưa có phiên Netlify được đăng nhập. Không khẳng định website đã chạy backend. Cần chọn branch, cấu hình env và deploy, sau đó xác minh. Demo Sites vẫn nguyên; backend frontend chưa đồng bộ UI mới nhất.
+
+## Admin Auth và quy tắc bài tập — 30/11/2026
+
+- Đã tạo tài khoản Admin qua Supabase Auth, email đã xác minh, cấp platform_admins đúng user sau khi xác minh và thử password login thành công. Không lưu mật khẩu/token trong source, docs hoặc cấu hình frontend. Không cần gửi lại link xác nhận một lần.
+- Cloud đã được thêm đúng host API project Supabase bằng request_changes theo yêu cầu người dùng; giữ các quyền mạng cũ. Đăng nhập HTTP hoạt động. Auth redirect hiện localhost của bản phát triển, chưa có URL LMS chạy thật; Site công khai vẫn là demo cũ, chưa có Auth live.
+- Migration 20261130012346: giáo viên mở bài cho cả lớp trong 72 giờ, bấm lại không gia hạn; chặn nộp trước mở/sau hạn. Dưới 50% SỐ CÂU ĐÚNG là chưa hoàn thành, effective score 0.0; không phải tỷ lệ điểm. Câu đúng hiện là đạt đủ điểm tối đa; partial không tính một câu đúng trọn vẹn. Chờ chấm tay vẫn pending.
+- GV sửa được điểm chấm máy qua RPC chấm từng câu, bắt buộc lý do, audit before/after/actor. Không sửa trực tiếp Lesson. Điểm thô vẫn giữ để xem lại; Lesson dùng điểm bài sau completion gate. Khi đọc tiến độ/công bố, bài quá hạn chưa nộp cập nhật zero theo học viên.
+- Backend /teacher có nút mở bài và form điều chỉnh mọi loại câu; /assignments/[id] hiển thị deadline/trạng thái/điểm tính. Đây là frontend backend riêng, chưa deploy và chưa ghép Site mới nhất. Import danh sách vẫn chưa hoàn tất.
+- 3 SQL suite local/Supabase qua, rollback fixtures; TypeScript/build --webpack qua. Security advisor có WARN Auth leaked-password protection chưa bật và INFO answer_keys default-deny; xem docs/database-foundation.md. Chưa browser end-to-end.
+
+## Backend foundation — 30/11/2026
+
+- Đã khôi phục Supabase project utcjytgbhrjkbixgnpxc từ trạng thái paused, kiểm tra ba migration cũ và áp dụng migration class_identity_foundation phiên bản 20261130010417. Database đã có nền Admin, staff theo cơ sở, quyền soạn riêng cho GV/QLCL, số điện thoại, trạng thái ghi danh và lớp lưu trữ.
+- Đã có RPC tạo lớp, cập nhật ghi danh/hồ sơ và cấp/thu quyền soạn. Chặn trùng tên chuẩn hóa trong cùng cơ sở và chặn nộp mới khi ghi danh không active. Không xóa lịch sử học.
+- Trang backend /information có sidebar/grid, lấy hồ sơ của chính tài khoản đăng nhập; phân loại lớp active/completed/on_hold, khóa hoàn thành và tiến độ Lesson có bài đã nộp. Đây là trang backend riêng, chưa tích hợp giao diện Site bản 82. Không ghi đè demo hiện tại.
+- Đã kiểm thử hai SQL suite trên PostgreSQL 17 riêng và Supabase thật, tất cả fixtures rollback. TypeScript qua và Next build --webpack qua; build Turbopack bị giới hạn symlink node_modules ngoài root. Chưa có browser/login end-to-end.
+- Email Admin do người dùng chọn chưa tồn tại trong Supabase Auth. Chưa tạo tài khoản hay gửi email. Cần mời/kích hoạt tài khoản qua Supabase Auth trước, sau đó trusted operator chạy scripts/bootstrap-admin.sql với email đã xác minh. Không lấy role từ user_metadata, không mật khẩu chung.
+- Import CSV/XLSX + mời tài khoản, màn hình quản lý và trình soạn versioned theo Part/Task/Question vẫn là việc tiếp theo; quyền soạn đã có nền nhưng chưa có editor chạy thật. Không nói LMS đã hoàn tất hoặc demo đã nối database.
+- docs/database-foundation.md ghi phạm vi/kiểm thử. scripts/test-database.mjs chạy cả tests/learning-slice.sql và tests/class-identity.sql.
+
 ## Đang dùng phiên bản 82 — 27/11/2026
 
 - Lesson 1 và Lesson 2 dùng chung bộ bài tập Lesson 2, gồm 3 Part và 31 Question. Bản nháp, highlight và trạng thái đã nộp tách riêng theo Lesson trên trình duyệt. Bài cũ của Lesson 1, gồm transcript mẫu, đã rời khỏi demo.
@@ -66,9 +89,9 @@ Prompt để dán vào chat mới:
 
 - GitHub: `eminentcrypto/ecorp-lms`, private. Đây là nơi tra cứu tài liệu dự án và bàn giao.
 - Site chính: `appgprj_6af308f5d76881919b69100a864827a4`, tên ECORP LMS — Demo giao diện, audience chỉ owner.
-- Mã nguồn Site đã push: `b2dfc932498c449e4dfe89a99b902cfadd47976f`.
-- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_ecb59381333c81919f325c93b96a0cb4`.
-- Deployment thành công: `appgdep_6af438566e0881919d89c12a9c28ad8f`, ngày 11/11/2026.
+- Mã nguồn Site đã push: `046373c6da5b23be8627a3721f3f18b18c5903c9`.
+- Phiên bản xuất bản đã xác minh: `appgprj_6af308f5d76881919b69100a864827a4~appgver_95867a80db748191b88d3288c59021a7`.
+- Deployment thành công: `appgdep_6af4fa1f80bc81919a73eb64fef2c784`, ngày 11/11/2026.
 - Demo cũ https://ecorp-student-practice-20261110.flatkitten2.chatgpt.site là bản thử độc lập đầu tiên, KHÔNG dùng làm nền hiện tại.
 - Supabase đã từng kiểm tra kết nối được: project `ecorp-lms`, ref `utcjytgbhrjkbixgnpxc`. Lần kiểm tra schema public trước đó chưa có bảng. Cần kiểm tra lại trạng thái hiện tại trước khi tạo/sửa database, không dựa vào thông tin lịch sử.
 - Codex Cloud environment tên `ecorp-lms` đã từng xác minh runnable=true. Chat local này không tự chuyển sang Cloud.
@@ -150,7 +173,7 @@ Sau đó mới mở rộng sắp xếp từ/câu, tự luận, ghi âm Speaking.
 - Who are you? giữ riêng, giảm 2px so với trước (desktop 30px, mobile 25px). Bỏ LET’S START WITH YOU và dòng Lesson 01 · Chào hỏi & giới thiệu bản thân vì đã có breadcrumb.
 - Breadcrumb + tên Lesson bên trái, hai tab bên phải trên desktop. Tên Exercise, nút số, tiến độ và menu các phần gộp trong đầu thẻ. Không tái tạo nhiều hàng thừa khiến bài nằm sâu.
 - Sidebar desktop có nút thu/mở, lưu lựa chọn trên trình duyệt. Thu gọn dùng logo biểu tượng ECORP (asset `ecorp-symbol.png`, đã copy từ ảnh user gửi), mở rộng dùng logo đầy đủ.
-- MOBILE: menu luôn cố định dưới màn hình, cả trang chủ lẫn bài học. 5 mục: Trang chủ, Khóa học, Bài học, Bảng điểm, Thêm; Thêm mở Thông báo/Tài liệu/Hỗ trợ. Sidebar trái ẩn. Chừa safe-area và khoảng tránh che nút bài làm.
+- MOBILE: menu luôn cố định dưới màn hình, cả trang chủ lẫn bài học. 5 mục trực tiếp: Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. Không còn menu Thêm. Sidebar trái ẩn. Chừa safe-area và khoảng tránh che nút bài làm.
 - Mobile banner: lời chào/tên trái, ngày nhỏ dưới lời chào, avatar phải. Tabs xuống hàng gọn. Đề trên/đáp án dưới, đề có chiều cao giới hạn khi dài.
 - Mọi câu động viên kiểu “Cứ tự tin thử sức…” dùng đúng: **With ECORP, be your better version.**
 
@@ -185,3 +208,89 @@ Sau đó mới mở rộng sắp xếp từ/câu, tự luận, ghi âm Speaking.
 
 Từ nay sau mỗi phiên làm việc: cập nhật file này và lưu source Site/commit đã xuất bản. Chỉ khẳng định đã lưu lên cloud sau khi đọc lại remote/kiểm tra deployment.
 
+## Kiểm tra tiếp tục trên Cloud — 11/11/2026
+
+- Đã fetch tài liệu mới nhất từ GitHub main và đọc lại tài liệu bàn giao trước khi tiếp tục.
+- Đã khôi phục source Site tại commit `b2dfc932498c449e4dfe89a99b902cfadd47976f`, đúng mốc bàn giao; checkout Cloud hiện ở `/workspace/sites/ecorp-lms-demo`. Đường dẫn này là của phiên Cloud, không phải đường dẫn dùng chung mọi máy.
+- Đã chạy thành công `node node_modules/typescript/bin/tsc --noEmit` và `node scripts/build-demo.mjs /tmp/ecorp-current-ui-check` trên source được khôi phục. Build kiểm tra nằm riêng trong `/tmp`, không sửa bản `dist` đã xuất bản.
+- Chưa thay UI, chưa xuất bản phiên bản Site mới, chưa sửa database trong phiên tiếp tục này. Bước tiếp theo vẫn là review UI bài học/bốn dạng bài và chốt quy tắc còn thiếu.
+- Nhánh GitHub `codex/first-learning-slice` / PR #1 chứa baseline ứng dụng cũ và tài liệu đã đồng bộ; không dùng frontend cũ của nhánh này để ghi đè source Site mới hơn.
+
+## Cập nhật menu và ba trang phụ — 11/11/2026
+
+- Menu desktop/mobile thống nhất đúng năm mục: Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. Khóa học/Bảng điểm không còn trong menu; các liên kết xem từ dashboard vẫn giữ.
+- Chữ, icon, khoảng cách và trạng thái menu Bài học dùng chung CSS với Dashboard (SVN-Poppins).
+- Ba trang Thông báo/Tài liệu/Hỗ trợ dùng cùng màu, font, banner gọn, container và thẻ với demo gốc. Có bộ lọc/tìm thông báo, trạng thái đã đọc trong trang; xem tài liệu mẫu bằng dialog; FAQ và form hỗ trợ mô phỏng. Không gửi yêu cầu thật, chưa kết nối backend.
+- Đã kiểm tra TypeScript, build, diff; duyệt trực quan desktop và responsive qua browser zoom, thử thông báo chi tiết, dialog tài liệu/Escape, form mẫu và chọn đáp án Lesson. Chưa kiểm tra trên thiết bị điện thoại thật.
+- Source Site commit `7b05282443c52a67eee26883198c90623178cbba`, phiên bản 12; deployment thành công `appgdep_6af47e668b888191bb23fb79fcaae0f3`. Source mới gồm `student-pages.tsx` và `student-pages.css` trong `src/features/demo/`.
+- GitHub lưu bàn giao; source UI hiện hành vẫn ở repository riêng của Site, không ghi đè bằng frontend cũ trong PR #1.
+
+## Trang khóa học và lộ trình 15 Lesson — 11/11/2026
+
+- Menu Bài học mở trang Khóa học của tôi, có card Tiếp tục học, tab Đang học/Đã kết thúc và tìm khóa.
+- IELTS Foundation mở trang chi tiết khóa: danh sách 15 Lesson dạng accordion, vùng tiến độ/thông tin lớp bên cạnh. Tất cả Lesson giả định đã mở cho demo; không đổi quy tắc giáo viên mở bài của sản phẩm thật.
+- Lesson 1 Who are you? nối vào nội dung và bốn Exercise hiện có; có thể vào thẳng tab Nội dung hoặc Bài tập. Lesson 2–15 chỉ tên/cấu trúc minh họa, không dựng nội dung.
+- Khi vào Lesson, sidebar chính thu nhỏ; có nút quay về khóa và ngăn Danh sách bài học. Nháp Lesson vẫn dùng localStorage hiện tại. Chọn Lesson 1 trong ngăn chỉ đóng ngăn, giữ bài đang xem.
+- Thumbnail khóa trên Dashboard và trang khóa dùng chữ trực tiếp, tỷ lệ 4:3, nền xanh, viền bo nhẹ theo ảnh tham chiếu. Ghi tên IELTS Foundation / General English A2 / General English A1 / Pre-IELTS tương ứng. Không cần gọi dịch vụ ảnh bên ngoài.
+- Tiến độ khóa và danh sách đều là mẫu UI; chưa nối dữ liệu. Dashboard giữ các số liệu minh họa cũ, trang khóa dùng lộ trình 15 bài để review bố cục, chưa đồng nhất thành dữ liệu chương trình thật.
+- Source: `course-pages.tsx`, `course-pages.css`, `course-thumbnail.tsx`, `course-thumbnail.css`; điều hướng tích hợp trong demo-app, bổ sung vào lesson-player và reference-dashboard.
+- TypeScript, build standalone và git diff --check đã qua. Browser QA lần này chưa xác minh: preview daemon lỗi relay readiness; Chrome mở Site báo ERR_TUNNEL_CONNECTION_FAILED. Không khẳng định đã kiểm tra trực quan/responsive hoặc tương tác trên browser cho bản mới.
+- Đã push source Site `8f98e3e451a4342cadd82fce86f1e41d6878caf1`; Sites xác nhận deployment succeeded `appgdep_6af48f5678d08191be894ba99d74e726`, giữ owner-private và URL cũ.
+
+## Thu gọn overview Dashboard — 11/11/2026
+
+- Bỏ sọc dọc trang trí trong thumbnail xanh trên toàn demo.
+- Giảm chiều cao hai card Khóa đang học/Tiến độ khóa học bằng khoảng cách gọn hơn, thumbnail tối đa 112px (4:3), vòng tiến độ 78px; giữ cỡ chữ. Mục tiêu giảm khoảng 20%, chưa đo trực quan do browser Cloud đang lỗi kết nối ở lần kiểm tra gần nhất.
+- Typecheck/build/diff check qua; source `2f318e7863a92abbad733c24d48ba5d4e001fa8e`, deployment succeeded `appgdep_6af492ca196c81919010a27459aface8`.
+- CHƯA XONG: thay avatar bằng ảnh người dùng gửi inline. Ảnh thấy trong chat nhưng không có file ID/path truy cập qua tools và không có trong workspace. Cần người dùng đính kèm JPG/PNG dạng tệp; không tạo ảnh thay thế hoặc tuyên bố đã thay. Giữ avatar cũ đến khi nhận được file.
+
+## Tên khóa đã học mới — 11/11/2026
+
+- Theo đúng thứ tự: Level 1: Elementary; Level 0: Starter; Level 2: Pre-Intermediate. Đồng bộ Dashboard, thư viện khóa và chữ trên thumbnail; giữ điểm mẫu hiện tại.
+- Build/TypeScript/diff check qua. Source Site `0578839d32ed5fc3f81af33c38b7414e03e20303`, deployment succeeded `appgdep_6af49417c5308191b2054ee55386be07`.
+- Avatar vẫn chưa thay: người dùng đính kèm `avatar.jpg` nhưng metadata chỉ có đường dẫn Windows `E:/ECORP LMS/avatar.jpg`, không có file ID/path Cloud có thể đọc; tìm trong workspace không thấy tệp. Cần bản file truy cập được, ví dụ upload vào GitHub `public/images/avatar.jpg`. Không yêu cầu gửi lại inline cùng cách mà không giải thích lỗi chuyển tệp.
+
+## Avatar đã thay — 11/11/2026
+
+- Đã giải quyết việc chuyển ảnh: lấy trực tiếp `references/avatar.jpg` từ GitHub main, blob `11c3b9022b283a000104981003a60bc386e37b5e`.
+- Site lưu bản gốc tại `public/images/student-avatar.jpg`, build copy sang dist; Dashboard và CompactBanner đều dùng JPG mới. Không chỉnh sửa/generate lại ảnh người dùng.
+- TypeScript/build/diff check qua; đã xem và xác nhận đúng ảnh gốc. Source `c5e3b85a7848e8140d32ba0e3dd19deb60d82dc6`, deployment succeeded `appgdep_6af494bbbfac8191bf8227af80315c25`. Các ghi chú avatar chưa xong phía trên chỉ là lịch sử, không còn là việc chờ xử lý.
+
+## Tinh gọn header khóa và giới thiệu — 11/11/2026
+
+- Dashboard: bỏ khung/viền/padding nền ngoài thumbnail, giữ panel xanh; thumbnail khóa đang học tối đa 96px. Metadata lớp/GV tăng 1.5px lên 12.5px, giá trị IELTS F24.11 và Ms. Lan Anh in đậm; nhãn Lớp/GV normal. Yêu cầu mới nhất là BOLD, thay cho đề nghị viết hoa trước đó.
+- CourseDetail: bỏ YOUR LEARNING JOURNEY, hai câu mô tả dưới tên khóa và TỪNG BƯỚC TRÊN HÀNH TRÌNH. Chữ 15 Lesson/Ms. Lan Anh tăng 1.5px ở từng breakpoint.
+- Card Hành trình của bạn đổi hẳn thành Giới thiệu khóa học, bốn câu tiếng Anh về nền tảng kỹ năng, từ vựng/ngữ pháp và luyện tập. Không còn progress/CTA trong card này; vẫn vào học từ Lesson hoặc card tiếp tục ở trang thư viện.
+- TypeScript/build/diff check qua; chưa xác minh browser mới do lỗi kết nối Cloud đã ghi trước. Source Site `ee8c0cd6c0d39127f724083bfede54d0e44d2659`, deployment succeeded `appgdep_6af4965555c081919a80ce7322356e0f`.
+
+## Banner Anh quốc và liên kết khóa — 11/11/2026
+
+- Dashboard: nhãn Đang học đặt bên phải cùng hàng tiêu đề Khóa đang học. Nội dung thumbnail/tên khóa căn giữa theo chiều dọc vùng body. Thumbnail, tên khóa và mũi tên đều mở CourseDetail; dùng button có focus bàn phím.
+- CourseDetail: bỏ thumbnail ở header; banner thông tin gọn (min-height 124px desktop, 110–112px mobile), xanh bên trái chuyển mượt sang kiến trúc Big Ben bên phải. Asset được tạo bằng imagegen, lưu `public/images/ielts-uk-banner.png`, build copy vào dist. Đây là minh họa, không phải ảnh cơ sở ECORP.
+- Giới thiệu khóa chỉ còn hai câu đầu; bỏ hai câu Develop listening… và Build confidence… theo yêu cầu.
+- TypeScript/build/diff check qua; browser vẫn chưa xác minh cho bản mới (giới hạn Cloud trước đó). Source `ba6269ef72042133c637fc22fc6cc8e85439e994`, deployment succeeded `appgdep_6af49806e87c81918582794258e9aff2`.
+
+## Nút Lesson rõ hơn — 11/11/2026
+
+Nút Vào học/Làm bài trong accordion khóa học dùng xanh #0C4FB3, chữ trắng. Nhãn Nội dung bài học/Bài tập tăng từ 11px lên 12.5px, màu #111, opacity 1. TypeScript/build/diff check qua; chưa xác minh browser mới. Source `14a3d3cebe414d3b7aac183babb18ad0ef42542e`, deployment succeeded `appgdep_6af498d49af0819196d2968c745dfc69`.
+
+## Chữ trang chi tiết khóa dễ đọc hơn — 11/11/2026
+
+Scope `.course-detail-page`: tăng khoảng 1.5px và làm đậm màu chữ thông tin lớp (11.5px), giới thiệu (14px), mô tả/nhãn Lesson, breadcrumb, chip và các chữ phụ; metadata banner vẫn trắng rõ trên nền xanh. Giữ responsive với cỡ chữ riêng từng breakpoint. TypeScript/build/diff check qua, chưa xác minh browser mới. Source `e2082de424ef41a7fba251b7283aeee9b6e9c78b`, deployment succeeded `appgdep_6af49975d9cc8191a75d70e604672b56`.
+
+## THỬ bảng màu mới ngoài Dashboard — 12/11/2026 (giờ Việt Nam)
+
+- Người dùng yêu cầu thử, bắt buộc lưu bản cũ để back nếu không hợp. BẢN KHÔI PHỤC: Sites version 21, ID `appgprj_6af308f5d76881919b69100a864827a4~appgver_5c79477700b08191b9b2f36870d4bb0e`, source `e2082de424ef41a7fba251b7283aeee9b6e9c78b`. Đã xác minh version có archive build. Có thể deploy_private_site_version với ID này để khôi phục ngay. Sau đó revert commit thử màu trong source để các chỉnh sửa tiếp theo không khôi phục nhầm bảng màu thử.
+- Có thêm bản bundle/source archive tại `/workspace/sites/ecorp-backups/pre-color-v21*`, chỉ là bản local bổ sung. Durable restore point là saved version và source Git trên cloud. Hướng dẫn chi tiết trong source Site `docs/ui-color-experiment.md`.
+- CSS thử màu riêng `color-experiment.css`, chỉ bật khi tab khác home. Dashboard không nhận class này, giữ nguyên. Tím cho học/nội dung, cam cho bài tập/hoạt động, xanh ngọc cho tài liệu/ôn tập; nút chính/trạng thái đang chọn vẫn xanh ECORP. Card trắng rõ hơn, chữ đậm, các trang thông báo/tài liệu/hỗ trợ và Lesson có accents đa dạng hơn.
+- Make a connection: Useful expressions và giải thích tăng 1px; text ô nối tăng 1.5px. Đang chọn xanh đậm/chữ trắng; từng cặp đã nối dùng chung màu viền/badge tím/xanh ngọc/cam với ký hiệu A/B/C, không dấu tick. Số Exercise vẫn là số khi làm đủ, không thay bằng tick.
+- Đã chạy TypeScript/build/diff check thành công. Preview static qua sites-preview tiếp tục lỗi relay readiness, chưa xác minh trực quan/tương tác/responsive bằng browser cho bản này. Không nói đã có browser QA.
+- Source thử màu `3391617179168c67914096b409ad915dbc363a81`, deployment succeeded `appgdep_6af4f7c548988191a9290eae453d5aa3`, giữ owner-private và URL cũ. Đây là bản đang chờ người dùng review, chưa coi bảng màu là quyết định cuối cùng.
+
+## Hủy bảng màu thử, trở lại trắng–xanh — 12/11/2026
+
+- Người dùng không thích bản 22 nhiều màu. Đã bỏ color-experiment.css và class; dùng blue-refinement.css để trở lại surfaces gốc và tăng điểm nhấn xanh ECORP. Không tím/cam/xanh ngọc. Dashboard giữ nguyên.
+- Bỏ viền màu trang trí trên đầu card sidebar phải. Các cỡ chữ tăng trước đó được giữ, gồm matching trái +1px/phải +1.5px và toàn bộ typography CourseDetail đã chốt.
+- Matching dùng đồng nhất xanh: ô đang chọn xanh đậm/chữ trắng, ô đã ghép nền xanh nhạt/viền xanh rõ và badge A/B/C. Không dùng dấu tick, không có màu riêng từng cặp. Chọn phương án một màu theo yêu cầu thay thế của người dùng, chưa thêm đường nối SVG.
+- Mốc version 21 gốc vẫn được lưu; hướng dẫn rollback trong docs/ui-color-experiment.md của source Site. Bản nhiều màu chỉ là lịch sử đã bị từ chối.
+- TypeScript/build/diff check qua, chưa xác minh browser mới do giới hạn preview đã ghi. Source `046373c6da5b23be8627a3721f3f18b18c5903c9`, deployment succeeded `appgdep_6af4fa1f80bc81919a73eb64fef2c784`.

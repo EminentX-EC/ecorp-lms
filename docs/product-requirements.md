@@ -1,6 +1,17 @@
 # ECORP LMS — requirements baseline
 
-Status: requirements recorded; no application implementation yet.
+Status: this file includes the earlier implemented first-slice baseline. Read [START-HERE.md](../START-HERE.md) first for the latest accepted UI/product decisions and the authoritative current Sites source. The current work is reviewing the synthetic student/Lesson UI before further backend integration.
+
+## Current student learning experience — continuation notes
+
+The accepted student-facing hierarchy is Lesson → Bài tập → Exercise (also described as “Câu”, a shared exercise section) → Quiz (an individually answered/scored item). Text, image, audio/video instructions belong to the Exercise and can be shared by its Quiz items. Lesson review/“Ôn luyện” summarizes the lesson; reading it is optional and does not itself produce a score.
+
+After submission, students should see earned points from automatically graded items immediately. Teacher-graded items remain pending, not zero; later grading adds their earned points. Distinguish this partial earned-points display from a finalized normalized Lesson or published overall result. Do not normalize only the already-graded subset as though it were the complete Lesson. Detailed scoring/partial-credit and production publication policies still require the confirmations listed in START-HERE.md.
+
+Course/lesson UI takes Tutor LMS as an interaction reference while preserving ECORP branding. Only the main system sidebar collapses to an icon rail; students can expand it again. Course/Lesson navigation is separate. Hide Dashboard side information in the learning view. Newer accepted mobile/header/authoring details and the four prioritized exercise types are recorded in START-HERE.md and take precedence over older defaults below.
+
+The current published UI includes Lesson 1 “Who are you?” and is stored in the private Sites source repository, not in the older frontend snapshot on this GitHub branch. Use that current source for subsequent UI changes; do not rebuild or overwrite the accepted Dashboard from the original independent practice mockup.
+
 
 ## Confirmed requirements
 
@@ -41,9 +52,9 @@ Example: an assignment worth 10 points contains seven quiz questions worth 1 poi
 
 Confirmed Lesson score = (sum of earned points across counted assignments / sum of their maximum points) * 10.
 
-For a single 10-point assignment, its completed score is already the Lesson score. For assignments with different maximum points, add earned points and maximum points before normalizing; do not take an unweighted mean of their normalized scores. Use one eligible attempt per assignment; attempt-selection rules remain unresolved. Required written answers must be graded before the Lesson score is finalized. A zero total maximum is invalid for a graded Lesson.
+For a single 10-point assignment, its completed score is already the Lesson score. For assignments with different maximum points, add earned points and maximum points before normalizing; do not take an unweighted mean of their normalized scores. Use one eligible attempt per assignment. For the first version, each assignment permits exactly one submission (confirmed 2026-11-10). Required written answers must be graded before the Lesson score is finalized. A zero total maximum is invalid for a graded Lesson.
 
-Pending: Mid/Final/Experience score scale, precision/rounding, missing-score treatment, averaging across sessions with no assignment, repeated attempts, and conditions for publishing final results. Lesson scores are normalized to 0–10. Never silently replace a missing score with zero.
+Confirmed 2026-11-10 for the first version: Mid/Final/Experience use 0–10; preserve calculation precision and display one decimal; missing scores remain null and block publication. Each assignment permits one submission. Publish only when every Lesson with assignments is fully graded and all required components exist. Sessions with no assignment are excluded from the Lesson average. Lesson scores are normalized to 0–10. Never silently replace a missing score with zero. Regrading or changing inputs withdraws publication until the teacher republishes.
 
 ## Proposed first vertical slice
 
@@ -56,7 +67,7 @@ Use one synthetic branch/class and seeded curriculum, teacher, and students. Imp
 5. System computes the final result when required inputs are available.
 6. Teacher publishes eligible scores; student sees only their own published scores, consistent with the previously accepted publication workflow.
 
-Assignment types, mixed-question assignments, configurable question points, and Lesson normalization are confirmed. Repeated-attempt rules and missing-data/publication policy still need definition before finalizing dependent scoring. Build attendance and private feedback as subsequent complete flows. Do not substitute manual Lesson editing for assignment-derived scores. Verify both the standard three-component formula and the Elementary four-component formula.
+Assignment types, mixed-question assignments, configurable question points, and Lesson normalization are confirmed. First-version attempt and publication rules were confirmed on 2026-11-10, as described above. Build attendance and private feedback as subsequent complete flows. Do not substitute manual Lesson editing for assignment-derived scores. Verify both the standard three-component formula and the Elementary four-component formula.
 
 ## Initial relational model
 
@@ -81,8 +92,7 @@ Do not implement this table list verbatim without resolving policy details. Scop
 ## Decisions still required
 
 ### Needed for the first slice
-- Select the counted attempt per assignment when repeat submissions are allowed.
-- Confirm Mid/Final/Experience score scale, missing-data behavior, rounding, and publication eligibility. Lesson aggregation and normalization to 0–10 are confirmed.
+No blocking first-slice scoring decisions remain for the single-submission version. Rules for future repeat-attempt support remain unresolved.
 
 ### Needed before the related features
 - Self attendance: exact time-window duration, late/absent/excused rules, correction authority. Teacher opening and time-window-based student self-check-in are confirmed.
@@ -105,3 +115,15 @@ Do not implement this table list verbatim without resolving policy details. Scop
 Root reference files: Bang diem lop hoc.png; Dashboard Giao vien.png; Dashboard hoc vien.png; logo ecorp psd.png.
 
 Use the mockups as visual references. Their sample values, percentages, and implied permissions do not override confirmed business rules.
+
+### Student demo navigation — confirmed 11 November 2026
+
+Desktop and mobile navigation contain exactly Dashboard, Bài học, Thông báo, Tài liệu, Hỗ trợ. The three supporting pages follow the approved Dashboard branding and shared navigation typography. Supporting-page interactions are UI demonstrations; notification read state, document previews and support forms do not imply persisted backend features. Current published source and recovery instructions are recorded in START-HERE.md.
+
+### Course navigation demo — confirmed 11 November 2026
+
+Bài học opens My Courses, then the selected course curriculum, then a Lesson player. The approved UI demonstration uses fifteen already-open Lessons, with working content/exercises only for Lesson 1. Lessons 2–15 show curriculum structure without lesson implementation. This all-open fixture does not replace the production teacher-opening rule. Course thumbnails use branded blue text treatments matching the supplied reference, including Dashboard current/completed courses. Course progress remains sample data until the backend slice is connected.
+
+## Confirmed implementation scope — 30 November 2026
+
+Admin can delegate assignment authoring to either quality managers or teachers. This supersedes the older teacher-authoring restriction. Teachers manage enrollment and learner details in their own classes; quality managers manage classes, teachers and learners in assigned branches; admins have cross-branch access. Removing a learner is implemented as withdrawing enrollment, retaining submissions and grades. A new student Information page displays own identity/contact and active/completed/on-hold classes, completed courses and progress. Details and rollout limits: docs/database-foundation.md.
