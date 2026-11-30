@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Nền login liền mạch — 30/11/2026
+
+Panel trái không còn tự vẽ/crop lại ảnh địa cầu: card và panel dùng nền trong suốt, chỉ một lớp overlay xanh trên ảnh toàn trang. Phần đầu 0% trong suốt (xanh đậm) để chữ trắng rõ, giữ độ đậm qua vùng nội dung rồi fade về trong suốt ở đáy; globe/skyline khớp với nền ngoài card. Mobile giữ overlay đậm hơn do panel ngắn và nội dung gần đáy. Form bên phải giữ giao diện hiện tại. Đã kiểm tra browser local và build webpack/diff check thành công.
+
 ## Đã ghép nền login gốc — 30/11/2026
 
 - Người dùng upload ảnh vào develop, commit bf3ab91; đã fast-forward giữ cả hai tệp người dùng tải lên. Dùng đúng references/login-background.png (1671×941 PNG), copy nguyên byte sang public/images/login-background.png, không tái tạo ảnh.

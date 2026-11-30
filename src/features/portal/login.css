@@ -26,7 +26,7 @@
   overflow: hidden;
   border: 2px solid #fff;
   border-radius: 28px;
-  background: #fff;
+  background: transparent;
   box-shadow:
     0 20px 55px #0c4fb32b,
     0 0 10px #b7dfff80;
@@ -40,22 +40,23 @@
   padding: 40px;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(155deg, #07377f, #0c4fb3 58%, #2373d8);
+  background: transparent;
 }
 .ecorp-login-story::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background:
-    linear-gradient(
-      180deg,
-      #004793 0%,
-      #004793fc 42%,
-      #004793c9 65%,
-      #00479325 100%
-    ),
-    url("/images/login-background.png") left bottom / auto 85% no-repeat;
+  /* The artwork belongs to the page. This overlay reveals that same image
+     instead of drawing a second, differently scaled globe inside the card. */
+  background: linear-gradient(
+    180deg,
+    #004793 0%,
+    #004793 58%,
+    #004793f2 72%,
+    #0047938c 87%,
+    #00479300 100%
+  );
 }
 .ecorp-login-story::after {
   content: "";
@@ -476,12 +477,13 @@
     max-width: 290px;
   }
   .ecorp-login-story::before {
-    background-size:
-      auto,
-      auto 100%;
-    background-position:
-      center,
-      60% center;
+    /* Keep the shorter mobile text panel legible through its bottom edge. */
+    background: linear-gradient(
+      180deg,
+      #004793 0%,
+      #004793fa 80%,
+      #004793df 100%
+    );
   }
   .ecorp-login-journey,
   .ecorp-login-story-footer {
