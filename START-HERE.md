@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Khôi phục Dashboard học viên theo UI đã duyệt — 30/11/2026
+
+- Dashboard dùng lại cấu trúc/reference CSS gốc: bốn thống kê, Khóa đang học/Tiến độ khóa học 50–50, vòng tròn tiến độ, Bảng điểm khóa học có Nghỉ/Lesson/Mid/Final/Tổng kết và chỉ cuộn các cột Lesson. Các khóa đã học có icon, thanh 100%; cột phải là Bài tập cần làm và Thông báo từ ECORP. Học viên chưa làm bài có 0/N Lesson, không biến điểm thiếu thành 0.
+- Menu chung đủ Dashboard/Bài học/Thông báo/Tài liệu/Thông tin/Hỗ trợ; Đăng xuất và Thu gọn ngay sau menu, không đẩy xuống đáy. Bài học mở /courses với các Lesson thật của lớp; bài tập dẫn đúng /assignments/[id], giữ khóa trước khi GV mở, thời hạn 72h, một lần nộp và module Lesson 1 31 câu hiện có. Không mở bài hoặc tạo bài nộp để minh họa.
+- Quyết định mới của người dùng: mục chưa có backend được phép dùng UI minh họa trong ứng dụng thật. /notifications, /resources, /support dùng các component demo đã duyệt, có nhãn rõ; không gửi hỗ trợ, không ghi thông báo/đã đọc vào DB. Nghỉ/TB Lớp giữ — vì chưa có dữ liệu. Kết quả chỉ lấy published_results của chính học viên, không đưa điểm mẫu trở lại.
+- Tiến độ đếm Lesson có bài tập và mọi bài có assignment_progress=completed, chia tổng Lesson trong lớp; gửi bài/chờ chấm không tự thành hoàn thành. Trang Bài học hiển thị đủ 15 Lesson theo dữ liệu, các Lesson chưa có nội dung/bài tập ghi rõ trạng thái.
+- Kiểm tra: TypeScript/build webpack; 3 Node regression của Lesson 1; HTTP đăng nhập local cho GV và HV của hai lớp (Dashboard/Thông tin/Bài học/các trang minh họa/bài chưa mở), xác minh không có submissions/published_results của HV. Browser kiểm tra component Dashboard với fixture độc lập không đăng nhập, desktop 1600px/mobile 390px và thu/phóng sidebar; đã sửa lỗi co chiều rộng cột trên mobile. Chưa browser end-to-end nộp 31 câu hoặc xác minh Netlify live. Chỉ phát hành develop, không đổi main/schema/dữ liệu bài làm.
+
 ## Lesson 1 đã nối dữ liệu và cấu trúc lớp — 30/11/2026
 
 - Đã chốt Lộ trình → Khóa → Lớp: IELTS/Giao tiếp/TOEIC là lộ trình; IELTS Foundation là khóa; hai lớp hiện tại đổi mã thành S12049/S12050, giữ UUID, GV và ghi danh. Ba lớp lịch sử mã S12046–48; không thêm bài làm/điểm lịch sử trở lại.

@@ -3,6 +3,9 @@ import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Bell,
+  FolderOpen,
+  Headphones,
   House,
   BookOpen,
   UserRound,
@@ -48,8 +51,11 @@ export function PortalShell({
   }
   const items = [
     { href: "/", label: "Dashboard", icon: House },
-    { href: "/#courses", label: "Bài học", icon: BookOpen },
+    { href: "/courses", label: "Bài học", icon: BookOpen },
+    { href: "/notifications", label: "Thông báo", icon: Bell },
+    { href: "/resources", label: "Tài liệu", icon: FolderOpen },
     { href: "/information", label: "Thông tin", icon: UserRound },
+    { href: "/support", label: "Hỗ trợ", icon: Headphones },
     ...(teacher
       ? [{ href: "/teacher", label: "Quản lý lớp", icon: GraduationCap }]
       : []),
@@ -77,8 +83,13 @@ export function PortalShell({
               <Link
                 key={href}
                 href={href}
-                className={`demo-nav ${path === href ? "active" : ""}`}
-                aria-current={path === href ? "page" : undefined}
+                className={`demo-nav ${path === href || (href === "/courses" && path.startsWith("/assignments/")) ? "active" : ""}`}
+                aria-current={
+                  path === href ||
+                  (href === "/courses" && path.startsWith("/assignments/"))
+                    ? "page"
+                    : undefined
+                }
                 title={label}
               >
                 <Icon size={22} />
@@ -136,7 +147,12 @@ export function PortalShell({
             <Link
               key={href}
               href={href}
-              className={path === href ? "selected" : ""}
+              className={
+                path === href ||
+                (href === "/courses" && path.startsWith("/assignments/"))
+                  ? "selected"
+                  : ""
+              }
             >
               <Icon size={21} />
               <span>{label}</span>

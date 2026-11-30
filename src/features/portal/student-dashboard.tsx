@@ -1,69 +1,97 @@
-"use client";
 import Link from "next/link";
 import {
   BookOpen,
   Layers,
   Trophy,
+  CalendarX2,
   ClipboardList,
   FileBadge,
   History,
-  GraduationCap,
+  Target,
+  Megaphone,
+  ChevronRight,
+  CalendarDays,
+  Gift,
+  Info,
+  type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
+import type { loadStudentDashboard } from "./dashboard-data";
 import { PortalShell } from "./portal-shell";
-type Course = { id: string; name: string; title: string; path?: string };
-type Task = { id: string; title: string; submitted: boolean };
-type Score = { id: string; name: string; score: number };
-export function StudentDashboard({
-  name,
-  teacher,
-  courses,
-  tasks,
-  scores,
-  completed,
-  submitted,
-  total,
+import { sampleNotices } from "./sample-notices";
+export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
+export function Heading({
+  icon: Icon,
+  children,
+  action,
 }: {
-  name: string;
-  teacher: boolean;
-  courses: Course[];
-  tasks: Task[];
-  scores: Score[];
-  completed: string[];
-  submitted: number;
-  total: number;
+  icon: LucideIcon;
+  children: ReactNode;
+  action?: ReactNode;
 }) {
-  const avg = scores.length
-    ? scores.reduce((a, s) => a + s.score, 0) / scores.length
-    : null;
-  const percent = total ? Math.round((submitted / total) * 100) : 0;
+  return (
+    <div className="reference-card-heading">
+      <h2>
+        <span className="reference-heading-icon">
+          <Icon aria-hidden="true" />
+        </span>
+        {children}
+      </h2>
+      {action}
+    </div>
+  );
+}
+function Arrow({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="reference-chevron" aria-label={label}>
+      <ChevronRight />
+    </Link>
+  );
+}
+const score = (n: number | null | undefined) =>
+  n == null ? "—" : n.toFixed(1);
+export function StudentDashboard(data: DashboardData) {
+  const { name, teacher, courses, tasks, scores, completed } = data;
+  const course = courses[0];
+  const result = scores.find((s) => s.classId === course?.id);
+  const percent = course?.sessions.length
+    ? Math.round((course.completedLessons / course.sessions.length) * 100)
+    : 0;
+  const todo = tasks.filter(
+    (t) => !t.submitted && t.status !== "not_completed",
+  );
   return (
     <PortalShell name={name} teacher={teacher}>
-      <div className="reference-grid">
+      <div className="reference-grid live-dashboard">
         <div className="reference-left">
           <div className="reference-stats">
             {[
               {
                 icon: BookOpen,
                 value: courses.length,
-                label: "Lớp đang ghi danh",
+                label: "Khóa đang học",
+                kind: "blue",
               },
               {
                 icon: Layers,
                 value: completed.length,
                 label: "Khóa đã hoàn thành",
+                kind: "blue",
               },
               {
                 icon: Trophy,
-                value: avg === null ? "—" : avg.toFixed(1),
-                label: "Điểm TB đã công bố",
+                value: score(result?.overall),
+                label: "Điểm TB hiện tại",
+                kind: "gold",
               },
               {
-                icon: ClipboardList,
-                value: tasks.filter((t) => !t.submitted).length,
-                label: "Bài chưa nộp",
+                icon: CalendarX2,
+                value: "—",
+                label: "Buổi nghỉ khóa này",
+                kind: "blue",
               },
-            ].map(({ icon: Icon, value, label }) => (
-              <section className="card reference-stat" key={label}>
+            ].map(({ icon: Icon, value, label, kind }) => (
+              <section key={label} className={`card reference-stat ${kind}`}>
                 <span>
                   <Icon />
                 </span>
@@ -76,215 +104,316 @@ export function StudentDashboard({
           </div>
           <div className="reference-overview">
             <section className="card reference-course">
-              <div className="reference-card-heading">
-                <h2>
-                  <BookOpen size={23} />
-                  Khóa đang học
-                </h2>
-              </div>
+              <Heading
+                icon={BookOpen}
+                action={
+                  course && (
+                    <span className="reference-course-status">Đang học</span>
+                  )
+                }
+              >
+                Khóa đang học
+              </Heading>
               <div className="reference-course-body">
                 <div>
-                  <h3>{courses[0]?.title || "Chưa có khóa đang học"}</h3>
-                  {courses[0]?.path && <p>Lộ trình: {courses[0].path}</p>}
+                  <h3>
+                    <Link
+                      href={course ? `/courses#class-${course.id}` : "/courses"}
+                    >
+                      {course?.title ?? "Chưa có khóa đang học"}
+                    </Link>
+                  </h3>
                   <p>
-                    {courses[0]
-                      ? `Lớp: ${courses[0].name}`
-                      : "Chưa có ghi danh cho tài khoản này."}
+                    Lớp: <strong>{course?.name ?? "—"}</strong>
                   </p>
                 </div>
                 <Link
                   className="reference-course-action"
-                  href={
-                    courses.length
-                      ? "#courses"
-                      : teacher
-                        ? "/teacher"
-                        : "/information"
-                  }
+                  href={course ? `/courses#class-${course.id}` : "/courses"}
                 >
-                  {courses.length
-                    ? "Xem bài học"
-                    : teacher
-                      ? "Quản lý lớp"
-                      : "Xem thông tin"}
+                  Vào khóa học <ChevronRight />
                 </Link>
               </div>
             </section>
             <section className="card reference-progress">
-              <div className="reference-card-heading">
-                <h2>
-                  <GraduationCap size={23} />
-                  Tiến độ nộp bài
-                </h2>
-              </div>
+              <Heading icon={Target}>Tiến độ khóa học</Heading>
               <div className="reference-progress-content">
-                <strong className="live-progress-number">{percent}%</strong>
+                <div
+                  className="reference-ring"
+                  style={{
+                    background: `conic-gradient(#1265ff ${percent}%, #eaf1ff 0)`,
+                  }}
+                  role="progressbar"
+                  aria-label="Tiến độ khóa học"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={percent}
+                >
+                  <strong>{percent}%</strong>
+                </div>
                 <div className="reference-progress-detail">
                   <p>
-                    <strong>{submitted}</strong> / {total} bài đã nộp
+                    <strong>{course?.completedLessons ?? 0}</strong> /{" "}
+                    {course?.sessions.length ?? 0} bài học
                   </p>
-                  <progress
-                    max={Math.max(total, 1)}
-                    value={submitted}
-                    aria-label="Tiến độ nộp bài"
-                  />
+                  <div className="reference-track">
+                    <span style={{ width: `${percent}%` }} />
+                  </div>
                 </div>
               </div>
             </section>
           </div>
-          <section className="card reference-grades">
-            <div className="reference-card-heading">
-              <h2>
-                <FileBadge size={23} />
-                Kết quả đã công bố
-              </h2>
-            </div>
-            {scores.length ? (
-              <div className="live-grade-scroll">
-                <table>
+          <section className="card reference-grades" id="grades">
+            <Heading icon={FileBadge}>
+              Bảng điểm khóa học{course ? `: ${course.title}` : ""}
+            </Heading>
+            <div
+              className="home-gradebook"
+              role="group"
+              aria-label="Bảng điểm; chỉ các cột Lesson cuộn ngang"
+            >
+              <div className="home-grade-fixed home-grade-left">
+                <table aria-label="Loại điểm và số buổi nghỉ">
+                  <colgroup>
+                    <col className="home-label-col" />
+                    <col />
+                  </colgroup>
                   <thead>
                     <tr>
-                      <th>Lớp</th>
-                      <th>Tổng kết</th>
+                      <th aria-label="Loại điểm" />
+                      <th>Nghỉ</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {scores.map((s) => (
-                      <tr key={s.id}>
-                        <td>{s.name}</td>
-                        <td>
-                          <strong>{s.score.toFixed(1)}</strong>
-                        </td>
-                      </tr>
-                    ))}
+                    <tr>
+                      <th scope="row">Điểm</th>
+                      <td className="home-absences">—</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">TB Lớp</th>
+                      <td className="home-absences">—</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
-            ) : (
-              <p className="live-empty">
-                Chưa có điểm được công bố. Điểm chờ chấm không được tính là 0.
-              </p>
-            )}
-          </section>
-          <section className="card reference-history" id="courses">
-            <div className="reference-card-heading">
-              <h2>
-                <BookOpen size={23} />
-                Lớp và bài học của tôi
-              </h2>
+              <div
+                className="home-lessons-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Cuộn ngang các Lesson"
+              >
+                <table aria-label="Điểm từng Lesson">
+                  <thead>
+                    <tr>
+                      {course?.sessions.map((s) => (
+                        <th key={s.id}>L{s.number}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {course?.sessions.map((s) => (
+                        <td key={s.id}>
+                          {score(
+                            result?.lessons.find((l) => l.number === s.number)
+                              ?.score,
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      {course?.sessions.map((s) => (
+                        <td key={s.id}>—</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="home-grade-fixed home-grade-summary">
+                <table aria-label="Điểm tổng hợp cố định">
+                  <colgroup>
+                    <col className="home-summary-lesson" />
+                    <col className="home-summary-mid" />
+                    <col className="home-summary-final" />
+                    <col className="home-summary-total" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>Lesson</th>
+                      <th>
+                        Mid
+                        <br />
+                        Test
+                      </th>
+                      <th>
+                        Final
+                        <br />
+                        Test
+                      </th>
+                      <th>
+                        Tổng
+                        <br />
+                        kết
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {[
+                        result?.lesson_average,
+                        result?.mid,
+                        result?.final,
+                        result?.overall,
+                      ].map((v, i) => (
+                        <td key={i}>
+                          {i === 3 && v != null ? (
+                            <span className="reference-total-score">
+                              {score(v)}
+                            </span>
+                          ) : (
+                            score(v)
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      {[0, 1, 2, 3].map((i) => (
+                        <td key={i}>—</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            {courses.length ? (
-              courses.map((c) => (
-                <article className="live-course-row" key={c.id}>
-                  <BookOpen size={21} />
-                  <div>
-                    <h3>{c.title}</h3>
-                    <p>
-                      {c.path ? `${c.path} · ` : ""}Lớp: {c.name}
-                    </p>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <p className="live-empty">
-                Tài khoản chưa được thêm vào lớp.{" "}
-                {teacher
-                  ? "Vào Quản lý lớp để kiểm tra dữ liệu."
-                  : "Liên hệ giáo viên hoặc quản lý cơ sở để được ghi danh."}
-              </p>
-            )}
+            <p className="live-data-note">
+              {result
+                ? "Điểm đã được giáo viên công bố."
+                : "Chưa có điểm được công bố. Dấu — là chưa có dữ liệu, không phải điểm 0."}{" "}
+              Nghỉ và TB Lớp sẽ được bổ sung sau.
+            </p>
           </section>
           <section className="card reference-history">
-            <div className="reference-card-heading">
-              <h2>
-                <History size={23} />
-                Khóa đã học
-              </h2>
+            <Heading
+              icon={History}
+              action={
+                <Arrow href="/information" label="Xem lịch sử khóa học" />
+              }
+            >
+              Các khóa đã học
+            </Heading>
+            <div className="reference-history-track">
+              {completed.map((title, i) => (
+                <Link
+                  className="reference-history-banner"
+                  data-track={i === 1 ? "toeic" : "communication"}
+                  key={title}
+                  href="/information"
+                >
+                  <BookOpen />
+                  <span className="history-course-copy">
+                    <strong>{title}</strong>
+                    <span className="history-completion-label">
+                      Hoàn thành <b>100%</b>
+                    </span>
+                    <span
+                      className="history-completion-track"
+                      role="progressbar"
+                      aria-label={`Hoàn thành ${title}`}
+                      aria-valuenow={100}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <span />
+                    </span>
+                  </span>
+                </Link>
+              ))}
             </div>
-            {completed.length ? (
-              <ul className="live-completed">
-                {completed.map((c) => (
-                  <li key={c}>
-                    <span>{c}</span>
-                    <span>Hoàn thành 100%</span>
-                    <progress
-                      max={100}
-                      value={100}
-                      aria-label={`Hoàn thành ${c}`}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
+            {!completed.length && (
               <p className="live-empty">Chưa có khóa hoàn thành.</p>
             )}
           </section>
         </div>
         <aside className="reference-right">
           <section className="card reference-tasks">
-            <div className="reference-card-heading">
-              <h2>
-                <ClipboardList size={23} />
-                Bài tập của tôi
-              </h2>
-            </div>
-            {tasks.length ? (
-              tasks.map((t) => (
-                <Link
-                  href={`/assignments/${t.id}`}
-                  className="live-task"
-                  key={t.id}
-                >
-                  <span className="reference-task-icon">
-                    <ClipboardList size={22} />
-                  </span>
-                  <div>
-                    <strong>{t.title}</strong>
-                    <span>
-                      {t.submitted
-                        ? "Đã nộp · Xem kết quả"
-                        : "Xem bài và hạn làm"}
-                    </span>
-                  </div>
-                </Link>
-              ))
-            ) : (
-              <p className="live-empty">
-                Chưa có bài tập trong các lớp của bạn.
-              </p>
+            <Heading
+              icon={ClipboardList}
+              action={
+                <span className="reference-task-count">{todo.length}</span>
+              }
+            >
+              Bài tập cần làm
+            </Heading>
+            {tasks.map((t) => (
+              <Link
+                key={t.id}
+                className="reference-task-row"
+                href={`/assignments/${t.id}`}
+              >
+                <span className="reference-task-icon">
+                  <ClipboardList />
+                </span>
+                <span className="live-task-copy">
+                  <strong>{t.title}</strong>
+                  <small>
+                    {t.submitted
+                      ? "Đã nộp · Xem bài làm"
+                      : t.status === "locked"
+                        ? "Chờ giáo viên mở"
+                        : t.status === "not_completed"
+                          ? "Chưa hoàn thành"
+                          : t.dueAt
+                            ? `Hạn: ${new Date(t.dueAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}`
+                            : "Chưa mở bài"}
+                  </small>
+                </span>
+                <small className="reference-check-now">
+                  {t.submitted ? "Xem bài" : "Check ngay"}
+                </small>
+              </Link>
+            ))}
+            {!tasks.length && (
+              <p className="live-empty">Chưa có bài tập được giao.</p>
             )}
-          </section>
-          <section className="card reference-notifications">
-            <div className="reference-card-heading">
-              <h2>
-                <FileBadge size={23} />
-                Thông tin học viên
-              </h2>
-            </div>
-            <p className="live-empty">
-              Xem hồ sơ, lớp đang học, lớp bảo lưu và lịch sử khóa học.
-            </p>
-            <Link className="live-link" href="/information">
-              Mở thông tin cá nhân
+            <Link className="live-link" href="/courses">
+              Tất cả bài học <ChevronRight size={15} />
             </Link>
           </section>
-          {teacher && (
-            <section className="card">
-              <div className="reference-card-heading">
-                <h2>
-                  <GraduationCap size={23} />
-                  Không gian quản lý
-                </h2>
-              </div>
-              <p className="live-empty">
-                Mở bài tập, chấm và điều chỉnh kết quả trong các lớp được phân
-                quyền.
-              </p>
-              <Link className="live-link" href="/teacher">
-                Mở quản lý lớp
-              </Link>
-            </section>
-          )}
+          <section className="card reference-notifications">
+            <Heading
+              icon={Megaphone}
+              action={
+                <Arrow
+                  href="/notifications"
+                  label="Xem tất cả thông báo ECORP"
+                />
+              }
+            >
+              Thông báo từ ECORP
+            </Heading>
+            <p className="live-data-note">
+              Minh họa · Thông báo chính thức sẽ được bổ sung sau.
+            </p>
+            {sampleNotices.map((n, i) => {
+              const Icon = [CalendarDays, Gift, Info][i];
+              return (
+                <Link
+                  href="/notifications"
+                  key={n.title}
+                  className={`reference-notification-row ${["calendar", "gift", "info"][i]}`}
+                >
+                  <span className="reference-notice-icon">
+                    <Icon />
+                  </span>
+                  <span className="reference-notice-copy">
+                    <strong>{n.title}</strong>
+                    <span>{n.text}</span>
+                    <small>{n.time}</small>
+                  </span>
+                </Link>
+              );
+            })}
+          </section>
         </aside>
       </div>
     </PortalShell>

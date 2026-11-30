@@ -96,8 +96,11 @@ export default async function AssignmentPage({
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
       <div className="assignment-page">
-        <Link href="/#courses" className="back-link">
-          ← Trở về bài tập
+        <Link
+          href={`/courses#class-${assignment.class_id}`}
+          className="back-link"
+        >
+          ← Trở về khóa học
         </Link>
         <section className="card">
           <span className="eyebrow">

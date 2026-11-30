@@ -54,12 +54,6 @@
   font-size: 12px;
   color: #536784;
 }
-.live-portal .reference-grid > .reference-left,
-.live-portal .reference-grid > .reference-right {
-  display: flex !important;
-  flex-direction: column;
-  gap: 18px;
-}
 .live-portal .reference-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -311,8 +305,8 @@
 .live-portal .sidebar .live-sidebar-controls {
   position: relative;
   z-index: 2;
-  margin-top: auto;
-  padding: 24px 12px 0;
+  margin-top: 0;
+  padding: 0 12px;
   flex-shrink: 0;
 }
 .live-portal .sidebar .live-sidebar-logout {
@@ -349,7 +343,7 @@
   outline-offset: 3px;
 }
 .live-portal.sidebar-collapsed .sidebar .live-sidebar-controls {
-  padding: 24px 10px 0;
+  padding: 0 10px;
 }
 .live-portal.sidebar-collapsed .sidebar .live-sidebar-toggle {
   width: 54px;
@@ -358,4 +352,255 @@
 }
 .live-portal.sidebar-collapsed .live-sidebar-toggle span {
   display: none;
+}
+/* Restore the approved Dashboard components with persisted, scoped data. */
+.live-dashboard a {
+  text-decoration: none;
+  color: inherit;
+}
+.live-dashboard .reference-left,
+.live-dashboard .reference-right {
+  min-width: 0;
+}
+.live-dashboard .reference-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.live-dashboard .reference-course-body h3 a {
+  color: white;
+}
+.live-dashboard .reference-course-action {
+  flex-shrink: 0;
+}
+.live-dashboard .reference-task-row {
+  width: 100%;
+  box-sizing: border-box;
+}
+.live-dashboard .live-task-copy {
+  flex: 1;
+  min-width: 0;
+}
+.live-dashboard .live-task-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.live-dashboard .live-task-copy small {
+  display: block;
+  color: #455b7e;
+  font-size: 11px;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.live-dashboard .reference-check-now {
+  flex-shrink: 0;
+}
+.live-data-note {
+  font-size: 11px;
+  color: #4a5c7a;
+  line-height: 1.7;
+  margin: 10px 0 0;
+}
+.live-dashboard .reference-notice-copy strong {
+  font-size: 13.5px;
+}
+.live-dashboard .reference-ring:after {
+  display: none;
+}
+.live-dashboard .reference-history-banner {
+  text-decoration: none;
+}
+.live-portal .sidebar nav {
+  margin-bottom: 8px;
+}
+.live-demo-notice {
+  background: #e6efff;
+  color: #183b77;
+  border-radius: 12px;
+  padding: 13px 17px;
+  font-size: 13px;
+  margin-bottom: 24px;
+  line-height: 1.8;
+}
+.live-courses-page {
+  display: grid;
+  gap: 20px;
+}
+.live-courses-page > h1 {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0;
+}
+.live-courses-page > .live-empty {
+  margin-top: -12px;
+}
+.live-portal .live-curriculum {
+  padding: 0;
+  overflow: hidden;
+  scroll-margin-top: 20px;
+}
+.live-course-banner {
+  padding: 24px 28px;
+  background:
+    linear-gradient(90deg, #0a4399 35%, #0a4399bb 65%, #0a439911),
+    url("/images/ielts-uk-banner.png") right center/cover;
+  color: white;
+}
+.live-course-banner h2 {
+  font-size: 25px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.live-course-banner p,
+.live-course-banner > span {
+  font-size: 13.5px;
+}
+.live-curriculum-body {
+  padding: 22px;
+}
+.live-lesson-row {
+  border: 1px solid #dce6f6;
+  border-radius: 12px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.live-lesson-row summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  cursor: pointer;
+  padding: 16px;
+  background: #f1f6ff;
+  list-style: none;
+}
+.live-lesson-row summary::-webkit-details-marker {
+  display: none;
+}
+.live-lesson-row summary strong {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.live-lesson-row summary small {
+  font-size: 12px;
+  color: #344b70;
+}
+.live-lesson-number {
+  background: #dceaff;
+  color: #084fae;
+  padding: 8px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.live-lesson-row[open] summary > svg {
+  transform: rotate(90deg);
+}
+.live-lesson-body {
+  padding: 16px;
+  font-size: 13px;
+  color: #253959;
+  line-height: 1.7;
+}
+.live-assignment-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin-top: 15px;
+  background: #f3f7ff;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #102651;
+}
+.live-assignment-link > span:first-of-type {
+  flex: 1;
+}
+.live-assignment-link strong,
+.live-assignment-link small {
+  display: block;
+}
+.live-assignment-link small {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.live-start-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #0c4fb3;
+  color: white;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.live-completed-label {
+  margin-left: auto;
+  color: #08783b;
+  font-size: 12px;
+}
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #1265ff;
+  outline-offset: 3px;
+}
+@media (max-width: 750px) {
+  .live-dashboard .reference-overview {
+    grid-template-columns: 1fr !important;
+  }
+  .live-dashboard .reference-left,
+  .live-dashboard .reference-right {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .live-portal .mobile-bottom-nav {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  .live-portal .mobile-bottom-nav > a {
+    min-width: 65px;
+    flex: 1 0 65px;
+  }
+  .live-curriculum-body {
+    padding: 14px;
+  }
+  .live-lesson-row summary {
+    gap: 9px;
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+  .live-lesson-row summary small {
+    margin-left: auto;
+  }
+  .live-assignment-link {
+    flex-wrap: wrap;
+  }
+  .live-start-button {
+    margin-left: auto;
+  }
+  .live-course-banner {
+    padding: 20px;
+  }
+  .live-course-banner h2 {
+    font-size: 22px;
+  }
+}
+.live-dashboard .live-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0c4fb3;
+}
+.live-dashboard .home-grade-left .home-label-col {
+  width: var(--grade-label-width);
+}
+@media (max-width: 750px) {
+  .live-portal .reference-grid {
+    align-items: stretch;
+  }
+  .live-portal .reference-grid > .reference-left,
+  .live-portal .reference-grid > .reference-right {
+    width: 100%;
+  }
 }
