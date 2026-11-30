@@ -1279,3 +1279,128 @@ summary:focus-visible {
     flex-shrink: 0;
   }
 }
+/* Equal top cards and a compact illustrated inspiration panel. */
+.profile-top-grid {
+  align-items: stretch;
+}
+.profile-progress {
+  display: flex;
+  flex-direction: column;
+}
+.profile-progress-body {
+  flex: 1;
+}
+.profile-course {
+  margin-top: 14px;
+  gap: 10px;
+}
+.profile-course-symbol {
+  height: 52px;
+  width: 48px;
+}
+.profile-course p {
+  line-height: 1.45;
+  margin: 2px 0 5px;
+}
+.profile-course-progress {
+  line-height: 1.2;
+}
+.live-portal .profile-page .profile-inspiration {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 100% 20%, #e4edff88, transparent 64%),
+    linear-gradient(145deg, #fff, #f5f8ff);
+}
+.profile-inspiration::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/images/profile-flourish.svg") center top/100% 230px
+    no-repeat;
+  opacity: 0.3;
+}
+.profile-inspiration > * {
+  position: relative;
+}
+.profile-quote-hero {
+  position: relative;
+  padding: 6px 0 12px;
+  min-height: 178px;
+}
+.profile-quote-hero blockquote {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 16px;
+  padding-left: 15px;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.2;
+  color: #101449;
+}
+.profile-quote-hero blockquote::before {
+  content: "“";
+  position: absolute;
+  left: -2px;
+  top: -17px;
+  font-size: 44px;
+  line-height: 1;
+  color: #dfb052;
+  font-style: normal;
+}
+.profile-quote-copy {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 88px);
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #455571;
+}
+.profile-quote-art {
+  position: absolute;
+  right: -15px;
+  bottom: 0;
+  width: 138px;
+  height: 130px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.profile-inspiration > a {
+  gap: 9px;
+  margin-top: 0;
+  padding: 11px 0;
+  line-height: 1.3;
+}
+.profile-inspiration > a:last-child {
+  padding-bottom: 0;
+}
+.profile-inspiration > a > svg {
+  width: 19px;
+  height: 19px;
+}
+.profile-inspiration > a strong {
+  font-size: clamp(11px, calc(1em - 3px), 15px);
+  line-height: 1.25;
+}
+.profile-inspiration small {
+  font-size: 11.5px;
+  line-height: 1.35;
+  margin-top: 3px;
+}
+@media (max-width: 600px) {
+  .profile-quote-hero blockquote {
+    font-size: 23px;
+  }
+  .profile-quote-hero {
+    min-height: 170px;
+  }
+  .profile-quote-art {
+    width: 125px;
+    height: 120px;
+    right: -10px;
+  }
+}

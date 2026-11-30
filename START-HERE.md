@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Cân chiều cao card và quote minh họa — 30/11/2026
+
+Top grid vẫn 50/50, đổi align-items từ start sang stretch để hai card cùng chiều cao ở layout hai cột, không ép chiều cao cố định. Danh sách khóa bỏ nhãn Đang học/Đã học, giữ trạng thái bảo lưu/rời lớp, thu gap và icon. Quote dùng tranh SVG sách mở/núi/cờ vàng thay icon sách lớn nằm riêng; có nền sóng xanh nhẹ, line-height 1.2, description 12px/1.45. Hai link dưới giảm thêm 2px so với cỡ kế thừa trước (mobile giữ tối thiểu 11px), chữ phụ 12→11.5px, hàng link gọn. Không thay dữ liệu hoặc chức năng. Kiểm tra build webpack và fixture browser desktop/mobile. Đo DOM ở khung desktop 1600px: hai card cùng 647 × 245.78125px; quote mobile không che chữ.
+
 ## Hai card Hồ sơ 50/50 — 30/11/2026
 
 Hai card identity/tiến độ chia 50/50 trên desktop, giữ breakpoint xếp dọc khi hẹp. Họa tiết nền identity vẽ lại với đường cong xanh–trắng và dải vàng mảnh nối ra mép card. SVG preserveAspectRatio=none để phủ đúng toàn bộ vùng nền theo tỉ lệ card, không còn khoảng trống/cạnh cắt do letterboxing. Giữ watermark, typography và nội dung. Kiểm tra build webpack và fixture browser local.

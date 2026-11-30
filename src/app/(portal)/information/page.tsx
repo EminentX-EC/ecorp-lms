@@ -193,7 +193,9 @@ export default async function InformationPage() {
                   <p>
                     {c.learning_path} → {c.course}
                   </p>
-                  <small>{statuses[c.status] ?? c.status}</small>
+                  {c.status !== "active" && c.status !== "completed" && (
+                    <small>{statuses[c.status] ?? c.status}</small>
+                  )}
                   {(c.status === "active" || c.status === "completed") && (
                     <div className="profile-course-progress">
                       <progress
@@ -229,13 +231,18 @@ export default async function InformationPage() {
             </span>
             Góc truyền cảm hứng
           </h2>
-          <blockquote>“Every word you learn opens a new world.”</blockquote>
-          <p>
-            Kiên trì mỗi ngày để chinh phục tiếng Anh và mở rộng cơ hội tương
-            lai.
-          </p>
-          <div className="profile-book-art" aria-hidden="true">
-            <BookOpen />
+          <div className="profile-quote-hero">
+            <blockquote>Every word you learn opens a new world.</blockquote>
+            <p className="profile-quote-copy">
+              Kiên trì mỗi ngày để chinh phục tiếng Anh và mở rộng cơ hội tương
+              lai.
+            </p>
+            <img
+              className="profile-quote-art"
+              src="/images/profile-learning-illustration.svg"
+              alt=""
+              aria-hidden="true"
+            />
           </div>
           <Link href="/courses">
             <BookOpen />
