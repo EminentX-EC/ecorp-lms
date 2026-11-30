@@ -81,7 +81,9 @@ export default async function InformationPage() {
         </section>
         <section className="student-card profile-progress">
           <h2>
-            <GraduationCap />
+            <span className="reference-heading-icon">
+              <GraduationCap />
+            </span>
             Tiến độ học tập tổng quan
           </h2>
           <div className="profile-progress-body">
@@ -129,16 +131,14 @@ export default async function InformationPage() {
               ))}
             </div>
           </div>
-          <p className="live-data-note">
-            Tiến độ tính trên các khóa đang học; bài chờ chấm chưa được tính
-            hoàn thành.
-          </p>
         </section>
       </div>
       <div className="profile-bottom-grid">
         <section className="student-card">
           <h2>
-            <UserRound />
+            <span className="reference-heading-icon">
+              <UserRound />
+            </span>
             Thông tin cá nhân
           </h2>
           <dl className="profile-personal">
@@ -159,7 +159,9 @@ export default async function InformationPage() {
         <section className="student-card profile-my-courses">
           <div className="reference-card-heading">
             <h2>
-              <BookOpen />
+              <span className="reference-heading-icon">
+                <BookOpen />
+              </span>
               Khóa học của tôi
             </h2>
             <Link href="/courses" aria-label="Xem tất cả khóa học">
@@ -222,7 +224,9 @@ export default async function InformationPage() {
         </section>
         <section className="student-card profile-inspiration">
           <h2>
-            <Leaf />
+            <span className="reference-heading-icon">
+              <Leaf />
+            </span>
             Góc truyền cảm hứng
           </h2>
           <blockquote>“Every word you learn opens a new world.”</blockquote>

@@ -287,8 +287,7 @@ export function StudentDashboard(data: DashboardData) {
             <p className="live-data-note">
               {result
                 ? "Điểm đã được giáo viên công bố."
-                : "Chưa có điểm được công bố. Dấu — là chưa có dữ liệu, không phải điểm 0."}{" "}
-              Nghỉ và TB Lớp sẽ được bổ sung sau.
+                : "Chưa có điểm được công bố. Dấu — là chưa có dữ liệu, không phải điểm 0."}
             </p>
           </section>
           <section className="card reference-history">
@@ -396,9 +395,7 @@ export function StudentDashboard(data: DashboardData) {
             >
               Thông báo từ ECORP
             </Heading>
-            <p className="live-data-note">
-              Minh họa · Thông báo chính thức sẽ được bổ sung sau.
-            </p>
+
             {sampleNotices.map((n, i) => {
               const Icon = [CalendarDays, Gift, Info][i];
               return (

@@ -1145,3 +1145,137 @@ summary:focus-visible {
 .course-catalog-card[data-track="toeic"] .course-thumbnail-panel {
   background: linear-gradient(135deg, #9781df, #5146a9);
 }
+/* Compact, balanced profile cards and the same icon treatment as Dashboard. */
+.profile-top-grid {
+  align-items: start;
+}
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+}
+.profile-person {
+  min-height: 145px;
+  padding: 0 0 14px;
+}
+.profile-actions {
+  margin-top: 0;
+}
+.live-portal .profile-actions button:disabled {
+  color: #101449;
+  font-weight: 600;
+  font-size: 13px;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  background: linear-gradient(145deg, #fff, #edf3ff);
+  box-shadow:
+    0 3px 8px #19478412,
+    inset 0 1px 0 #fff;
+}
+.live-portal .profile-actions .profile-attendance:disabled {
+  color: #fff;
+  background: linear-gradient(135deg, #0878ef, #0849b3);
+  box-shadow:
+    0 5px 12px #0c4fb329,
+    inset 0 1px 0 #ffffff4d;
+}
+.profile-progress h2 {
+  margin-bottom: 14px;
+}
+.profile-progress-body {
+  gap: 18px;
+}
+.profile-ring {
+  width: 142px;
+  height: 142px;
+  padding: 12px;
+}
+.profile-ring strong {
+  font-size: 30px;
+}
+.profile-ring span {
+  font-size: 12px;
+}
+.profile-metrics {
+  gap: 13px;
+}
+.profile-metrics strong {
+  font-size: 21px;
+}
+.profile-progress .live-data-note {
+  margin-top: 8px;
+  font-size: 10px;
+}
+.profile-page h2 .reference-heading-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  color: #0c4fb3;
+  background: linear-gradient(145deg, #fafdff, #e3eeff);
+  box-shadow:
+    inset 0 1px 1px #fffc,
+    0 2px 0 #163e7a10,
+    0 4px 8px #164b8a12;
+}
+.profile-page h2 .reference-heading-icon svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 600px) {
+  .profile-person {
+    min-height: 0;
+  }
+  .profile-progress-body {
+    justify-content: space-around;
+  }
+  .profile-ring {
+    width: 124px;
+    height: 124px;
+    padding: 11px;
+  }
+  .live-portal .profile-actions button:disabled {
+    font-size: 11.5px;
+  }
+}
+.profile-metrics > div > svg {
+  box-sizing: content-box;
+  padding: 6px;
+  background: linear-gradient(145deg, #fafdff, #e3eeff);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 1px #fffc,
+    0 3px 7px #164b8a12;
+}
+.profile-metrics {
+  gap: 10px;
+}
+.profile-metrics strong {
+  line-height: 1.2;
+}
+.profile-metrics small {
+  line-height: 1.35;
+}
+@media (max-width: 600px) {
+  .profile-progress-body {
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .profile-metrics {
+    min-width: 0;
+    flex: 1;
+  }
+  .profile-metrics small {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  .profile-metrics > div {
+    gap: 8px;
+  }
+  .profile-metrics > div > svg {
+    width: 22px;
+    padding: 5px;
+    flex-shrink: 0;
+  }
+}

@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Hồ sơ gọn và bỏ ghi chú triển khai trên giao diện — 30/11/2026
+
+Nút đổi ảnh/mật khẩu đậm 600, màu #101449, không giảm độ rõ do disabled. Hai card trên align-start, bỏ khoảng kéo giãn dưới nút; vòng tiến độ giảm 170→142px desktop/124px mobile, bỏ chú thích dài dưới chart. Tiêu đề bốn grid dùng reference-heading-icon với nền xanh nhạt, shape và bóng như Dashboard. Theo yêu cầu mới, bỏ các banner/nhãn minh họa/demo/bổ sung sau ở Dashboard, supporting pages, tài liệu, ôn luyện và course; dữ liệu chưa có dùng —, trạng thái thật Locked/điểm thiếu vẫn giữ. Support không còn xác nhận gửi mẫu: nút gửi disabled vì chưa có backend; không tạo xác nhận gửi thành công giả. Tên tài khoản trong dữ liệu không đổi. Build webpack và kiểm tra fixture profile desktop/mobile; không sửa schema hoặc điểm.
+
 ## Tinh chỉnh Hồ sơ học viên — 30/11/2026
 
 Bỏ nhãn Sắp có/tooltip tính năng ở ba nút hồ sơ; giữ disabled khi chưa triển khai, không tạo hành động điểm danh giả. Thông tin thiếu dùng —. Card identity có watermark ECORP chìm, họa tiết sóng xanh và cung vàng SVG riêng; nút Điểm danh xanh/chữ trắng. Tên lớp 14.5px (giảm 0.5px), hai tiêu đề link ở góc truyền cảm hứng giảm 1px theo cỡ kế thừa. Padding card 24→20px, mobile 18→16px, grid gap 22→18px và khoảng cách hàng gọn hơn. Chỉ UI học viên; không đổi DB/giáo viên/điểm. Kiểm tra build webpack và đối chiếu fixture browser local; chưa xác minh Netlify live.

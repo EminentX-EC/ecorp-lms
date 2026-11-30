@@ -37,7 +37,7 @@ export default async function CoursePage({
             </span>
             <span>
               <UserRound size={16} />
-              Giáo viên: Đang cập nhật
+              Giáo viên: —
             </span>
             <span className="course-status">
               <span />
@@ -108,7 +108,7 @@ export default async function CoursePage({
                           <ChevronRight size={16} />
                         </Link>
                       ) : (
-                        <small>Chưa có nội dung</small>
+                        <small>—</small>
                       )}
                     </div>
                     {tasks.length ? (
@@ -141,7 +141,7 @@ export default async function CoursePage({
                       <div>
                         <ClipboardList size={17} />
                         <span>Bài tập</span>
-                        <small>Chưa phát hành</small>
+                        <small>—</small>
                       </div>
                     )}
                   </div>
@@ -173,7 +173,7 @@ export default async function CoursePage({
             <dl>
               {[
                 ["Lớp", course.name],
-                ["Giáo viên", "Đang cập nhật"],
+                ["Giáo viên", "—"],
                 ["Chương trình", course.title],
                 ["Số bài học", `${course.sessions.length} Lesson`],
               ].map(([label, value]) => (

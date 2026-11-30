@@ -30,10 +30,7 @@ export default async function LessonContent({
       </div>
       <div className="student-card">
         <h2>Reading, Listening &amp; Writing</h2>
-        <p className="live-demo-notice">
-          Minh họa ôn luyện Lesson 1 · Việc đọc không tạo điểm hoặc đánh dấu
-          hoàn thành bài tập.
-        </p>
+
         <h3>Reading: Global Warming</h3>
         <p>
           Read for the main idea before looking for specific details. Use

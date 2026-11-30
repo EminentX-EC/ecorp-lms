@@ -50,7 +50,11 @@ function PageHeading({
         <Icon aria-hidden="true" />
       </span>
       <div>
-        <span className="student-eyebrow">{audience === "teacher" ? "KHÔNG GIAN GIÁO VIÊN" : "KHÔNG GIAN HỌC VIÊN"}</span>
+        <span className="student-eyebrow">
+          {audience === "teacher"
+            ? "KHÔNG GIAN GIÁO VIÊN"
+            : "KHÔNG GIAN HỌC VIÊN"}
+        </span>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -94,12 +98,18 @@ function EmptyState({
     </div>
   );
 }
-export function NotificationsPage({ items, audience = "student", initialSelected = null }: {
+export function NotificationsPage({
+  items,
+  audience = "student",
+  initialSelected = null,
+}: {
   items: StudentNotice[];
   audience?: "student" | "teacher";
   initialSelected?: number | null;
 }) {
-  const [read, setRead] = useState<number[]>(initialSelected === null ? [] : [initialSelected]);
+  const [read, setRead] = useState<number[]>(
+    initialSelected === null ? [] : [initialSelected],
+  );
   const [selected, setSelected] = useState<number | null>(initialSelected);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [query, setQuery] = useState("");
@@ -122,9 +132,11 @@ export function NotificationsPage({ items, audience = "student", initialSelected
         icon={Bell}
         title="Thông báo"
         audience={audience}
-        description={audience === "teacher"
-          ? "Cập nhật lịch giảng dạy và hoạt động mới nhất từ ECORP."
-          : "Cập nhật lịch học, bài học và hoạt động mới nhất từ ECORP."}
+        description={
+          audience === "teacher"
+            ? "Cập nhật lịch giảng dạy và hoạt động mới nhất từ ECORP."
+            : "Cập nhật lịch học, bài học và hoạt động mới nhất từ ECORP."
+        }
       />
       <div className="student-toolbar">
         <div className="student-filter-group" aria-label="Lọc thông báo">
@@ -213,11 +225,13 @@ export function NotificationsPage({ items, audience = "student", initialSelected
               </p>
               <div className="student-reading">
                 <p>{current.text}</p>
-                {audience === "student" && <p>
-                  Thông tin được hiển thị để bạn theo dõi và chủ động sắp xếp
-                  việc học. Nếu cần hỗ trợ thêm, hãy liên hệ giáo viên hoặc
-                  trung tâm.
-                </p>}
+                {audience === "student" && (
+                  <p>
+                    Thông tin được hiển thị để bạn theo dõi và chủ động sắp xếp
+                    việc học. Nếu cần hỗ trợ thêm, hãy liên hệ giáo viên hoặc
+                    trung tâm.
+                  </p>
+                )}
               </div>
               <div className="student-detail-footer">
                 <Check size={16} /> Đã đọc thông báo
@@ -325,7 +339,7 @@ function ResourcePreview({
     >
       <section>
         <div className="student-card-heading">
-          <span className="student-chip">{item.kind} · Tài liệu mẫu</span>
+          <span className="student-chip">{item.kind}</span>
           <button
             className="student-circle-button"
             aria-label="Đóng tài liệu"
@@ -344,9 +358,6 @@ function ResourcePreview({
             </div>
           ))}
         </div>
-        <p className="student-sample-note">
-          Nội dung minh họa để trải nghiệm giao diện tài liệu.
-        </p>
         <Button onClick={onClose}>Đóng tài liệu</Button>
       </section>
     </dialog>
@@ -444,7 +455,7 @@ const faqs = [
   ],
   [
     "Bài đang làm có được lưu lại không?",
-    "Trong bản demo, bài nháp được lưu trên trình duyệt và thiết bị hiện tại. Khi đổi trình duyệt hoặc thiết bị, bài nháp không tự đồng bộ.",
+    "Bài nháp được lưu trên trình duyệt và thiết bị hiện tại. Khi đổi trình duyệt hoặc thiết bị, bài nháp không tự đồng bộ.",
   ],
   [
     "Vì sao có phần điểm đang chờ chấm?",
@@ -456,7 +467,6 @@ const faqs = [
   ],
 ];
 export function SupportPage() {
-  const [sent, setSent] = useState(false);
   return (
     <section className="student-page student-support-page">
       <PageHeading
@@ -494,68 +504,46 @@ export function SupportPage() {
         <section className="student-card student-support-form">
           <div className="student-card-heading">
             <h2>Yêu cầu hỗ trợ</h2>
-            <span className="student-chip">Demo</span>
           </div>
-          {sent ? (
-            <div className="student-support-confirmation" role="status">
-              <span className="student-page-symbol">
-                <CheckCheck />
-              </span>
-              <h3>Đã hoàn thành thao tác mẫu</h3>
-              <p>
-                Nội dung chưa được gửi đến trung tâm. Đây là bản demo để trải
-                nghiệm giao diện hỗ trợ.
-              </p>
-              <Button variant="outline" onClick={() => setSent(false)}>
-                Viết yêu cầu khác
-              </Button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-            >
-              <p className="student-intro">
-                Mô tả ngắn vấn đề để người hỗ trợ dễ nắm bắt.
-              </p>
-              <label>
-                Chủ đề
-                <select name="category" defaultValue="lesson">
-                  <option value="lesson">Bài học và bài tập</option>
-                  <option value="account">Tài khoản</option>
-                  <option value="other">Nội dung khác</option>
-                </select>
-              </label>
-              <label>
-                Tiêu đề
-                <input
-                  name="subject"
-                  required
-                  maxLength={160}
-                  placeholder="Bạn cần hỗ trợ điều gì?"
-                />
-              </label>
-              <label>
-                Nội dung
-                <textarea
-                  name="message"
-                  required
-                  minLength={10}
-                  maxLength={2000}
-                  placeholder="Mô tả tình huống bạn gặp phải…"
-                />
-              </label>
-              <p className="student-sample-note">
-                <Info size={15} /> Bản demo chưa gửi yêu cầu đến ECORP. Không
-                nhập mật khẩu.
-              </p>
-              <Button type="submit">
-                <Send size={16} /> Gửi yêu cầu mẫu
-              </Button>
-            </form>
-          )}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
+          >
+            <p className="student-intro">
+              Mô tả ngắn vấn đề để người hỗ trợ dễ nắm bắt.
+            </p>
+            <label>
+              Chủ đề
+              <select name="category" defaultValue="lesson">
+                <option value="lesson">Bài học và bài tập</option>
+                <option value="account">Tài khoản</option>
+                <option value="other">Nội dung khác</option>
+              </select>
+            </label>
+            <label>
+              Tiêu đề
+              <input
+                name="subject"
+                required
+                maxLength={160}
+                placeholder="Bạn cần hỗ trợ điều gì?"
+              />
+            </label>
+            <label>
+              Nội dung
+              <textarea
+                name="message"
+                required
+                minLength={10}
+                maxLength={2000}
+                placeholder="Mô tả tình huống bạn gặp phải…"
+              />
+            </label>
+            <Button type="submit" disabled>
+              <Send size={16} /> Gửi yêu cầu
+            </Button>
+          </form>
         </section>
       </div>
     </section>
