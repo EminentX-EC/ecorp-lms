@@ -1,5 +1,3 @@
-import { authenticated, requireData } from "@/lib/data";
-import { PortalShell } from "./portal-shell";
 import {
   NotificationsPage,
   ResourcesPage,
@@ -11,12 +9,8 @@ export async function SupportingPage({
 }: {
   kind: "notifications" | "resources" | "support";
 }) {
-  const { db, user } = await authenticated();
-  const profile = requireData(
-    await db.from("profiles").select("full_name").eq("id", user.id).single(),
-  );
   return (
-    <PortalShell name={profile.full_name}>
+    <>
       <div className="live-demo-notice" role="note">
         Minh họa giao diện ·{" "}
         {kind === "support"
@@ -32,6 +26,6 @@ export async function SupportingPage({
       ) : (
         <SupportPage />
       )}
-    </PortalShell>
+    </>
   );
 }

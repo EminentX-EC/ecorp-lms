@@ -19,7 +19,11 @@ import { HomeBanner } from "@/features/demo/reference-dashboard";
 import "@/features/demo/reference-dashboard.css";
 import "@/features/demo/home-layout.css";
 import "@/features/demo/navigation-refresh.css";
+import "@/features/demo/compact-lesson-header.css";
 import "@/features/demo/student-pages.css";
+import { CompactHeader } from "./compact-header";
+import "@/features/demo/course-pages.css";
+import "@/features/demo/blue-refinement.css";
 import "./portal.css";
 export function PortalShell({
   name,
@@ -31,11 +35,13 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const path = usePathname();
-  const [expanded, setExpanded] = useState(!path.startsWith("/assignments/"));
+  const [expanded, setExpanded] = useState(
+    !(path.startsWith("/assignments/") || path.includes("/lessons/")),
+  );
   useEffect(() => {
     try {
       setExpanded(
-        path.startsWith("/assignments/")
+        path.startsWith("/assignments/") || path.includes("/lessons/")
           ? false
           : localStorage.getItem("ecorp-live-sidebar") !== "false",
       );
@@ -62,7 +68,7 @@ export function PortalShell({
   ];
   return (
     <div
-      className={`reference-demo live-portal ${path === "/" ? "reference-home" : "reference-inner reference-supporting"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"}`}
+      className={`reference-demo live-portal ${path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"}`}
     >
       <div className="app-shell">
         <aside className="sidebar">
@@ -83,10 +89,13 @@ export function PortalShell({
               <Link
                 key={href}
                 href={href}
-                className={`demo-nav ${path === href || (href === "/courses" && path.startsWith("/assignments/")) ? "active" : ""}`}
+                className={`demo-nav ${path === href || (href === "/courses" && (path.startsWith("/assignments/") || path.includes("/lessons/") || path.startsWith("/courses/"))) ? "active" : ""}`}
                 aria-current={
                   path === href ||
-                  (href === "/courses" && path.startsWith("/assignments/"))
+                  (href === "/courses" &&
+                    (path.startsWith("/assignments/") ||
+                      path.includes("/lessons/") ||
+                      path.startsWith("/courses/")))
                     ? "page"
                     : undefined
                 }
@@ -125,10 +134,7 @@ export function PortalShell({
           {path === "/" ? (
             <HomeBanner name={name} />
           ) : (
-            <header className="live-compact-header">
-              <Link href="/">ECORP LMS</Link>
-              <strong>{name}</strong>
-            </header>
+            <CompactHeader name={name} />
           )}
           <div className="live-mobile-account">
             <span>{name}</span>
@@ -149,7 +155,10 @@ export function PortalShell({
               href={href}
               className={
                 path === href ||
-                (href === "/courses" && path.startsWith("/assignments/"))
+                (href === "/courses" &&
+                  (path.startsWith("/assignments/") ||
+                    path.includes("/lessons/") ||
+                    path.startsWith("/courses/")))
                   ? "selected"
                   : ""
               }

@@ -96,10 +96,7 @@ export default async function AssignmentPage({
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
       <div className="assignment-page">
-        <Link
-          href={`/courses#class-${assignment.class_id}`}
-          className="back-link"
-        >
+        <Link href={`/courses/${assignment.class_id}`} className="back-link">
           ← Trở về khóa học
         </Link>
         <section className="card">
@@ -113,12 +110,14 @@ export default async function AssignmentPage({
           <p className="mt-2">
             {progress.total_questions} câu hỏi · {progress.maximum} điểm tối đa
           </p>
-          <p className="notice mt-4">
-            {progress.due_at
-              ? `Hạn nộp: ${displayDate(progress.due_at)}`
-              : "Giáo viên chưa mở bài."}{" "}
-            · Đạt từ 50% số câu đúng.
-          </p>
+          {progress.status !== "locked" && (
+            <p className="notice mt-4">
+              {progress.due_at
+                ? `Hạn nộp: ${displayDate(progress.due_at)}`
+                : "Locked"}{" "}
+              · Đạt từ 50% số câu đúng.
+            </p>
+          )}
           {progress.status === "completed" && (
             <p>
               Đã hoàn thành · {progress.correct_questions}/
@@ -144,7 +143,9 @@ export default async function AssignmentPage({
             </p>
           )}
           {!submission && progress.status !== "open" ? (
-            <p className="mt-4">Bài chưa mở hoặc đã hết thời hạn nộp.</p>
+            <p className="mt-4">
+              {progress.status === "locked" ? "Locked" : "Đã hết thời hạn nộp."}
+            </p>
           ) : fullLesson ? (
             <PersistedLesson
               key={id}

@@ -1,0 +1,51 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
+import { getHomeBannerTime } from "@/features/demo/home-banner-time";
+import { avatarInitials } from "./presentation";
+export function CompactHeader({ name }: { name: string }) {
+  const [clock, setClock] = useState<ReturnType<
+    typeof getHomeBannerTime
+  > | null>(null);
+  useEffect(() => {
+    const update = () => setClock(getHomeBannerTime(new Date()));
+    update();
+    const timer = setInterval(update, 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const Icon =
+    clock?.period === "evening"
+      ? Moon
+      : clock?.period === "afternoon"
+        ? Sunset
+        : Sun;
+  return (
+    <header className="compact-home-banner">
+      <div className="compact-banner-inner">
+        <div className="compact-welcome">
+          <Icon size={21} />
+          <div>
+            <span>{clock?.greeting ?? "Chào bạn,"}</span>
+            <strong>{name}</strong>
+          </div>
+        </div>
+        <div className="compact-account">
+          <div className="compact-date">
+            <CalendarDays size={18} />
+            <time dateTime={clock?.dateTime}>
+              {clock?.dateLabel ?? "Đang cập nhật ngày…"}
+            </time>
+          </div>
+          <Link
+            href="/information"
+            className="portal-avatar"
+            aria-label={`Hồ sơ ${name}`}
+          >
+            {avatarInitials(name)}
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}

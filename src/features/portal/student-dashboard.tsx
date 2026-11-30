@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  LockKeyhole,
   BookOpen,
   Layers,
   Trophy,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
-import { PortalShell } from "./portal-shell";
+import { learningPathColor } from "./presentation";
 import { sampleNotices } from "./sample-notices";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
@@ -61,7 +62,7 @@ export function StudentDashboard(data: DashboardData) {
     (t) => !t.submitted && t.status !== "not_completed",
   );
   return (
-    <PortalShell name={name} teacher={teacher}>
+    <>
       <div className="reference-grid live-dashboard">
         <div className="reference-left">
           <div className="reference-stats">
@@ -117,9 +118,7 @@ export function StudentDashboard(data: DashboardData) {
               <div className="reference-course-body">
                 <div>
                   <h3>
-                    <Link
-                      href={course ? `/courses#class-${course.id}` : "/courses"}
-                    >
+                    <Link href={course ? `/courses/${course.id}` : "/courses"}>
                       {course?.title ?? "Chưa có khóa đang học"}
                     </Link>
                   </h3>
@@ -129,7 +128,7 @@ export function StudentDashboard(data: DashboardData) {
                 </div>
                 <Link
                   className="reference-course-action"
-                  href={course ? `/courses#class-${course.id}` : "/courses"}
+                  href={course ? `/courses/${course.id}` : "/courses"}
                 >
                   Vào khóa học <ChevronRight />
                 </Link>
@@ -302,10 +301,10 @@ export function StudentDashboard(data: DashboardData) {
               Các khóa đã học
             </Heading>
             <div className="reference-history-track">
-              {completed.map((title, i) => (
+              {completed.map(({ title, path }) => (
                 <Link
                   className="reference-history-banner"
-                  data-track={i === 1 ? "toeic" : "communication"}
+                  data-track={learningPathColor(path)}
                   key={title}
                   href="/information"
                 >
@@ -359,7 +358,7 @@ export function StudentDashboard(data: DashboardData) {
                     {t.submitted
                       ? "Đã nộp · Xem bài làm"
                       : t.status === "locked"
-                        ? "Chờ giáo viên mở"
+                        ? "Locked"
                         : t.status === "not_completed"
                           ? "Chưa hoàn thành"
                           : t.dueAt
@@ -368,7 +367,13 @@ export function StudentDashboard(data: DashboardData) {
                   </small>
                 </span>
                 <small className="reference-check-now">
-                  {t.submitted ? "Xem bài" : "Check ngay"}
+                  {t.status === "locked" ? (
+                    <LockKeyhole size={14} aria-label="Bài đang khóa" />
+                  ) : t.submitted ? (
+                    "Xem bài"
+                  ) : (
+                    "Check ngay"
+                  )}
                 </small>
               </Link>
             ))}
@@ -416,6 +421,6 @@ export function StudentDashboard(data: DashboardData) {
           </section>
         </aside>
       </div>
-    </PortalShell>
+    </>
   );
 }

@@ -1,19 +1,21 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authenticated, requireData } from "@/lib/data";
-export async function loadStudentDashboard() {
-  const { db, user } = await authenticated();
+import { portalViewer, requireData } from "@/lib/data";
+export async function loadStudentDashboard(
+  view: "dashboard" | "courses" | "profile" = "dashboard",
+) {
+  const { db, user, profile, teacher } = await portalViewer();
+  if (teacher && view !== "profile") redirect("/teacher");
   const [
-    profileResult,
     classesResult,
     enrollmentsResult,
     assignmentsResult,
     submissionsResult,
     publishedResult,
-    teacherResult,
-    managerResult,
+    infoResult,
+    catalogResult,
+    sessionsResult,
   ] = await Promise.all([
-    db.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     db.from("classes").select("*, course_versions(title, policy_id)"),
     db.from("enrollments").select("*").eq("student_id", user.id),
     db.from("class_assignments").select("*"),
@@ -21,34 +23,33 @@ export async function loadStudentDashboard() {
       .from("submissions")
       .select("*, submission_answers(earned_points)")
       .order("submitted_at", { ascending: false }),
-    db.from("published_results").select("*"),
-    db.from("class_teachers").select("*").eq("teacher_id", user.id),
-    db.from("branch_managers").select("*").eq("manager_id", user.id),
+    view === "dashboard"
+      ? db.from("published_results").select("*")
+      : Promise.resolve({ data: [], error: null }),
+    db.rpc("my_student_information"),
+    db.rpc("class_course_catalog"),
+    db.from("class_sessions").select("*").order("number"),
   ]);
-  const profile = requireData(profileResult);
   const enrollments = requireData(enrollmentsResult);
   const classes = requireData(classesResult).filter((c) =>
     enrollments.some((e) => e.class_id === c.id),
   );
   const published = requireData(publishedResult);
-  const admin =
-    requireData(
-      await db.from("platform_admins").select("user_id").eq("user_id", user.id),
-    ).length > 0;
-  const teacher =
-    admin ||
-    requireData(teacherResult).length > 0 ||
-    requireData(managerResult).length > 0;
-  if (teacher) redirect("/teacher");
   const name = profile?.full_name ?? "bạn";
   const info = z
     .object({
       classes: z.array(
-        z.object({ id: z.string(), status: z.string(), course: z.string() }),
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          status: z.string(),
+          course: z.string(),
+          learning_path: z.string().nullable().optional(),
+        }),
       ),
     })
-    .parse(requireData(await db.rpc("my_student_information")));
-  const catalog = requireData(await db.rpc("class_course_catalog"));
+    .parse(requireData(infoResult));
+  const catalog = requireData(catalogResult);
   const activeClasses = classes.filter((c) =>
     enrollments.some(
       (e) =>
@@ -65,26 +66,29 @@ export async function loadStudentDashboard() {
       assignments.some((a) => a.id === s.assignment_id),
   );
   const completed = Array.from(
-    new Set(
-      info.classes.filter((c) => c.status === "completed").map((c) => c.course),
-    ),
+    new Map(
+      info.classes
+        .filter((c) => c.status === "completed")
+        .map((c) => [
+          `${c.learning_path}:${c.course}`,
+          { title: c.course, path: c.learning_path ?? null, className: c.name },
+        ]),
+    ).values(),
   );
-  const sessions = requireData(
-    await db.from("class_sessions").select("*").order("number"),
-  ).filter((s) => activeClasses.some((c) => c.id === s.class_id));
+  const sessions = requireData(sessionsResult).filter((s) =>
+    activeClasses.some((c) => c.id === s.class_id),
+  );
   const taskProgress = await Promise.all(
     assignments.map(async (a) => {
       const enrollment = enrollments.find((e) => e.class_id === a.class_id)!;
-      const progress = z
-        .object({ status: z.string() })
-        .parse(
-          requireData(
-            await db.rpc("assignment_progress", {
-              aid: a.id,
-              eid: enrollment.id,
-            }),
-          ),
-        );
+      const progress = z.object({ status: z.string() }).parse(
+        requireData(
+          await db.rpc("assignment_progress", {
+            aid: a.id,
+            eid: enrollment.id,
+          }),
+        ),
+      );
       return {
         id: a.id,
         classId: a.class_id,
@@ -99,6 +103,9 @@ export async function loadStudentDashboard() {
   return {
     name,
     teacher,
+    email: user.email ?? "",
+    phone: profile.phone,
+    studentClasses: info.classes,
     courses: activeClasses.map((c) => ({
       id: c.id,
       name: c.name,

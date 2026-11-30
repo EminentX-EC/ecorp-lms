@@ -1,4 +1,5 @@
 "use client";
+import { avatarInitials } from "@/features/portal/presentation";
 import { useEffect, useState } from "react";
 import { pastCourses } from "./course-pages";
 import { getHomeBannerTime } from "./home-banner-time";
@@ -630,7 +631,7 @@ export function HomeBanner({
               className="live-person-initial"
               aria-label="Ảnh đại diện chưa thiết lập"
             >
-              {name.charAt(0).toUpperCase()}
+              {avatarInitials(name)}
             </span>
           ) : (
             <>

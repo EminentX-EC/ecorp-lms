@@ -1,13 +1,14 @@
+import { cache } from "react";
 import { getSupabaseConfig } from "./supabase/config";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
-export async function authenticated() {
+export const authenticated = cache(async function authenticated() {
   if (!getSupabaseConfig()) redirect("/login?setup=required");
   const db = await createClient();
   const { data, error } = await db.auth.getUser();
   if (error || !data.user) redirect("/login");
   return { db, user: data.user };
-}
+});
 export function requireData<
   R extends { data: unknown; error: { message: string } | null },
 >(result: R): Exclude<R, { error: { message: string } }>["data"] {
@@ -27,3 +28,23 @@ export const displayDate = (value: string) =>
     timeStyle: "short",
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(new Date(value));
+// Request-local sharing only: never cache authenticated data across users.
+export const portalViewer = cache(async () => {
+  const { db, user } = await authenticated();
+  const [profile, admin, teachers, managers] = await Promise.all([
+    db.from("profiles").select("full_name,phone").eq("id", user.id).single(),
+    db.from("platform_admins").select("user_id").eq("user_id", user.id),
+    db.from("class_teachers").select("class_id").eq("teacher_id", user.id),
+    db.from("branch_managers").select("branch_id").eq("manager_id", user.id),
+  ]);
+  return {
+    db,
+    user,
+    profile: requireData(profile),
+    teacher: Boolean(
+      requireData(admin).length ||
+      requireData(teachers).length ||
+      requireData(managers).length,
+    ),
+  };
+});

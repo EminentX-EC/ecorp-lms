@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đồng bộ khóa học, hồ sơ và điều hướng — 30/11/2026
+
+- /courses là catalog đang học/đã kết thúc có lọc/tìm kiếm; /courses/[classId] dùng bố cục CSS demo chính xác (header mỏng, banner Big Ben, curriculum accordion, giới thiệu và thông tin lớp bên phải). Nội dung ôn luyện L1 có trang riêng minh họa, không tạo điểm; L2–15 giữ cấu trúc/chưa phát hành. Bài tập khóa hiện Locked, không có CTA làm bài; khi mở vẫn dẫn module persisted 31 câu. Không đổi opening/submission/grading rules.
+- Khóa đã học mang learning_path từ dữ liệu, không gán màu theo index: communication xanh ngọc, IELTS xanh dương, TOEIC tím. Avatar fallback lấy hai từ cuối tên (Nguyễn Minh Đức → MĐ).
+- Hồ sơ dùng grid theo ảnh người dùng: identity + vòng tròn tiến độ; thông tin cá nhân, lớp/khóa theo trạng thái, góc truyền cảm hứng. Đổi ảnh/đổi mật khẩu/điểm danh chưa xây: disabled và ghi Sắp có. Không thêm điểm hoặc trạng thái hoàn thành giả. Tên GV chưa được API dành cho HV cung cấp nên tạm Đang cập nhật, không dùng tên demo.
+- Authenticated routes chuyển vào route group (portal), URL giữ nguyên; layout giữ sidebar/header khi chuyển trang, loading chỉ trong vùng nội dung bằng skeleton. authenticated/portalViewer dùng React cache theo từng request (không cache xuyên người dùng). Dùng chung truy vấn hồ sơ/vai trò giữa layout và page, song song hóa dữ liệu; catalog/hồ sơ không tải điểm công bố; proxy bỏ kiểm tra Auth cho static images/fonts. Chưa đo độ trễ Netlify thực tế.
+- Đã kiểm tra build webpack/typecheck và 5 Node regression (31 câu/GUID, initials/path color). HTTP local GV và HV hai lớp kiểm tra Dashboard, catalog, chi tiết, ôn luyện, hồ sơ, trang hỗ trợ, Locked và RLS; browser xem fixture component độc lập desktop/mobile, không đăng nhập. Không tuyên bố browser live-auth/submission E2E hoặc Netlify deployed thành công. Không migration/schema/reset bài làm.
+
 ## Khôi phục Dashboard học viên theo UI đã duyệt — 30/11/2026
 
 - Dashboard dùng lại cấu trúc/reference CSS gốc: bốn thống kê, Khóa đang học/Tiến độ khóa học 50–50, vòng tròn tiến độ, Bảng điểm khóa học có Nghỉ/Lesson/Mid/Final/Tổng kết và chỉ cuộn các cột Lesson. Các khóa đã học có icon, thanh 100%; cột phải là Bài tập cần làm và Thông báo từ ECORP. Học viên chưa làm bài có 0/N Lesson, không biến điểm thiếu thành 0.
