@@ -2,6 +2,12 @@
 
 Status: this file includes the earlier implemented first-slice baseline. Read [START-HERE.md](../START-HERE.md) first for the latest accepted UI/product decisions and the authoritative current Sites source. The current work is reviewing the synthetic student/Lesson UI before further backend integration.
 
+## Confirmed path / course / class identity — 30 November 2026
+
+The hierarchy is **Lộ trình → Khóa → Lớp**. Paths: IELTS, Giao tiếp, TOEIC. Example course: IELTS Foundation. Example class: S12049. Several classes may follow the same course/version; enrollments, opening windows, submissions and grades remain class-specific. The immutable grading-policy snapshot still belongs to the course version.
+
+The user requested restoration of the entire approved Lesson 1 exercise set only: 3 Parts, 31 Questions (20 Reading, 10 Listening responses and one guided Writing response with four mandatory sections). No student submissions, scores or old dashboard sample data are restored. In this first persisted implementation, Reading auto-grades while Listening and Writing are teacher-graded. See START-HERE.md and docs/lesson-one-restoration.md for deployment and verification details.
+
 ## Current student learning experience — continuation notes
 
 The accepted student-facing hierarchy is Lesson → Bài tập → Exercise (also described as “Câu”, a shared exercise section) → Quiz (an individually answered/scored item). Text, image, audio/video instructions belong to the Exercise and can be shared by its Quiz items. Lesson review/“Ôn luyện” summarizes the lesson; reading it is optional and does not itself produce a score.

@@ -27,13 +27,17 @@ export function PortalShell({
   teacher?: boolean;
   children: ReactNode;
 }) {
-  const [expanded, setExpanded] = useState(true);
   const path = usePathname();
+  const [expanded, setExpanded] = useState(!path.startsWith("/assignments/"));
   useEffect(() => {
     try {
-      setExpanded(localStorage.getItem("ecorp-live-sidebar") !== "false");
+      setExpanded(
+        path.startsWith("/assignments/")
+          ? false
+          : localStorage.getItem("ecorp-live-sidebar") !== "false",
+      );
     } catch {}
-  }, []);
+  }, [path]);
   function toggle() {
     setExpanded((v) => {
       try {

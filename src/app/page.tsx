@@ -50,6 +50,7 @@ export default async function StudentPage() {
       ),
     })
     .parse(requireData(await db.rpc("my_student_information")));
+  const catalog = requireData(await db.rpc("class_course_catalog"));
   const activeClasses = classes.filter((c) =>
     enrollments.some(
       (e) =>
@@ -77,7 +78,11 @@ export default async function StudentPage() {
       courses={activeClasses.map((c) => ({
         id: c.id,
         name: c.name,
-        title: c.course_versions.title,
+        title:
+          catalog.find((v) => v.class_id === c.id)?.course_name ??
+          c.course_versions.title,
+        path:
+          catalog.find((v) => v.class_id === c.id)?.learning_path ?? undefined,
       }))}
       tasks={assignments.map((a) => ({
         id: a.id,

@@ -1,3 +1,4 @@
+import { formatGuidedWriting } from "@/features/learning/lesson-one";
 import { redirect } from "next/navigation";
 import {
   authenticated,
@@ -70,6 +71,7 @@ export default async function TeacherPage() {
     db.from("class_sessions").select("*").order("number").then(requireData),
     db.from("grading_policies").select("*").then(requireData),
   ]);
+  const catalog = requireData(await db.rpc("class_course_catalog"));
   return (
     <Shell name={profile?.full_name ?? "Giáo viên"} teacher>
       <p className="notice mb">
@@ -88,7 +90,18 @@ export default async function TeacherPage() {
           <section key={c.id} className="mb">
             <div className="section-title">
               <h2>{c.name}</h2>
-              <span className="pill">{c.course_versions.title}</span>
+              <span className="status">
+                {c.archived_at ? "Đã kết thúc" : "Đang học"}
+              </span>
+              <span className="pill">
+                {[
+                  catalog.find((v) => v.class_id === c.id)?.learning_path,
+                  catalog.find((v) => v.class_id === c.id)?.course_name ??
+                    c.course_versions.title,
+                ]
+                  .filter(Boolean)
+                  .join(" → ")}
+              </span>
             </div>
             <section className="card mb">
               <h3>Mở bài tập cho cả lớp · thời hạn 72 giờ</h3>
@@ -198,7 +211,9 @@ export default async function TeacherPage() {
                                   ?.prompt
                               }
                             </h3>
-                            <blockquote>{a.response}</blockquote>
+                            <blockquote>
+                              {formatGuidedWriting(a.response)}
+                            </blockquote>
                             <ActionForm
                               action={overrideAnswerScore.bind(null, a.id)}
                               label="Lưu điểm và lý do sửa"

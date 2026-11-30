@@ -1,0 +1,52 @@
+.live-lesson {
+  margin-top: 20px;
+}
+.live-lesson .lp-workspace {
+  margin: 0;
+}
+.live-lesson .ed-workspace {
+  width: 100%;
+  min-width: 0;
+}
+.live-lesson .ed-answer-fields {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.live-portal .assignment-page:has(.live-lesson) {
+  max-width: none;
+}
+.live-portal .live-lesson .lp-result p {
+  max-width: 650px;
+  margin-inline: auto;
+  line-height: 1.8;
+}
+.live-portal .live-lesson .ed-source {
+  min-width: 0;
+}
+.live-portal .live-lesson .lp-bottom-summary {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 750px) {
+  .live-lesson .ed-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .live-lesson .ed-source {
+    width: 100%;
+    max-height: 320px;
+  }
+  .live-lesson .ed-column-resizer {
+    display: none;
+  }
+  .live-lesson .ed-answers {
+    width: 100%;
+    min-width: 0;
+  }
+  .live-lesson .ed-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

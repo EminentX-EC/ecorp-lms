@@ -14,12 +14,6 @@ export type Database = {
   };
   public: {
     Tables: {
-      platform_admins: {
-        Row: { user_id: string };
-        Insert: { user_id: string };
-        Update: { user_id?: string };
-        Relationships: [];
-      };
       assessment_scores: {
         Row: {
           enrollment_id: string;
@@ -67,6 +61,7 @@ export type Database = {
           options: Json | null;
           position: number;
           prompt: string;
+          ui_key: string | null;
         };
         Insert: {
           assignment_id: string;
@@ -76,6 +71,7 @@ export type Database = {
           options?: Json | null;
           position: number;
           prompt: string;
+          ui_key?: string | null;
         };
         Update: {
           assignment_id?: string;
@@ -85,6 +81,7 @@ export type Database = {
           options?: Json | null;
           position?: number;
           prompt?: string;
+          ui_key?: string | null;
         };
         Relationships: [
           {
@@ -144,6 +141,39 @@ export type Database = {
           },
         ];
       };
+      authoring_grants: {
+        Row: {
+          granted_at: string;
+          granted_by: string;
+          user_id: string;
+        };
+        Insert: {
+          granted_at?: string;
+          granted_by: string;
+          user_id: string;
+        };
+        Update: {
+          granted_at?: string;
+          granted_by?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "authoring_grants_granted_by_fkey";
+            columns: ["granted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "authoring_grants_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       branch_managers: {
         Row: {
           branch_id: string;
@@ -174,6 +204,36 @@ export type Database = {
           },
         ];
       };
+      branch_staff: {
+        Row: {
+          branch_id: string;
+          user_id: string;
+        };
+        Insert: {
+          branch_id: string;
+          user_id: string;
+        };
+        Update: {
+          branch_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "branch_staff_branch_id_fkey";
+            columns: ["branch_id"];
+            isOneToOne: false;
+            referencedRelation: "branches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "branch_staff_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       branches: {
         Row: {
           id: string;
@@ -192,20 +252,29 @@ export type Database = {
       class_assignments: {
         Row: {
           class_id: string;
+          due_at: string | null;
           id: string;
+          opened_at: string | null;
           session_id: string;
+          template_id: string | null;
           title: string;
         };
         Insert: {
           class_id: string;
+          due_at?: string | null;
           id?: string;
+          opened_at?: string | null;
           session_id: string;
+          template_id?: string | null;
           title: string;
         };
         Update: {
           class_id?: string;
+          due_at?: string | null;
           id?: string;
+          opened_at?: string | null;
           session_id?: string;
+          template_id?: string | null;
           title?: string;
         };
         Relationships: [
@@ -215,6 +284,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "class_sessions";
             referencedColumns: ["id", "class_id"];
+          },
+          {
+            foreignKeyName: "class_assignments_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "lesson_templates";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -292,18 +368,21 @@ export type Database = {
       };
       classes: {
         Row: {
+          archived_at: string | null;
           branch_id: string;
           course_version_id: string;
           id: string;
           name: string;
         };
         Insert: {
+          archived_at?: string | null;
           branch_id: string;
           course_version_id: string;
           id?: string;
           name: string;
         };
         Update: {
+          archived_at?: string | null;
           branch_id?: string;
           course_version_id?: string;
           id?: string;
@@ -321,6 +400,36 @@ export type Database = {
             foreignKeyName: "classes_course_version_id_fkey";
             columns: ["course_version_id"];
             isOneToOne: false;
+            referencedRelation: "course_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      course_version_catalog: {
+        Row: {
+          course_id: string;
+          course_version_id: string;
+        };
+        Insert: {
+          course_id: string;
+          course_version_id: string;
+        };
+        Update: {
+          course_id?: string;
+          course_version_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_version_catalog_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_version_catalog_course_version_id_fkey";
+            columns: ["course_version_id"];
+            isOneToOne: true;
             referencedRelation: "course_versions";
             referencedColumns: ["id"];
           },
@@ -348,6 +457,32 @@ export type Database = {
             columns: ["policy_id"];
             isOneToOne: false;
             referencedRelation: "grading_policies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      courses: {
+        Row: {
+          id: string;
+          learning_path_id: string;
+          name: string;
+        };
+        Insert: {
+          id?: string;
+          learning_path_id: string;
+          name: string;
+        };
+        Update: {
+          id?: string;
+          learning_path_id?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "courses_learning_path_id_fkey";
+            columns: ["learning_path_id"];
+            isOneToOne: false;
+            referencedRelation: "learning_paths";
             referencedColumns: ["id"];
           },
         ];
@@ -382,16 +517,22 @@ export type Database = {
         Row: {
           class_id: string;
           id: string;
+          status: string;
+          status_changed_at: string;
           student_id: string;
         };
         Insert: {
           class_id: string;
           id?: string;
+          status?: string;
+          status_changed_at?: string;
           student_id: string;
         };
         Update: {
           class_id?: string;
           id?: string;
+          status?: string;
+          status_changed_at?: string;
           student_id?: string;
         };
         Relationships: [
@@ -426,6 +567,21 @@ export type Database = {
           experience?: boolean;
           id?: string;
           version?: number;
+        };
+        Relationships: [];
+      };
+      learning_paths: {
+        Row: {
+          id: string;
+          name: string;
+        };
+        Insert: {
+          id: string;
+          name: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
         };
         Relationships: [];
       };
@@ -471,18 +627,73 @@ export type Database = {
           },
         ];
       };
+      lesson_templates: {
+        Row: {
+          content: Json;
+          course_version_id: string;
+          id: string;
+          template_key: string;
+          title: string;
+        };
+        Insert: {
+          content: Json;
+          course_version_id: string;
+          id?: string;
+          template_key: string;
+          title: string;
+        };
+        Update: {
+          content?: Json;
+          course_version_id?: string;
+          id?: string;
+          template_key?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_templates_course_version_id_fkey";
+            columns: ["course_version_id"];
+            isOneToOne: false;
+            referencedRelation: "course_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      platform_admins: {
+        Row: {
+          user_id: string;
+        };
+        Insert: {
+          user_id: string;
+        };
+        Update: {
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_admins_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           full_name: string;
           id: string;
+          phone: string | null;
         };
         Insert: {
           full_name: string;
           id: string;
+          phone?: string | null;
         };
         Update: {
           full_name?: string;
           id?: string;
+          phone?: string | null;
         };
         Relationships: [];
       };
@@ -633,18 +844,31 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      open_assignment: { Args: { aid: string }; Returns: string };
-      override_answer_score: {
-        Args: { answer_id: string; points: number; reason: string };
-        Returns: undefined;
-      };
       assignment_progress: {
         Args: { aid: string; eid: string };
         Returns: Json;
       };
-      my_student_information: { Args: Record<string, never>; Returns: Json };
+      class_course_catalog: {
+        Args: never;
+        Returns: {
+          class_id: string;
+          class_name: string;
+          course_name: string;
+          learning_path: string;
+        }[];
+      };
+      create_class: {
+        Args: { bid: string; class_name: string; vid: string };
+        Returns: string;
+      };
       grade_written: {
         Args: { answer_id: string; points: number };
+        Returns: undefined;
+      };
+      my_student_information: { Args: never; Returns: Json };
+      open_assignment: { Args: { aid: string }; Returns: string };
+      override_answer_score: {
+        Args: { answer_id: string; points: number; reason: string };
         Returns: undefined;
       };
       publish_scores: { Args: { eid: string }; Returns: undefined };
@@ -652,9 +876,21 @@ export type Database = {
         Args: { eid: string; values_json: Json };
         Returns: undefined;
       };
+      set_authoring: {
+        Args: { enabled: boolean; pid: string };
+        Returns: undefined;
+      };
+      set_enrollment: {
+        Args: { cid: string; next_status: string; pid: string };
+        Returns: string;
+      };
       submit_assignment: {
         Args: { aid: string; answers: Json };
         Returns: string;
+      };
+      update_profile: {
+        Args: { new_name: string; new_phone: string; pid: string };
+        Returns: undefined;
       };
     };
     Enums: {

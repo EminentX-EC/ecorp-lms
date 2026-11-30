@@ -10,6 +10,7 @@ const schema = z.object({
       name: z.string(),
       status: z.enum(["active", "completed", "on_hold", "withdrawn"]),
       course: z.string(),
+      learning_path: z.string().nullable().optional(),
       submitted_lessons: z.number(),
       total_lessons: z.number(),
     }),
@@ -65,7 +66,10 @@ export default async function InformationPage() {
                 .map((c) => (
                   <li key={c.id}>
                     <strong>{c.name}</strong>
-                    <p>{c.course}</p>
+                    <p>
+                      {c.learning_path ? `${c.learning_path} → ` : ""}
+                      {c.course}
+                    </p>
                   </li>
                 ))}
             </ul>

@@ -10,7 +10,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { PortalShell } from "./portal-shell";
-type Course = { id: string; name: string; title: string };
+type Course = { id: string; name: string; title: string; path?: string };
 type Task = { id: string; title: string; submitted: boolean };
 type Score = { id: string; name: string; score: number };
 export function StudentDashboard({
@@ -85,6 +85,7 @@ export function StudentDashboard({
               <div className="reference-course-body">
                 <div>
                   <h3>{courses[0]?.title || "Chưa có khóa đang học"}</h3>
+                  {courses[0]?.path && <p>Lộ trình: {courses[0].path}</p>}
                   <p>
                     {courses[0]
                       ? `Lớp: ${courses[0].name}`
@@ -178,7 +179,9 @@ export function StudentDashboard({
                   <BookOpen size={21} />
                   <div>
                     <h3>{c.title}</h3>
-                    <p>{c.name}</p>
+                    <p>
+                      {c.path ? `${c.path} · ` : ""}Lớp: {c.name}
+                    </p>
                   </div>
                 </article>
               ))

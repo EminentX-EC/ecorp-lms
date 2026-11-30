@@ -2,6 +2,15 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Lesson 1 đã nối dữ liệu và cấu trúc lớp — 30/11/2026
+
+- Đã chốt Lộ trình → Khóa → Lớp: IELTS/Giao tiếp/TOEIC là lộ trình; IELTS Foundation là khóa; hai lớp hiện tại đổi mã thành S12049/S12050, giữ UUID, GV và ghi danh. Ba lớp lịch sử mã S12046–48; không thêm bài làm/điểm lịch sử trở lại.
+- Có learning_paths/courses/course_version_catalog, giữ phiên bản/policy cũ immutable. lesson_templates lưu nguồn của bộ bài dùng chung; mỗi lớp có assignment/câu hỏi, thời gian mở và bài nộp riêng. RPC class_course_catalog đọc theo RLS, thông tin học viên có thêm learning_path.
+- Đã phục hồi đúng module UI mới nhất mà Lesson 1/2 demo từng dùng: 3 Part, 31 Question (Reading Global Warming 20, Listening Tour 10, guided Writing 1 với 4 ô bắt buộc). Reading 1 điểm/câu, Listening 1 điểm/câu chờ GV, Writing 10 điểm chờ GV; tổng 40. Chưa triển khai tự chấm listening gap-fill/answer variants. Audio là URL nguồn ngoài, có link fallback. Không đưa đáp án đúng vào client.
+- Cả hai bài vẫn chưa mở, chưa có deadline. GV mở từ /teacher để bắt đầu 72 giờ. Học viên vào bài qua Dashboard; sidebar tự thu nhỏ, có mở lại. Bài chỉ thành đã nộp sau khi server lưu; browser draft tách theo user+assignment, cờ submitted ở localStorage không cấp trạng thái nộp thật. Server chặn Writing thiếu cấu trúc bốn phần và nộp trùng/cross-class/hết hạn theo luật cũ.
+- Migrations 20261130070639 và 20261130071351 đã áp dụng, types đã cập nhật. Mã bài/câu mới dùng gen_random_uuid; input ID của web chấp nhận UUID PostgreSQL nhập từ nguồn cũ (z.guid), vẫn có kiểm tra định dạng và phân quyền DB. 3 Node mapping/identifier tests, 4 SQL suite local, catalog RLS + full 31-question scoring transaction trên Supabase (rollback), authenticated local HTTP cho GV và HV hai lớp, TypeScript/build qua. Mọi bài nộp/điểm test đều rollback; chưa browser end-to-end 31 câu hoặc xác nhận Netlify live.
+- scripts/restore-lesson-one.mjs là seed riêng được ủy quyền lần này, idempotent và nhận key Reading qua stdin operator; các seed cũ vẫn retired. Không chạy reset cũ lên bài làm mới. Xem docs/lesson-one-restoration.md.
+
 ## Nền login liền mạch — 30/11/2026
 
 Panel trái không còn tự vẽ/crop lại ảnh địa cầu: card và panel dùng nền trong suốt, chỉ một lớp overlay xanh trên ảnh toàn trang. Phần đầu 0% trong suốt (xanh đậm) để chữ trắng rõ, giữ độ đậm qua vùng nội dung rồi fade về trong suốt ở đáy; globe/skyline khớp với nền ngoài card. Mobile giữ overlay đậm hơn do panel ngắn và nội dung gần đáy. Form bên phải giữ giao diện hiện tại. Đã kiểm tra browser local và build webpack/diff check thành công.

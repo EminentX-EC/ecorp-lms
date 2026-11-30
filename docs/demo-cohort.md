@@ -1,3 +1,7 @@
+# Latest update — Lesson 1 restored (30 November 2026)
+
+Only Lesson 1 content has been restored, with 31 questions for current classes S12049 and S12050. Accounts and class scopes are unchanged. Both assignments are closed until the teacher opens them; all four learners still have no submissions or grades. See [lesson-one-restoration.md](lesson-one-restoration.md). Older reset notes below are historical; do not run the reset against subsequent learner work.
+
 # Current dataset after reset — 30 November 2026
 
 User explicitly requested all previous demo work removed and learners starting with no completed assignments. The eight existing accounts, names, role scopes, two active classes, memberships and three historical completed-course enrollments per learner are retained as the starting dataset. The owner's original Admin remains unchanged. Credentials are unchanged and remain outside Git.

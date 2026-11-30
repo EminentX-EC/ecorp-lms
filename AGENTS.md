@@ -10,6 +10,10 @@ Read START-HERE.md first when continuing on another device. It records the lates
 - Build complete vertical slices backed by persisted data. Do not build all role dashboards before implementing business logic.
 - See docs/product-requirements.md for confirmed rules and unresolved decisions. Do not invent answers to unresolved rules.
 
+## Confirmed course hierarchy — 30 November 2026
+- Learning path → Course → Class. Paths are IELTS, Giao tiếp and TOEIC; IELTS Foundation is a course; codes such as S12049 identify classes. Preserve course-version snapshots internally. Never use a course title as a class identity or infer a grading policy from a title.
+- Lesson 1's approved three-Part/31-Question UI is connected to persisted class-specific submissions. Demo restoration restores exercise content only, never precompleted student work or published scores. Teachers still open each class's assignment for 72 hours. Reading is auto-graded; Listening text responses and guided Writing currently require teacher grading. Guided Writing is one scored Question with four required text sections.
+
 ## Confirmed domain rules
 - Assignment authoring belongs to admins and may be explicitly delegated by an admin to quality managers OR teachers (confirmed 30 November 2026). Branch-manager or teacher status alone does not grant authoring.
 - Course assignments are centrally authored and shared across students following that curriculum. Teachers open the prescribed Lesson assignment for their whole assigned class, not separately per student. Publication of content does not automatically open it to students. Class opening, submissions, and grades remain class/enrollment-specific.
@@ -67,6 +71,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Implemented checks and setup
 - `npm run typecheck` and `npm run build` passed for the first learning slice.
 - `npm test` runs `tests/learning-slice.sql` against a disposable development Supabase database using `DATABASE_URL` (postgres role); fixtures roll back. The SQL suite was also executed successfully through the Supabase connector.
+- `node --test tests/lesson-one.test.mjs` validates persisted 31-question response mapping; SQL suite includes `tests/course-catalog.sql`. `tests/lesson-one-cohort.sql` is an operator-only rollback test after restoring the dedicated cohort.
 - See docs/implementation.md for synthetic data setup, applied migrations, actual verification and remaining browser/network limits. Do not claim full browser QA until those limits are resolved.
 
 ## Confirmed update — 30 November 2026

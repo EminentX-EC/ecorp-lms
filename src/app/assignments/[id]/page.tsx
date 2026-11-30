@@ -1,3 +1,5 @@
+import { PersistedLesson } from "@/features/learning/persisted-lesson";
+import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
 import { z } from "zod";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -22,7 +24,9 @@ export default async function AssignmentPage({
   const assignment = requireData(
     await db
       .from("class_assignments")
-      .select("*, class_sessions(number, title)")
+      .select(
+        "*, class_sessions(number, title), lesson_templates(template_key)",
+      )
       .eq("id", id)
       .maybeSingle(),
   );
@@ -43,6 +47,7 @@ export default async function AssignmentPage({
       score: z.number().nullable(),
       correct_questions: z.number(),
       total_questions: z.number(),
+      maximum: z.number(),
     })
     .parse(
       requireData(
@@ -78,23 +83,32 @@ export default async function AssignmentPage({
       .eq("id", user.id)
       .maybeSingle(),
   );
+  const catalog = requireData(await db.rpc("class_course_catalog")).find(
+    (c) => c.class_id === assignment.class_id,
+  );
+  const fullLesson =
+    assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
+    questions.length === 31 &&
+    questions.every((q) => q.ui_key);
   const pending = submission?.submission_answers.some(
     (a) => a.earned_points === null,
   );
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
       <div className="assignment-page">
-        <Link href="/#assignments" className="back-link">
+        <Link href="/#courses" className="back-link">
           ← Trở về bài tập
         </Link>
         <section className="card">
           <span className="eyebrow">
-            {classRow.name} / LESSON {assignment.class_sessions.number}
+            {[catalog?.learning_path, catalog?.course_name, classRow.name]
+              .filter(Boolean)
+              .join(" → ")}{" "}
+            / LESSON {assignment.class_sessions.number}
           </span>
           <h2 className="mt-3">{assignment.title}</h2>
           <p className="mt-2">
-            {questions.length} câu hỏi ·{" "}
-            {questions.reduce((sum, q) => sum + q.max_points, 0)} điểm tối đa
+            {progress.total_questions} câu hỏi · {progress.maximum} điểm tối đa
           </p>
           <p className="notice mt-4">
             {progress.due_at
@@ -112,8 +126,31 @@ export default async function AssignmentPage({
           {progress.status === "not_completed" && (
             <p>Chưa hoàn thành · Điểm tính: 0.0</p>
           )}
+          {submission && (
+            <p className="notice mt-4">
+              Điểm phần đã chấm:{" "}
+              {submission.submission_answers.reduce(
+                (sum, a) => sum + (a.earned_points ?? 0),
+                0,
+              )}{" "}
+              / {questions.reduce((sum, q) => sum + q.max_points, 0)} điểm tối
+              đa.
+              {pending
+                ? " Còn phần chờ giáo viên chấm; chưa phải điểm Lesson hoàn tất."
+                : " Đã chấm đủ các phần."}
+            </p>
+          )}
           {!submission && progress.status !== "open" ? (
             <p className="mt-4">Bài chưa mở hoặc đã hết thời hạn nộp.</p>
+          ) : fullLesson ? (
+            <PersistedLesson
+              key={id}
+              assignmentId={id}
+              userId={user.id}
+              questions={questions}
+              responses={submission?.submission_answers ?? []}
+              submitted={Boolean(submission)}
+            />
           ) : submission ? (
             <>
               <p className="notice mt-5">

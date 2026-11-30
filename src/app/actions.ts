@@ -1,4 +1,5 @@
 "use server";
+import { databaseId } from "@/lib/identifiers";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -56,7 +57,7 @@ export async function submitAssignment(
   _: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  if (!z.uuid().safeParse(id).success)
+  if (!databaseId.safeParse(id).success)
     return { error: "Bài tập không hợp lệ." };
   const answers = Object.fromEntries(
     [...form.entries()]
@@ -74,7 +75,7 @@ export async function gradeWritten(
   if (
     typeof value !== "string" ||
     value.trim() === "" ||
-    !z.uuid().safeParse(id).success ||
+    !databaseId.safeParse(id).success ||
     !z.coerce.number().finite().min(0).safeParse(value).success
   )
     return { error: "Nhập điểm hợp lệ." };
@@ -85,7 +86,7 @@ export async function saveAssessments(
   _: ActionState,
   form: FormData,
 ): Promise<ActionState> {
-  if (!z.uuid().safeParse(id).success)
+  if (!databaseId.safeParse(id).success)
     return { error: "Học viên không hợp lệ." };
   const values: Record<string, number | null> = {};
   for (const key of ["mid", "final", "exp1", "exp2", "exp3", "exp4"]) {
@@ -106,7 +107,7 @@ export async function publishScores(
   _: ActionState,
   _form: FormData,
 ): Promise<ActionState> {
-  if (!z.uuid().safeParse(id).success)
+  if (!databaseId.safeParse(id).success)
     return { error: "Học viên không hợp lệ." };
   return mutation("publish_scores", { eid: id });
 }
@@ -116,7 +117,7 @@ export async function openAssignment(
   _: ActionState,
   _form: FormData,
 ): Promise<ActionState> {
-  if (!z.uuid().safeParse(id).success)
+  if (!databaseId.safeParse(id).success)
     return { error: "Bài tập không hợp lệ." };
   return mutation("open_assignment", { aid: id });
 }
@@ -132,7 +133,7 @@ export async function overrideAnswerScore(
     })
     .safeParse(Object.fromEntries(form));
   if (
-    !z.uuid().safeParse(id).success ||
+    !databaseId.safeParse(id).success ||
     !value.success ||
     form.get("points") === ""
   )
