@@ -12,7 +12,7 @@ Base directory: repository root (blank).
 Build command: npm run build:netlify
 Publish directory: .next
 Node: 24 (netlify.toml).
-Netlify detects Next.js and configures its runtime automatically. Do not add an SPA catch-all or static export; authenticated pages need the server.
+The Next.js runtime is explicitly registered as @netlify/plugin-nextjs in netlify.toml and installed as a development dependency. Do not add an SPA catch-all or static export; authenticated pages need the server.
 
 ## Required Netlify environment variables
 
@@ -42,3 +42,11 @@ Admin password authentication is already verified against Supabase, but the host
 ## Current verification
 
 Local TypeScript and Next.js webpack production build are checked in the development environment. Netlify ownership/team, selected deploy branch, environment-variable configuration, deploy logs and live login must be verified in Netlify; repository connection alone does not establish a successful deployment.
+
+## Diagnosed 404 on branch deploy — 30 November 2026
+
+The supplied develop@07e920b build log compiled all routes including /demo, but had no Next.js adapter/plugin lifecycle steps. It deployed directly from .next with 0 new functions. The branch URL then showed Netlify's own 404 page. Framework detection alone was not activating the runtime on this project.
+
+The fix explicitly registers @netlify/plugin-nextjs and installs its dependency. Validate the next branch build log includes its packaging steps and generated route/server infrastructure; then open /demo and /login. Do not treat a successful next build or Published badge alone as runtime validation. No SPA index.html redirect or static export is appropriate for this SSR app. If runtime steps are still skipped, inspect Netlify settings and any NETLIFY_NEXT_PLUGIN_SKIP variable rather than repeatedly redeploying.
+
+Fix validation: TOML plugin/dependency consistency, TypeScript and Next production build locally. The hosted adapter build and browser response still require verification after the branch push.

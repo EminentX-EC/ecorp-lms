@@ -5,6 +5,11 @@
 [build.environment]
   NODE_VERSION = "24"
 
-# Netlify automatically detects Next.js and supplies its server runtime.
+# Explicit runtime registration: framework detection alone did not activate
+# the adapter on this project, leaving raw .next files and no routes/functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The adapter packages routes, public assets and server/edge functions.
 # Supabase browser-safe URL/publishable key belong in Netlify environment variables.
 # Never configure static export or redirect every path to index.html: this app uses SSR.

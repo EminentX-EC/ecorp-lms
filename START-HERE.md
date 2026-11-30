@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Sửa 404 Netlify trên develop — 30/11/2026
+
+Log người dùng gửi cho develop@07e920b xác nhận Next build có /demo nhưng không chạy adapter Next.js, tải nguyên .next và báo 0 functions; URL trả Netlify 404. Đã thêm @netlify/plugin-nextjs vào devDependencies và khai báo [[plugins]] trong netlify.toml để đóng gói route/assets/runtime. Chỉ đẩy develop; chưa merge main. Kiểm tra log adapter và mở /demo, /login sau deploy mới trước khi coi đã sửa live. Không thêm catch-all index.html hoặc export tĩnh. Xem docs/netlify-deployment.md.
+
 ## Giao diện trên Netlify — 30/11/2026
 
 - PR #3 đã merge database foundation vào main. Production branch cần là main, không còn là nhánh database cũ.
