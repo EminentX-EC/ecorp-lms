@@ -24,7 +24,11 @@ import "@/features/demo/student-pages.css";
 import { CompactHeader } from "./compact-header";
 import "@/features/demo/course-pages.css";
 import "@/features/demo/blue-refinement.css";
+import "@/features/demo/teacher-dashboard.css";
+import "@/features/demo/teacher-class-page.css";
+import "@/features/demo/staff-theme.css";
 import "./portal.css";
+import "@/features/teaching/teaching.css";
 export function PortalShell({
   name,
   teacher = false,
@@ -36,12 +40,18 @@ export function PortalShell({
 }) {
   const path = usePathname();
   const [expanded, setExpanded] = useState(
-    !(path.startsWith("/assignments/") || path.includes("/lessons/")),
+    !(
+      path.startsWith("/assignments/") ||
+      path.includes("/lessons/") ||
+      path.startsWith("/teacher/classes/")
+    ),
   );
   useEffect(() => {
     try {
       setExpanded(
-        path.startsWith("/assignments/") || path.includes("/lessons/")
+        path.startsWith("/assignments/") ||
+          path.includes("/lessons/") ||
+          path.startsWith("/teacher/classes/")
           ? false
           : localStorage.getItem("ecorp-live-sidebar") !== "false",
       );
@@ -55,24 +65,39 @@ export function PortalShell({
       return !v;
     });
   }
-  const items = [
-    { href: "/", label: "Dashboard", icon: House },
-    { href: "/courses", label: "Bài học", icon: BookOpen },
-    { href: "/notifications", label: "Thông báo", icon: Bell },
-    { href: "/resources", label: "Tài liệu", icon: FolderOpen },
-    { href: "/information", label: "Thông tin", icon: UserRound },
-    { href: "/support", label: "Hỗ trợ", icon: Headphones },
-    ...(teacher
-      ? [{ href: "/teacher", label: "Quản lý lớp", icon: GraduationCap }]
-      : []),
-  ];
+  const items = teacher
+    ? [
+        { href: "/teacher", label: "Dashboard", icon: House },
+        { href: "/teacher/classes", label: "Lớp học", icon: BookOpen },
+        { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
+        { href: "/teacher/information", label: "Thông tin", icon: UserRound },
+      ]
+    : [
+        { href: "/", label: "Dashboard", icon: House },
+        { href: "/courses", label: "Bài học", icon: BookOpen },
+        { href: "/notifications", label: "Thông báo", icon: Bell },
+        { href: "/resources", label: "Tài liệu", icon: FolderOpen },
+        { href: "/information", label: "Thông tin", icon: UserRound },
+        { href: "/support", label: "Hỗ trợ", icon: Headphones },
+      ];
+  const banner =
+    path === "/" ||
+    (teacher && path.startsWith("/teacher") && path !== "/teacher/information");
+  function active(href: string) {
+    return (
+      path === href ||
+      (href === "/teacher/classes" && path.startsWith("/teacher/classes/")) ||
+      (href === "/courses" &&
+        (path.startsWith("/assignments/") || path.startsWith("/courses/")))
+    );
+  }
   return (
     <div
-      className={`reference-demo live-portal ${path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"}`}
+      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"}`}
     >
       <div className="app-shell">
         <aside className="sidebar">
-          <Link href="/" className="brand">
+          <Link href={teacher ? "/teacher" : "/"} className="brand">
             <img
               className="reference-logo"
               src="/images/ecorp-logo.png"
@@ -89,16 +114,8 @@ export function PortalShell({
               <Link
                 key={href}
                 href={href}
-                className={`demo-nav ${path === href || (href === "/courses" && (path.startsWith("/assignments/") || path.includes("/lessons/") || path.startsWith("/courses/"))) ? "active" : ""}`}
-                aria-current={
-                  path === href ||
-                  (href === "/courses" &&
-                    (path.startsWith("/assignments/") ||
-                      path.includes("/lessons/") ||
-                      path.startsWith("/courses/")))
-                    ? "page"
-                    : undefined
-                }
+                className={`demo-nav ${active(href) ? "active" : ""}`}
+                aria-current={active(href) ? "page" : undefined}
                 title={label}
               >
                 <Icon size={22} />
@@ -131,10 +148,13 @@ export function PortalShell({
           </div>
         </aside>
         <div className="main-shell">
-          {path === "/" ? (
-            <HomeBanner name={name} />
+          {banner ? (
+            <HomeBanner name={name} teacher={teacher} />
           ) : (
-            <CompactHeader name={name} />
+            <CompactHeader
+              name={name}
+              profileHref={teacher ? "/teacher/information" : "/information"}
+            />
           )}
           <div className="live-mobile-account">
             <span>{name}</span>
@@ -153,15 +173,7 @@ export function PortalShell({
             <Link
               key={href}
               href={href}
-              className={
-                path === href ||
-                (href === "/courses" &&
-                  (path.startsWith("/assignments/") ||
-                    path.includes("/lessons/") ||
-                    path.startsWith("/courses/")))
-                  ? "selected"
-                  : ""
-              }
+              className={active(href) ? "selected" : ""}
             >
               <Icon size={21} />
               <span>{label}</span>

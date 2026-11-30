@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { portalViewer } from "@/lib/data";
 import {
   UserRound,
   Mail,
@@ -20,6 +22,7 @@ import {
 } from "@/features/portal/presentation";
 export const dynamic = "force-dynamic";
 export default async function InformationPage() {
+  if ((await portalViewer()).teacher) redirect("/teacher/information");
   const data = await loadStudentDashboard("profile");
   const info = { phone: data.phone, classes: data.studentClasses };
   const total = data.courses.reduce((a, c) => a + c.sessions.length, 0);

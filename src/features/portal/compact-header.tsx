@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
 import { avatarInitials } from "./presentation";
-export function CompactHeader({ name }: { name: string }) {
+export function CompactHeader({
+  name,
+  profileHref = "/information",
+}: {
+  name: string;
+  profileHref?: string;
+}) {
   const [clock, setClock] = useState<ReturnType<
     typeof getHomeBannerTime
   > | null>(null);
@@ -38,7 +44,7 @@ export function CompactHeader({ name }: { name: string }) {
             </time>
           </div>
           <Link
-            href="/information"
+            href={profileHref}
             className="portal-avatar"
             aria-label={`Hồ sơ ${name}`}
           >

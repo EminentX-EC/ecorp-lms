@@ -1,0 +1,331 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  CircleCheck,
+  Clock3,
+  Layers,
+  LayoutGrid,
+  List,
+  Megaphone,
+  TriangleAlert,
+  Users,
+  X,
+} from "lucide-react";
+import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
+import { avatarInitials } from "@/features/portal/presentation";
+import { sampleNotices } from "@/features/portal/sample-notices";
+export function TeacherHome({
+  classes,
+  care,
+  upcoming,
+  assignmentView = false,
+}: {
+  classes: TeacherClassSummary[];
+  care: TeacherWorkspace["care"];
+  upcoming: TeacherWorkspace["upcoming"];
+  assignmentView?: boolean;
+}) {
+  const [track, setTrack] = useState("Tất cả"),
+    [course, setCourse] = useState(""),
+    [ended, setEnded] = useState(false),
+    [listView, setListView] = useState(false),
+    [attention, setAttention] = useState(false);
+  const current = classes.filter((c) => !c.ended),
+    closed = classes.filter((c) => c.ended);
+  const activity = ended ? closed : current;
+  const trackClasses = activity.filter(
+    (c) => track === "Tất cả" || c.track === track,
+  );
+  const courses = [...new Set(trackClasses.map((c) => c.course))];
+  const shown = trackClasses.filter(
+    (c) => (!course || c.course === course) && (!attention || c.attention),
+  );
+  function chooseStatus(value: boolean) {
+    setEnded(value);
+    setCourse("");
+    setAttention(false);
+  }
+  return (
+    <div className="teacher-layout">
+      <div className="teacher-primary">
+        <section className="teacher-stats" aria-label="Tổng quan giảng dạy">
+          <button
+            className="teacher-card teacher-stat"
+            onClick={() => {
+              chooseStatus(false);
+              setTrack("Tất cả");
+            }}
+          >
+            <span className="teacher-icon">
+              <Layers size={19} />
+            </span>
+            <span>
+              <small>Lớp đang dạy</small>
+              <strong>{current.length}</strong>
+            </span>
+          </button>
+          <div className="teacher-card teacher-stat">
+            <span className="teacher-icon">
+              <Users size={19} />
+            </span>
+            <span>
+              <small>Học viên đang học</small>
+              <strong>{current.reduce((n, c) => n + c.students, 0)}</strong>
+            </span>
+          </div>
+          <button
+            className="teacher-card teacher-stat"
+            onClick={() => {
+              chooseStatus(true);
+              setTrack("Tất cả");
+            }}
+          >
+            <span className="teacher-icon">
+              <CircleCheck size={19} />
+            </span>
+            <span>
+              <small>Lớp đã kết thúc</small>
+              <strong>{closed.length}</strong>
+            </span>
+          </button>
+          <button
+            className="teacher-card teacher-stat teacher-stat-attention"
+            aria-pressed={attention}
+            onClick={() => {
+              setEnded(false);
+              setTrack("Tất cả");
+              setCourse("");
+              setAttention(!attention);
+            }}
+          >
+            <span className="teacher-icon">
+              <TriangleAlert size={19} />
+            </span>
+            <span>
+              <small>Lớp cần chú ý</small>
+              <strong>{current.filter((c) => c.attention).length}</strong>
+            </span>
+          </button>
+        </section>
+        <section className="teacher-classes" aria-label="Lớp học">
+          <div className="teacher-card teacher-filters">
+            <div
+              className="teacher-tracks"
+              role="group"
+              aria-label="Lọc lộ trình"
+            >
+              <strong>Lộ trình</strong>
+              {["Tất cả", "IELTS", "Giao tiếp", "TOEIC"].map((t) => (
+                <button
+                  key={t}
+                  aria-pressed={track === t}
+                  onClick={() => {
+                    setTrack(t);
+                    setCourse("");
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <label>
+              Khóa học
+              <select
+                value={course}
+                onChange={(e) => setCourse(e.target.value)}
+              >
+                <option value="">Tất cả khóa học</option>
+                {courses.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="teacher-class-toolbar">
+            <div
+              role="group"
+              aria-label="Trạng thái lớp"
+              className="teacher-status-filters"
+            >
+              <button aria-pressed={!ended} onClick={() => chooseStatus(false)}>
+                <BookOpen size={16} />
+                Lớp đang dạy ({current.length})
+              </button>
+              <button aria-pressed={ended} onClick={() => chooseStatus(true)}>
+                <CircleCheck size={16} />
+                Đã kết thúc ({closed.length})
+              </button>
+            </div>
+            <div
+              role="group"
+              aria-label="Cách hiển thị"
+              className="teacher-view-toggle"
+            >
+              <button
+                aria-label="Dạng lưới"
+                aria-pressed={!listView}
+                onClick={() => setListView(false)}
+              >
+                <LayoutGrid size={17} />
+              </button>
+              <button
+                aria-label="Dạng danh sách"
+                aria-pressed={listView}
+                onClick={() => setListView(true)}
+              >
+                <List size={18} />
+              </button>
+            </div>
+          </div>
+          {attention && (
+            <button
+              className="teacher-filter-clear"
+              onClick={() => setAttention(false)}
+            >
+              Đang lọc lớp cần chú ý<X size={14} />
+            </button>
+          )}
+          <div
+            className={`teacher-class-grid ${listView ? "teacher-class-grid--list" : ""}`}
+          >
+            {shown.map((c) => (
+              <Link
+                href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
+                className="teacher-card teacher-class"
+                key={c.id}
+              >
+                <div className="teacher-class-pills">
+                  <span className="teacher-pill" data-track={c.track}>
+                    {c.track}
+                  </span>
+                  <span className="teacher-status" data-ended={c.ended}>
+                    {c.ended ? "Đã kết thúc" : "Đang dạy"}
+                  </span>
+                </div>
+                <h3>
+                  {c.course} - {c.code}
+                </h3>
+                <div className="teacher-class-meta">
+                  <span>
+                    <Users size={15} />
+                    {c.students} học viên
+                  </span>
+                  <span>
+                    <CalendarDays size={15} />
+                    {c.days}
+                  </span>
+                  <span>
+                    <Clock3 size={15} />
+                    {c.time}
+                  </span>
+                </div>
+                <div
+                  className="teacher-class-bottom"
+                  data-attention={c.attention}
+                >
+                  <span>
+                    {c.attention ? (
+                      <>
+                        <TriangleAlert size={15} />
+                        {c.attentionCount} học viên chưa hoàn thành bài
+                      </>
+                    ) : (
+                      c.room
+                    )}
+                  </span>
+                  <ChevronRight size={17} />
+                </div>
+              </Link>
+            ))}
+          </div>
+          {!shown.length && (
+            <p className="teacher-card teacher-empty" role="status">
+              Không có lớp phù hợp với bộ lọc.
+            </p>
+          )}
+        </section>
+      </div>
+      <aside className="teacher-secondary" aria-label="Thông tin giảng dạy">
+        <section className="teacher-card teacher-panel">
+          <h2>
+            <Megaphone size={20} />
+            Thông báo từ ECORP
+          </h2>
+          {sampleNotices.slice(0, 2).map((n) => (
+            <Link
+              href="/teacher/notifications"
+              className="teacher-panel-row"
+              key={n.title}
+            >
+              <span className="teacher-icon">
+                <Bell size={17} />
+              </span>
+              <span>
+                <strong>{n.title}</strong>
+                <small>{n.tag}</small>
+              </span>
+              <ChevronRight size={15} />
+            </Link>
+          ))}
+        </section>
+        <section className="teacher-card teacher-panel teacher-schedule">
+          <h2>
+            <CalendarDays size={20} />
+            Lịch giảng dạy
+          </h2>
+          {upcoming.map((s) => (
+            <Link
+              className="teacher-panel-row"
+              href={`/teacher/classes/${s.classId}`}
+              key={s.id}
+            >
+              <span className="teacher-icon">
+                <Clock3 size={17} />
+              </span>
+              <span>
+                <strong>
+                  {s.className} · {s.title}
+                </strong>
+                <small>
+                  {new Date(s.startsAt).toLocaleString("vi-VN", {
+                    timeZone: "Asia/Ho_Chi_Minh",
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
+                </small>
+              </span>
+              <ChevronRight size={15} />
+            </Link>
+          ))}
+          {!upcoming.length && <p className="teacher-empty">—</p>}
+        </section>
+        <section className="teacher-card teacher-panel">
+          <h2>
+            <Users size={20} />
+            Học viên cần chăm sóc
+          </h2>
+          {care.map((c) => (
+            <Link
+              key={c.id}
+              className="teacher-panel-row teacher-care-row"
+              href={`/teacher/classes/${c.classId}?tab=assignments`}
+            >
+              <span className="teacher-initials">{avatarInitials(c.name)}</span>
+              <span>
+                <strong>{c.name}</strong>
+                <small>{c.note}</small>
+              </span>
+              <ChevronRight size={15} />
+            </Link>
+          ))}
+          {!care.length && <p className="teacher-empty">—</p>}
+        </section>
+      </aside>
+    </div>
+  );
+}

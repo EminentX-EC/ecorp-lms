@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Không gian giáo viên theo demo — 30/11/2026
+
+Đã thay trang quản lý dạng form cũ bằng Dashboard/Lớp học/Thông báo/Thông tin theo source demo giáo viên có sẵn. Banner, stats, bộ lọc lộ trình/khóa, tab đang dạy/đã kết thúc, lưới/danh sách và các panel bên phải dùng cùng CSS demo. Chi tiết lớp có Bảng điểm/Danh sách học viên/Bài tập; Chuyên cần disabled. Chỉ phần Lesson cuộn ngang; tên học viên và điểm tổng hợp cố định. Hồ sơ có lớp đang dạy phân trang 3 lớp/trang.
+
+Dữ liệu và thao tác thật: phạm vi lớp/chi nhánh theo RLS; mở bài tập 72h trong tab Bài tập, chấm/sửa điểm từng câu có lý do, nhập Mid/Final/Experience theo policy, công bố khi DB cho phép, sửa họ tên/điện thoại và bảo lưu/rút/khôi phục ghi danh. Không sửa điểm Lesson trực tiếp. Những thao tác chưa triển khai (nhập danh sách/tạo tài khoản, chuyên cần, gửi thông báo, ghi chăm sóc, đổi ảnh/mật khẩu) giữ disabled, không ghi nhãn demo hoặc hứa bổ sung. Thông báo ECORP dùng nội dung tham chiếu tĩnh; chưa có hệ thống gửi/lưu thông báo.
+
+Lớp cần chú ý: >35% học viên active có ít nhất một bài not_completed; đếm mỗi học viên một lần. Bài chưa nộp sau 72h hoặc đã chấm nhưng dưới 50% câu đúng tính chưa hoàn thành; Locked/open/pending_grading không tính thất bại. Điều kiện nghỉ >=2 buổi của >=35% học viên đã có helper/test, chưa áp dụng số liệu nghỉ vì chưa có backend chuyên cần. Không tạo dữ liệu nghỉ giả.
+
+Kiểm tra: build webpack; 9 Node regression; 5 SQL suite trên DB Docker riêng, fixtures rollback; HTTP local với Supabase cho hai GV/Admin/QLCL và kiểm tra HV không vào không gian GV. Browser xem fixture component desktop/mobile, lọc lộ trình, bảng điểm, tab Bài tập, hồ sơ/phân trang; fixture riêng không ghi dữ liệu. Cohort thật vẫn hai bài chưa mở, chưa bài nộp/điểm công bố. Chưa xác minh deploy Netlify live do giới hạn proxy. Không migration/reset/cohort seed trong thay đổi này. Chi tiết: docs/teacher-workspace.md.
+
 ## Cân chiều cao card và quote minh họa — 30/11/2026
 
 Top grid vẫn 50/50, đổi align-items từ start sang stretch để hai card cùng chiều cao ở layout hai cột, không ép chiều cao cố định. Danh sách khóa bỏ nhãn Đang học/Đã học, giữ trạng thái bảo lưu/rời lớp, thu gap và icon. Quote dùng tranh SVG sách mở/núi/cờ vàng thay icon sách lớn nằm riêng; có nền sóng xanh nhẹ, line-height 1.2, description 12px/1.45. Hai link dưới giảm thêm 2px so với cỡ kế thừa trước (mobile giữ tối thiểu 11px), chữ phụ 12→11.5px, hàng link gọn. Không thay dữ liệu hoặc chức năng. Kiểm tra build webpack và fixture browser desktop/mobile. Đo DOM ở khung desktop 1600px: hai card cùng 647 × 245.78125px; quote mobile không che chữ.

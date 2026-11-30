@@ -41,6 +41,9 @@ export const portalViewer = cache(async () => {
     db,
     user,
     profile: requireData(profile),
+    isAdmin: requireData(admin).length > 0,
+    teacherClassIds: requireData(teachers).map((t) => t.class_id),
+    managedBranchIds: requireData(managers).map((m) => m.branch_id),
     teacher: Boolean(
       requireData(admin).length ||
       requireData(teachers).length ||

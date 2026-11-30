@@ -133,3 +133,9 @@ Bài học opens My Courses, then the selected course curriculum, then a Lesson 
 ## Confirmed implementation scope — 30 November 2026
 
 Admin can delegate assignment authoring to either quality managers or teachers. This supersedes the older teacher-authoring restriction. Teachers manage enrollment and learner details in their own classes; quality managers manage classes, teachers and learners in assigned branches; admins have cross-branch access. Removing a learner is implemented as withdrawing enrollment, retaining submissions and grades. A new student Information page displays own identity/contact and active/completed/on-hold classes, completed courses and progress. Details and rollout limits: docs/database-foundation.md.
+
+## Teacher workspace — confirmed 30 November 2026
+
+Teacher navigation: Dashboard, Lớp học, Thông báo, Thông tin. Match the approved teacher demo; existing capabilities show persisted values and remain usable, unimplemented controls are disabled without implementation-status labels. Assignment opening belongs in the class Bài tập tab. Teacher profile lists three current classes per page.
+
+A current class needs attention when strictly more than 35% of active enrollments have at least one not-completed assignment, or at least 35% have missed at least two sessions. Count a learner once across assignments. After the 72-hour submission window, unsubmitted work is not completed; fully graded work with more than 50% incorrect Questions is also not completed. Unopened, still-open and pending-grading work are not failures. Attendance alerts await persisted attendance; never manufacture absences. Implementation and verification: docs/teacher-workspace.md.

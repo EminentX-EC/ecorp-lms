@@ -1,0 +1,85 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import type { TeacherClassSummary } from "./teacher-data";
+import { pageItems } from "./attention";
+import { learningPathColor } from "@/features/portal/presentation";
+export function TeacherProfileClasses({
+  classes,
+}: {
+  classes: TeacherClassSummary[];
+}) {
+  const [page, setPage] = useState(1);
+  const current = pageItems(
+    classes.filter((c) => !c.ended),
+    page,
+    3,
+  );
+  return (
+    <section className="student-card profile-my-courses">
+      <div className="reference-card-heading">
+        <h2>
+          <span className="reference-heading-icon">
+            <BookOpen />
+          </span>
+          Lớp đang dạy
+        </h2>
+        <Link href="/teacher/classes" aria-label="Xem tất cả lớp học">
+          <ChevronRight />
+        </Link>
+      </div>
+      {current.items.map((c) => (
+        <div
+          className="profile-course"
+          data-track={learningPathColor(c.track)}
+          key={c.id}
+        >
+          <span className="profile-course-symbol">
+            <BookOpen />
+          </span>
+          <div>
+            <strong>{c.code}</strong>
+            <p>
+              {c.track} → {c.course}
+            </p>
+            <small>{c.students} học viên</small>
+          </div>
+          <Link
+            href={`/teacher/classes/${c.id}`}
+            aria-label={`Vào lớp ${c.code}`}
+          >
+            <ChevronRight />
+          </Link>
+        </div>
+      ))}
+      {!current.items.length && (
+        <p className="live-empty">Chưa có lớp được phân công.</p>
+      )}
+      {current.pages > 1 && (
+        <nav
+          className="teacher-pagination"
+          aria-label="Phân trang lớp đang dạy"
+        >
+          <button
+            disabled={current.page === 1}
+            onClick={() => setPage(current.page - 1)}
+            aria-label="Trang trước"
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <span aria-live="polite">
+            {current.page}/{current.pages}
+          </span>
+          <button
+            disabled={current.page === current.pages}
+            onClick={() => setPage(current.page + 1)}
+            aria-label="Trang sau"
+          >
+            <ChevronRight size={17} />
+          </button>
+        </nav>
+      )}
+    </section>
+  );
+}
