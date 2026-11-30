@@ -23,3 +23,9 @@ Attention is based on unique active enrollments with any not-completed assignmen
 - Local production HTTP with Supabase: both teachers, Admin and QLCL load their permitted workspace; student is redirected; cross-class class pages contain no roster/grades. Two existing assignments remained unopened with no submissions or published results.
 - Browser component fixtures: desktop/mobile Dashboard, track filtering, pinned gradebook, assignments opening control, teacher profile and three-item pagination. Six synthetic classes used only in isolated local fixtures to test pagination; no hosted cohort changes.
 - Netlify live deployment could not be verified through the Cloud proxy. Browser checks used fixtures, not a live authenticated submission/grading end-to-end session.
+
+## In-place class tabs — 1 December 2026
+
+ClassTabs keeps the class shell mounted, uses native history for the tab URL and handles popstate. Initial tab content is rendered on the server; the first visit to another tab loads server-rendered content through `loadClassPanel`, repeating scope/RLS authorization. Visited panels remain mounted and hidden, retaining in-progress forms. Server revalidation invalidates visited content; pending pre-invalidation results cannot overwrite refreshed data. Sidebar assignment shortcuts share the same tab controller; other portal navigation retains native links. Loading errors offer retry. Attendance remains disabled.
+
+Validation: production webpack build; local fixture browser switching/Back/input retention; actual Next Server Action HTTP tests with both teachers and a cross-class denied read. These checks do not claim hosted Netlify browser verification.

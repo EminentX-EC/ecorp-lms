@@ -1,0 +1,208 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type MouseEvent,
+} from "react";
+import { BarChart3, Users, CalendarDays, ClipboardList } from "lucide-react";
+import { classTab, type ClassTab } from "./class-tab-state";
+type Panels = Partial<Record<ClassTab, ReactNode>>;
+type TabContext = {
+  classId: string;
+  tab: ClassTab;
+  select: (tab: ClassTab) => void;
+  panels: Panels;
+  error: string | null;
+  retry: () => void;
+};
+const Context = createContext<TabContext | null>(null);
+function useClassTabs() {
+  const context = useContext(Context);
+  if (!context) throw new Error("ClassTabs is required");
+  return context;
+}
+export function ClassTabs({
+  classId,
+  initialTab,
+  initialContent,
+  loadPanel,
+  children,
+}: {
+  classId: string;
+  initialTab: ClassTab;
+  initialContent: ReactNode;
+  loadPanel: (tab: ClassTab) => Promise<ReactNode>;
+  children: ReactNode;
+}) {
+  const [tab, setTab] = useState(initialTab);
+  const [panels, setPanels] = useState<Panels>({
+    [initialTab]: initialContent,
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  const generation = useRef(0);
+  const requests = useRef(new Map<ClassTab, Promise<ReactNode>>());
+  const serverContent = useRef(initialContent);
+  useEffect(() => {
+    // Revalidated server actions invalidate all visited tabs, preventing stale grades/counts.
+    if (serverContent.current !== initialContent) {
+      serverContent.current = initialContent;
+      generation.current++;
+      requests.current.clear();
+      setPanels({ [initialTab]: initialContent });
+      setError(null);
+    }
+  }, [initialContent, initialTab]);
+  useEffect(() => {
+    const restore = () =>
+      setTab(classTab(new URLSearchParams(window.location.search).get("tab")));
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  useEffect(() => {
+    if (Object.hasOwn(panels, tab)) return;
+    const version = generation.current;
+    let subscribed = true;
+    setError(null);
+    let request = requests.current.get(tab);
+    if (!request) {
+      request = loadPanel(tab);
+      requests.current.set(tab, request);
+    }
+    request
+      .then((content) => {
+        if (version === generation.current)
+          setPanels((previous) => ({ ...previous, [tab]: content }));
+      })
+      .catch(() => {
+        if (version === generation.current && subscribed)
+          setError("Không thể tải nội dung. Vui lòng thử lại.");
+      })
+      .finally(() => {
+        if (version === generation.current) requests.current.delete(tab);
+      });
+    return () => {
+      subscribed = false;
+    };
+  }, [tab, panels, retry, loadPanel]);
+  function select(next: ClassTab) {
+    if (next === tab) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", next);
+    window.history.pushState(null, "", url);
+    setTab(next);
+    setError(null);
+  }
+  return (
+    <Context.Provider
+      value={{
+        classId,
+        tab,
+        select,
+        panels,
+        error,
+        retry: () => setRetry((n) => n + 1),
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
+}
+export function ClassTabLink({
+  tab: target,
+  children,
+}: {
+  tab: ClassTab;
+  children: ReactNode;
+}) {
+  const { classId, tab, select } = useClassTabs();
+  function click(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    select(target);
+  }
+  return (
+    <a
+      href={`/teacher/classes/${classId}?tab=${target}`}
+      onClick={click}
+      aria-current={tab === target ? "page" : undefined}
+    >
+      {children}
+    </a>
+  );
+}
+export function ClassTabContent() {
+  const { tab, select, panels, error, retry } = useClassTabs();
+  return (
+    <>
+      <div
+        className="teacher-card teacher-class-tabs"
+        role="tablist"
+        aria-label="Nội dung lớp"
+      >
+        {[
+          { key: "grades", label: "Bảng điểm", icon: BarChart3 },
+          { key: "roster", label: "Danh sách học viên", icon: Users },
+          { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
+          { key: "assignments", label: "Bài tập", icon: ClipboardList },
+        ].map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            id={`class-tab-${key}`}
+            role="tab"
+            type="button"
+            disabled={key === "attendance"}
+            aria-selected={tab === key}
+            aria-controls={
+              key === "attendance" ? undefined : `class-panel-${key}`
+            }
+            onClick={() => select(classTab(key))}
+          >
+            <Icon size={17} />
+            {label}
+          </button>
+        ))}
+      </div>
+      {(["grades", "roster", "assignments"] as const).map((key) => (
+        <div
+          key={key}
+          id={`class-panel-${key}`}
+          role="tabpanel"
+          aria-labelledby={`class-tab-${key}`}
+          hidden={tab !== key}
+        >
+          {panels[key] ??
+            (tab === key && (
+              <div
+                className="teacher-card teacher-tab-loading"
+                aria-busy={!error}
+              >
+                {error ? (
+                  <>
+                    <p role="alert">{error}</p>
+                    <button type="button" onClick={retry}>
+                      Thử lại
+                    </button>
+                  </>
+                ) : (
+                  <p role="status">Đang tải nội dung…</p>
+                )}
+              </div>
+            ))}
+        </div>
+      ))}
+    </>
+  );
+}

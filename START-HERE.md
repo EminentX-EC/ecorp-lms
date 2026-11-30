@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tab lớp chuyển nội dung tại chỗ — 01/12/2026
+
+Bảng điểm/Danh sách học viên/Bài tập dùng state trong ClassTabs, không điều hướng full-page hay gọi Next client routing khi đổi tab. URL ?tab vẫn cập nhật bằng native pushState, Back/Forward khôi phục tab, refresh/direct link render đúng tab ban đầu. Sidebar shortcut Bài tập dùng chung state; các link ngoài lớp vẫn native anchor để giữ bản sửa lỗi click trái.
+
+Chỉ tab đầu tiên render trong response ban đầu; các tab khác tải một lần bằng Server Action loadClassPanel trả server-rendered React content, sau đó giữ mounted/hidden để giữ form đang nhập khi đổi tab. Request trùng được gộp; có loading/error/retry và loại response cũ sau invalidation. Mọi lazy request chạy lại loader scope lớp + RLS, không đưa workspace/submission raw sang client. Khi server action lưu/mở/chấm revalidate trang, cache tab cũ bị xóa và tab đang xem tải nội dung mới. Không đổi RPC/quyền/nguyên tắc điểm.
+
+Kiểm tra build webpack; browser component fixture chuyển grades→roster→assignments→Back, URL đúng, banner/sidebar giữ nguyên và field nhập chưa lưu vẫn tồn tại. HTTP production Next local + Supabase: cả hai giáo viên tải được từng panel qua Server Action, GV không tải roster lớp khác. Kiểm tra giữ nguyên opened_at trước/sau đọc; dữ liệu có thể đã được người dùng mở bài, không reset. Netlify live chưa xác minh; browser fixture không thay thế kiểm tra authenticated live.
+
 ## Chi tiết lớp và card bài tập — 01/12/2026
 
 Thông tin lớp bỏ Giáo viên; trạng thái đang dạy nền xanh, đã kết thúc nền đỏ (áp dụng cả card lớp Dashboard). Số buổi dạy theo tháng/Học viên cần chú ý/Chăm sóc học viên chuyển xuống dưới bảng điểm, ba cột desktop, xếp dọc khi hẹp; chỉ hiện ở tab Bảng điểm. Chuyên cần/chăm sóc chưa có backend giữ disabled.
