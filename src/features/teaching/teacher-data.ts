@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { portalViewer, requireData } from "@/lib/data";
+import { teacherDisplayName } from "@/features/portal/presentation";
 import { classAttention, type LearningStatus } from "./attention";
 export type TeacherClassSummary = {
   id: string;
@@ -17,6 +18,8 @@ export type TeacherClassSummary = {
   teacherName: string;
   attention: boolean;
   attentionCount: number;
+  homeworkCount: number;
+  absenceCount: number;
 };
 const day = (value: string) =>
   new Intl.DateTimeFormat("vi-VN", {
@@ -58,9 +61,13 @@ export const loadTeacherWorkspace = cache(async () => {
     branches,
     catalog,
     classTeachers,
+    attendanceSummary,
   ] = await Promise.all([
     db.from("enrollments").select("*").in("class_id", ids).then(requireData),
-    db.from("profiles").select("id,full_name,phone").then(requireData),
+    db
+      .from("profiles")
+      .select("id,full_name,phone,gender,birth_year")
+      .then(requireData),
     db
       .from("class_assignments")
       .select("*")
@@ -90,6 +97,7 @@ export const loadTeacherWorkspace = cache(async () => {
       .select("class_id,teacher_id")
       .in("class_id", ids)
       .then(requireData),
+    db.rpc("teacher_attendance_summary").then(requireData),
   ]);
   const outcomeSchema = z.object({ status: z.string() });
   const outcomes: LearningStatus[] = [];
@@ -133,6 +141,11 @@ export const loadTeacherWorkspace = cache(async () => {
     const attention = classAttention(
       members.map((e) => e.id),
       outcomes,
+      Object.fromEntries(
+        attendanceSummary
+          .filter((a) => a.class_id === c.id)
+          .map((a) => [a.enrollment_id, a.absence_count]),
+      ),
     );
     const scheduled = sessions.filter((s) => s.class_id === c.id);
     const dates = [...new Set(scheduled.map((s) => day(s.starts_at)))];
@@ -152,8 +165,15 @@ export const loadTeacherWorkspace = cache(async () => {
       course: entry?.course_name ?? c.course_versions.title,
       track: entry?.learning_path ?? "—",
       students: members.length,
-      days: dates.join(" · ") || "—",
-      time: scheduled[0] ? time(scheduled[0].starts_at) : "—",
+      days: c.schedule_days.length
+        ? c.schedule_days.map((d) => (d === 7 ? "CN" : `T${d + 1}`)).join(" - ")
+        : dates.join(" - ") || "—",
+      time:
+        c.start_time && c.end_time
+          ? `${c.start_time.slice(0, 5)}–${c.end_time.slice(0, 5)}`
+          : scheduled[0]
+            ? time(scheduled[0].starts_at)
+            : "—",
       room: branches.find((b) => b.id === c.branch_id)?.name ?? "—",
       ended: Boolean(c.archived_at),
       teacherName:
@@ -164,22 +184,30 @@ export const loadTeacherWorkspace = cache(async () => {
           .join(", ") || "—",
       attention: attention.flagged,
       attentionCount: failed.size,
+      homeworkCount: failed.size,
+      absenceCount: attention.absentIds.length,
     };
   });
   const care = enrollments
     .filter(
       (e) =>
         e.status === "active" &&
-        outcomes.some(
+        (outcomes.some(
           (o) => o.enrollmentId === e.id && o.status === "not_completed",
-        ),
+        ) ||
+          (attendanceSummary.find((a) => a.enrollment_id === e.id)
+            ?.absence_count ?? 0) >= 2),
     )
     .map((e) => ({
       id: e.id,
       classId: e.class_id,
       name:
         students.find((s) => s.id === e.student_id)?.full_name ?? "Học viên",
-      note: "Bài tập chưa hoàn thành",
+      note:
+        (attendanceSummary.find((a) => a.enrollment_id === e.id)
+          ?.absence_count ?? 0) >= 2
+          ? "Nghỉ từ 2 buổi"
+          : "Bài tập chưa hoàn thành",
     }));
   const upcoming = sessions
     .filter(
@@ -205,7 +233,7 @@ export const loadTeacherWorkspace = cache(async () => {
       s.submission_answers.some((a) => a.earned_points === null),
   ).length;
   return {
-    name: profile.full_name,
+    name: teacherDisplayName(profile.full_name, profile.gender),
     phone: profile.phone,
     email: user.email ?? "",
     classes,

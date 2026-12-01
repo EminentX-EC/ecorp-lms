@@ -101,7 +101,7 @@ Do not implement this table list verbatim without resolving policy details. Scop
 No blocking first-slice scoring decisions remain for the single-submission version. Rules for future repeat-attempt support remain unresolved.
 
 ### Needed before the related features
-- Self attendance: exact time-window duration, late/absent/excused rules, correction authority. Teacher opening and time-window-based student self-check-in are confirmed.
+- Self attendance: the 3-hour window and Vlog exemption are confirmed below. Distinct late/excused statuses and historical correction authority remain unresolved.
 - Feedback: recipient, anonymity, frequency, visibility to teachers/managers/admins.
 - Student provisioning: invitation/activation, login identifier, existing-account matching, and reset process. No shared default passwords.
 - Class deletion: archive versus permanent deletion, especially when grades or submissions already exist.
@@ -139,3 +139,13 @@ Admin can delegate assignment authoring to either quality managers or teachers. 
 Teacher navigation: Dashboard, Lớp học, Thông báo, Thông tin. Match the approved teacher demo; existing capabilities show persisted values and remain usable, unimplemented controls are disabled without implementation-status labels. Assignment opening belongs in the class Bài tập tab. Teacher profile lists three current classes per page.
 
 A current class needs attention when strictly more than 35% of active enrollments have at least one not-completed assignment, or at least 35% have missed at least two sessions. Count a learner once across assignments. After the 72-hour submission window, unsubmitted work is not completed; fully graded work with more than 50% incorrect Questions is also not completed. Unopened, still-open and pending-grading work are not failures. Attendance alerts await persisted attendance; never manufacture absences. Implementation and verification: docs/teacher-workspace.md.
+
+## Teacher UI and attendance — confirmed 1 December 2026
+
+Teacher names use declared gender (Ms./Mr. + display name), never infer gender generally. Demo teachers Lan Anh=female and Minh Khoa=male. All live class tables use alternating pale blue/very light grey rows, with red only on problematic cells. Roster fields: full name, phone, gender, birth year, enrollment status; per-row edit dialog. Test tab contains disabled Midterm/Final presentation cards only; remove the old component-score forms beneath the gradebook. Sidebar notices show titles only, detail pages retain body text.
+
+Teachers open one attendance window per class for exactly three hours. Opening the same active session is idempotent, never extends the deadline. Reject a different concurrent session, Vlog, ended class and unauthorized class. Manual close cancels a mistaken live window while retaining check-ins; cancelled windows do not create absences and can be replaced. Naturally expired windows cannot be extended/reopened. Snapshot eligible active enrollments at opening so later joiners are not retroactively absent. Check-in is restricted to the authenticated eligible active learner within the server-validated window, once per enrollment/session. Student check-in UI remains a later task, with backend and teacher views implemented now.
+
+Attendance table: fixed name column, horizontally scrolling L columns with dates; ✓ present, ✕ only after an eligible non-cancelled window expires, — pending. Vlog excludes attendance and absence totals. Course versions can declare ordered Vlog numbers at creation; session flags snapshot this configuration. Typical 25-session pattern is L3/6/9/12/15/18/21/24, configurable rather than inferred at display time. Current immutable versions are not rewritten.
+
+Dashboard card issues count learners with >=2 absences and/or any not-completed homework. Class attention thresholds remain strictly >35% homework or >=35% attendance. The same attendance source feeds the gradebook absence total, attendance tab and Dashboard. Missing homework fails after72h, fully graded work fails with >50% incorrect Questions, pending teacher grading is not failure.

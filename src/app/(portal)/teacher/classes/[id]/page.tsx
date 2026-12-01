@@ -18,6 +18,7 @@ import {
   ClassTabLink,
 } from "@/features/teaching/class-tabs";
 import { loadClassPanel } from "@/features/teaching/class-panel-action";
+import { AttendanceControl } from "@/features/teaching/attendance-control";
 import { sampleNotices } from "@/features/portal/sample-notices";
 export const dynamic = "force-dynamic";
 export default async function TeacherClass({
@@ -40,6 +41,14 @@ export default async function TeacherClass({
       initialTab={tab}
       initialContent={<ClassPanel data={data} classId={id} tab={tab} />}
       loadPanel={loadClassPanel.bind(null, id)}
+      attendanceUntil={
+        data.attendanceWindows.find(
+          (w) =>
+            !w.cancelled &&
+            !w.closed_at &&
+            new Date(w.closes_at).getTime() > Date.now(),
+        )?.closes_at
+      }
     >
       <div className="teacher-class-page">
         <div className="teacher-class-layout">
@@ -119,12 +128,12 @@ export default async function TeacherClass({
                 Thao tác nhanh
               </h3>
               <div className="teacher-class-shortcuts">
-                <button disabled>
-                  <span>
-                    <CalendarDays size={20} />
-                  </span>
-                  Điểm danh
-                </button>
+                <AttendanceControl
+                  classId={id}
+                  sessions={sessions}
+                  windows={data.attendanceWindows}
+                  ended={group.ended}
+                />
                 <ClassTabLink tab="assignments">
                   <span>
                     <ClipboardList size={20} />
@@ -151,7 +160,6 @@ export default async function TeacherClass({
               {sampleNotices.slice(0, 2).map((n) => (
                 <article className="teacher-class-notice" key={n.title}>
                   <h4>{n.title}</h4>
-                  <p>{n.text}</p>
                 </article>
               ))}
               <button className="teacher-notice-action" disabled>

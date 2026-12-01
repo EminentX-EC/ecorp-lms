@@ -102,3 +102,10 @@ test("profile pagination shows only 3 current classes and clamps invalid pages",
   assert.equal(domain.pageItems([], 9).page, 1);
   assert.deepEqual(domain.pageItems([], 9).items, []);
 });
+
+test("class cards distinguish absence and homework issues",()=>{
+ assert.equal(domain.classIssueLabel(0,0),"Lớp bình thường");
+ assert.equal(domain.classIssueLabel(0,2),"2 bạn nghỉ nhiều");
+ assert.equal(domain.classIssueLabel(3,0),"3 bạn bài tập chưa đạt yêu cầu");
+ assert.equal(domain.classIssueLabel(3,2),"Nhiều bạn nghỉ và chưa làm bài tập");
+});

@@ -8,7 +8,13 @@ import {
   type ReactNode,
   type MouseEvent,
 } from "react";
-import { BarChart3, Users, CalendarDays, ClipboardList } from "lucide-react";
+import {
+  BarChart3,
+  Users,
+  CalendarDays,
+  ClipboardList,
+  Award,
+} from "lucide-react";
 import { classTab, type ClassTab } from "./class-tab-state";
 type Panels = Partial<Record<ClassTab, ReactNode>>;
 type TabContext = {
@@ -31,12 +37,14 @@ export function ClassTabs({
   initialContent,
   loadPanel,
   children,
+  attendanceUntil,
 }: {
   classId: string;
   initialTab: ClassTab;
   initialContent: ReactNode;
   loadPanel: (tab: ClassTab) => Promise<ReactNode>;
   children: ReactNode;
+  attendanceUntil?: string;
 }) {
   const [tab, setTab] = useState(initialTab);
   const [panels, setPanels] = useState<Panels>({
@@ -121,6 +129,39 @@ export function ClassTabs({
     const timer = setTimeout(run, 500);
     return () => clearTimeout(timer);
   }, [panels, loadPanel]);
+  useEffect(() => {
+    if (!attendanceUntil || !["grades", "attendance"].includes(tab)) return;
+    const version = generation.current;
+    const refresh = () => {
+      if (document.visibilityState !== "visible" || requests.current.has(tab))
+        return;
+      const request = loadPanel(tab);
+      requests.current.set(tab, request);
+      request
+        .then((content) => {
+          if (generation.current === version)
+            setPanels((previous) => ({ ...previous, [tab]: content }));
+        })
+        .catch(() => {})
+        .finally(() => requests.current.delete(tab));
+    };
+    const remaining = new Date(attendanceUntil).getTime() - Date.now();
+    if (remaining <= 0) return;
+    const interval = setInterval(refresh, 20000);
+    const expiry = setTimeout(() => {
+      refresh();
+      clearInterval(interval);
+    }, remaining + 250);
+    const visible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(expiry);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [attendanceUntil, tab, loadPanel]);
   function select(next: ClassTab) {
     if (next === tab) return;
     const url = new URL(window.location.href);
@@ -187,6 +228,7 @@ export function ClassTabContent() {
           { key: "grades", label: "Bảng điểm", icon: BarChart3 },
           { key: "roster", label: "Danh sách học viên", icon: Users },
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
+          { key: "tests", label: "Test", icon: Award },
           { key: "assignments", label: "Bài tập", icon: ClipboardList },
         ].map(({ key, label, icon: Icon }) => (
           <button
@@ -194,11 +236,8 @@ export function ClassTabContent() {
             id={`class-tab-${key}`}
             role="tab"
             type="button"
-            disabled={key === "attendance"}
             aria-selected={tab === key}
-            aria-controls={
-              key === "attendance" ? undefined : `class-panel-${key}`
-            }
+            aria-controls={`class-panel-${key}`}
             onClick={() => select(classTab(key))}
           >
             <Icon size={17} />
@@ -206,7 +245,9 @@ export function ClassTabContent() {
           </button>
         ))}
       </div>
-      {(["grades", "roster", "assignments"] as const).map((key) => (
+      {(
+        ["grades", "roster", "attendance", "tests", "assignments"] as const
+      ).map((key) => (
         <div
           key={key}
           id={`class-panel-${key}`}

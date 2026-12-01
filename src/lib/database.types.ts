@@ -296,6 +296,7 @@ export type Database = {
       };
       class_sessions: {
         Row: {
+          is_vlog: boolean;
           class_id: string;
           curriculum_lesson_id: string | null;
           id: string;
@@ -304,6 +305,7 @@ export type Database = {
           title: string;
         };
         Insert: {
+          is_vlog?: boolean;
           class_id: string;
           curriculum_lesson_id?: string | null;
           id?: string;
@@ -312,6 +314,7 @@ export type Database = {
           title: string;
         };
         Update: {
+          is_vlog?: boolean;
           class_id?: string;
           curriculum_lesson_id?: string | null;
           id?: string;
@@ -368,6 +371,9 @@ export type Database = {
       };
       classes: {
         Row: {
+          schedule_days: number[];
+          start_time: string | null;
+          end_time: string | null;
           archived_at: string | null;
           branch_id: string;
           course_version_id: string;
@@ -375,6 +381,9 @@ export type Database = {
           name: string;
         };
         Insert: {
+          schedule_days?: number[];
+          start_time?: string | null;
+          end_time?: string | null;
           archived_at?: string | null;
           branch_id: string;
           course_version_id: string;
@@ -382,6 +391,9 @@ export type Database = {
           name: string;
         };
         Update: {
+          schedule_days?: number[];
+          start_time?: string | null;
+          end_time?: string | null;
           archived_at?: string | null;
           branch_id?: string;
           course_version_id?: string;
@@ -437,16 +449,19 @@ export type Database = {
       };
       course_versions: {
         Row: {
+          vlog_lessons: number[];
           id: string;
           policy_id: string;
           title: string;
         };
         Insert: {
+          vlog_lessons?: number[];
           id?: string;
           policy_id: string;
           title: string;
         };
         Update: {
+          vlog_lessons?: number[];
           id?: string;
           policy_id?: string;
           title?: string;
@@ -681,16 +696,22 @@ export type Database = {
       };
       profiles: {
         Row: {
+          gender: string | null;
+          birth_year: number | null;
           full_name: string;
           id: string;
           phone: string | null;
         };
         Insert: {
+          gender?: string | null;
+          birth_year?: number | null;
           full_name: string;
           id: string;
           phone?: string | null;
         };
         Update: {
+          gender?: string | null;
+          birth_year?: number | null;
           full_name?: string;
           id?: string;
           phone?: string | null;
@@ -844,6 +865,30 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      open_attendance: { Args: { cid: string; sid: string }; Returns: Json };
+      close_attendance: { Args: { wid: string }; Returns: undefined };
+      check_in: { Args: { wid: string }; Returns: undefined };
+      teacher_attendance_summary: {
+        Args: never;
+        Returns: {
+          class_id: string;
+          enrollment_id: string;
+          absence_count: number;
+        }[];
+      };
+      update_student_details: {
+        Args: {
+          cid: string;
+          pid: string;
+          new_name: string;
+          new_phone: string;
+          new_gender: string | null;
+          new_birth_year: number | null;
+          next_status: string;
+        };
+        Returns: undefined;
+      };
+
       teacher_class_panel: {
         Args: { cid: string; view_name: string; target_enrollment?: string };
         Returns: Json;

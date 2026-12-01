@@ -1,6 +1,14 @@
-import { CalendarDays, ClipboardList, Info, Users } from "lucide-react";
+import {
+  CalendarDays,
+  ClipboardList,
+  Info,
+  Users,
+  Mic,
+  Award,
+} from "lucide-react";
 import { StudentGradePanels } from "./grade-panels";
-import { updateLearner, updateMembership } from "./actions";
+import { RosterEditor } from "./roster-editor";
+import { AttendanceTable } from "./attendance-table";
 import { ActionForm } from "@/components/action-form";
 import { openAssignment } from "@/app/actions";
 import { AssignmentUnlock } from "./assignment-unlock";
@@ -25,7 +33,7 @@ export function ClassPanel({
       p.id === data.classes.find((c) => c.id === id)!.course_versions.policy_id,
   )?.experience;
   const scoreColumns = [
-    "Lesson",
+    "HW",
     ...(experience ? ["TB Experience"] : []),
     "Mid",
     "Final",
@@ -68,9 +76,13 @@ export function ClassPanel({
               ? "Bảng điểm lớp"
               : tab === "roster"
                 ? "Danh sách học viên"
-                : "Bài tập"}
+                : tab === "attendance"
+                  ? "Chuyên cần"
+                  : tab === "tests"
+                    ? "Test"
+                    : "Bài tập"}
           </h3>
-          {tab === "grades" && <span>Điểm Lesson · thang 10</span>}
+          {tab === "grades" && <span>Điểm HW · thang 10</span>}
         </div>
         {tab === "grades" ? (
           <>
@@ -96,7 +108,19 @@ export function ClassPanel({
                                 ?.full_name
                             }
                           </th>
-                          <td>—</td>
+                          <td
+                            data-alert-cell={data.attendance.some(
+                              (a) =>
+                                a.enrollment_id === e.id &&
+                                a.status === "absent",
+                            )}
+                          >
+                            {data.attendance.filter(
+                              (a) =>
+                                a.enrollment_id === e.id &&
+                                a.status === "absent",
+                            ).length || "—"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -120,14 +144,16 @@ export function ClassPanel({
                               L{s.number}
                             </span>
                             <span className="teacher-grade-lesson-date">
-                              {new Date(s.starts_at).toLocaleDateString(
-                                "vi-VN",
-                                {
-                                  timeZone: "Asia/Ho_Chi_Minh",
-                                  day: "2-digit",
-                                  month: "2-digit",
-                                },
-                              )}
+                              {s.is_vlog
+                                ? "Vlog"
+                                : new Date(s.starts_at).toLocaleDateString(
+                                    "vi-VN",
+                                    {
+                                      timeZone: "Asia/Ho_Chi_Minh",
+                                      day: "2-digit",
+                                      month: "2-digit",
+                                    },
+                                  )}
                             </span>
                           </th>
                         ))}
@@ -140,7 +166,15 @@ export function ClassPanel({
                           data-alert={ownCare.some((c) => c.id === e.id)}
                         >
                           {sessions.map((s) => (
-                            <td key={s.id}>
+                            <td
+                              key={s.id}
+                              data-alert-cell={data.lessons.some(
+                                (l) =>
+                                  l.enrollment_id === e.id &&
+                                  l.session_id === s.id &&
+                                  l.score === 0,
+                              )}
+                            >
                               {displayScore(
                                 data.lessons.find(
                                   (l) =>
@@ -219,8 +253,34 @@ export function ClassPanel({
                 </div>
               ))}
             </details>
-            <StudentGradePanels data={data} classId={id} mode="grades" />
           </>
+        ) : tab === "attendance" ? (
+          <AttendanceTable
+            data={{ ...data, enrollments: students, sessions }}
+          />
+        ) : tab === "tests" ? (
+          <div className="teacher-test-grid">
+            <button type="button" className="teacher-test-card" disabled>
+              <span className="teacher-test-icon">
+                <Mic size={30} />
+              </span>
+              <small>ĐÁNH GIÁ GIỮA KHÓA</small>
+              <h4>Midterm Test</h4>
+              <span className="teacher-test-decoration">01</span>
+            </button>
+            <button
+              type="button"
+              className="teacher-test-card teacher-test-final"
+              disabled
+            >
+              <span className="teacher-test-icon">
+                <Award size={30} />
+              </span>
+              <small>ĐÁNH GIÁ CUỐI KHÓA</small>
+              <h4>Final Test</h4>
+              <span className="teacher-test-decoration">02</span>
+            </button>
+          </div>
         ) : tab === "roster" ? (
           <>
             <div className="teacher-roster-actions">
@@ -228,89 +288,60 @@ export function ClassPanel({
               <button disabled>Nhập danh sách</button>
             </div>
             <div className="teacher-roster">
-              <table>
+              <table className="teacher-class-table">
                 <thead>
                   <tr>
                     <th>Họ và tên</th>
                     <th>Số điện thoại</th>
+                    <th>Giới tính</th>
+                    <th>Năm sinh</th>
                     <th>Trạng thái</th>
+                    <th>
+                      <span className="sr-only">Chỉnh sửa</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {students.map((e) => (
-                    <tr key={e.id}>
-                      <td>
-                        {
-                          data.students.find((s) => s.id === e.student_id)
-                            ?.full_name
-                        }
-                      </td>
-                      <td>
-                        {data.students.find((s) => s.id === e.student_id)
-                          ?.phone ?? "—"}
-                      </td>
-                      <td>
-                        {(
-                          {
+                  {students.map((e) => {
+                    const student = data.students.find(
+                      (s) => s.id === e.student_id,
+                    );
+                    if (!student) return null;
+                    return (
+                      <tr key={e.id}>
+                        <td>{student.full_name}</td>
+                        <td>{student.phone || "—"}</td>
+                        <td>
+                          {student.gender === "male"
+                            ? "Nam"
+                            : student.gender === "female"
+                              ? "Nữ"
+                              : student.gender === "other"
+                                ? "Khác"
+                                : "—"}
+                        </td>
+                        <td>{student.birth_year ?? "—"}</td>
+                        <td>
+                          {{
                             active: "Đang học",
                             on_hold: "Bảo lưu",
                             completed: "Đã học",
                             withdrawn: "Đã rời lớp",
-                          } as Record<string, string>
-                        )[e.status] ?? e.status}
-                      </td>
-                    </tr>
-                  ))}
+                          }[e.status] ?? e.status}
+                        </td>
+                        <td>
+                          <RosterEditor
+                            classId={id}
+                            student={student}
+                            status={e.status}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
-            {students.map((e) => {
-              const s = data.students.find((s) => s.id === e.student_id);
-              return (
-                <details className="teacher-work-panel" key={e.id}>
-                  <summary>Chỉnh sửa · {s?.full_name}</summary>
-                  <div className="teacher-panels">
-                    <ActionForm
-                      action={updateLearner.bind(null, e.student_id)}
-                      label="Lưu thông tin"
-                    >
-                      <label>
-                        Họ và tên
-                        <input
-                          name="fullName"
-                          defaultValue={s?.full_name}
-                          required
-                          maxLength={150}
-                        />
-                      </label>
-                      <label>
-                        Số điện thoại
-                        <input
-                          name="phone"
-                          defaultValue={s?.phone ?? ""}
-                          maxLength={30}
-                        />
-                      </label>
-                    </ActionForm>
-                    {e.status !== "completed" && (
-                      <ActionForm
-                        action={updateMembership.bind(null, id, e.student_id)}
-                        label="Lưu trạng thái ghi danh"
-                      >
-                        <label>
-                          Trạng thái
-                          <select name="status" defaultValue={e.status}>
-                            <option value="active">Đang học</option>
-                            <option value="on_hold">Bảo lưu</option>
-                            <option value="withdrawn">Rút khỏi lớp</option>
-                          </select>
-                        </label>
-                      </ActionForm>
-                    )}
-                  </div>
-                </details>
-              );
-            })}
           </>
         ) : (
           <>

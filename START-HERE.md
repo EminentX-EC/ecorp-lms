@@ -2,6 +2,20 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Hoàn thiện giáo viên và điểm danh — 01/12/2026
+
+Dashboard: tên theo giới tính khai báo (Ms. Lan Anh/Mr. Minh Khoa cho hai GV mẫu); sidebar không còn họa tiết tràn gây scrollbar giả, vẫn cuộn được khi viewport thực sự thấp. Card lớp có hàng lộ trình/trạng thái, tên14.5px, cơ sở/sĩ số, thứ/ca, vấn đề; màu nền IELTS xanh dương/Giao tiếp xanh ngọc/TOEIC tím. Filter xanh, sidebar phải chữ13.5px/title17px. Lịch chỉ thứ và ca. Thông báo sidebar GV/HV chỉ tiêu đề, chi tiết vẫn có nội dung. Đã lưu cơ sở Cầu Giấy và lịch hai lớp mẫu: T2-T4-T6 17:30–19:30 / T3-T5 19:30–21:30, ngày session chỉnh theo lịch, không sửa deadline bài tập/submission/grade.
+
+Lớp: tabs Bảng điểm/Danh sách học viên/Chuyên cần/Test/Bài tập dùng controller tại chỗ như trước. HW thay nhãn Lesson-average, bảng chung hàng xanh/xám, chỉ ô nghỉ>=1 và điểm HW0 tô đỏ. Bỏ form Mid/Final ở dưới bảng; Test chỉ hai card Midterm/Final disabled, chưa có nội dung/nút chấm Test. Roster có tên/điện thoại/giới tính/năm sinh/trạng thái và icon bút mở dialog; lưu qua RPC atomic có audit, không xóa lịch sử ghi danh.
+
+Chuyên cần cố định tên, cuộn ngang riêng Lesson như bảng điểm; ngày dưới L#, Vlog chỉ nhãn Vlog. ✓ có bản ghi; ✕ sau phiên3h tự hết và học viên thuộc danh sách lúc mở nhưng không check-in; — chưa ghi nhận. Vlog không tính nghỉ. Class-session is_vlog được chụp từ cấu hình vlog_lessons khi tạo session mới; các lớp mẫu hiện có được cấu hình L3/L6/L9… đến L24 nếu có session. Không sửa course-version bất biến để thêm cấu hình vào bản đã lưu.
+
+Điểm danh teacher thật: popup ngày Việt Nam/chọn Lesson, mở3h theo timestamp DB, idempotent cùng buổi không gia hạn, chỉ một phiên active/lớp, chặn Vlog/lớp kết thúc/sai lớp. Đóng nhầm hủy phiên còn mở, giữ check-in đã có nhưng không sinh vắng; có thể chọn lại. Phiên tự hết không được mở lại/gia hạn. Danh sách enrollment tại lúc mở được lưu để không tính vắng ngược với học viên mới vào lớp. Backend check_in hỗ trợ học viên tự điểm danh hợp lệ, UI học viên theo yêu cầu vẫn chưa xây. Bảng grades/attendance tự đọc lại20s khi phiên active và tab đang xem, dừng ở hạn3h; không poll tab khác/nền ẩn. Dashboard cảnh báo dùng số nghỉ thật từ cùng nguồn (>=2 buổi), ngưỡng lớp chú ý giữ homework>35% hoặc attendance>=35%.
+
+Hai migration đã áp dụng: 20261201040843_teacher_attendance_and_presentation và 20261201041021_attendance_summary_invoker_wrapper. File CLI được khớp version thực tế hosted. Thêm bảng có RLS/read-only cho authenticated, mọi write qua RPC có kiểm tra lớp/member/thời gian, không có attendance giả trên cohort. Summary definer nằm private, public wrapper invoker; advisor không thêm finding so với baseline.
+
+Kiểm tra build webpack; 11 Node test; 7 SQL suite rollback trên Docker (mở/đóng/3h/idempotence/Vlog/cross-class/member-at-open/late/duplicate/direct-write denial/roster details). HTTP production Next local + Supabase hai GV đủ5tab, HV/anon bị chặn; tab0.45–0.89s mẫu Cloud, không phải Netlify. Browser fixture Dashboard/Chuyên cần/Test/roster-dialog/attendance-dialog/mobile390; sidebar scrollHeight=clientHeight757, popup nằm giữa; fixture có tick minh họa độc lập, không tạo điểm danh thật. Netlify live chưa xác minh; không thay bảo vệ Netlify/.netlify/callback. Không lưu token callback người dùng gửi.
+
 ## Tối ưu dữ liệu tab lớp — 01/12/2026
 
 Đã thay loadTeacherWorkspace trong trang chi tiết lớp và lazy action bằng loadTeacherClassTab: authenticated + một RPC teacher_class_panel theo cid/tab. Không tải cả lớp khác, không gọi assignment_progress cho từng học viên/bài, không khóa enrollment hay ghi lại điểm khi xem tab. SQL STABLE dùng đúng private.assignment_outcome hiện có để chiếu điểm Lesson (pending vẫn null, hết 72h chưa nộp hoặc <50% đúng thành zero). Chỉ hiện published khi snapshot còn khớp điểm nguồn; mutation/publication RPC gốc giữ nguyên. Dashboard/hồ sơ GV vẫn dùng loader tổng cũ, chưa tối ưu toàn bộ ứng dụng.

@@ -20,7 +20,22 @@ export type TeacherClassData = Pick<
   | "questions"
   | "submissions"
   | "care"
->;
+> & {
+  attendance: {
+    enrollment_id: string;
+    session_id: string;
+    status: "present" | "absent" | "pending" | "vlog";
+  }[];
+  attendanceWindows: {
+    id: string;
+    class_id: string;
+    session_id: string;
+    opened_at: string;
+    closes_at: string;
+    closed_at: string | null;
+    cancelled: boolean;
+  }[];
+};
 const array = z.array(z.unknown());
 const snapshotSchema = z.object({
   classes: array,
@@ -36,6 +51,8 @@ const snapshotSchema = z.object({
   questions: array,
   submissions: array,
   care: array,
+  attendance: array,
+  attendanceWindows: array,
 });
 export const loadTeacherClassTab = cache(
   async (
@@ -55,6 +72,38 @@ export const loadTeacherClassTab = cache(
     // The RPC is a versioned internal contract; validate its envelope before rendering.
     const data = snapshotSchema.parse(snapshot) as unknown as TeacherClassData;
     if (!data.summaries.some((c) => c.id === classId)) notFound();
+    data.summaries = data.summaries.map((group) => {
+      const course = data.classes.find((c) => c.id === group.id);
+      return {
+        ...group,
+        days: course?.schedule_days?.length
+          ? course.schedule_days
+              .map((d) => (d === 7 ? "CN" : `T${d + 1}`))
+              .join(" - ")
+          : group.days,
+        time:
+          course?.start_time && course.end_time
+            ? `${course.start_time.slice(0, 5)}–${course.end_time.slice(0, 5)}`
+            : group.time,
+      };
+    });
+    for (const e of data.enrollments) {
+      if (e.status !== "active" || data.care.some((c) => c.id === e.id))
+        continue;
+      if (
+        data.attendance.filter(
+          (a) => a.enrollment_id === e.id && a.status === "absent",
+        ).length >= 2
+      )
+        data.care.push({
+          id: e.id,
+          classId,
+          name:
+            data.students.find((s) => s.id === e.student_id)?.full_name ??
+            "Học viên",
+          note: "Nghỉ từ 2 buổi",
+        } as TeacherClassData["care"][number]);
+    }
     return data;
   },
 );

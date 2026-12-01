@@ -52,3 +52,80 @@ export async function updateMembership(
   revalidatePath("/", "layout");
   return { success: "Đã cập nhật ghi danh." };
 }
+
+export async function saveStudentDetails(
+  classId: string,
+  studentId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const value = z
+    .object({
+      fullName: z.string().trim().min(2).max(150),
+      phone: z.string().trim().max(30),
+      gender: z.enum(["", "male", "female", "other"]),
+      birthYear: z.union([
+        z.literal(""),
+        z.coerce.number().int().min(1900).max(new Date().getFullYear()),
+      ]),
+      status: z.enum(["active", "on_hold", "withdrawn", "completed"]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (
+    !databaseId.safeParse(classId).success ||
+    !databaseId.safeParse(studentId).success ||
+    !value.success
+  )
+    return { error: "Kiểm tra lại thông tin học viên." };
+  const { db } = await authenticated();
+  const v = value.data;
+  const { error } = await db.rpc("update_student_details", {
+    cid: classId,
+    pid: studentId,
+    new_name: v.fullName,
+    new_phone: v.phone,
+    new_gender: v.gender || null,
+    new_birth_year: v.birthYear === "" ? null : v.birthYear,
+    next_status: v.status,
+  });
+  if (error) return { error: "Không thể cập nhật học viên này." };
+  revalidatePath("/", "layout");
+  return { success: "Đã lưu thông tin học viên." };
+}
+export async function openAttendance(
+  classId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const sid = databaseId.safeParse(form.get("session"));
+  if (!sid.success || !databaseId.safeParse(classId).success)
+    return { error: "Chọn buổi học cần điểm danh." };
+  const { db } = await authenticated();
+  const { error } = await db.rpc("open_attendance", {
+    cid: classId,
+    sid: sid.data,
+  });
+  if (error)
+    return {
+      error: error.code === "P0001" ? error.message : "Không thể mở điểm danh.",
+    };
+  revalidatePath("/", "layout");
+  return { success: "Đã mở điểm danh trong 3 tiếng." };
+}
+export async function closeAttendance(
+  windowId: string,
+  _: ActionState,
+  _form: FormData,
+): Promise<ActionState> {
+  if (!databaseId.safeParse(windowId).success)
+    return { error: "Phiên không hợp lệ." };
+  const { db } = await authenticated();
+  const { error } = await db.rpc("close_attendance", { wid: windowId });
+  if (error)
+    return {
+      error:
+        error.code === "P0001" ? error.message : "Không thể đóng điểm danh.",
+    };
+  revalidatePath("/", "layout");
+  return { success: "Đã đóng phiên điểm danh." };
+}

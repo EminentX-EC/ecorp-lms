@@ -23,3 +23,15 @@ export function learningPathColor(path?: string | null) {
         ? "ielts"
         : "unknown";
 }
+
+export function teacherDisplayName(name: string, gender: string | null) {
+  const cleaned = name
+    .replace(/^(?:Demo\s+)?GV\s+/i, "")
+    .replace(/^(?:Ms\.?|Mr\.?)\s+/i, "")
+    .trim();
+  return gender === "female"
+    ? `Ms. ${cleaned}`
+    : gender === "male"
+      ? `Mr. ${cleaned}`
+      : cleaned;
+}

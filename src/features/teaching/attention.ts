@@ -46,3 +46,10 @@ export function pageItems<T>(items: T[], page: number, size = 3) {
     pages,
   };
 }
+
+export function classIssueLabel(homework: number, absences: number) {
+  if (homework && absences) return "Nhiều bạn nghỉ và chưa làm bài tập";
+  if (absences) return `${absences} bạn nghỉ nhiều`;
+  if (homework) return `${homework} bạn bài tập chưa đạt yêu cầu`;
+  return "Lớp bình thường";
+}

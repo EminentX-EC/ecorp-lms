@@ -32,7 +32,11 @@ export const displayDate = (value: string) =>
 export const portalViewer = cache(async () => {
   const { db, user } = await authenticated();
   const [profile, admin, teachers, managers] = await Promise.all([
-    db.from("profiles").select("full_name,phone").eq("id", user.id).single(),
+    db
+      .from("profiles")
+      .select("full_name,phone,gender")
+      .eq("id", user.id)
+      .single(),
     db.from("platform_admins").select("user_id").eq("user_id", user.id),
     db.from("class_teachers").select("class_id").eq("teacher_id", user.id),
     db.from("branch_managers").select("branch_id").eq("manager_id", user.id),

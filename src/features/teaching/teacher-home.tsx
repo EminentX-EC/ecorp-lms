@@ -13,10 +13,12 @@ import {
   Megaphone,
   TriangleAlert,
   Users,
+  MapPin,
   X,
 } from "lucide-react";
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import { avatarInitials } from "@/features/portal/presentation";
+import { classIssueLabel } from "./attention";
 import { sampleNotices } from "@/features/portal/sample-notices";
 export function TeacherHome({
   classes,
@@ -209,33 +211,37 @@ export function TeacherHome({
                 <h3>
                   {c.course} - {c.code}
                 </h3>
-                <div className="teacher-class-meta">
-                  <span>
-                    <Users size={15} />
-                    {c.students} học viên
-                  </span>
-                  <span>
-                    <CalendarDays size={15} />
-                    {c.days}
-                  </span>
-                  <span>
-                    <Clock3 size={15} />
-                    {c.time}
-                  </span>
+                <div className="teacher-class-facts">
+                  <div>
+                    <span>
+                      <MapPin size={15} />
+                      {c.room}
+                    </span>
+                    <span>
+                      <Users size={15} />
+                      {c.students} học viên
+                    </span>
+                  </div>
+                  <div>
+                    <span>
+                      <CalendarDays size={15} />
+                      {c.days}
+                    </span>
+                    <span>
+                      <Clock3 size={15} />
+                      {c.time}
+                    </span>
+                  </div>
                 </div>
                 <div
                   className="teacher-class-bottom"
-                  data-attention={c.attention}
+                  data-attention={Boolean(c.homeworkCount || c.absenceCount)}
                 >
                   <span>
-                    {c.attention ? (
-                      <>
-                        <TriangleAlert size={15} />
-                        {c.attentionCount} học viên chưa hoàn thành bài
-                      </>
-                    ) : (
-                      c.room
+                    {Boolean(c.homeworkCount || c.absenceCount) && (
+                      <TriangleAlert size={15} />
                     )}
+                    {classIssueLabel(c.homeworkCount, c.absenceCount)}
                   </span>
                   <ChevronRight size={17} />
                 </div>
@@ -266,7 +272,6 @@ export function TeacherHome({
               </span>
               <span>
                 <strong>{n.title}</strong>
-                <small>{n.tag}</small>
               </span>
               <ChevronRight size={15} />
             </a>
@@ -277,31 +282,24 @@ export function TeacherHome({
             <CalendarDays size={20} />
             Lịch giảng dạy
           </h2>
-          {upcoming.map((s) => (
+          {current.slice(0, 3).map((c) => (
             <a
               className="teacher-panel-row"
-              href={`/teacher/classes/${s.classId}`}
-              key={s.id}
+              href={`/teacher/classes/${c.id}`}
+              key={c.id}
+              aria-label={`Lịch lớp ${c.code}`}
             >
               <span className="teacher-icon">
                 <Clock3 size={17} />
               </span>
-              <span>
-                <strong>
-                  {s.className} · {s.title}
-                </strong>
-                <small>
-                  {new Date(s.startsAt).toLocaleString("vi-VN", {
-                    timeZone: "Asia/Ho_Chi_Minh",
-                    dateStyle: "short",
-                    timeStyle: "short",
-                  })}
-                </small>
-              </span>
+              <strong>
+                <span>{c.days}</span>
+                <span>{c.time}</span>
+              </strong>
               <ChevronRight size={15} />
             </a>
           ))}
-          {!upcoming.length && <p className="teacher-empty">—</p>}
+          {!current.length && <p className="teacher-empty">—</p>}
         </section>
         <section className="teacher-card teacher-panel">
           <h2>

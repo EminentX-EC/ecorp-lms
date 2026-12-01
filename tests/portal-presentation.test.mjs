@@ -21,3 +21,10 @@ test("course colors follow learning path, never course level or list order",()=>
  assert.equal(presentation.learningPathColor("TOEIC"),"toeic");
  assert.equal(presentation.learningPathColor(null),"unknown");
 });
+
+test("teacher honorifics follow declared gender and never duplicate prefixes",()=>{
+ assert.equal(presentation.teacherDisplayName("Demo GV Lan Anh","female"),"Ms. Lan Anh");
+ assert.equal(presentation.teacherDisplayName("Demo GV Minh Khoa","male"),"Mr. Minh Khoa");
+ assert.equal(presentation.teacherDisplayName("Ms. Lan Anh","female"),"Ms. Lan Anh");
+ assert.equal(presentation.teacherDisplayName("Alex",null),"Alex");
+});
