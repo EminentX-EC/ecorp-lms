@@ -31,15 +31,19 @@ import "@/features/teaching/teaching.css";
 import "./grid-surfaces.css";
 import "./portal-standards.css";
 import "@/features/teaching/care.css";
+import {AccountProvider} from "@/features/account/account-context";
+import "@/features/account/account.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 
 export function PortalShell({
   name,
+  initialAvatarUrl,
   teacher = false,
   children,
 }: {
   name: string;
+  initialAvatarUrl: string | null;
   teacher?: boolean;
   children: ReactNode;
 }) {
@@ -86,7 +90,7 @@ export function PortalShell({
     );
   }
   return (
-    <div
+    <AccountProvider initialUrl={initialAvatarUrl}><div
       className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""}`}
     >
       <div className="app-shell">
@@ -125,6 +129,6 @@ export function PortalShell({
           ))}
         </nav>
       </div>
-    </div>
+    </div></AccountProvider>
   );
 }

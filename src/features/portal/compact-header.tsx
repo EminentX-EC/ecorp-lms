@@ -4,7 +4,7 @@ import { PortalLink } from "@/features/portal/portal-link";
 import { useEffect, useState } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
-import { avatarInitials } from "./presentation";
+import {AccountAvatar} from "@/features/account/account-context";
 export function CompactHeader({
   name,
   profileHref = "/information",
@@ -49,7 +49,7 @@ export function CompactHeader({
             className="portal-avatar"
             aria-label={`Hồ sơ ${name}`}
           >
-            {avatarInitials(name)}
+            <AccountAvatar name={name} className="account-compact-avatar"/>
           </PortalLink>
         </div>
       </div>

@@ -1,5 +1,5 @@
 "use client";
-import { avatarInitials } from "@/features/portal/presentation";
+import {AccountAvatar} from "@/features/account/account-context";
 import { useEffect, useState } from "react";
 import { pastCourses } from "./course-pages";
 import { getHomeBannerTime } from "./home-banner-time";
@@ -627,12 +627,7 @@ export function HomeBanner({
       <div className="home-banner-inner">
         <div className="reference-person">
           {name ? (
-            <span
-              className="live-person-initial"
-              aria-label="Ảnh đại diện chưa thiết lập"
-            >
-              {avatarInitials(name)}
-            </span>
+            <AccountAvatar className="live-person-initial" name={name}/>
           ) : (
             <>
               <img

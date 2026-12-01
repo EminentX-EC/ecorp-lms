@@ -1,3 +1,5 @@
+import { AccountAvatar } from "@/features/account/account-context";
+import { AccountControls } from "@/features/account/account-controls";
 import { PortalLink } from "@/features/portal/portal-link";
 import { redirect } from "next/navigation";
 import { portalViewer } from "@/lib/data";
@@ -10,16 +12,11 @@ import {
   GraduationCap,
   CheckCircle2,
   Clock,
-  LockKeyhole,
-  Camera,
   Leaf,
   ChevronRight,
 } from "lucide-react";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
-import {
-  avatarInitials,
-  learningPathColor,
-} from "@/features/portal/presentation";
+import { learningPathColor } from "@/features/portal/presentation";
 export const dynamic = "force-dynamic";
 export default async function InformationPage() {
   if ((await portalViewer()).teacher) redirect("/teacher/information");
@@ -48,7 +45,7 @@ export default async function InformationPage() {
       <div className="profile-top-grid">
         <section className="student-card profile-identity">
           <div className="profile-person">
-            <span className="profile-avatar">{avatarInitials(data.name)}</span>
+            <AccountAvatar className="profile-avatar" name={data.name} />
             <div>
               <h2>{data.name}</h2>
               <p>
@@ -67,20 +64,12 @@ export default async function InformationPage() {
               </p>
             </div>
           </div>
-          <div className="profile-actions">
-            <button disabled>
-              <Camera size={18} />
-              Đổi ảnh đại diện
-            </button>
-            <button disabled>
-              <LockKeyhole size={18} />
-              Đổi mật khẩu
-            </button>
+          <AccountControls>
             <button disabled className="profile-attendance">
               <CalendarDays size={18} />
               Điểm danh
             </button>
-          </div>
+          </AccountControls>
         </section>
         <section className="student-card profile-progress">
           <h2>

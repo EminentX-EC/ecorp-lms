@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tài khoản dùng chung và hồ sơ giáo viên gọn hơn — 01/12/2026
+
+Trang Thông tin HV/GV dùng AccountControls/AccountAvatar/AccountProvider chung (src/features/account), sẵn tái sử dụng cho vai trò khác. Đổi ảnh có preview/cắt vuông giữa/re-encode WebP512px, lưu Storage bucket avatars riêng tư, policy thư mục userID, không overwrite. Auth metadata chỉ giữ avatar_path đã kiểm tra thuộc chính tài khoản; không dùng metadata để phân quyền. SignedURL1h, provider gia hạn khi đang xem hoặc quay lại tab; ảnh cập nhật ngay ở profile/banner, reload vẫn giữ. Lỗi lưu xóa upload mới; thay ảnh xóa file cũ.
+
+Đổi mật khẩu cần mật khẩu hiện tại/mới/xác nhận. Server lấy email từ getUser, xác minh password cũ qua client Auth tách biệt, cập nhật chính tài khoản, đóng phiên xác minh. Không ghi/log password, không thay cookies bằng phiên xác minh. Giữ policy/rate limit/reauth của Supabase. UI ECORP dùng chung cho HV/GV, có trạng thái lỗi/đang lưu/thành công và hỗ trợ mobile.
+
+Migration20261201120000_shared_account_settings đã áp dụng hosted; bucket PRIVATE, không public. Không thay dữ liệu học tập/quyền. Build webpack+23Node test qua, SQL storage ownership rollback hosted qua. docs/account-settings.md ghi rõ kiểm tra và giới hạn. Browser kiểm tra upload/thay ảnh thật HV/GV, cập nhật tức thì/reload/xóa file cũ; đã khôi phục avatar gốc và dọn ảnh thử. Auth từ chối mật khẩu cũ sai. Thành công đổi password kiểm tra bằng client doubles, không đổi mật khẩu các tài khoản hiện có trong kiểm thử.
+
+Hồ sơ GV: thu gọn line-height/gap thống kê bên phải để không kéo giãn ô bên trái; hai ô vẫn50/50 và cùng chiều cao245.78px ở viewport1600; khoảng dưới nút21px gồm border, giống HV. Nút account hoạt động giữ chữ đậm/style như bản trình bày trước.
+
 ## Tinh chỉnh tab chăm sóc và thông báo — 01/12/2026
 
 Tab chăm sóc có padding24px desktop/16px mobile và khoảng đệm nội dung. Icon chăm sóc chuyển từ danh sách học viên sang cạnh tên trong Bảng điểm; popup chứa toàn bộ học viên lớp, mặc định chọn người vừa bấm. Rating chọn dùng nền phẳng #0c4fb3/chữ trắng weight400; bỏ dòng nhắc không sửa trên popup, giữ nguyên khóa sửa/xóa ở database. CSS popup được tách khỏi font/nút của ô bảng điểm.

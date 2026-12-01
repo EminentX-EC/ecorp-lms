@@ -134,7 +134,7 @@
 }
 .teacher-profile-totals {
   display: grid;
-  gap: 16px;
+  gap: 10px;
 }
 .teacher-profile-totals > div {
   display: flex;
@@ -147,10 +147,11 @@
 }
 .teacher-profile-totals strong {
   font-size: 25px;
-  line-height: 1.25;
+  line-height: 1.1;
 }
 .teacher-profile-totals small {
   font-size: 12px;
+  line-height: 1.35;
 }
 .teacher-pagination {
   display: flex;

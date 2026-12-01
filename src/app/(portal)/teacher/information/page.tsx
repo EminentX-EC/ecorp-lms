@@ -1,3 +1,5 @@
+import { AccountAvatar } from "@/features/account/account-context";
+import { AccountControls } from "@/features/account/account-controls";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   UserRound,
@@ -6,14 +8,11 @@ import {
   BookOpen,
   Users,
   ClipboardList,
-  Camera,
-  LockKeyhole,
   Leaf,
   ChevronRight,
 } from "lucide-react";
 import { loadTeacherWorkspace } from "@/features/teaching/teacher-data";
 import { TeacherProfileClasses } from "@/features/teaching/teacher-profile-classes";
-import { avatarInitials } from "@/features/portal/presentation";
 export const dynamic = "force-dynamic";
 export default async function TeacherInformation() {
   const data = await loadTeacherWorkspace();
@@ -40,10 +39,15 @@ export default async function TeacherInformation() {
       <div className="profile-top-grid">
         <section className="student-card profile-identity">
           <div className="profile-person">
-            <span className="profile-avatar">{avatarInitials(data.name)}</span>
+            <AccountAvatar className="profile-avatar" name={data.name} />
             <div>
               <h2>{data.name}</h2>
-              <p>Giáo viên ECORP <span className="student-chip">{current.length ? "Đang giảng dạy" : "Giáo viên"}</span></p>
+              <p>
+                Giáo viên ECORP{" "}
+                <span className="student-chip">
+                  {current.length ? "Đang giảng dạy" : "Giáo viên"}
+                </span>
+              </p>
               <p>
                 <Mail size={18} />
                 {data.email || "—"}
@@ -54,16 +58,7 @@ export default async function TeacherInformation() {
               </p>
             </div>
           </div>
-          <div className="profile-actions">
-            <button disabled>
-              <Camera size={18} />
-              Đổi ảnh đại diện
-            </button>
-            <button disabled>
-              <LockKeyhole size={18} />
-              Đổi mật khẩu
-            </button>
-          </div>
+          <AccountControls />
         </section>
         <section className="student-card profile-progress">
           <h2>
@@ -80,7 +75,11 @@ export default async function TeacherInformation() {
                 n: uniqueStudents.size,
                 label: "Học viên đang dạy",
               },
-              { icon: ClipboardList, n: data.summaries.filter(c => c.ended).length, label: "Lớp đã kết thúc" },
+              {
+                icon: ClipboardList,
+                n: data.summaries.filter((c) => c.ended).length,
+                label: "Lớp đã kết thúc",
+              },
             ].map(({ icon: Icon, n, label }) => (
               <div key={label}>
                 <span className="teacher-icon">
