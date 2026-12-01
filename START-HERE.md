@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Font và control đồng bộ — 01/12/2026
+
+Yêu cầu mới nhất mở lại toàn bộ phạm vi font/nút/trạng thái, thay cho phạm vi “chỉ shadow” ở mục dưới. Tiêu đề Inter, nội dung/menu/form/nút Be Vietnam Pro; giữ weight hiện có, size chỉ đổi ở sidebar phải GV theo chốt mới. Font Google Fonts chính thức được lưu WOFF2 trong public/fonts, có OFL và hỗ trợ tiếng Việt; không phụ thuộc máy chủ Google khi chạy. Nguồn SVN-Poppins cũ giữ nguyên.
+
+Một lớp body.lms-theme ở root cùng typography-fonts.css/ui-theme.css dùng chung toàn ứng dụng: nút bo pill, gradient nổi, menu/tab/filter đang chọn xanh chữ trắng; unlocked vẫn xanh lá, cảnh báo vẫn đỏ. Ngoại lệ: trong bài tập chỉ đổi font và nút Next/Previous (class lms-exercise-navigation); đáp án/ghép cặp/bảng câu hỏi/nộp bài giữ UI cũ. Tên lớp grid Dashboard GV min-height25px, title sidebar phải15px, nội dung chính13px/phụ11.5px. Thông báo Dashboard hai vai trò và sidebar lớp có title + badge nguồn gửi (ECORP/Academic Dept). Button chung có class lms-button và data-lms-variant, không đổi route/tag ID/ARIA liên kết, không thêm fetch dữ liệu. Shadow outer grid giữ nguyên commit48bba0a, không tăng bóng card con. Chi tiết và rollback: docs/ui-theme.md; bỏ body.lms-theme để tắt lớp theme/font mới.
+
+Kiểm tra build webpack và Chromium local bằng component fixture desktop/mobile390 (GV Dashboard/tab lớp/hồ sơ, HV hồ sơ/khóa, login và bài tập). Font tải đúng, không tràn ngang ở các viewport đã kiểm tra; tab tại chỗ và toggle mật khẩu hoạt động; so sánh computed styles xác nhận đáp án/ghép cặp/navigator/nộp bài không bị theme control mới thay đổi, chỉ Next/Previous đổi mẫu. Fixture không ghi dữ liệu. Chưa xác minh Netlify live lần này.
+
 ## Shadow grid đồng bộ — 01/12/2026
 
 Theo phạm vi chốt mới nhất: chỉ làm nổi shadow grid lớn, không đổi font/weight/nút/trạng thái hay nội dung. Thêm grid-surfaces.css import cuối PortalShell: một biến --lms-grid-shadow hai lớp bóng xanh mềm (12px/28px và4px/10px), dùng chung cho outer .card/.student-card/.teacher-card và alias .lms-grid-surface. Áp dụng cả GV/HV: Dashboard, lớp, hồ sơ, khóa, thông báo/tài liệu/hỗ trợ. Không áp vào nút/icon/row/card con bài tập. Không đổi tag/ID điều hướng, không thêm JS hoặc gọi dữ liệu. Kiểm tra build webpack và fixture browser Dashboard/hồ sơ (teacher-card và student-card), bóng nội dung con giữ nguyên; chưa xác minh Netlify live. Bản trước thay đổi: 54559d1; rollback bằng bỏ import/file CSS này. SVN-Poppins và nguồn font cũ vẫn nguyên.

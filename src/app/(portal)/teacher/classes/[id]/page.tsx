@@ -160,6 +160,7 @@ export default async function TeacherClass({
               {sampleNotices.slice(0, 2).map((n) => (
                 <article className="teacher-class-notice" key={n.title}>
                   <h4>{n.title}</h4>
+                  <span className="notice-source">{n.source}</span>
                 </article>
               ))}
               <button className="teacher-notice-action" disabled>

@@ -846,7 +846,7 @@ export function ExerciseTypesDemo({
               </div>
             </div>
             <footer className="ed-footer">
-              <button disabled={index === 0} onClick={() => move(index - 1)}>
+              <button className="lms-exercise-navigation" disabled={index === 0} onClick={() => move(index - 1)}>
                 <ArrowLeft size={15} />
                 Previous
               </button>
@@ -859,7 +859,7 @@ export function ExerciseTypesDemo({
                     : "Draft could not be saved"}
               </span>
               {index < exercises.length - 1 ? (
-                <Button onClick={() => move(index + 1)}>
+                <Button className="lms-exercise-navigation" onClick={() => move(index + 1)}>
                   Next
                   <ArrowRight size={15} />
                 </Button>

@@ -1,5 +1,5 @@
 /* Reuse the approved home typography and surface treatment. */
-.reference-demo.lesson-mode{font-family:"SVN-Poppins",Arial,sans-serif;color:#080941;background:#f1f6ff}
+.reference-demo.lesson-mode{font-family:var(--lms-font-body,"SVN-Poppins"),Arial,sans-serif;color:#080941;background:#f1f6ff}
 .reference-demo.lesson-mode .main-shell{background:radial-gradient(ellipse at 90% 0,#dceaff88,transparent 55%),#f1f6ff}
 .lesson-mode .sidebar{border-radius:0!important}
 .lesson-player{--lp-ink:#080941;--lp-muted:#667b9e}

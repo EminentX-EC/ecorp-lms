@@ -26,7 +26,8 @@ export function Button({
   const Component = asChild ? Slot : "button";
   return (
     <Component
-      className={twMerge(clsx(variants({ variant }), className))}
+      data-lms-variant={variant ?? "default"}
+      className={twMerge(clsx("lms-button", variants({ variant }), className))}
       {...props}
     />
   );

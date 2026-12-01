@@ -272,6 +272,7 @@ export function TeacherHome({
               </span>
               <span>
                 <strong>{n.title}</strong>
+                    <span className="notice-source">{n.source}</span>
               </span>
               <ChevronRight size={15} />
             </a>

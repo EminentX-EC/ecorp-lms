@@ -1,0 +1,89 @@
+/* Opt-in shared theme. Original SVN-Poppins sources remain available for rollback. */
+body.lms-theme {
+  --lms-font-heading: "Inter", "SVN-Poppins", Arial, sans-serif;
+  --lms-font-body: "Be Vietnam Pro", "SVN-Poppins", Arial, sans-serif;
+  --lms-control-radius: 999px;
+  --lms-control-blue: linear-gradient(160deg, #2999ff 0%, #0869e8 48%, #0648ad 100%);
+  --lms-control-neutral: linear-gradient(160deg, #fff 0%, #f3f7ff 65%, #e6efff 100%);
+  --lms-control-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 4px 10px rgb(17 77 167 / 17%);
+  font-family: var(--lms-font-body);
+}
+body.lms-theme :is(button, input, select, textarea) { font-family: var(--lms-font-body); }
+body.lms-theme :is(h1, h2, h3, h4, h5, h6, th),
+body.lms-theme :is(.student-course-row, .student-notice-row, .teacher-panel-row) strong {
+  font-family: var(--lms-font-heading);
+}
+body.lms-theme :is(.profile-quote-hero, .profile-inspiration) blockquote { font-family: var(--lms-font-body); }
+
+/* Worksheets keep their original UI. Only their Next/Previous buttons opt in below.
+   :where keeps these exclusions from increasing selector specificity. */
+body.lms-theme :is(.lms-button, .ecorp-signin-submit, .teacher-unlock, .profile-actions button,
+  .portal-lesson-button, .teacher-filter-clear, .teacher-tracks button, .teacher-status-filters button,
+  .teacher-class-tabs button, .teacher-notice-tabs button, .teacher-notice-action,
+  .teacher-view-toggle button, .teacher-roster-actions button, .live-mobile-account button,
+  .student-filter-group button, .student-text-button, .student-support-form form > button,
+  .student-support-confirmation button, .live-start-button, .course-lesson-parts button,
+  .course-progress-card > button, .course-resume button, .course-player-navigation button,
+  .teacher-dialog form > button, .teacher-tab-loading button, .student-resource-dialog button
+):not(:where(.exercise-types-demo *, .lesson-player *)),
+body.lms-theme .lms-exercise-navigation {
+  border-radius: var(--lms-control-radius);
+  background-image: var(--lms-control-neutral);
+  box-shadow: var(--lms-control-shadow);
+}
+body.lms-theme :is(.lms-button[data-lms-variant="default"], .ecorp-signin-submit,
+  .teacher-unlock:not(:disabled):not([data-opened="true"]), .profile-actions .profile-attendance,
+  .portal-lesson-button, .student-support-form form > button, .student-support-confirmation button,
+  .live-start-button, .course-lesson-parts button, .course-progress-card > button,
+  .course-resume button, .teacher-dialog form > button
+):not(:where(.exercise-types-demo *, .lesson-player *)),
+body.lms-theme .lms-exercise-navigation[data-lms-variant="default"] {
+  background: var(--lms-control-blue);
+  color: #fff;
+  border-color: transparent;
+}
+body.lms-theme .teacher-unlock[data-opened="true"] {
+  background: linear-gradient(160deg, #34ba8a, #18875e);
+  color: #fff;
+}
+body.lms-theme :is(.reference-chevron, .student-circle-button, .teacher-edit-icon,
+  .teacher-pagination button, .teacher-dialog header button, .ecorp-password-toggle
+):not(:where(.exercise-types-demo *, .lesson-player *)) {
+  border-radius: var(--lms-control-radius);
+  background-image: var(--lms-control-neutral);
+  box-shadow: var(--lms-control-shadow);
+}
+body.lms-theme :is(.teacher-class-tabs, .teacher-tracks, .teacher-status-filters,
+  .teacher-view-toggle, .teacher-notice-tabs, .student-filter-group) button:is([aria-selected="true"], [aria-pressed="true"]),
+body.lms-theme .sidebar .demo-nav:is(.active, [aria-current="page"]),
+body.lms-theme .live-portal .mobile-bottom-nav > a.selected,
+body.lms-theme .course-drawer-list > button.current:not(:where(.exercise-types-demo *, .lesson-player *)) {
+  background: var(--lms-control-blue);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: var(--lms-control-shadow);
+  border-radius: var(--lms-control-radius);
+}
+body.lms-theme .teacher-tracks button:not([aria-pressed="true"]) { color: #26486f; }
+body.lms-theme .sidebar .live-sidebar-toggle {
+  border-radius: var(--lms-control-radius);
+  background: linear-gradient(160deg, #ffffff26, #ffffff0b);
+  box-shadow: var(--lms-control-shadow);
+}
+body.lms-theme .student-filter-group button[aria-pressed="true"] span {
+  color: #fff; background: #ffffff26;
+}
+body.lms-theme .student-notice-row.is-selected {
+  background: var(--lms-control-blue); color: #fff; box-shadow: var(--lms-control-shadow);
+}
+body.lms-theme .student-notice-row.is-selected :is(strong, time, small, p),
+body.lms-theme .student-notice-row.is-selected .student-notice-row-copy > span,
+body.lms-theme .student-notice-row.is-selected > svg { color: #fff; }
+body.lms-theme :is(.lms-button, .ecorp-signin-submit, .teacher-unlock
+):not(:disabled):not(:where(.exercise-types-demo *, .lesson-player *)):hover,
+body.lms-theme .lms-exercise-navigation:not(:disabled):hover { filter: brightness(1.04); }
+body.lms-theme :is(button, a):not(:where(.exercise-types-demo *, .lesson-player *)):focus-visible,
+body.lms-theme .lms-exercise-navigation:focus-visible { outline: 3px solid #75acff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  body.lms-theme :is(button, a):not(:where(.exercise-types-demo *, .lesson-player *)) { transition: none; }
+}

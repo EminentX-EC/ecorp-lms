@@ -1,0 +1,11 @@
+@font-face { font-family: "Inter"; src: url("/fonts/inter/Inter-Variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-Italic.woff2") format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-Medium.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-MediumItalic.woff2") format("woff2"); font-style: italic; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-SemiBold.woff2") format("woff2"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-SemiBoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-ExtraBold.woff2") format("woff2"); font-style: normal; font-weight: 800; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/fonts/bevietnampro/BeVietnamPro-ExtraBoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 800; font-display: swap; }

@@ -408,6 +408,7 @@ export function StudentDashboard(data: DashboardData) {
                   </span>
                   <span className="reference-notice-copy">
                     <strong>{n.title}</strong>
+                    <span className="notice-source">{n.source}</span>
                   </span>
                 </a>
               );

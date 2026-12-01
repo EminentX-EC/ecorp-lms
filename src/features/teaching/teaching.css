@@ -509,7 +509,7 @@
   font-size: 14.5px;
   line-height: 1.5;
   font-weight: 600;
-  min-height: 44px;
+  min-height: 25px;
 }
 .live-teacher .teacher-class-facts {
   display: grid;
@@ -599,7 +599,7 @@
   border-color: #c4dcff;
 }
 .live-teacher .teacher-secondary .teacher-panel h2 {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -608,11 +608,11 @@
   gap: 10px;
 }
 .live-teacher .teacher-secondary .teacher-panel-row strong {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .live-teacher .teacher-secondary .teacher-panel-row small {
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.5;
 }
 .live-teacher .teacher-class-panel h3 {

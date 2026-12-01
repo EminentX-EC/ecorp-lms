@@ -1,9 +1,9 @@
 /* Shared navigation typography: Dashboard and Lesson use one set of menu rules. */
 .reference-demo {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
 }
 .reference-demo .sidebar .demo-nav {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
   font-size: 15px !important;
   font-weight: 500 !important;
   line-height: 1.3 !important;
@@ -44,7 +44,7 @@
   justify-content: center;
 }
 .reference-demo .mobile-bottom-nav > button {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
   font-size: 10px;
   font-weight: 500;
   line-height: 1.4;
@@ -534,7 +534,7 @@
   color: #101449;
   background: #fff;
   overflow-y: auto;
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
 }
 .student-resource-dialog::backdrop {
   background: #101e4d66;

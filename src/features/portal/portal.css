@@ -1,5 +1,5 @@
 .live-portal {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
   color: #101449;
   background: #f1f6ff;
   min-height: 100dvh;
@@ -1403,4 +1403,18 @@ summary:focus-visible {
     height: 120px;
     right: -10px;
   }
+}
+/* Notification sender is metadata, not the notification body. Shared by both roles. */
+.live-portal .notice-source {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border: 1px solid #d9e7fb;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f4f8ff, #e2edff);
+  color: #365d90;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
 }
