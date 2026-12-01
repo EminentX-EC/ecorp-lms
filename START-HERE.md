@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## QUY ƯỚC MÀU LỘ TRÌNH CHỐT LẠI — 01/12/2026
+
+IELTS = XANH DƯƠNG NHẠT; Giao tiếp = XANH LÁ NHẠT; TOEIC = ĐỎ NHẠT. Đây là sửa nhầm của người dùng, thay thế toàn bộ các ghi chú cũ về IELTS xanh lá / TOEIC tím. Token chuẩn duy nhất: src/features/portal/track-colors.css, dùng chung HV/GV và vai trò tương lai. Áp dụng Dashboard, Profile, nhãn lộ trình, icon, tiến độ, catalog/cover; không suy màu từ tên level hoặc trạng thái học. AGENTS.md ghi quy tắc để tiếp tục dự án trên thiết bị khác. Build webpack qua; browser kiểm tra chính xác cả3 surface/icon palette và Dashboard=Profile, không tràn ở desktop/tablet/mobile.
+
 ## Tinh gọn nhãn và hàng lớp trong Profile — 01/12/2026
 
 Hai ô tổng đổi nhãn thành Tổng lớp dạy / Tổng học viên; title15.5px desktop, số64px desktop/52px màn nhỏ. Giữ nguyên cách tính tổng và layout50/50. Hàng lớp GV có icon Layers trước lộ trình và Users trước số học viên, padding14px, details gap6px, line-height1.4, không thay màu lộ trình. Dấu phân cách lộ trình/khóa/lớp dùng | thống nhất ở hồ sơ HV/GV và header bài tập; mũi tên hành động điều hướng vẫn là mũi tên. Build webpack qua; browser desktop/mobile kiểm tra nhãn/số/icon/separator và không tràn.

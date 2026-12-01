@@ -46,6 +46,7 @@ Read START-HERE.md first when continuing on another device. It records the lates
 - Store schema changes as versioned migrations. Use synthetic students in development.
 
 ## Design
+- Canonical learning-path palette (latest user correction, 1 December 2026): IELTS = pale blue; Giao tiếp/Communication = pale green; TOEIC = pale red. Always derive colors from the stored learning path, never course level/title/status. Share `src/features/portal/track-colors.css` tokens across Student, Teacher and future roles; do not introduce separate role-specific track palettes. This supersedes earlier green IELTS / purple TOEIC experiments.
 - Follow the supplied ECORP mockups: blue sidebar, pale background, white cards, restrained shadows, rounded corners, professional iOS-inspired web UI.
 - Proposed tokens: primary #0C4FB3; sidebar #003DA6; background #F3F7FF; surface #FFFFFF; text #101449; border #E2EAF8. Validate against brand assets before treating as official brand colors.
 - Keep student names visible while horizontally scrolling the gradebook. Use labels/icons as well as color for statuses.

@@ -33,6 +33,7 @@ import "./portal-standards.css";
 import "@/features/teaching/care.css";
 import {AccountProvider} from "@/features/account/account-context";
 import "@/features/account/account.css";
+import "./track-colors.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 

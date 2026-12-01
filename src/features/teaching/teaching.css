@@ -531,34 +531,7 @@
   background: linear-gradient(115deg, #fce2e6, #f8cdd5);
   color: #92283d;
 }
-/* Shared teacher class palette: Dashboard and profile use the same track tokens. */
-.live-teacher [data-class-track="ielts"] {
-  --class-surface: linear-gradient(140deg, #edf8ef, #dcefe1);
-  --class-accent: #287142;
-  --class-icon-bg: #d1e9d8;
-  --class-issue-start: #dbeddf;
-  --class-issue-end: #c5dfcd;
-  --class-issue-border: #acd0b7;
-  --class-issue-ink: #286442;
-}
-.live-teacher [data-class-track="communication"] {
-  --class-surface: linear-gradient(140deg, #f0faf8, #dff1ed);
-  --class-accent: #16776f;
-  --class-icon-bg: #d8f0eb;
-  --class-issue-start: #d9eee9;
-  --class-issue-end: #c4e3da;
-  --class-issue-border: #afd7cd;
-  --class-issue-ink: #21675e;
-}
-.live-teacher [data-class-track="toeic"] {
-  --class-surface: linear-gradient(140deg, #faf7ff, #efebfc);
-  --class-accent: #69429b;
-  --class-icon-bg: #e8dffa;
-  --class-issue-start: #e8e0f7;
-  --class-issue-end: #d7cbed;
-  --class-issue-border: #c7b5e4;
-  --class-issue-ink: #5e3a85;
-}
+/* Track colors are supplied by portal/track-colors.css. */
 .live-portal.live-teacher .teacher-class,
 .live-portal.live-teacher .teacher-profile-course {
   background: var(--class-surface, linear-gradient(140deg, #f2f5fb, #e6edf7));
@@ -573,21 +546,6 @@
 .live-teacher .teacher-profile-course .profile-course-symbol {
   background:var(--class-icon-bg, #e1e9f4);
   color:var(--class-accent, #45617e);
-}
-.live-teacher .teacher-pill[data-track="IELTS"] {
-  background:#d1e9d8;
-  color:#287142;
-  box-shadow:none;
-}
-.live-teacher .teacher-pill[data-track="Giao tiếp"] {
-  background: #d8f0eb;
-  color: #16776f;
-  box-shadow: none;
-}
-.live-teacher .teacher-pill[data-track="TOEIC"] {
-  background: #e8dffa;
-  color: #69429b;
-  box-shadow: none;
 }
 .live-teacher .teacher-class-grid--list .teacher-class {
   display: grid;

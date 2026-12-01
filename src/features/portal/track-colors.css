@@ -1,0 +1,45 @@
+/* Canonical learning-path colors. Shared by Student/Teacher and future roles.
+   IELTS = pale blue; Communication = pale green; TOEIC = pale red.
+   Keep role-specific CSS concerned with layout, not alternate track palettes. */
+.live-portal {
+  --track-ielts-start:#eaf2ff; --track-ielts-end:#dce9fc; --track-ielts-badge:#d7e7ff; --track-ielts-ink:#0c4fb3; --track-ielts-accent:#347ee0;
+  --track-communication-start:#edf8ef; --track-communication-end:#dcefe1; --track-communication-badge:#d1e9d8; --track-communication-ink:#287142; --track-communication-accent:#3a9757;
+  --track-toeic-start:#fff1f1; --track-toeic-end:#f9dddd; --track-toeic-badge:#f6d4d4; --track-toeic-ink:#a63841; --track-toeic-accent:#d75c65;
+}
+.live-portal :is([data-track="ielts"], [data-track="IELTS"], [data-class-track="ielts"]) {
+  --track-start:var(--track-ielts-start); --track-end:var(--track-ielts-end);
+  --track-badge:var(--track-ielts-badge); --track-ink:var(--track-ielts-ink); --track-accent:var(--track-ielts-accent);
+  --class-surface:linear-gradient(140deg,var(--track-start),var(--track-end));
+  --class-accent:var(--track-ink); --class-icon-bg:var(--track-badge);
+  --class-issue-start:var(--track-end); --class-issue-end:var(--track-badge);
+  --class-issue-border:color-mix(in srgb,var(--track-ink) 30%,white); --class-issue-ink:var(--track-ink);
+}
+.live-portal :is([data-track="communication"], [data-track="Giao tiếp"], [data-class-track="communication"]) {
+  --track-start:var(--track-communication-start); --track-end:var(--track-communication-end);
+  --track-badge:var(--track-communication-badge); --track-ink:var(--track-communication-ink); --track-accent:var(--track-communication-accent);
+  --class-surface:linear-gradient(140deg,var(--track-start),var(--track-end));
+  --class-accent:var(--track-ink); --class-icon-bg:var(--track-badge);
+  --class-issue-start:var(--track-end); --class-issue-end:var(--track-badge);
+  --class-issue-border:color-mix(in srgb,var(--track-ink) 30%,white); --class-issue-ink:var(--track-ink);
+}
+.live-portal :is([data-track="toeic"], [data-track="TOEIC"], [data-class-track="toeic"]) {
+  --track-start:var(--track-toeic-start); --track-end:var(--track-toeic-end);
+  --track-badge:var(--track-toeic-badge); --track-ink:var(--track-toeic-ink); --track-accent:var(--track-toeic-accent);
+  --class-surface:linear-gradient(140deg,var(--track-start),var(--track-end));
+  --class-accent:var(--track-ink); --class-icon-bg:var(--track-badge);
+  --class-issue-start:var(--track-end); --class-issue-end:var(--track-badge);
+  --class-issue-border:color-mix(in srgb,var(--track-ink) 30%,white); --class-issue-ink:var(--track-ink);
+}
+body.lms-theme .live-portal .teacher-pill[data-track] { background:var(--track-badge,#e4eaf2);color:var(--track-ink,#455b76); }
+body.lms-theme .live-portal .profile-course[data-track] .profile-course-symbol { background:var(--track-badge,#e4eaf2);color:var(--track-ink,#455b76); }
+body.lms-theme .live-portal .profile-course[data-track] progress::-webkit-progress-value { background:var(--track-accent,#6b7c93); }
+body.lms-theme .live-portal .profile-course[data-track] progress::-moz-progress-bar { background:var(--track-accent,#6b7c93); }
+body.lms-theme .live-portal .course-catalog-card[data-track] .course-cover-button { background:linear-gradient(135deg,var(--track-start,#f2f5f9),var(--track-end,#e4eaf2)); }
+body.lms-theme .live-portal .course-catalog-card[data-track] .course-thumbnail-panel { background:linear-gradient(135deg,var(--track-accent,#6b7c93),var(--track-ink,#455b76)); }
+body.lms-theme .live-portal .reference-history-banner[data-track] {
+  --history-start:var(--track-start); --history-end:var(--track-end);
+  --history-icon-start:var(--track-accent); --history-icon-end:var(--track-ink);
+}
+body.lms-theme .live-portal .reference-history-banner[data-track] .history-completion-track { background:var(--track-badge); }
+body.lms-theme .live-portal .reference-history-banner[data-track] .history-completion-track > span { background:linear-gradient(90deg,var(--track-accent),var(--track-ink)); }
+body.lms-theme .live-portal .course-catalog-card[data-track] .course-card-labels .student-chip { background:var(--track-badge,#e4eaf2);color:var(--track-ink,#455b76); }
