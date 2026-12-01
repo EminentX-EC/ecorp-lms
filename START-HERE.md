@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Shadow grid đồng bộ — 01/12/2026
+
+Theo phạm vi chốt mới nhất: chỉ làm nổi shadow grid lớn, không đổi font/weight/nút/trạng thái hay nội dung. Thêm grid-surfaces.css import cuối PortalShell: một biến --lms-grid-shadow hai lớp bóng xanh mềm (12px/28px và4px/10px), dùng chung cho outer .card/.student-card/.teacher-card và alias .lms-grid-surface. Áp dụng cả GV/HV: Dashboard, lớp, hồ sơ, khóa, thông báo/tài liệu/hỗ trợ. Không áp vào nút/icon/row/card con bài tập. Không đổi tag/ID điều hướng, không thêm JS hoặc gọi dữ liệu. Kiểm tra build webpack và fixture browser Dashboard/hồ sơ (teacher-card và student-card), bóng nội dung con giữ nguyên; chưa xác minh Netlify live. Bản trước thay đổi: 54559d1; rollback bằng bỏ import/file CSS này. SVN-Poppins và nguồn font cũ vẫn nguyên.
+
 ## Hoàn thiện giáo viên và điểm danh — 01/12/2026
 
 Dashboard: tên theo giới tính khai báo (Ms. Lan Anh/Mr. Minh Khoa cho hai GV mẫu); sidebar không còn họa tiết tràn gây scrollbar giả, vẫn cuộn được khi viewport thực sự thấp. Card lớp có hàng lộ trình/trạng thái, tên14.5px, cơ sở/sĩ số, thứ/ca, vấn đề; màu nền IELTS xanh dương/Giao tiếp xanh ngọc/TOEIC tím. Filter xanh, sidebar phải chữ13.5px/title17px. Lịch chỉ thứ và ca. Thông báo sidebar GV/HV chỉ tiêu đề, chi tiết vẫn có nội dung. Đã lưu cơ sở Cầu Giấy và lịch hai lớp mẫu: T2-T4-T6 17:30–19:30 / T3-T5 19:30–21:30, ngày session chỉnh theo lịch, không sửa deadline bài tập/submission/grade.

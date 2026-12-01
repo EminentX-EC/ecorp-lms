@@ -1,0 +1,12 @@
+/* Shared elevation for outer grids only. Keep inner controls/icons unchanged.
+   Imported last by PortalShell so role-specific themes share one surface token.
+   Existing classes remain aliases; new grids can use lms-grid-surface directly. */
+.live-portal {
+  --lms-grid-shadow:
+    0 12px 28px -8px rgb(21 61 123 / 22%),
+    0 4px 10px -2px rgb(21 61 123 / 13%);
+}
+
+.live-portal .main-shell :is(.card, .student-card, .teacher-card, .lms-grid-surface) {
+  box-shadow: var(--lms-grid-shadow);
+}

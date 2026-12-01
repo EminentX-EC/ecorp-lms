@@ -28,6 +28,7 @@ import "@/features/demo/teacher-class-page.css";
 import "@/features/demo/staff-theme.css";
 import "./portal.css";
 import "@/features/teaching/teaching.css";
+import "./grid-surfaces.css";
 export function PortalShell({
   name,
   teacher = false,
