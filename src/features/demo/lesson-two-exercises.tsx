@@ -14,7 +14,7 @@ export function ReadingSource({
 }: {
   lesson: 1 | 2;
   toolbarHost: HTMLElement | null;
-  draftKey?: string;
+  draftKey?: string | null;
 }) {
   return (
     <HighlightableReading
@@ -22,8 +22,8 @@ export function ReadingSource({
       title="Global Warming"
       paragraphs={globalWarming}
       draftKey={
-        draftKey ??
-        (lesson === 1 ? readingDraftKeys.lessonOne : readingDraftKeys.lessonTwo)
+        draftKey === undefined ?
+        (lesson === 1 ? readingDraftKeys.lessonOne : readingDraftKeys.lessonTwo) : draftKey
       }
     />
   );

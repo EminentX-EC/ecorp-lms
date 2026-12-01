@@ -241,6 +241,8 @@ function MatchingBoard({
 }
 
 export type PersistedExerciseMode = {
+  preview?: boolean;
+  previewResult?: ReactNode;
   storageKey: string;
   initialAnswers: Answers;
   submitted: boolean;
@@ -325,6 +327,7 @@ export function ExerciseTypesDemo({
     setJump(null);
   }, [index, jump]);
   useEffect(() => {
+    if(live?.preview){setReady(true);return;}
     let nextColors = randomColors();
     try {
       const value = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -361,7 +364,7 @@ export function ExerciseTypesDemo({
     setReady(true);
   }, []);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || live?.preview) return;
     try {
       localStorage.setItem(
         storageKey,
@@ -569,7 +572,7 @@ export function ExerciseTypesDemo({
         localStorage.removeItem(storageKey);
       } catch {}
     } catch {
-      setSubmissionError("Chưa thể nộp bài. Vui lòng thử lại.");
+      setSubmissionError(live?.preview ? "Chưa thể kiểm tra bài. Vui lòng thử lại." : "Chưa thể nộp bài. Vui lòng thử lại.");
     } finally {
       sendingRef.current = false;
       setSending(false);
@@ -586,13 +589,15 @@ export function ExerciseTypesDemo({
       {submitted && !reviewing ? (
         <section className="lp-result">
           <CheckCircle2 size={46} />
-          <h2>{live ? "Đã nộp bài" : "Practice submitted"}</h2>
+          <h2>{live?.preview ? "Kết quả làm thử" : live ? "Đã nộp bài" : "Practice submitted"}</h2>
           <p>
             Answered {done}/{total} questions.{" "}
-            {live
+            {live?.preview ? "Kết quả làm thử không được lưu vào lớp." : live
               ? "Bài nộp đã được lưu vào lớp của bạn. Xem trạng thái chấm và điểm ở phía trên."
               : "No real submission or grade has been recorded."}
           </p>
+          {live?.previewResult}
+          {live?.preview && <Button variant="outline" onClick={()=>{setSubmitted(false);setReviewing(false);setIndex(0);}}>Try again</Button>}
           <Button
             onClick={() => {
               setReviewing(true);
@@ -653,7 +658,7 @@ export function ExerciseTypesDemo({
                   <ReadingSource
                     lesson={lesson}
                     toolbarHost={readingToolbar}
-                    draftKey={live ? storageKey + "-reading" : undefined}
+                    draftKey={live?.preview ? null : live ? storageKey + "-reading" : undefined}
                   />
                 )}
                 {partView.source === "listening" && <ListeningSource />}
@@ -853,8 +858,8 @@ export function ExerciseTypesDemo({
               <span role="status">
                 <Save size={14} />
                 {submitted
-                  ? "Submitted · Read only"
-                  : saved
+                  ? (live?.preview ? "Preview · Read only" : "Submitted · Read only")
+                  : live?.preview ? "Teacher preview" : saved
                     ? "Draft saved on this device"
                     : "Draft could not be saved"}
               </span>
@@ -869,7 +874,7 @@ export function ExerciseTypesDemo({
                     submitted ? setReviewing(false) : setConfirm(true)
                   }
                 >
-                  {submitted ? "Back to result" : "Review & submit"}
+                  {submitted ? "Back to result" : live?.preview ? "Review & check" : "Review & submit"}
                   <Check size={15} />
                 </Button>
               )}
@@ -888,7 +893,7 @@ export function ExerciseTypesDemo({
               }
             >
               <Send size={15} />
-              {submitted ? "Back to result" : "Submit assignment"}
+              {submitted ? "Back to result" : live?.preview ? "Check answers" : "Submit assignment"}
             </button>
           </div>
         </>
@@ -930,7 +935,7 @@ export function ExerciseTypesDemo({
             >
               <X size={20} />
             </button>
-            <h2 id={submitTitleId}>Review before submitting</h2>
+            <h2 id={submitTitleId}>{live?.preview?"Review before checking":"Review before submitting"}</h2>
             <p>
               Answered {done}/{total} questions.
             </p>
@@ -941,7 +946,7 @@ export function ExerciseTypesDemo({
               </div>
             )}
             <p className="lp-modal-disclaimer">
-              {live
+              {live?.preview ? "Chỉ kiểm tra câu trả lời; không lưu bài nộp hay điểm vào lớp." : live
                 ? "Bài sẽ được lưu vào lớp của bạn. Chỉ nộp một lần; Listening và Writing chờ giáo viên chấm."
                 : "This is a UI demo. No official grading rules are applied and no Lesson score is updated."}
             </p>
@@ -961,8 +966,8 @@ export function ExerciseTypesDemo({
               ) : (
                 <Button disabled={sending} onClick={submit}>
                   {sending
-                    ? "Đang nộp…"
-                    : live
+                    ? (live?.preview ? "Đang kiểm tra…" : "Đang nộp…")
+                    : live?.preview ? "Check answers" : live
                       ? "Nộp bài tập"
                       : "Submit practice"}
                   <Send size={15} />

@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## GV làm thử bài tập bằng Preview — 01/12/2026
+
+Tab Bài tập lớp thêm nút Preview cam cạnh Unlock, chỉ với assignment có thật. Route /teacher/assignments/[id]/preview dùng chung worksheet31câu với HV, banner compact/sidebar thu khi vào bài như HV. Có Check answers/Review answers/Try again, không lưu nháp preview, không submit/grade/recalculate. Reading20câu kiểm tra đúng/sai tại backend; Listening10+Writing1 hiện chấm thủ công nên hiển thị Tự đánh giá, không bịa đáp án. Generic questions dùng QuestionFields chung với HV, preview ẩn điểm.
+
+Migration20261201164820_teacher_assignment_preview đã áp dụng: RPC read-only STABLE, private guarded helper đọc key + public invokerwrapper, auth/can_teach scope, validate payload/question/options, trả bool/null không key/score. Không đổi RLS học viên/chính sách72h. docs/teacher-assignment-preview.md mô tả đầy đủ. Build+24Node qua; SQLrollback hosted kiểm tra quyền và không tạo submission/điểm qua; browser làm trọn31câu/retry/mobile và chặn HV/GVngoàilớp. Không thêm advisorfinding.
+
 ## Căn bảng chăm sóc — 01/12/2026
 
 Care table dùng13px cho header/nội dung, đồng bộ bảng lớp; rating badge giữ12px. Ô căn giữa theo chiều dọc, padding12px14px, line-height1.45. Tên HV/người chăm sóc/góp ý căn trái; lần/ngày/5rating căn giữa đồng nhất header/body. Giữ sticky tên, cuộn ngang và hàng xanh/xám. Build webpack qua; Chromium fixture với2 bản ghi giả lập xác nhận cỡ chữ/center/padding/sticky/mobile390 không tràn, không ghi dữ liệu hosted.

@@ -34,6 +34,7 @@ import "@/features/teaching/care.css";
 import {AccountProvider} from "@/features/account/account-context";
 import "@/features/account/account.css";
 import "./track-colors.css";
+import "@/features/teaching/assignment-preview.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 
@@ -52,12 +53,12 @@ export function PortalShell({
   const [sidebarMotion, setSidebarMotion] = useState(false);
   const motionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (motionTimer.current) clearTimeout(motionTimer.current); }, []);
-  const isExercise = path.startsWith("/assignments/");
+  const isExercise = path.startsWith("/assignments/") || /^\/teacher\/assignments\/[^/]+\/preview$/.test(path);
   const [expanded, setExpanded] = useState(!isExercise);
   useEffect(() => {
     // Each destination starts expanded, except the exercise workspace.
-    setExpanded(!path.startsWith("/assignments/"));
-  }, [path]);
+    setExpanded(!isExercise);
+  }, [path, isExercise]);
   function toggle() {
     setSidebarMotion(true);
     if (motionTimer.current) clearTimeout(motionTimer.current);
@@ -78,13 +79,12 @@ export function PortalShell({
         { href: "/information", label: "Thông tin", icon: UserRound },
         { href: "/support", label: "Hỗ trợ", icon: Headphones },
       ];
-  const banner =
-    path === "/" ||
-    (teacher && path.startsWith("/teacher") && path !== "/teacher/information");
+  const banner = !isExercise && (path === "/" ||
+    (teacher && path.startsWith("/teacher") && path !== "/teacher/information"));
   function active(href: string) {
     return (
       path === href ||
-      (href === "/teacher" && path.startsWith("/teacher/classes")) ||
+      (href === "/teacher" && (path.startsWith("/teacher/classes") || path.startsWith("/teacher/assignments/"))) ||
       (href === "/teacher/classes" && path.startsWith("/teacher/classes/")) ||
       (href === "/courses" &&
         (path.startsWith("/assignments/") || path.startsWith("/courses/")))
@@ -92,7 +92,7 @@ export function PortalShell({
   }
   return (
     <AccountProvider initialUrl={initialAvatarUrl}><div
-      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""}`}
+      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" || isExercise ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""}`}
     >
       <div className="app-shell">
         <PortalSidebar items={items} expanded={expanded} toggle={toggle} active={active} home={teacher ? "/teacher" : "/"} path={path} />

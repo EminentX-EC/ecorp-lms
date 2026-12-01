@@ -1,3 +1,4 @@
+import {PortalLink} from "@/features/portal/portal-link";
 import {
   CalendarDays,
   ClipboardList,
@@ -5,6 +6,7 @@ import {
   Users,
   Mic,
   Award,
+  Eye,
 } from "lucide-react";
 import { CarePanel } from "./care-panel";
 import { CareDialog } from "./care-dialog";
@@ -393,11 +395,11 @@ export function ClassPanel({
                                   : {displayDate(a.due_at)}
                                 </small>
                               )}
-                              <AssignmentUnlock
+                              <div className="teacher-assignment-actions"><AssignmentUnlock
                                 action={openAssignment.bind(null, a.id)}
                                 opened={Boolean(a.opened_at)}
                                 disabled={group.ended}
-                              />
+                              /><PortalLink href={`/teacher/assignments/${a.id}/preview`} className="teacher-assignment-preview-link"><Eye size={16}/>Preview</PortalLink></div>
                             </div>
                           );
                         })

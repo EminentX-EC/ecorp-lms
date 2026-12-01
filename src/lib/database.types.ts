@@ -869,6 +869,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      check_teacher_preview: { Args: {aid:string; answers: Json}; Returns: Json };
       record_student_care: { Args: {cid: string; eid: string; nonce: string; answers: number[]; comment_text?: string}; Returns: string };
       open_attendance: { Args: { cid: string; sid: string }; Returns: Json };
       close_attendance: { Args: { wid: string }; Returns: undefined };

@@ -34,7 +34,8 @@ export const readingDraftKeys = {
   lessonTwo: "ecorp-reading-global-warming-v1",
 };
 
-function readHighlights(key: string): TextRange[] {
+function readHighlights(key: string | null): TextRange[] {
+  if (!key) return [];
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
     if (!Array.isArray(value)) return [];
@@ -62,7 +63,7 @@ export function HighlightableReading({
 }: {
   title: string;
   paragraphs: readonly string[];
-  draftKey: string;
+  draftKey: string | null;
   toolbarHost: HTMLElement | null;
 }) {
   const textRoot = useRef<HTMLDivElement>(null);
@@ -97,7 +98,7 @@ export function HighlightableReading({
 
   function save(next: TextRange[]) {
     setHighlights(next);
-    try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Keep current-session highlights. */ }
+    try { if (draftKey) localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Keep current-session highlights. */ }
   }
 
   function addHighlight(picked: TextRange | null) {
