@@ -6,6 +6,7 @@ export const sampleNotices = [
     tag: "Lịch học",
     source: "Academic Dept" as const,
     time: "Hôm qua",
+    publishedAt: "2026-11-30T09:00:00+07:00",
   },
   {
     title: "Sự kiện: Speaking Club – Chủ đề “Travel”",
@@ -13,6 +14,7 @@ export const sampleNotices = [
     tag: "Sự kiện",
     source: "ECORP" as const,
     time: "2 ngày trước",
+    publishedAt: "2026-11-29T09:00:00+07:00",
   },
   {
     title: "Thông báo lịch nghỉ lễ",
@@ -20,5 +22,8 @@ export const sampleNotices = [
     tag: "Thông báo",
     source: "ECORP" as const,
     time: "3 ngày trước",
+    publishedAt: "2026-11-28T09:00:00+07:00",
   },
 ];
+
+export const newestNotices = [...sampleNotices].sort((a,b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));

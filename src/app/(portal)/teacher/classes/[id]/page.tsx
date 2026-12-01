@@ -20,7 +20,7 @@ import {
 } from "@/features/teaching/class-tabs";
 import { loadClassPanel } from "@/features/teaching/class-panel-action";
 import { AttendanceControl } from "@/features/teaching/attendance-control";
-import { sampleNotices } from "@/features/portal/sample-notices";
+import { newestNotices as sampleNotices } from "@/features/portal/sample-notices";
 import { NoticeSource } from "@/features/portal/notice-source";
 export const dynamic = "force-dynamic";
 export default async function TeacherClass({
@@ -150,19 +150,14 @@ export default async function TeacherClass({
                 <Bell size={18} />
                 Thông báo
               </h3>
-              <div className="teacher-notice-tabs">
-                <button disabled>Thông báo lớp</button>
-                <PortalLink href="/teacher/notifications">Thông báo ECORP</PortalLink>
-              </div>
-              {sampleNotices.slice(0, 2).map((n) => (
+
+              {sampleNotices.slice(0, 4).map((n) => (
                 <article className="teacher-class-notice" key={n.title}>
-                  <h4>{n.title}</h4>
-                  <NoticeSource source={n.source} />
+                  <PortalLink href="/teacher/notifications"><h4>{n.title}</h4>
+                  <NoticeSource source={n.source} /></PortalLink>
                 </article>
               ))}
-              <button className="teacher-notice-action" disabled>
-                Gửi thông báo
-              </button>
+
             </section>
           </aside>
         </div>

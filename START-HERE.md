@@ -2,11 +2,17 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tinh chỉnh tab chăm sóc và thông báo — 01/12/2026
+
+Tab chăm sóc có padding24px desktop/16px mobile và khoảng đệm nội dung. Icon chăm sóc chuyển từ danh sách học viên sang cạnh tên trong Bảng điểm; popup chứa toàn bộ học viên lớp, mặc định chọn người vừa bấm. Rating chọn dùng nền phẳng #0c4fb3/chữ trắng weight400; bỏ dòng nhắc không sửa trên popup, giữ nguyên khóa sửa/xóa ở database. CSS popup được tách khỏi font/nút của ô bảng điểm.
+
+Sidebar thông báo chỉ có tiêu đề và nguồn, bỏ tab phân loại/nút gửi ở chi tiết lớp. Dashboard HV/GV và chi tiết lớp dùng cùng danh sách sắp mới nhất trước, tối đa4; danh sách hiện có3 mục. Build webpack qua; kiểm tra browser refinement được ghi trong docs/student-care.md. Không tạo phiếu thử hosted.
+
 ## Dashboard gộp menu, sidebar động và chăm sóc học viên — 01/12/2026
 
 Bỏ menu Lớp học GV; Dashboard vẫn có đầy đủ bộ lọc/Đang dạy/Đã kết thúc. /teacher/classes redirect /teacher (giữ shortcut assignments), chi tiết lớp giữ URL và Dashboard active. PortalSidebar dùng chung HV/GV: animation rail Lucian040 MIT (comment/source trong component), 76→240px; hover/focus mở tạm phủ nội dung, rời đóng; toggle mở cố định đẩy nội dung; reduced-motion/keyboard/mobile có hỗ trợ. Không thêm dark theme. Sidebar tự thu ở bài tập như trước. Hồ sơ GV dùng chung surface/status/illustration với HV; overview ba chỉ số lớp đang dạy/HV đang dạy/lớp kết thúc, lớp đang dạy phân trang3.
 
-Quick action Thông báo đổi Chăm sóc→tab Care. Thêm icon/tooltip Chăm sóc học viên cạnh tên ở roster và danh sách chú ý trong lớp; cảnh báo Dashboard link vào Care + học viên điền sẵn. Bất kỳ học viên trong lớp đều chăm sóc được. Form native dialog header gradient xanh chữ trắng, field nổi,5 câu đánh giá theo ảnh (cột Về ECORP), góp ý tùy chọn. Tab lịch sử theo lần/actor/time/5rating/notes, lọc học viên trong lớp,20hàng/trang, sticky tên/cuộn ngang/màu hàng xanh-xám. Grid chăm sóc cũ dưới điểm đổi thành Tình hình bài tập, count thật active enrollment × bài đã mở và số pending, không kéo response bodies. Margin title/quick icons đã tăng nhẹ.
+Quick action Thông báo đổi Chăm sóc→tab Care. Thêm icon/tooltip Chăm sóc học viên cạnh tên trong Bảng điểm và danh sách chú ý trong lớp; cảnh báo Dashboard link vào Care + học viên điền sẵn. Bất kỳ học viên trong lớp đều chăm sóc được. Form native dialog header gradient xanh chữ trắng, field nổi,5 câu đánh giá theo ảnh (cột Về ECORP), góp ý tùy chọn. Tab lịch sử theo lần/actor/time/5rating/notes, lọc học viên trong lớp,20hàng/trang, sticky tên/cuộn ngang/màu hàng xanh-xám. Grid chăm sóc cũ dưới điểm đổi thành Tình hình bài tập, count thật active enrollment × bài đã mở và số pending, không kéo response bodies. Margin title/quick icons đã tăng nhẹ.
 
 Migration 20261201111050_immutable_student_care đã áp dụng: RLS can_teach theo lớp/cơ sở; actor/time tự lấy, visit ordinal lock enrollment, nonce idempotency, audit. Teacher đọc mọi phiếu trong lớp dù ai ghi; QLCL theo cơ sở; staff/lễ tân chưa tự có quyền, cấp sau. Đã lưu không ai sửa/xóa kể cả Admin: revoke + ALWAYS trigger chặn UPDATE/DELETE/TRUNCATE; đính chính bằng phiếu mới. Không chỉnh dữ liệu học/điểm/chuyên cần; không seed phiếu. docs/student-care.md ghi rõ contract/giới hạn/kiểm tra.
 

@@ -12,7 +12,7 @@ The former disabled Care grid below grades becomes Assignment overview. Its subm
 
 ## Care form and history
 
-Care is available for any enrollment, independently of warnings. A heart/hand icon next to each roster name has the tooltip/accessible label “Chăm sóc học viên”. Warning-list links open the class Care tab and a form preselected to that enrollment. The tab also has Add record and a class-student filter.
+Care is available for any enrollment, independently of warnings. A heart/hand icon next to each gradebook name has the tooltip/accessible label “Chăm sóc học viên”. Warning-list links open the class Care tab and a form preselected to that enrollment. The tab also has Add record and a class-student filter.
 
 The native modal uses a sticky blue gradient header, ECORP raised fields/choices, Cancel/Save, keyboard Escape/focus handling and a scrollable 90dvh container. Five required version-1 ratings (3 very satisfied / 2 satisfied / 1 dissatisfied): teaching expertise, delivery, attention, enthusiasm, and **Về ECORP**. Notes are optional, maximum 4000 characters. Never reorder/reinterpret v1 ratings when extending the form; introduce a new version/mapping.
 
@@ -33,6 +33,14 @@ Migration `20261201111050_immutable_student_care` was generated with CLI migrati
 - Production webpack build and 13 Node tests pass.
 - Eight rollback SQL suites pass on the disposable PostgreSQL database. New `tests/student-care.sql` checks teacher/manager/Admin/shared-author history, other-class/other-branch/student/ungranted-staff/anonymous denial, invalid ratings/membership, nonce retry/reuse, visit numbering/audit, direct insert denial and immutable update/delete/truncate. The care suite also passes hosted in a transaction that rolls back.
 - Security advisor before/after: no new findings (existing private answer-key policy info and leaked-password-protection warning unchanged).
-- Authenticated Chromium against production Next + hosted Supabase reads: duplicate menu removed, legacy redirect, persistent shell, hover 76→240 with fixed content offset, keyboard preview, reduced motion, roster care icon, selected-student deep link, required questions, shortcut/tab, filtering, desktop/mobile.
+- Authenticated Chromium against production Next + hosted Supabase reads: duplicate menu removed, legacy redirect, persistent shell, hover 76→240 with fixed content offset, keyboard preview, reduced motion, gradebook care icon, selected-student deep link, required questions, shortcut/tab, filtering, desktop/mobile.
 - Isolated UI fixture with synthetic in-memory actions checks successful save, transport-error retry with unchanged request ID, table refresh, read-only notes, filtering and pagination. This is UI verification, not a claim that a browser save was committed hosted.
 - No test care records were committed to the hosted project. Hosted Netlify deployment itself has not been reverified from Cloud. SQL suite verifies persisted writes under rollback; the real browser form was filled/cancelled, not submitted to hosted data.
+
+## UI refinement — 1 December 2026
+
+The Care card has 24px desktop / 16px mobile padding. The care icon is in the gradebook name cell, removed from the roster. Every form entry point receives the full class list and preselects the clicked enrollment. Checked ratings use flat #0c4fb3 with white, normal-weight text; the immutable-record hint is removed from the form, while database restrictions remain unchanged. Dialog text/buttons are isolated from inherited gradebook styles.
+
+Class announcements have no category tabs or send button. Student/teacher dashboard and class sidebar show at most four notices ordered by publication time, with source badges below each title. Current sample content contains three notices.
+
+Production webpack build passes. Authenticated Chromium checks all class students in the gradebook popup, preselection and changing selection, exact checked colors/weight, no roster care icons, card padding at desktop/mobile, no horizontal document overflow, and simplified announcement list. The form is filled and cancelled without writing a hosted record.

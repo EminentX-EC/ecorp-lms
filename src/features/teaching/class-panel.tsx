@@ -32,6 +32,7 @@ export function ClassPanel({
   if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
   const group = data.summaries.find((c) => c.id === id)!;
   const students = data.enrollments.filter((e) => e.class_id === id);
+  const careStudents = students.map(e => ({enrollmentId: e.id, name: data.students.find(s => s.id === e.student_id)?.full_name ?? "Học viên"}));
   const sessions = data.sessions.filter((s) => s.class_id === id);
   const assignments = data.assignments.filter((a) => a.class_id === id);
   const experience = data.policies.find(
@@ -109,10 +110,7 @@ export function ClassPanel({
                           data-alert={ownCare.some((c) => c.id === e.id)}
                         >
                           <th scope="row">
-                            {
-                              data.students.find((s) => s.id === e.student_id)
-                                ?.full_name
-                            }
+                            <span className="care-student-name"><span className="care-learner-label" title={careStudents.find(s => s.enrollmentId === e.id)?.name}>{careStudents.find(s => s.enrollmentId === e.id)?.name}</span><CareDialog classId={id} className={group.code} students={careStudents} selected={e.id} iconOnly/></span>
                           </th>
                           <td
                             data-alert-cell={data.attendance.some(
@@ -315,7 +313,7 @@ export function ClassPanel({
                     if (!student) return null;
                     return (
                       <tr key={e.id}>
-                        <td><span className="care-student-name">{student.full_name}<CareDialog classId={id} className={group.code} students={[{enrollmentId: e.id, name: student.full_name}]} selected={e.id} iconOnly/></span></td>
+                        <td>{student.full_name}</td>
                         <td>{student.phone || "—"}</td>
                         <td>
                           {student.gender === "male"
@@ -450,7 +448,7 @@ export function ClassPanel({
             {ownCare.length ? (
               ownCare.map((c) => (
                 <p className="teacher-disabled-value" key={c.id}>
-                  {c.name} · {c.note} <CareDialog classId={id} className={group.code} students={[{enrollmentId: c.id, name: c.name}]} selected={c.id} iconOnly/>
+                  {c.name} · {c.note} <CareDialog classId={id} className={group.code} students={careStudents} selected={c.id} iconOnly/>
                 </p>
               ))
             ) : (

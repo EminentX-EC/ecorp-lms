@@ -40,7 +40,7 @@
   scrollbar-width: thin;
   scrollbar-color: #a3bfe9 #eef3fc;
 }
-.live-teacher .teacher-grade-names button {
+.live-teacher .teacher-grade-names button:not(:where(.care-dialog *)) {
   font: inherit;
   color: #0c4fb3;
 }

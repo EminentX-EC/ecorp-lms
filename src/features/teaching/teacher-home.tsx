@@ -21,7 +21,7 @@ import {
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import { avatarInitials } from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
-import { sampleNotices } from "@/features/portal/sample-notices";
+import { newestNotices as sampleNotices } from "@/features/portal/sample-notices";
 import { NoticeSource } from "@/features/portal/notice-source";
 export function TeacherHome({
   classes,
@@ -262,9 +262,9 @@ export function TeacherHome({
         <section className="teacher-card teacher-panel">
           <h2>
             <Megaphone size={20} />
-            Thông báo từ ECORP
+            Thông báo
           </h2>
-          {sampleNotices.slice(0, 2).map((n) => (
+          {sampleNotices.slice(0, 4).map((n) => (
             <PortalLink
               href="/teacher/notifications"
               className="teacher-panel-row"

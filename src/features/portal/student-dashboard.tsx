@@ -19,7 +19,7 @@ import {
 import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
-import { sampleNotices } from "./sample-notices";
+import { newestNotices as sampleNotices } from "./sample-notices";
 import { NoticeSource } from "@/features/portal/notice-source";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
@@ -390,20 +390,20 @@ export function StudentDashboard(data: DashboardData) {
               action={
                 <Arrow
                   href="/notifications"
-                  label="Xem tất cả thông báo ECORP"
+                  label="Xem tất cả thông báo"
                 />
               }
             >
-              Thông báo từ ECORP
+              Thông báo
             </Heading>
 
-            {sampleNotices.map((n, i) => {
-              const Icon = [CalendarDays, Gift, Info][i];
+            {sampleNotices.slice(0, 4).map((n, i) => {
+              const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink
                   href="/notifications"
                   key={n.title}
-                  className={`reference-notification-row ${["calendar", "gift", "info"][i]}`}
+                  className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
                 >
                   <span className="reference-notice-icon">
                     <Icon />

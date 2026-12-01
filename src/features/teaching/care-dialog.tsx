@@ -25,7 +25,7 @@ export function CareDialog({classId, className, students, selected, iconOnly = f
   }
   return <>
     {iconOnly ? <button type="button" className="teacher-edit-icon care-inline-trigger" onClick={open} title="Chăm sóc học viên" aria-label="Chăm sóc học viên"><HeartHandshake size={17}/></button> : <Button type="button" onClick={open} disabled={!students.length}><HeartHandshake size={17}/>Thêm ghi nhận</Button>}
-    {saved && <span className="care-saved" role="status">Đã lưu phiếu</span>}
+    {saved && <span className={iconOnly ? "sr-only" : "care-saved"} role="status">Đã lưu phiếu</span>}
     <dialog ref={ref} className="care-dialog" aria-labelledby={titleId} onCancel={e => { if (pending) e.preventDefault(); }} onClick={e => {if (e.target === e.currentTarget && !pending) ref.current?.close();}}>
       <header><HeartHandshake size={24}/><div><h2 id={titleId}>Ghi nhận chăm sóc học viên</h2><p>{className}</p></div><button type="button" aria-label="Đóng phiếu chăm sóc" disabled={pending} onClick={() => ref.current?.close()}><X size={20}/></button></header>
       <form ref={formRef} method="post" onSubmit={submit}>
@@ -36,7 +36,7 @@ export function CareDialog({classId, className, students, selected, iconOnly = f
           <label className="care-notes">Đóng góp ý kiến khác<textarea name="notes" rows={3} maxLength={4000} placeholder="Ghi lại ý kiến và nội dung trao đổi của học viên"/></label>
         </fieldset>
         {error && <p className="notice error" role="alert">{error}</p>}
-        <footer><small>Phiếu đã lưu chỉ được xem, không thể sửa hoặc xóa.</small><div><Button variant="outline" type="button" disabled={pending} onClick={() => ref.current?.close()}>Hủy</Button><Button type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu ghi nhận"}</Button></div></footer>
+        <footer><div><Button variant="outline" type="button" disabled={pending} onClick={() => ref.current?.close()}>Hủy</Button><Button type="submit" disabled={pending}>{pending ? "Đang lưu…" : "Lưu ghi nhận"}</Button></div></footer>
       </form>
     </dialog>
   </>;
