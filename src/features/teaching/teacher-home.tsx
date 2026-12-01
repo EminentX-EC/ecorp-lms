@@ -1,4 +1,6 @@
 "use client";
+import { PortalLink } from "@/features/portal/portal-link";
+
 import { useState } from "react";
 import {
   Bell,
@@ -196,7 +198,7 @@ export function TeacherHome({
             className={`teacher-class-grid ${listView ? "teacher-class-grid--list" : ""}`}
           >
             {shown.map((c) => (
-              <a
+              <PortalLink
                 href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
                 className="teacher-card teacher-class"
                 key={c.id}
@@ -246,7 +248,7 @@ export function TeacherHome({
                   </span>
                   <ChevronRight size={17} />
                 </div>
-              </a>
+              </PortalLink>
             ))}
           </div>
           {!shown.length && (
@@ -263,7 +265,7 @@ export function TeacherHome({
             Thông báo từ ECORP
           </h2>
           {sampleNotices.slice(0, 2).map((n) => (
-            <a
+            <PortalLink
               href="/teacher/notifications"
               className="teacher-panel-row"
               key={n.title}
@@ -276,7 +278,7 @@ export function TeacherHome({
                 <NoticeSource source={n.source} />
               </span>
               <ChevronRight size={15} />
-            </a>
+            </PortalLink>
           ))}
         </section>
         <section className="teacher-card teacher-panel teacher-schedule">
@@ -285,7 +287,7 @@ export function TeacherHome({
             Lịch giảng dạy
           </h2>
           {current.slice(0, 3).map((c) => (
-            <a
+            <PortalLink
               className="teacher-panel-row"
               href={`/teacher/classes/${c.id}`}
               key={c.id}
@@ -294,12 +296,14 @@ export function TeacherHome({
               <span className="teacher-icon">
                 <Clock3 size={17} />
               </span>
-              <strong>
-                <span>{c.days}</span>
-                <span>{c.time}</span>
-              </strong>
-              <ChevronRight size={15} />
-            </a>
+              <span className="teacher-schedule-copy">
+                <strong>{c.code} - {c.course}</strong>
+                <small>{c.days} | {c.time}</small>
+              </span>
+              <span className="portal-round-arrow" aria-hidden="true">
+                <ChevronRight size={15} />
+              </span>
+            </PortalLink>
           ))}
           {!current.length && <p className="teacher-empty">—</p>}
         </section>
@@ -309,7 +313,7 @@ export function TeacherHome({
             Học viên cần chăm sóc
           </h2>
           {care.map((c) => (
-            <a
+            <PortalLink
               key={c.id}
               className="teacher-panel-row teacher-care-row"
               href={`/teacher/classes/${c.classId}?tab=assignments`}
@@ -320,7 +324,7 @@ export function TeacherHome({
                 <small>{c.note}</small>
               </span>
               <ChevronRight size={15} />
-            </a>
+            </PortalLink>
           ))}
           {!care.length && <p className="teacher-empty">—</p>}
         </section>

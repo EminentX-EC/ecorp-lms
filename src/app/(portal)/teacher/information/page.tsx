@@ -1,3 +1,4 @@
+import { PortalLink } from "@/features/portal/portal-link";
 import {
   UserRound,
   Mail,
@@ -138,22 +139,22 @@ export default async function TeacherInformation() {
               aria-hidden="true"
             />
           </div>
-          <a href="/teacher/classes">
+          <PortalLink href="/teacher/classes">
             <BookOpen />
             <span>
               <strong>Xem lớp học</strong>
               <small>Các lớp đang phụ trách</small>
             </span>
             <ChevronRight />
-          </a>
-          <a href="/teacher/classes?tab=assignments">
+          </PortalLink>
+          <PortalLink href="/teacher/classes?tab=assignments">
             <ClipboardList />
             <span>
               <strong>Chấm bài</strong>
               <small>{data.pending} bài đang chờ chấm</small>
             </span>
             <ChevronRight />
-          </a>
+          </PortalLink>
         </section>
       </div>
     </div>

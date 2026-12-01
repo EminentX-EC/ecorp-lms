@@ -1,3 +1,4 @@
+import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import { BookOpen, ClipboardList, LockKeyhole } from "lucide-react";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
@@ -7,7 +8,7 @@ export default async function LessonContent({
   params: Promise<{ id: string; sessionId: string }>;
 }) {
   const { id, sessionId } = await params;
-  const data = await loadStudentDashboard("courses");
+  const data = await loadStudentDashboard("courses", id);
   const c = data.courses.find((c) => c.id === id);
   const s = c?.sessions.find((s) => s.id === sessionId);
   if (!c || !s || s.number !== 1) notFound();
@@ -15,7 +16,7 @@ export default async function LessonContent({
   return (
     <div className="course-page portal-review">
       <nav className="course-breadcrumb">
-        <a href={`/courses/${c.id}`}>← {c.title}</a>
+        <PortalLink href={`/courses/${c.id}`}>← {c.title}</PortalLink>
         <span>Lesson {s.number}</span>
       </nav>
       <div className="student-page-heading">
@@ -59,13 +60,13 @@ export default async function LessonContent({
               Locked
             </span>
           ) : (
-            <a
+            <PortalLink
               key={t.id}
               className="portal-lesson-button"
               href={`/assignments/${t.id}`}
             >
               {t.submitted ? "Xem bài làm" : "Làm bài"}
-            </a>
+            </PortalLink>
           ),
         )}
       </section>

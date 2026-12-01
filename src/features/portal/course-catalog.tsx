@@ -1,4 +1,6 @@
 "use client";
+import { PortalLink } from "@/features/portal/portal-link";
+
 import { useState } from "react";
 import {
   BookOpen,
@@ -68,12 +70,12 @@ export function CourseCatalog({
                   key={c.id}
                   data-track={learningPathColor(c.path)}
                 >
-                  <a
+                  <PortalLink
                     className="course-cover-button"
                     href={`/courses/${c.id}`}
                   >
                     <CourseThumbnail title={c.title} />
-                  </a>
+                  </PortalLink>
                   <div className="course-catalog-body">
                     <div className="course-card-labels">
                       <span className="student-chip">
@@ -85,7 +87,7 @@ export function CourseCatalog({
                       </span>
                     </div>
                     <h2>
-                      <a href={`/courses/${c.id}`}>{c.title}</a>
+                      <PortalLink href={`/courses/${c.id}`}>{c.title}</PortalLink>
                     </h2>
                     <p>Xây nền tảng vững vàng, tự tin chinh phục tiếng Anh.</p>
                     <div className="course-card-meta">
@@ -96,10 +98,10 @@ export function CourseCatalog({
                     </div>
                     <div className="course-card-bottom">
                       <span>Lớp {c.name}</span>
-                      <a className="course-link" href={`/courses/${c.id}`}>
+                      <PortalLink className="course-link" href={`/courses/${c.id}`}>
                         Vào khóa học
                         <ArrowRight size={17} />
-                      </a>
+                      </PortalLink>
                     </div>
                   </div>
                 </article>
@@ -128,10 +130,10 @@ export function CourseCatalog({
                     <h2>{c.title}</h2>
                     <div className="course-card-bottom">
                       <span>Lớp {c.className}</span>
-                      <a href="/information" className="course-link">
+                      <PortalLink href="/information" className="course-link">
                         Xem lịch sử
                         <ArrowRight size={17} />
-                      </a>
+                      </PortalLink>
                     </div>
                   </div>
                 </article>

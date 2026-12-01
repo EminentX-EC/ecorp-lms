@@ -1,4 +1,6 @@
 "use client";
+import { PortalLink } from "@/features/portal/portal-link";
+
 import { useEffect, useState } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
@@ -42,13 +44,13 @@ export function CompactHeader({
               {clock?.dateLabel ?? "Đang cập nhật ngày…"}
             </time>
           </div>
-          <a
+          <PortalLink
             href={profileHref}
             className="portal-avatar"
             aria-label={`Hồ sơ ${name}`}
           >
             {avatarInitials(name)}
-          </a>
+          </PortalLink>
         </div>
       </div>
     </header>

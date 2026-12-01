@@ -3,9 +3,25 @@ import { z } from "zod";
 import { portalViewer, requireData } from "@/lib/data";
 export async function loadStudentDashboard(
   view: "dashboard" | "courses" | "profile" = "dashboard",
+  classId?: string,
 ) {
   const { db, user, profile, teacher } = await portalViewer();
   if (teacher && view !== "profile") redirect("/teacher");
+  // Course detail/review only needs the requested class. Keep RLS and membership
+  // checks in place, and never fetch response bodies/answer scores for navigation.
+  const classesQuery = db.from("classes").select("id,name,course_versions(title)");
+  const enrollmentsQuery = db.from("enrollments")
+    .select("id,class_id").eq("student_id", user.id);
+  const assignmentsQuery = db.from("class_assignments")
+    .select("id,class_id,session_id,title,due_at");
+  const sessionsQuery = db.from("class_sessions")
+    .select("id,class_id,number,title").order("number");
+  if (classId) {
+    classesQuery.eq("id", classId);
+    enrollmentsQuery.eq("class_id", classId);
+    assignmentsQuery.eq("class_id", classId);
+    sessionsQuery.eq("class_id", classId);
+  }
   const [
     classesResult,
     enrollmentsResult,
@@ -16,19 +32,16 @@ export async function loadStudentDashboard(
     catalogResult,
     sessionsResult,
   ] = await Promise.all([
-    db.from("classes").select("*, course_versions(title, policy_id)"),
-    db.from("enrollments").select("*").eq("student_id", user.id),
-    db.from("class_assignments").select("*"),
-    db
-      .from("submissions")
-      .select("*, submission_answers(earned_points)")
-      .order("submitted_at", { ascending: false }),
+    classesQuery,
+    enrollmentsQuery,
+    assignmentsQuery,
+    db.from("submissions").select("id,assignment_id,enrollment_id"),
     view === "dashboard"
       ? db.from("published_results").select("*")
       : Promise.resolve({ data: [], error: null }),
     db.rpc("my_student_information"),
     db.rpc("class_course_catalog"),
-    db.from("class_sessions").select("*").order("number"),
+    sessionsQuery,
   ]);
   const enrollments = requireData(enrollmentsResult);
   const classes = requireData(classesResult).filter((c) =>

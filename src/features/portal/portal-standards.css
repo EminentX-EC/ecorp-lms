@@ -1,0 +1,112 @@
+/* Shared Student/Teacher typography and geometry. Worksheet controls stay untouched. */
+.live-portal {
+  --portal-grid-title-size: 15.5px;
+  --portal-row-title-size: 13px;
+  --portal-row-detail-size: 12px;
+  --portal-menu-height: 50px;
+  --portal-menu-gap: 10px;
+}
+body.lms-theme .live-portal :is(.card, .student-card, .teacher-card) > :is(h2, h3),
+body.lms-theme .live-portal :is(.reference-card-heading, .student-card-heading) > h2 {
+  font-weight: 700;
+}
+body.lms-theme .live-portal .teacher-class h3 { font-size: 15px; font-weight: 700; }
+body.lms-theme .live-portal :is(.teacher-pill, .teacher-status) { font-size: 10.5px; }
+body.lms-theme .live-portal :is(.teacher-stat, .reference-stat) strong { font-size: 25px; }
+
+/* Right-hand information grids share exactly one title/content/detail scale. */
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(h2, h3) {
+  font-size: var(--portal-grid-title-size);
+  font-weight: 700;
+}
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(.teacher-panel-row strong, .reference-notice-copy strong, .live-task-copy strong, .teacher-class-notice h4) {
+  font-size: var(--portal-row-title-size);
+  font-weight: 600;
+}
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(.teacher-panel-row small, .live-task-copy small, .notice-source, .reference-notice-copy small) {
+  font-size: var(--portal-row-detail-size);
+  font-weight: 400;
+}
+body.lms-theme .live-portal .teacher-schedule .teacher-panel-row strong { display: block; }
+.portal-round-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d6e5fb;
+  border-radius: 50%;
+  color: #0c4fb3;
+  background: linear-gradient(145deg, #fff, #edf4ff);
+}
+
+/* Equal menu rows, including logout and collapse/expand. */
+body.lms-theme .live-portal .sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--portal-menu-gap);
+  margin: 28px 12px 0;
+}
+body.lms-theme .live-portal .sidebar .live-sidebar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--portal-menu-gap);
+  padding: 0 12px;
+  margin-top: var(--portal-menu-gap);
+}
+body.lms-theme .live-portal .sidebar :is(.demo-nav, .live-sidebar-toggle) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 100%;
+  min-height: var(--portal-menu-height);
+  height: var(--portal-menu-height);
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: var(--lms-control-radius);
+  font-size: 15px;
+  font-weight: 600 !important;
+  line-height: 1.3;
+}
+body.lms-theme .live-portal .sidebar .demo-nav.active { font-weight: 700 !important; }
+body.lms-theme .live-portal.sidebar-collapsed .sidebar :is(.demo-nav, .live-sidebar-toggle) {
+  width: 50px;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+body.lms-theme .live-portal.sidebar-collapsed .sidebar :is(nav, .live-sidebar-controls) { margin-inline: 12px; padding-inline: 0; }
+
+body.lms-theme .live-portal :is(.teacher-tracks, .teacher-status-filters, .teacher-view-toggle, .teacher-class-tabs, .teacher-notice-tabs, .student-filter-group) button {
+  font-weight: 600 !important;
+}
+body.lms-theme .live-portal :is(.teacher-tracks, .teacher-status-filters, .teacher-view-toggle, .teacher-class-tabs, .teacher-notice-tabs, .student-filter-group) button:is([aria-pressed="true"], [aria-selected="true"]),
+body.lms-theme .live-portal .mobile-bottom-nav .selected { font-weight: 700 !important; }
+
+body.lms-theme .live-portal button:not(:where(.exercise-types-demo *, .lesson-player *)) { font-weight: 600; }
+body.lms-theme .live-portal :is(button[aria-pressed="true"], button[aria-selected="true"]):not(:where(.exercise-types-demo *, .lesson-player *)) { font-weight: 700 !important; }
+body.lms-theme .live-portal .sidebar :is(.demo-nav, .live-sidebar-toggle) svg { width: 22px; height: 22px; }
+body.lms-theme .live-portal .course-class-card dt,
+body.lms-theme .live-portal .course-detail-aside p { font-size: 12px; font-weight: 400; }
+body.lms-theme .live-portal .course-class-card dd { font-size: 13px; font-weight: 600; }
+/* Immediate feedback while a server route loads; never displaces shell content. */
+.portal-navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #1579f2;
+  box-shadow: 0 1px 5px #1579f255;
+  z-index: 100;
+  pointer-events: none;
+}
+/* Match the fade height to the banner image, avoiding a blue seam below it. */
+@media (min-width: 901px) {
+  body.lms-theme .live-portal.reference-home .main-shell {
+    background-size: 100% calc((100vw - 240px) / 3), 100% auto;
+  }
+  body.lms-theme .live-portal.reference-home.sidebar-collapsed .main-shell {
+    background-size: 100% calc((100vw - 76px) / 3), 100% auto;
+  }
+}

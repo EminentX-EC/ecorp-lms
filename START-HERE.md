@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Khung webapp, Inter và chuẩn UI chung — 01/12/2026
+
+Chốt mới thay phần font/weight ở các mục cũ: toàn bộ dùng Inter; giữ assets SVN-Poppins/Be Vietnam Pro để quay lại nhưng chỉ nạp face Inter trong theme hiện tại. portal-standards.css là lớp chuẩn cuối PortalShell: title grid700; tên lớp Dashboard15px/700; sidebar phải title15.5px/700, title nội dung13px/600, phụ12px/400; stat trên cùng25px; pill lộ trình/trạng thái10.5px. Nút/tab600 khi chưa chọn,700 khi chọn. Menu/đăng xuất/thu gọn cùng height50px, padding12px18px, gap10px. Lịch GV: mã lớp - khóa ở dòng chính; thứ | ca ở dòng phụ, arrow viền tròn click vào lớp.
+
+Đã khôi phục điều hướng client bằng PortalLink (Next Link, prefetchfalse, có pending line) cho link trong portal, thay workaround anchor full-page trước đây. Shared layout giữ sidebar/banner, chỉ slot main#portal-content thay khi điều hướng; header cùng variant được memo. Banner lớn/compact khác nhau vẫn đổi khi trang yêu cầu. Menu chỉ auto-collapse ở /assignments/*, các trang khác mở, vẫn có nút toggle tại trang; không lưu trạng thái thu gọn cũ sang trang khác. ClassTabLink/cache tab tại chỗ giữ nguyên.
+
+Loader HV thu gọn trường đọc, bỏ submission_answers khi chỉ cần metadata; detail/review scope truy vấn theo classId. Không thay DB/RLS/quyền/chấm điểm. docs/portal-navigation.md mô tả boundaries và kiểm tra. Build webpack +13 Node test qua. Browser production Next local + Supabase với GV1/HV1: click trái, class tabs, đọc bài/làm bài, Back/Forward giữ nguyên document/sidebar; banner GV Dashboard→Classes giữ đúng DOM. Mobile390 không tràn, không browser error. Chưa xác minh Netlify live. Độ trễ dữ liệu vẫn còn (~0.8–2.6s mẫu cuối local), không cam kết tức thì.
+
 ## Tinh chỉnh filter, thông báo và màu lớp — 01/12/2026
 
 Thanh lọc nền trắng để nổi nút đang chọn xanh. Nút filter/status/tab dùng padding ngang tối thiểu14px, gap8px; toolbar lớp cách divider dưới10px, tự wrap khi hẹp. Giữ ngoại lệ UI bài tập ở mục dưới. Card IELTS dùng xanh nhạt rõ hơn (#eaf2ff→#dce9fc); ô tình trạng lớp có nền/viền theo màu lộ trình (IELTS xanh, Giao tiếp ngọc, TOEIC tím), cảnh báo giữ đỏ, không fade về trắng.

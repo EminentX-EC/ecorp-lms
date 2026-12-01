@@ -1,5 +1,7 @@
 "use client";
-import { useState, useEffect, type ReactNode } from "react";
+import { PortalLink } from "@/features/portal/portal-link";
+
+import { useState, useEffect, memo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Bell,
@@ -29,6 +31,10 @@ import "@/features/demo/staff-theme.css";
 import "./portal.css";
 import "@/features/teaching/teaching.css";
 import "./grid-surfaces.css";
+import "./portal-standards.css";
+const StableHomeBanner = memo(HomeBanner);
+const StableCompactHeader = memo(CompactHeader);
+
 export function PortalShell({
   name,
   teacher = false,
@@ -39,31 +45,14 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const path = usePathname();
-  const [expanded, setExpanded] = useState(
-    !(
-      path.startsWith("/assignments/") ||
-      path.includes("/lessons/") ||
-      path.startsWith("/teacher/classes/")
-    ),
-  );
+  const isExercise = path.startsWith("/assignments/");
+  const [expanded, setExpanded] = useState(!isExercise);
   useEffect(() => {
-    try {
-      setExpanded(
-        path.startsWith("/assignments/") ||
-          path.includes("/lessons/") ||
-          path.startsWith("/teacher/classes/")
-          ? false
-          : localStorage.getItem("ecorp-live-sidebar") !== "false",
-      );
-    } catch {}
+    // Each destination starts expanded, except the exercise workspace.
+    setExpanded(!path.startsWith("/assignments/"));
   }, [path]);
   function toggle() {
-    setExpanded((v) => {
-      try {
-        localStorage.setItem("ecorp-live-sidebar", String(!v));
-      } catch {}
-      return !v;
-    });
+    setExpanded((value) => !value);
   }
   const items = teacher
     ? [
@@ -97,7 +86,7 @@ export function PortalShell({
     >
       <div className="app-shell">
         <aside className="sidebar">
-          <a href={teacher ? "/teacher" : "/"} className="brand">
+          <PortalLink href={teacher ? "/teacher" : "/"} className="brand">
             <img
               className="reference-logo"
               src="/images/ecorp-logo.png"
@@ -108,10 +97,10 @@ export function PortalShell({
               src="/images/ecorp-symbol.png"
               alt="ECORP"
             />
-          </a>
+          </PortalLink>
           <nav aria-label="Menu LMS">
             {items.map(({ href, label, icon: Icon }) => (
-              <a
+              <PortalLink
                 key={href}
                 href={href}
                 className={`demo-nav ${active(href) ? "active" : ""}`}
@@ -120,7 +109,7 @@ export function PortalShell({
               >
                 <Icon size={22} />
                 <span>{label}</span>
-              </a>
+              </PortalLink>
             ))}
           </nav>
           <div className="live-sidebar-controls">
@@ -149,9 +138,9 @@ export function PortalShell({
         </aside>
         <div className="main-shell">
           {banner ? (
-            <HomeBanner name={name} teacher={teacher} />
+            <StableHomeBanner name={name} teacher={teacher} />
           ) : (
-            <CompactHeader
+            <StableCompactHeader
               name={name}
               profileHref={teacher ? "/teacher/information" : "/information"}
             />
@@ -165,19 +154,19 @@ export function PortalShell({
               </button>
             </form>
           </div>
-          <main>{children}</main>
+          <main id="portal-content">{children}</main>
           <footer>ECORP English · With ECORP, be your better version.</footer>
         </div>
         <nav className="mobile-bottom-nav" aria-label="Menu điện thoại">
           {items.map(({ href, label, icon: Icon }) => (
-            <a
+            <PortalLink
               key={href}
               href={href}
               className={active(href) ? "selected" : ""}
             >
               <Icon size={21} />
               <span>{label}</span>
-            </a>
+            </PortalLink>
           ))}
         </nav>
       </div>

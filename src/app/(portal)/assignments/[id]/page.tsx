@@ -1,3 +1,4 @@
+import { PortalLink } from "@/features/portal/portal-link";
 import { PersistedLesson } from "@/features/learning/persisted-lesson";
 import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
 import { z } from "zod";
@@ -95,9 +96,9 @@ export default async function AssignmentPage({
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
       <div className="assignment-page">
-        <a href={`/courses/${assignment.class_id}`} className="back-link">
+        <PortalLink href={`/courses/${assignment.class_id}`} className="back-link">
           ← Trở về khóa học
-        </a>
+        </PortalLink>
         <section className="card">
           <span className="eyebrow">
             {[catalog?.learning_path, catalog?.course_name, classRow.name]

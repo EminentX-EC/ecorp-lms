@@ -1,3 +1,4 @@
+import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -58,10 +59,10 @@ export default async function TeacherClass({
               className="teacher-class-breadcrumb"
               aria-label="Đường dẫn lớp học"
             >
-              <a href="/teacher/classes">
+              <PortalLink href="/teacher/classes">
                 <ArrowLeft size={16} />
                 Lớp học
-              </a>
+              </PortalLink>
               <ChevronRight size={14} />
               <span aria-current="page">{group.code}</span>
             </nav>
@@ -156,7 +157,7 @@ export default async function TeacherClass({
               </h3>
               <div className="teacher-notice-tabs">
                 <button disabled>Thông báo lớp</button>
-                <a href="/teacher/notifications">Thông báo ECORP</a>
+                <PortalLink href="/teacher/notifications">Thông báo ECORP</PortalLink>
               </div>
               {sampleNotices.slice(0, 2).map((n) => (
                 <article className="teacher-class-notice" key={n.title}>

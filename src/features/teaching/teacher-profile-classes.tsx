@@ -1,4 +1,6 @@
 "use client";
+import { PortalLink } from "@/features/portal/portal-link";
+
 import { useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
 import type { TeacherClassSummary } from "./teacher-data";
@@ -24,9 +26,9 @@ export function TeacherProfileClasses({
           </span>
           Lớp đang dạy
         </h2>
-        <a href="/teacher/classes" aria-label="Xem tất cả lớp học">
+        <PortalLink href="/teacher/classes" aria-label="Xem tất cả lớp học">
           <ChevronRight />
-        </a>
+        </PortalLink>
       </div>
       {current.items.map((c) => (
         <div
@@ -44,12 +46,12 @@ export function TeacherProfileClasses({
             </p>
             <small>{c.students} học viên</small>
           </div>
-          <a
+          <PortalLink
             href={`/teacher/classes/${c.id}`}
             aria-label={`Vào lớp ${c.code}`}
           >
             <ChevronRight />
-          </a>
+          </PortalLink>
         </div>
       ))}
       {!current.items.length && (
