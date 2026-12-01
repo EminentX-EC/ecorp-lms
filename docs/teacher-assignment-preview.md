@@ -17,3 +17,7 @@ Verification:
 - Authenticated Chromium completes all seven worksheet sections / 31 questions against the hosted read-only RPC, receives 20 automatic checks and 11 manual statuses, retries, verifies no preview localStorage draft, aligned orange button, compact banner, collapsed sidebar and mobile without horizontal overflow.
 - Browser denies Student 1 and Teacher 2 access to Teacher 1's preview. Next's streamed not-found response can have HTTP 200; the rendered not-found boundary contains no worksheet. Database RPC tests independently enforce denial.
 - Security advisor has no new findings; existing private-answer-key informational policy finding and leaked-password-protection setting are unchanged. Browser testing records no submissions/grades. Netlify deployment itself is not reverified from Cloud.
+
+## Responsive controls — 2 December 2026
+
+Unlock/Unlocked and Preview share a two-column row at every viewport. Desktop uses compact 36px controls; at ≤750px both labels hide, leaving 44px circular lock/eye targets with aria-label/title. Lessons without an assignment show both unavailable controls disabled. Production build and authenticated Chromium verify 12 widths from 320px to 1600px, equal button heights, one row per pair and no document overflow.

@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Hai nút bài tập responsive — 02/12/2026
+
+Unlock/Unlocked + Preview luôn cùng1 hàng bằng grid2cột minmax(0,1fr), gap8px, desktop nút36px/font11.5px/icon14px. Mobile≤750px ẩn chữ, chỉ2icon trong nút44×44 tròn; giữ aria-label/title cho trạng thái khóa/Preview. Card chưa có assignment hiển thị cả2 nút disabled. Không thay luồng mở bài/preview. CSS trong assignment-preview.css; nhãn trong AssignmentUnlock và ClassPanel.
+
+Build webpack qua; Chromium authenticated kiểm tra12viewport320–1600: mọi cặp cùng hàng/cùng cao, mobile2icon44px, không tràn ngang.
+
 ## GV làm thử bài tập bằng Preview — 01/12/2026
 
 Tab Bài tập lớp thêm nút Preview cam cạnh Unlock, chỉ với assignment có thật. Route /teacher/assignments/[id]/preview dùng chung worksheet31câu với HV, banner compact/sidebar thu khi vào bài như HV. Có Check answers/Review answers/Try again, không lưu nháp preview, không submit/grade/recalculate. Reading20câu kiểm tra đúng/sai tại backend; Listening10+Writing1 hiện chấm thủ công nên hiển thị Tự đánh giá, không bịa đáp án. Generic questions dùng QuestionFields chung với HV, preview ẩn điểm.

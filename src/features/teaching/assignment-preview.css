@@ -1,5 +1,5 @@
-.teacher-assignment-actions { display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:12px; }
-.teacher-assignment-actions .teacher-unlock-form { margin:0;padding:0; }
+.teacher-assignment-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px;margin-top:12px;min-width:0; }
+.teacher-assignment-actions .teacher-unlock-form { margin:0;padding:0;min-width:0; }
 body.lms-theme .live-portal .teacher-assignment-preview-link { display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 16px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#e88b27,#c35a0b);border:1px solid #cc6716;box-shadow:0 4px 10px #b15a1729,inset 0 1px 0 #ffffff66;font-size:13px;font-weight:600;line-height:1.2; }
 .teacher-assignment-preview-link:focus-visible { outline:3px solid #efbd78;outline-offset:3px; }
 .teacher-preview-fields { border:0;padding:0;margin:0;min-width:0; }
@@ -11,3 +11,15 @@ body.lms-theme .live-portal .teacher-assignment-preview-link { display:inline-fl
 .teacher-preview-results [data-result="incorrect"] strong { color:#b03145; }
 .teacher-preview-results [data-result="manual"] strong { color:#8b6115; }
 .teacher-preview .lp-result>button { margin:6px; }
+
+/* Pair controls never wrap; mobile keeps accessible icon-only targets. */
+body.lms-theme .live-portal .teacher-assignment-actions :is(.teacher-unlock,.teacher-assignment-preview-link) { display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-width:0;min-height:36px;height:36px;padding:7px 6px;border-radius:999px;font-size:11.5px;line-height:1.2;white-space:nowrap; }
+.teacher-assignment-actions svg { width:14px;height:14px;flex-shrink:0; }
+.teacher-assignment-action-label { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+body.lms-theme .live-portal .teacher-assignment-preview-link:disabled { opacity:.45;cursor:default;box-shadow:none; }
+@media(max-width:750px) {
+  .teacher-assignment-actions { grid-template-columns:repeat(2,44px);gap:8px; }
+  body.lms-theme .live-portal .teacher-assignment-actions :is(.teacher-unlock,.teacher-assignment-preview-link) { min-height:44px;height:44px;padding:0;border-radius:50%; }
+  .teacher-assignment-actions .teacher-assignment-action-label { display:none; }
+  .teacher-assignment-actions svg { width:18px;height:18px; }
+}

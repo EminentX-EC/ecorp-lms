@@ -399,14 +399,14 @@ export function ClassPanel({
                                 action={openAssignment.bind(null, a.id)}
                                 opened={Boolean(a.opened_at)}
                                 disabled={group.ended}
-                              /><PortalLink href={`/teacher/assignments/${a.id}/preview`} className="teacher-assignment-preview-link"><Eye size={16}/>Preview</PortalLink></div>
+                              /><PortalLink href={`/teacher/assignments/${a.id}/preview`} className="teacher-assignment-preview-link" aria-label="Preview" title="Preview"><Eye size={16} aria-hidden="true"/><span className="teacher-assignment-action-label">Preview</span></PortalLink></div>
                             </div>
                           );
                         })
                       ) : (
                         <div className="teacher-assignment-item">
                           <p>—</p>
-                          <AssignmentUnlock disabled />
+                          <div className="teacher-assignment-actions"><AssignmentUnlock disabled /><button type="button" className="teacher-assignment-preview-link" disabled aria-label="Preview" title="Preview"><Eye size={16} aria-hidden="true"/><span className="teacher-assignment-action-label">Preview</span></button></div>
                         </div>
                       )}
                     </section>

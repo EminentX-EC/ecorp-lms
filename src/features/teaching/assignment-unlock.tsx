@@ -14,12 +14,15 @@ export function AssignmentUnlock({
 }) {
   const [state, dispatch, pending] = useActionState(action, {});
   const unlocked = opened || Boolean(state.success);
+  const label = pending ? "Đang mở…" : unlocked ? "Unlocked" : "Unlock";
   return (
     <form action={dispatch} className="teacher-unlock-form">
       <button
         type="submit"
         className="teacher-unlock"
         data-opened={unlocked}
+        aria-label={label}
+        title={label}
         disabled={disabled || unlocked || pending}
       >
         {pending ? (
@@ -29,7 +32,7 @@ export function AssignmentUnlock({
         ) : (
           <LockKeyhole size={17} />
         )}
-        {pending ? "Đang mở…" : unlocked ? "Unlocked" : "Unlock"}
+        <span className="teacher-assignment-action-label">{label}</span>
       </button>
       {state.error && (
         <p role="alert" className="teacher-unlock-error">
