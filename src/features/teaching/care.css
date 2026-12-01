@@ -28,17 +28,19 @@
 .care-filter { display: flex; gap: 10px; align-items: center; font-size: 13px; margin-bottom: 16px; }
 .care-filter select { max-width: 320px; background: #fff; color: #17345e; border: 1px solid #cfdef4; border-radius: 12px; padding: 9px 12px; }
 .care-table-scroll { width: 100%; overflow: auto; border: 1px solid #dce6f7; border-radius: 14px; }
-.care-table-scroll table { min-width: 1480px; width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
-.care-table-scroll th, .care-table-scroll td { padding: 12px; border-bottom: 1px solid #dfe8f6; vertical-align: top; }
+.care-table-scroll table { min-width: 1480px; width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 1.45; }
+.care-table-scroll th, .care-table-scroll td { padding: 12px 14px; border-bottom: 1px solid #dfe8f6; vertical-align: middle; text-align: left; font-size: 13px; line-height: 1.45; color: #17345e; }
 .care-table-scroll thead th { background: #0c4fb3; color: #fff; font-weight: 600; }
 .care-table-scroll tbody tr:nth-child(odd) { background: #edf4ff; }
 .care-table-scroll tbody tr:nth-child(even) { background: #f6f7fa; }
 .care-table-scroll tbody th { font-weight: 600; }
+.care-table-scroll tr > :nth-child(n+3):not(:last-child) { text-align: center; }
+.care-table-scroll tr > :is(:nth-child(3), :nth-child(4)) { font-variant-numeric: tabular-nums; }
 .care-table-scroll tr > :first-child { position: sticky; left: 0; min-width: 180px; background: inherit; z-index: 1; }
 .care-table-scroll thead tr > :first-child { background: #0c4fb3; }
 .care-table-scroll td:last-child { min-width: 200px; max-width: 280px; }
 .care-table-scroll details p { white-space: pre-wrap; overflow-wrap: anywhere; color: #17345e; }
-.care-rating-result { display: inline-block; padding: 4px 8px; border-radius: 9px; background: #d9eee7; color: #1e6654; white-space: nowrap; }
+.care-rating-result { display: inline-block; font-size: 12px; line-height: 1.45; padding: 4px 8px; border-radius: 9px; background: #d9eee7; color: #1e6654; white-space: nowrap; }
 .care-rating-result[data-rating="2"] { background: #dde9fb; color: #245591; }
 .care-rating-result[data-rating="1"] { background: #f9dce2; color: #9b2e46; }
 .live-portal .teacher-class-shortcuts :is(button,a) { padding-bottom: 6px; }

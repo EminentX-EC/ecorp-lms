@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Căn bảng chăm sóc — 01/12/2026
+
+Care table dùng13px cho header/nội dung, đồng bộ bảng lớp; rating badge giữ12px. Ô căn giữa theo chiều dọc, padding12px14px, line-height1.45. Tên HV/người chăm sóc/góp ý căn trái; lần/ngày/5rating căn giữa đồng nhất header/body. Giữ sticky tên, cuộn ngang và hàng xanh/xám. Build webpack qua; Chromium fixture với2 bản ghi giả lập xác nhận cỡ chữ/center/padding/sticky/mobile390 không tràn, không ghi dữ liệu hosted.
+
 ## QUY ƯỚC MÀU LỘ TRÌNH CHỐT LẠI — 01/12/2026
 
 IELTS = XANH DƯƠNG NHẠT; Giao tiếp = XANH LÁ NHẠT; TOEIC = ĐỎ NHẠT. Đây là sửa nhầm của người dùng, thay thế toàn bộ các ghi chú cũ về IELTS xanh lá / TOEIC tím. Token chuẩn duy nhất: src/features/portal/track-colors.css, dùng chung HV/GV và vai trò tương lai. Áp dụng Dashboard, Profile, nhãn lộ trình, icon, tiến độ, catalog/cover; không suy màu từ tên level hoặc trạng thái học. AGENTS.md ghi quy tắc để tiếp tục dự án trên thiết bị khác. Build webpack qua; browser kiểm tra chính xác cả3 surface/icon palette và Dashboard=Profile, không tràn ở desktop/tablet/mobile.

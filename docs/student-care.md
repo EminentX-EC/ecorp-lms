@@ -44,3 +44,7 @@ The Care card has 24px desktop / 16px mobile padding. The care icon is in the gr
 Class announcements have no category tabs or send button. Student/teacher dashboard and class sidebar show at most four notices ordered by publication time, with source badges below each title. Current sample content contains three notices.
 
 Production webpack build passes. Authenticated Chromium checks all class students in the gradebook popup, preselection and changing selection, exact checked colors/weight, no roster care icons, card padding at desktop/mobile, no horizontal document overflow, and simplified announcement list. The form is filled and cancelled without writing a hosted record.
+
+## Care-table typography refinement — 1 December 2026
+
+Care history now matches class tables at 13px for header/body, with 12px satisfaction badges preserved. Cells use 12px vertical / 14px horizontal padding, 1.45 line height and middle vertical alignment. Student/caregiver/notes stay left aligned; visit/date/ratings are centered consistently with their headers. Sticky student names, horizontal scrolling and alternating blue/grey rows remain. Production webpack build and an isolated Chromium fixture with populated rows verify desktop/mobile layout, computed font sizes and alignment. No hosted data mutation was needed.
