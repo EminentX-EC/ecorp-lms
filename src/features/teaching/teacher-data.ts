@@ -238,6 +238,7 @@ export const loadTeacherWorkspace = cache(async () => {
     email: user.email ?? "",
     classes,
     summaries,
+    teachingClassIds: teacherClassIds,
     enrollments,
     students,
     assignments,

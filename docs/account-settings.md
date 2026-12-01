@@ -20,7 +20,7 @@ Dialogs retain ECORP blue gradient headers and shared controls, pending/error/su
 
 ## Profile spacing
 
-Teacher overview statistics use compact line height and 10px gaps. Both top cards remain equal width/height, with roughly 20px below account controls, matching Student Information. Enabled account buttons retain the same bold text/style as the previously disabled presentation.
+Teacher overview now uses two equal gradient lifetime-stat cards in the right half, matching the account card height, with roughly 20px below account controls as in Student Information. Enabled account buttons retain the same bold text/style as the previously disabled presentation.
 
 ## Verification
 

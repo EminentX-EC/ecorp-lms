@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Hồ sơ GV: hai grid tổng và màu lớp dùng chung — 01/12/2026
+
+Thay Tổng quan giảng dạy bằng2 grid50/50, gradient xanh dương/xanh lá, số56px desktop (46px màn nhỏ), icon watermark. Tổng lớp gồm lớp đã kết thúc và đang dạy; tổng HV đếm duy nhất student_id qua mọi enrollment của các lớp chính GV được phân công. Không cộng lớp chỉ nhìn thấy nhờ quyền quản lý cơ sở/Admin. Dùng dữ liệu sẵn trong workspace, không thêm query/RPC/migration. Lớp đang dạy trong hồ sơ cũng chỉ lấy lớp của chính GV, giữ phân trang3.
+
+Theo yêu cầu màu IELTS mới: background xanh lá nhạt; Giao tiếp xanh ngọc; TOEIC tím nhạt. Dashboard GV và các dòng lớp hồ sơ dùng chung data-class-track/tokens trong teaching.css, gồm background/icon/màu vấn đề tương ứng. Không thay màu trang HV. Hai ô tổng cùng cao với hồ sơ tài khoản245.78px ở viewport1600, padding dưới nút vẫn21px gồm border.
+
+Build webpack và test teachingTotals qua (lớp kết thúc, dedupe HV, scope lớp và rỗng). Browser authenticated xác nhận count1lớp/2HV, hai ô313.5px ngang nhau, background IELTS Dashboard=Profile, không tràn ngang ở1600/1280/768/390. Không ghi dữ liệu hosted.
+
 ## Tài khoản dùng chung và hồ sơ giáo viên gọn hơn — 01/12/2026
 
 Trang Thông tin HV/GV dùng AccountControls/AccountAvatar/AccountProvider chung (src/features/account), sẵn tái sử dụng cho vai trò khác. Đổi ảnh có preview/cắt vuông giữa/re-encode WebP512px, lưu Storage bucket avatars riêng tư, policy thư mục userID, không overwrite. Auth metadata chỉ giữ avatar_path đã kiểm tra thuộc chính tài khoản; không dùng metadata để phân quyền. SignedURL1h, provider gia hạn khi đang xem hoặc quay lại tab; ảnh cập nhật ngay ở profile/banner, reload vẫn giữ. Lỗi lưu xóa upload mới; thay ảnh xóa file cũ.

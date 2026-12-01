@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
-import { avatarInitials } from "@/features/portal/presentation";
+import { learningPathColor, avatarInitials } from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
 import { newestNotices as sampleNotices } from "@/features/portal/sample-notices";
 import { NoticeSource } from "@/features/portal/notice-source";
@@ -201,6 +201,7 @@ export function TeacherHome({
               <PortalLink
                 href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
                 className="teacher-card teacher-class"
+                data-class-track={learningPathColor(c.track)}
                 key={c.id}
               >
                 <div className="teacher-class-pills">

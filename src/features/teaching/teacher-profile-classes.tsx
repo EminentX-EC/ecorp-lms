@@ -32,8 +32,9 @@ export function TeacherProfileClasses({
       </div>
       {current.items.map((c) => (
         <div
-          className="profile-course"
+          className="profile-course teacher-profile-course"
           data-track={learningPathColor(c.track)}
+          data-class-track={learningPathColor(c.track)}
           key={c.id}
         >
           <span className="profile-course-symbol">

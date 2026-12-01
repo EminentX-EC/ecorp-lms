@@ -13,18 +13,15 @@ import {
 } from "lucide-react";
 import { loadTeacherWorkspace } from "@/features/teaching/teacher-data";
 import { TeacherProfileClasses } from "@/features/teaching/teacher-profile-classes";
+import { teachingTotals } from "@/features/teaching/profile-totals";
 export const dynamic = "force-dynamic";
 export default async function TeacherInformation() {
   const data = await loadTeacherWorkspace();
-  const current = data.summaries.filter((c) => !c.ended);
-  const uniqueStudents = new Set(
-    data.enrollments
-      .filter(
-        (e) =>
-          e.status === "active" && current.some((c) => c.id === e.class_id),
-      )
-      .map((e) => e.student_id),
+  const ownClasses = data.summaries.filter((c) =>
+    data.teachingClassIds.includes(c.id),
   );
+  const current = ownClasses.filter((c) => !c.ended);
+  const totals = teachingTotals(ownClasses, data.enrollments);
   return (
     <div className="profile-page teacher-profile">
       <div className="student-page-heading">
@@ -60,39 +57,45 @@ export default async function TeacherInformation() {
           </div>
           <AccountControls />
         </section>
-        <section className="student-card profile-progress">
-          <h2>
-            <span className="reference-heading-icon">
-              <Users />
-            </span>
-            Tổng quan giảng dạy
-          </h2>
-          <div className="teacher-profile-totals">
-            {[
-              { icon: BookOpen, n: current.length, label: "Lớp đang dạy" },
-              {
-                icon: Users,
-                n: uniqueStudents.size,
-                label: "Học viên đang dạy",
-              },
-              {
-                icon: ClipboardList,
-                n: data.summaries.filter((c) => c.ended).length,
-                label: "Lớp đã kết thúc",
-              },
-            ].map(({ icon: Icon, n, label }) => (
-              <div key={label}>
-                <span className="teacher-icon">
-                  <Icon size={22} />
+        <div
+          className="teacher-profile-impact"
+          aria-label="Tổng quan giảng dạy"
+        >
+          {[
+            {
+              icon: BookOpen,
+              value: totals.classes,
+              title: "Tổng lớp đã và đang dạy",
+              kind: "classes",
+              detail: `${totals.current} đang dạy · ${totals.ended} đã kết thúc`,
+            },
+            {
+              icon: Users,
+              value: totals.students,
+              title: "Tổng học viên đã và đang dạy",
+              kind: "students",
+              detail: "Học viên đã đồng hành",
+            },
+          ].map(({ icon: Icon, value, title, kind, detail }) => (
+            <section
+              className="student-card teacher-impact-card"
+              data-kind={kind}
+              key={kind}
+            >
+              <h2>
+                <span className="reference-heading-icon">
+                  <Icon />
                 </span>
-                <span>
-                  <strong>{n}</strong>
-                  <small>{label}</small>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+                {title}
+              </h2>
+              <strong className="teacher-impact-number">
+                {value.toLocaleString("vi-VN")}
+              </strong>
+              <p>{detail}</p>
+              <Icon className="teacher-impact-watermark" aria-hidden="true" />
+            </section>
+          ))}
+        </div>
       </div>
       <div className="profile-bottom-grid">
         <section className="student-card">
@@ -117,7 +120,7 @@ export default async function TeacherInformation() {
             ))}
           </dl>
         </section>
-        <TeacherProfileClasses classes={data.summaries} />
+        <TeacherProfileClasses classes={ownClasses} />
         <section className="student-card profile-inspiration">
           <h2>
             <span className="reference-heading-icon">

@@ -132,27 +132,6 @@
   color: #526987;
   padding-top: 12px;
 }
-.teacher-profile-totals {
-  display: grid;
-  gap: 10px;
-}
-.teacher-profile-totals > div {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.teacher-profile-totals strong,
-.teacher-profile-totals small {
-  display: block;
-}
-.teacher-profile-totals strong {
-  font-size: 25px;
-  line-height: 1.1;
-}
-.teacher-profile-totals small {
-  font-size: 12px;
-  line-height: 1.35;
-}
 .teacher-pagination {
   display: flex;
   justify-content: flex-end;
@@ -552,22 +531,51 @@
   background: linear-gradient(115deg, #fce2e6, #f8cdd5);
   color: #92283d;
 }
-.live-teacher .teacher-class:has([data-track="IELTS"]) {
-  background: linear-gradient(140deg, #eaf2ff, #dce9fc);
+/* Shared teacher class palette: Dashboard and profile use the same track tokens. */
+.live-teacher [data-class-track="ielts"] {
+  --class-surface: linear-gradient(140deg, #edf8ef, #dcefe1);
+  --class-accent: #287142;
+  --class-icon-bg: #d1e9d8;
+  --class-issue-start: #dbeddf;
+  --class-issue-end: #c5dfcd;
+  --class-issue-border: #acd0b7;
+  --class-issue-ink: #286442;
 }
-.live-teacher .teacher-class:has([data-track="Giao tiếp"]) {
-  background: linear-gradient(140deg, #f5fcfa, #e5f6f3);
+.live-teacher [data-class-track="communication"] {
+  --class-surface: linear-gradient(140deg, #f0faf8, #dff1ed);
+  --class-accent: #16776f;
+  --class-icon-bg: #d8f0eb;
   --class-issue-start: #d9eee9;
   --class-issue-end: #c4e3da;
   --class-issue-border: #afd7cd;
   --class-issue-ink: #21675e;
 }
-.live-teacher .teacher-class:has([data-track="TOEIC"]) {
-  background: linear-gradient(140deg, #faf7ff, #efebfc);
+.live-teacher [data-class-track="toeic"] {
+  --class-surface: linear-gradient(140deg, #faf7ff, #efebfc);
+  --class-accent: #69429b;
+  --class-icon-bg: #e8dffa;
   --class-issue-start: #e8e0f7;
   --class-issue-end: #d7cbed;
   --class-issue-border: #c7b5e4;
   --class-issue-ink: #5e3a85;
+}
+.live-portal.live-teacher .teacher-class,
+.live-portal.live-teacher .teacher-profile-course {
+  background: var(--class-surface, linear-gradient(140deg, #f2f5fb, #e6edf7));
+}
+.live-teacher .teacher-profile-course {
+  padding:12px;
+  border-radius:16px;
+  border:1px solid color-mix(in srgb, var(--class-accent, #45617e) 16%, transparent);
+}
+.live-teacher .teacher-profile-course .profile-course-symbol {
+  background:var(--class-icon-bg, #e1e9f4);
+  color:var(--class-accent, #45617e);
+}
+.live-teacher .teacher-pill[data-track="IELTS"] {
+  background:#d1e9d8;
+  color:#287142;
+  box-shadow:none;
 }
 .live-teacher .teacher-pill[data-track="Giao tiếp"] {
   background: #d8f0eb;
@@ -902,3 +910,21 @@
 .live-teacher .teacher-schedule .teacher-panel-row strong span {
   white-space: nowrap;
 }
+
+/* Two equal lifetime-stat cards, aligned to the compact account card. */
+.teacher-profile-impact { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+.live-portal .profile-page .teacher-impact-card {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(140deg,#f5f9ff,#dceaff 70%,#c9e0ff);border-color:#d3e3fc;
+}
+.live-portal .profile-page .teacher-impact-card[data-kind="students"] {
+  background:linear-gradient(140deg,#f3fcf7,#dff2e7 70%,#cce9d9);border-color:#d0e9db;
+}
+body.lms-theme .live-portal .teacher-impact-card h2 { display:flex;align-items:center;gap:10px;margin:0;font-size:14px;line-height:1.45; }
+.teacher-impact-card .reference-heading-icon { flex-shrink:0; }
+body.lms-theme .live-portal .teacher-impact-number { display:block;margin:16px 0 8px;font-size:56px;line-height:1;letter-spacing:-2px;font-weight:800;color:#0c4fb3;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #ffffffb3; }
+body.lms-theme .live-portal .teacher-impact-card[data-kind="students"] .teacher-impact-number { color:#19704f; }
+.teacher-impact-card p { margin:0;font-size:11.5px;line-height:1.45;color:#304d72; }
+.teacher-impact-watermark { position:absolute;right:-16px;bottom:22px;width:112px;height:112px;opacity:.065;z-index:-1;color:#0c4fb3;transform:rotate(-12deg); }
+@media(max-width:1100px) { .teacher-profile-impact {gap:12px;} .live-portal .profile-page .teacher-impact-card {padding:16px;} body.lms-theme .live-portal .teacher-impact-number {font-size:46px;} }
+@media(max-width:500px) { body.lms-theme .live-portal .teacher-impact-card h2 {font-size:12px;flex-direction:column;align-items:flex-start;gap:8px;} .live-portal .profile-page .teacher-impact-card {padding:16px 12px;} .teacher-impact-card p {font-size:11px;} }
