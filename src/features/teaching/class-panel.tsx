@@ -5,14 +5,14 @@ import { ActionForm } from "@/components/action-form";
 import { openAssignment } from "@/app/actions";
 import { AssignmentUnlock } from "./assignment-unlock";
 import { displayDate, displayScore } from "@/lib/data";
-import type { TeacherWorkspace } from "./teacher-data";
+import type { TeacherClassData } from "./class-data";
 import type { ClassTab } from "./class-tab-state";
 export function ClassPanel({
   data,
   classId: id,
   tab,
 }: {
-  data: TeacherWorkspace;
+  data: TeacherClassData;
   classId: string;
   tab: ClassTab;
 }) {
@@ -378,7 +378,12 @@ export function ClassPanel({
               </div>
             </div>
             <h3 className="mt-5">Bài nộp và chấm điểm</h3>
-            <StudentGradePanels data={data} classId={id} mode="assignments" />
+            <StudentGradePanels
+              data={data}
+              classId={id}
+              mode="assignments"
+              lazyReview
+            />
           </>
         )}
       </section>

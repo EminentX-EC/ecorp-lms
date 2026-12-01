@@ -13,6 +13,7 @@ try {
     "assignment-policy",
     "course-catalog",
     "teacher-workspace",
+    "teacher-tab-snapshot",
   ]) {
     const results = await client.query(
       await readFile(new URL(`../tests/${file}.sql`, import.meta.url), "utf8"),

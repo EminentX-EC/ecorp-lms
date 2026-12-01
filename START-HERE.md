@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tối ưu dữ liệu tab lớp — 01/12/2026
+
+Đã thay loadTeacherWorkspace trong trang chi tiết lớp và lazy action bằng loadTeacherClassTab: authenticated + một RPC teacher_class_panel theo cid/tab. Không tải cả lớp khác, không gọi assignment_progress cho từng học viên/bài, không khóa enrollment hay ghi lại điểm khi xem tab. SQL STABLE dùng đúng private.assignment_outcome hiện có để chiếu điểm Lesson (pending vẫn null, hết 72h chưa nộp hoặc <50% đúng thành zero). Chỉ hiện published khi snapshot còn khớp điểm nguồn; mutation/publication RPC gốc giữ nguyên. Dashboard/hồ sơ GV vẫn dùng loader tổng cũ, chưa tối ưu toàn bộ ứng dụng.
+
+Roster không tải assignments/questions/submissions; Bài tập chỉ tải metadata, số câu và điểm câu để đếm pending, không prompt/options/response. Bấm mở học viên mới tải bài chấm của đúng enrollment, qua cùng kiểm tra quyền. Hai tab nhẹ roster/assignments được warm khi browser idle, chia sẻ request với click, giữ mounted/cache/form như trước. Khi lưu revalidate, cache tab bị xóa để đọc dữ liệu mới. Proxy không gọi getUser lặp cho POST Next Action; các action vẫn tự xác thực và RPC kiểm tra quyền, proxy vẫn refresh cookie cho GET. Anonymous action vẫn redirect login.
+
+Migration mới đã áp dụng Supabase: teacher_class_tab_snapshot, version 20261201024112. File tạo bằng CLI migration new, sau đó khớp version thực tế của apply_migration. Chỉ thêm private function có kiểm tra can_teach + public security-invoker wrapper, không bảng/seed/reset. Private function không trả answer_keys, execute bị revoke khỏi PUBLIC/anon. Advisory trước/sau không thêm finding mới; cảnh báo Auth password protection cũ không đổi.
+
+Validation: build webpack + 9 Node regression; 6 SQL suite rollback trên Docker, gồm test snapshot expired/pending/graded/published-stale/readonly/cross-class/anonymous. Hosted RPC với hai GV và HV kiểm tra quyền và payload nhỏ. Next production HTTP local thật (kết nối Supabase): tab 0.50–1.20s chưa có cache, GV bị chặn lớp khác, HV bị chặn, anon redirect login. Số backend call mỗi lazy tab từ khoảng24 (cohort hiện tại) còn2 (Auth+RPC); không nhân theo số học viên/bài ở tầng HTTP. Đây là đo Cloud local, không cam kết Netlify cùng thời gian. Browser fixture xác nhận hai tab có DOM sẵn trước click, chuyển tab tại chỗ và review chỉ tải khi mở. Netlify live vẫn chưa xác minh qua proxy. Các bài đã được người dùng mở được giữ nguyên.
+
 ## Tab lớp chuyển nội dung tại chỗ — 01/12/2026
 
 Bảng điểm/Danh sách học viên/Bài tập dùng state trong ClassTabs, không điều hướng full-page hay gọi Next client routing khi đổi tab. URL ?tab vẫn cập nhật bằng native pushState, Back/Forward khôi phục tab, refresh/direct link render đúng tab ban đầu. Sidebar shortcut Bài tập dùng chung state; các link ngoài lớp vẫn native anchor để giữ bản sửa lỗi click trái.

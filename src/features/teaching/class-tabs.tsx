@@ -90,6 +90,37 @@ export function ClassTabs({
       subscribed = false;
     };
   }, [tab, panels, retry, loadPanel]);
+  useEffect(() => {
+    // Warm only the two lightweight panels after the page is interactive.
+    // Full submission answers stay lazy, and in-flight requests are shared with clicks.
+    function warm(target: ClassTab) {
+      if (Object.hasOwn(panels, target) || requests.current.has(target)) return;
+      const version = generation.current;
+      const request = loadPanel(target);
+      requests.current.set(target, request);
+      request
+        .then((content) => {
+          if (generation.current === version)
+            setPanels((previous) => ({ ...previous, [target]: content }));
+        })
+        .catch(() => {
+          /* A real visit offers the normal retry UI. */
+        })
+        .finally(() => {
+          if (generation.current === version) requests.current.delete(target);
+        });
+    }
+    const run = () => {
+      warm("roster");
+      warm("assignments");
+    };
+    if ("requestIdleCallback" in window) {
+      const idle = window.requestIdleCallback(run, { timeout: 1500 });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = setTimeout(run, 500);
+    return () => clearTimeout(timer);
+  }, [panels, loadPanel]);
   function select(next: ClassTab) {
     if (next === tab) return;
     const url = new URL(window.location.href);

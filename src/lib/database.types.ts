@@ -844,6 +844,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      teacher_class_panel: {
+        Args: { cid: string; view_name: string; target_enrollment?: string };
+        Returns: Json;
+      };
       assignment_progress: {
         Args: { aid: string; eid: string };
         Returns: Json;

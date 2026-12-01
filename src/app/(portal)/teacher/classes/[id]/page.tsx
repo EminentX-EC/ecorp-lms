@@ -9,7 +9,7 @@ import {
   Send,
   ChevronRight,
 } from "lucide-react";
-import { loadTeacherWorkspace } from "@/features/teaching/teacher-data";
+import { loadTeacherClassTab } from "@/features/teaching/class-data";
 import { classTab } from "@/features/teaching/class-tab-state";
 import { ClassPanel } from "@/features/teaching/class-panel";
 import {
@@ -29,10 +29,10 @@ export default async function TeacherClass({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const data = await loadTeacherWorkspace();
+  const tab = classTab(query.tab);
+  const data = await loadTeacherClassTab(id, tab);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
-  const tab = classTab(query.tab);
   const sessions = data.sessions.filter((s) => s.class_id === id);
   return (
     <ClassTabs

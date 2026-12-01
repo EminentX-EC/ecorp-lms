@@ -71,6 +71,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Implemented checks and setup
 - `npm run typecheck` and `npm run build` passed for the first learning slice.
 - `npm test` runs `tests/learning-slice.sql` against a disposable development Supabase database using `DATABASE_URL` (postgres role); fixtures roll back. The SQL suite was also executed successfully through the Supabase connector.
+- `tests/teacher-tab-snapshot.sql` checks the class-scoped read-only tab RPC, deadline/pending scoring and access boundaries; it is included in the disposable database runner.
 - `node --test tests/lesson-one.test.mjs` validates persisted 31-question response mapping; SQL suite includes `tests/course-catalog.sql`. `tests/lesson-one-cohort.sql` is an operator-only rollback test after restoring the dedicated cohort.
 - See docs/implementation.md for synthetic data setup, applied migrations, actual verification and remaining browser/network limits. Do not claim full browser QA until those limits are resolved.
 

@@ -10,6 +10,13 @@ export async function proxy(request: NextRequest) {
     return response;
   const config = getSupabaseConfig();
   if (!config) return response;
+  // Server Actions validate their own session/permissions and can write refreshed
+  // cookies directly. The proxy only refreshes cookies, it is not an auth guard;
+  // repeating getUser here adds a serial Auth request to every tab read/save.
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   const supabase = createServerClient(config.url, config.publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),

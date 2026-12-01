@@ -6,15 +6,21 @@ import {
 } from "@/app/actions";
 import { formatGuidedWriting } from "@/features/learning/lesson-one";
 import { displayDate, displayScore } from "@/lib/data";
-import type { TeacherWorkspace } from "./teacher-data";
+import type { TeacherClassData } from "./class-data";
+import { SubmissionReview } from "./submission-review";
+import { loadStudentReview } from "./class-panel-action";
 export function StudentGradePanels({
   data,
   classId,
   mode,
+  lazyReview = false,
+  reviewOnly = false,
 }: {
-  data: TeacherWorkspace;
+  data: TeacherClassData;
   classId: string;
   mode: "grades" | "assignments";
+  lazyReview?: boolean;
+  reviewOnly?: boolean;
 }) {
   const group = data.classes.find((c) => c.id === classId)!;
   const experience = data.policies.find(
@@ -36,20 +42,37 @@ export function StudentGradePanels({
             (s) => s.enrollment_id === e.id,
           );
           const answers = submissions.flatMap((s) => s.submission_answers);
+          if (mode === "assignments" && lazyReview)
+            return (
+              <SubmissionReview
+                key={`${e.id}:${JSON.stringify(answers.map((a) => a.earned_points))}`}
+                name={student?.full_name ?? "Học viên"}
+                pending={answers.filter((a) => a.earned_points === null).length}
+                load={loadStudentReview.bind(null, classId, e.id)}
+              />
+            );
+          const Wrapper = reviewOnly ? "div" : "details";
           return (
-            <details className="teacher-work-panel" key={e.id}>
-              <summary>
-                {student?.full_name ?? "Học viên"}
-                {mode === "assignments" && (
-                  <span>
-                    {" "}
-                    · {
-                      answers.filter((a) => a.earned_points === null).length
-                    }{" "}
-                    câu chờ chấm
-                  </span>
-                )}
-              </summary>
+            <Wrapper
+              className={
+                reviewOnly ? "teacher-review-content" : "teacher-work-panel"
+              }
+              key={e.id}
+            >
+              {!reviewOnly && (
+                <summary>
+                  {student?.full_name ?? "Học viên"}
+                  {mode === "assignments" && (
+                    <span>
+                      {" "}
+                      · {
+                        answers.filter((a) => a.earned_points === null).length
+                      }{" "}
+                      câu chờ chấm
+                    </span>
+                  )}
+                </summary>
+              )}
               {mode === "assignments" ? (
                 <div>
                   {!answers.length && (
@@ -177,7 +200,7 @@ export function StudentGradePanels({
                   </section>
                 </div>
               )}
-            </details>
+            </Wrapper>
           );
         })}
     </>
