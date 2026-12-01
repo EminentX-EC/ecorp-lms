@@ -43,7 +43,7 @@ export default async function TeacherInformation() {
             <span className="profile-avatar">{avatarInitials(data.name)}</span>
             <div>
               <h2>{data.name}</h2>
-              <p>Giáo viên ECORP</p>
+              <p>Giáo viên ECORP <span className="student-chip">{current.length ? "Đang giảng dạy" : "Giáo viên"}</span></p>
               <p>
                 <Mail size={18} />
                 {data.email || "—"}
@@ -78,9 +78,9 @@ export default async function TeacherInformation() {
               {
                 icon: Users,
                 n: uniqueStudents.size,
-                label: "Học viên đang phụ trách",
+                label: "Học viên đang dạy",
               },
-              { icon: ClipboardList, n: data.pending, label: "Bài chờ chấm" },
+              { icon: ClipboardList, n: data.summaries.filter(c => c.ended).length, label: "Lớp đã kết thúc" },
             ].map(({ icon: Icon, n, label }) => (
               <div key={label}>
                 <span className="teacher-icon">
@@ -139,7 +139,7 @@ export default async function TeacherInformation() {
               aria-hidden="true"
             />
           </div>
-          <PortalLink href="/teacher/classes">
+          <PortalLink href="/teacher">
             <BookOpen />
             <span>
               <strong>Xem lớp học</strong>
@@ -147,7 +147,7 @@ export default async function TeacherInformation() {
             </span>
             <ChevronRight />
           </PortalLink>
-          <PortalLink href="/teacher/classes?tab=assignments">
+          <PortalLink href="/teacher?tab=assignments">
             <ClipboardList />
             <span>
               <strong>Chấm bài</strong>

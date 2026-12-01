@@ -6,6 +6,9 @@ import {
   Mic,
   Award,
 } from "lucide-react";
+import { CarePanel } from "./care-panel";
+import { CareDialog } from "./care-dialog";
+import { ClassTabLink } from "./class-tabs";
 import { StudentGradePanels } from "./grade-panels";
 import { RosterEditor } from "./roster-editor";
 import { AttendanceTable } from "./attendance-table";
@@ -19,11 +22,14 @@ export function ClassPanel({
   data,
   classId: id,
   tab,
+  selectedCareEnrollment,
 }: {
   data: TeacherClassData;
   classId: string;
   tab: ClassTab;
+  selectedCareEnrollment?: string;
 }) {
+  if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
   const group = data.summaries.find((c) => c.id === id)!;
   const students = data.enrollments.filter((e) => e.class_id === id);
   const sessions = data.sessions.filter((s) => s.class_id === id);
@@ -309,7 +315,7 @@ export function ClassPanel({
                     if (!student) return null;
                     return (
                       <tr key={e.id}>
-                        <td>{student.full_name}</td>
+                        <td><span className="care-student-name">{student.full_name}<CareDialog classId={id} className={group.code} students={[{enrollmentId: e.id, name: student.full_name}]} selected={e.id} iconOnly/></span></td>
                         <td>{student.phone || "—"}</td>
                         <td>
                           {student.gender === "male"
@@ -444,7 +450,7 @@ export function ClassPanel({
             {ownCare.length ? (
               ownCare.map((c) => (
                 <p className="teacher-disabled-value" key={c.id}>
-                  {c.name} · {c.note}
+                  {c.name} · {c.note} <CareDialog classId={id} className={group.code} students={[{enrollmentId: c.id, name: c.name}]} selected={c.id} iconOnly/>
                 </p>
               ))
             ) : (
@@ -454,20 +460,11 @@ export function ClassPanel({
           <section className="teacher-card teacher-panel">
             <h3>
               <Users size={18} />
-              Chăm sóc học viên
+              Tình hình bài tập
             </h3>
-            <details className="teacher-care-log" inert>
-              <summary>Ghi nhận chăm sóc</summary>
-              <fieldset disabled>
-                <select aria-label="Học viên">
-                  <option>Chọn học viên</option>
-                </select>
-                <textarea aria-label="Nội dung chăm sóc" />
-                <button type="button" disabled>
-                  Lưu kết quả
-                </button>
-              </fieldset>
-            </details>
+            <p>{data.assignmentCounts?.submitted ?? "—"} / {data.assignmentCounts?.total ?? "—"} lượt bài đã nộp</p>
+            <p>{data.assignmentCounts?.pending ?? "—"} bài chờ chấm</p>
+            <ClassTabLink tab="assignments">Xem bài tập →</ClassTabLink>
           </section>
         </div>
       )}

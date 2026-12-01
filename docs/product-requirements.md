@@ -8,6 +8,10 @@ The hierarchy is **Lộ trình → Khóa → Lớp**. Paths: IELTS, Giao tiếp,
 
 The user requested restoration of the entire approved Lesson 1 exercise set only: 3 Parts, 31 Questions (20 Reading, 10 Listening responses and one guided Writing response with four mandatory sections). No student submissions, scores or old dashboard sample data are restored. In this first persisted implementation, Reading auto-grades while Listening and Writing are teacher-graded. See START-HERE.md and docs/lesson-one-restoration.md for deployment and verification details.
 
+## Immutable student care — 1 December 2026
+
+Care is proactive for any class enrollment, with warning lists as an optional entry point. Teachers and QLCL record the learner's answers to five satisfaction questions (expertise, delivery, attention, enthusiasm, and Về ECORP), plus optional notes. Teachers read all care history for their assigned classes regardless of author; QLCL reads managed branches. Reception permissions will be explicitly delegated later. Saved care records cannot be edited/deleted by any application user including Admin; corrections are new records. Actor/time and per-enrollment visit number are server-derived. These teacher/staff-recorded care logs are separate from the earlier unresolved private student-feedback feature. See [student-care.md](student-care.md).
+
 ## Notification authors and presentation — 1 December 2026
 
 The three confirmed notification authors are **Teacher**, **Academic Dept (quality management)** and **ECORP**. Present the notification title and a separate sender label, with distinct blue/teal/purple gradient badges. Sender identity is separate from the notification category. The current UI illustrations support these three sender kinds; creating, delivering and authorizing notifications is a future feature and is not implemented by the current visual refinement.

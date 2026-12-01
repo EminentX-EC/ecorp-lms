@@ -125,12 +125,12 @@
   padding: 0 12px 20px 16px;
   max-width: none;
 }
-.reference-demo .main-shell footer {
+.reference-demo .main-shell > footer {
   padding: 0 18px 25px;
   color: #7b8baa;
   font-size: 10px;
 }
-.reference-home .main-shell footer {
+.reference-home .main-shell > footer {
   display: none;
 }
 .reference-hero {

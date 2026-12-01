@@ -14,6 +14,10 @@ export type Database = {
   };
   public: {
     Tables: {
+      student_care_records: {
+        Row: {id: string; class_id: string; enrollment_id: string; actor_id: string; actor_name: string; request_id: string; visit_number: number; form_version: number; ratings: number[]; notes: string; created_at: string};
+        Insert: never; Update: never; Relationships: [];
+      };
       assessment_scores: {
         Row: {
           enrollment_id: string;
@@ -865,6 +869,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      record_student_care: { Args: {cid: string; eid: string; nonce: string; answers: number[]; comment_text?: string}; Returns: string };
       open_attendance: { Args: { cid: string; sid: string }; Returns: Json };
       close_attendance: { Args: { wid: string }; Returns: undefined };
       check_in: { Args: { wid: string }; Returns: undefined };

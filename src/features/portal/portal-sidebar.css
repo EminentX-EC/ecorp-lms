@@ -1,0 +1,23 @@
+/* ECORP colors, original #040 motion; preview never resizes the worksheet. */
+body.lms-theme .live-portal .ecorp-rail {
+  --rail-spring: cubic-bezier(.34,1.45,.64,1);
+  --rail-ease: cubic-bezier(.2,.8,.2,1);
+  overflow-x: hidden;
+  transition: width .6s var(--rail-spring);
+}
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide { width: 240px; box-shadow: 8px 0 24px #063b7b30; }
+body.lms-theme .live-portal .ecorp-rail nav { position: relative; overflow: visible; }
+body.lms-theme .live-portal .ecorp-rail .demo-nav { position: relative; z-index: 1; }
+body.lms-theme .live-portal .ecorp-rail .demo-nav.active { background: transparent; box-shadow: none; }
+.ecorp-rail-highlight { position: absolute; inset: 0 0 auto; height: 50px; border-radius: 999px; background: var(--lms-control-blue); box-shadow: var(--lms-control-shadow); transition: transform .5s var(--rail-spring); pointer-events: none; }
+body.lms-theme .live-portal .ecorp-rail .demo-nav span,
+body.lms-theme .live-portal .ecorp-rail .live-sidebar-toggle span { white-space: nowrap; transition: opacity .2s, transform .35s var(--rail-ease); }
+body.lms-theme .live-portal .ecorp-rail:not(.is-wide) :is(.demo-nav,.live-sidebar-toggle) span { display: block; position: absolute; left: 58px; opacity: 0; transform: translateX(-8px); pointer-events: none; }
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide :is(.demo-nav,.live-sidebar-toggle) { width: 100%; padding: 12px 18px; justify-content: flex-start; gap: 16px; }
+body.lms-theme .live-portal .ecorp-rail.is-wide :is(.demo-nav,.live-sidebar-toggle) span { display: block; position: static; opacity: 1; transform: none; transition: opacity .3s var(--rail-ease), transform .5s var(--rail-spring); transition-delay: calc(.12s + var(--rail-index, 0) * 35ms); }
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .brand { width: 190px; }
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .reference-logo { display: block; }
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .compact-ecorp-logo { display: none; }
+@media (prefers-reduced-motion: reduce) { body.lms-theme .live-portal .ecorp-rail, .ecorp-rail *, .ecorp-rail *::before { transition: none !important; animation: none !important; } }
+body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: margin-left .6s cubic-bezier(.34,1.45,.64,1), width .6s cubic-bezier(.34,1.45,.64,1); }
+@media(prefers-reduced-motion:reduce) { body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: none; } }

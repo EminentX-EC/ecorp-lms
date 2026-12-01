@@ -7,7 +7,7 @@ import {
   Info,
   Zap,
   Bell,
-  Send,
+  HeartHandshake,
   ChevronRight,
 } from "lucide-react";
 import { loadTeacherClassTab } from "@/features/teaching/class-data";
@@ -28,7 +28,7 @@ export default async function TeacherClass({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; student?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -41,7 +41,7 @@ export default async function TeacherClass({
     <ClassTabs
       classId={id}
       initialTab={tab}
-      initialContent={<ClassPanel data={data} classId={id} tab={tab} />}
+      initialContent={<ClassPanel data={data} classId={id} tab={tab} selectedCareEnrollment={query.student} />}
       loadPanel={loadClassPanel.bind(null, id)}
       attendanceUntil={
         data.attendanceWindows.find(
@@ -59,9 +59,9 @@ export default async function TeacherClass({
               className="teacher-class-breadcrumb"
               aria-label="Đường dẫn lớp học"
             >
-              <PortalLink href="/teacher/classes">
+              <PortalLink href="/teacher">
                 <ArrowLeft size={16} />
-                Lớp học
+                Dashboard
               </PortalLink>
               <ChevronRight size={14} />
               <span aria-current="page">{group.code}</span>
@@ -142,12 +142,7 @@ export default async function TeacherClass({
                   </span>
                   Bài tập
                 </ClassTabLink>
-                <button disabled>
-                  <span>
-                    <Send size={20} />
-                  </span>
-                  Thông báo
-                </button>
+                <ClassTabLink tab="care"><span><HeartHandshake size={20}/></span>Chăm sóc</ClassTabLink>
               </div>
             </section>
             <section className="teacher-card teacher-panel teacher-class-announcements">

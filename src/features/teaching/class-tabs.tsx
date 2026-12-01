@@ -14,6 +14,7 @@ import {
   CalendarDays,
   ClipboardList,
   Award,
+  HeartHandshake,
 } from "lucide-react";
 import { classTab, type ClassTab } from "./class-tab-state";
 type Panels = Partial<Record<ClassTab, ReactNode>>;
@@ -230,6 +231,7 @@ export function ClassTabContent() {
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
           { key: "tests", label: "Test", icon: Award },
           { key: "assignments", label: "Bài tập", icon: ClipboardList },
+          { key: "care", label: "Chăm sóc học viên", icon: HeartHandshake },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -246,7 +248,7 @@ export function ClassTabContent() {
         ))}
       </div>
       {(
-        ["grades", "roster", "attendance", "tests", "assignments"] as const
+        ["grades", "roster", "attendance", "tests", "assignments", "care"] as const
       ).map((key) => (
         <div
           key={key}

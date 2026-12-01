@@ -1,7 +1,8 @@
 export type ClassTab =
-  "grades" | "roster" | "attendance" | "tests" | "assignments";
+  "grades" | "roster" | "attendance" | "tests" | "assignments" | "care";
 export function classTab(value: string | null | undefined): ClassTab {
-  return value === "roster" ||
+  return value === "care" ||
+    value === "roster" ||
     value === "attendance" ||
     value === "tests" ||
     value === "assignments"

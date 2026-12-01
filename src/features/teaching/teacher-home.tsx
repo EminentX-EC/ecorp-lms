@@ -316,7 +316,7 @@ export function TeacherHome({
             <PortalLink
               key={c.id}
               className="teacher-panel-row teacher-care-row"
-              href={`/teacher/classes/${c.classId}?tab=assignments`}
+              href={`/teacher/classes/${c.classId}?tab=care&student=${c.id}`}
             >
               <span className="teacher-initials">{avatarInitials(c.name)}</span>
               <span>

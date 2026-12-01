@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Dashboard gộp menu, sidebar động và chăm sóc học viên — 01/12/2026
+
+Bỏ menu Lớp học GV; Dashboard vẫn có đầy đủ bộ lọc/Đang dạy/Đã kết thúc. /teacher/classes redirect /teacher (giữ shortcut assignments), chi tiết lớp giữ URL và Dashboard active. PortalSidebar dùng chung HV/GV: animation rail Lucian040 MIT (comment/source trong component), 76→240px; hover/focus mở tạm phủ nội dung, rời đóng; toggle mở cố định đẩy nội dung; reduced-motion/keyboard/mobile có hỗ trợ. Không thêm dark theme. Sidebar tự thu ở bài tập như trước. Hồ sơ GV dùng chung surface/status/illustration với HV; overview ba chỉ số lớp đang dạy/HV đang dạy/lớp kết thúc, lớp đang dạy phân trang3.
+
+Quick action Thông báo đổi Chăm sóc→tab Care. Thêm icon/tooltip Chăm sóc học viên cạnh tên ở roster và danh sách chú ý trong lớp; cảnh báo Dashboard link vào Care + học viên điền sẵn. Bất kỳ học viên trong lớp đều chăm sóc được. Form native dialog header gradient xanh chữ trắng, field nổi,5 câu đánh giá theo ảnh (cột Về ECORP), góp ý tùy chọn. Tab lịch sử theo lần/actor/time/5rating/notes, lọc học viên trong lớp,20hàng/trang, sticky tên/cuộn ngang/màu hàng xanh-xám. Grid chăm sóc cũ dưới điểm đổi thành Tình hình bài tập, count thật active enrollment × bài đã mở và số pending, không kéo response bodies. Margin title/quick icons đã tăng nhẹ.
+
+Migration 20261201111050_immutable_student_care đã áp dụng: RLS can_teach theo lớp/cơ sở; actor/time tự lấy, visit ordinal lock enrollment, nonce idempotency, audit. Teacher đọc mọi phiếu trong lớp dù ai ghi; QLCL theo cơ sở; staff/lễ tân chưa tự có quyền, cấp sau. Đã lưu không ai sửa/xóa kể cả Admin: revoke + ALWAYS trigger chặn UPDATE/DELETE/TRUNCATE; đính chính bằng phiếu mới. Không chỉnh dữ liệu học/điểm/chuyên cần; không seed phiếu. docs/student-care.md ghi rõ contract/giới hạn/kiểm tra.
+
+Build webpack,13Node,8SQL rollback local qua; careSQL hosted rollback qua cả teacher/QLCL/Admin/cross-class/cross-branch/student/staff/anon/immutability. Advisor không thêm finding. Browser authenticated local + Supabase read kiểm tra rail/keyboard/reduced motion/form/filter/mobile; fixture riêng kiểm tra save/retry/refresh/pagination. Không ghi phiếu test vào hosted. Chưa xác minh deploy Netlify live.
+
 ## Khung webapp, Inter và chuẩn UI chung — 01/12/2026
 
 Chốt mới thay phần font/weight ở các mục cũ: toàn bộ dùng Inter; giữ assets SVN-Poppins/Be Vietnam Pro để quay lại nhưng chỉ nạp face Inter trong theme hiện tại. portal-standards.css là lớp chuẩn cuối PortalShell: title grid700; tên lớp Dashboard15px/700; sidebar phải title15.5px/700, title nội dung13px/600, phụ12px/400; stat trên cùng25px; pill lộ trình/trạng thái10.5px. Nút/tab600 khi chưa chọn,700 khi chọn. Menu/đăng xuất/thu gọn cùng height50px, padding12px18px, gap10px. Lịch GV: mã lớp - khóa ở dòng chính; thứ | ca ở dòng phụ, arrow viền tròn click vào lớp.

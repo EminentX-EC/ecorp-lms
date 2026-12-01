@@ -15,6 +15,7 @@ try {
     "teacher-workspace",
     "teacher-tab-snapshot",
     "teacher-attendance",
+    "student-care",
   ]) {
     const results = await client.query(
       await readFile(new URL(`../tests/${file}.sql`, import.meta.url), "utf8"),

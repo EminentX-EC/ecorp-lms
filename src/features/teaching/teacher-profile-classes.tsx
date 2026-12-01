@@ -26,7 +26,7 @@ export function TeacherProfileClasses({
           </span>
           Lớp đang dạy
         </h2>
-        <PortalLink href="/teacher/classes" aria-label="Xem tất cả lớp học">
+        <PortalLink href="/teacher" aria-label="Xem tất cả lớp học">
           <ChevronRight />
         </PortalLink>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 import { PortalLink } from "@/features/portal/portal-link";
 
-import { useState, useEffect, memo, type ReactNode } from "react";
+import { useState, useEffect, useRef, memo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Bell,
@@ -10,11 +10,9 @@ import {
   House,
   BookOpen,
   UserRound,
-  GraduationCap,
-  PanelLeftClose,
-  PanelLeftOpen,
   LogOut,
 } from "lucide-react";
+import { PortalSidebar } from "./portal-sidebar";
 import { logout } from "@/app/actions";
 import { HomeBanner } from "@/features/demo/reference-dashboard";
 import "@/features/demo/reference-dashboard.css";
@@ -32,6 +30,7 @@ import "./portal.css";
 import "@/features/teaching/teaching.css";
 import "./grid-surfaces.css";
 import "./portal-standards.css";
+import "@/features/teaching/care.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 
@@ -45,6 +44,9 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const path = usePathname();
+  const [sidebarMotion, setSidebarMotion] = useState(false);
+  const motionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (motionTimer.current) clearTimeout(motionTimer.current); }, []);
   const isExercise = path.startsWith("/assignments/");
   const [expanded, setExpanded] = useState(!isExercise);
   useEffect(() => {
@@ -52,12 +54,14 @@ export function PortalShell({
     setExpanded(!path.startsWith("/assignments/"));
   }, [path]);
   function toggle() {
+    setSidebarMotion(true);
+    if (motionTimer.current) clearTimeout(motionTimer.current);
+    motionTimer.current = setTimeout(() => setSidebarMotion(false), 650);
     setExpanded((value) => !value);
   }
   const items = teacher
     ? [
         { href: "/teacher", label: "Dashboard", icon: House },
-        { href: "/teacher/classes", label: "Lớp học", icon: BookOpen },
         { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
         { href: "/teacher/information", label: "Thông tin", icon: UserRound },
       ]
@@ -75,6 +79,7 @@ export function PortalShell({
   function active(href: string) {
     return (
       path === href ||
+      (href === "/teacher" && path.startsWith("/teacher/classes")) ||
       (href === "/teacher/classes" && path.startsWith("/teacher/classes/")) ||
       (href === "/courses" &&
         (path.startsWith("/assignments/") || path.startsWith("/courses/")))
@@ -82,60 +87,10 @@ export function PortalShell({
   }
   return (
     <div
-      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"}`}
+      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""}`}
     >
       <div className="app-shell">
-        <aside className="sidebar">
-          <PortalLink href={teacher ? "/teacher" : "/"} className="brand">
-            <img
-              className="reference-logo"
-              src="/images/ecorp-logo.png"
-              alt="ECORP"
-            />
-            <img
-              className="compact-ecorp-logo"
-              src="/images/ecorp-symbol.png"
-              alt="ECORP"
-            />
-          </PortalLink>
-          <nav aria-label="Menu LMS">
-            {items.map(({ href, label, icon: Icon }) => (
-              <PortalLink
-                key={href}
-                href={href}
-                className={`demo-nav ${active(href) ? "active" : ""}`}
-                aria-current={active(href) ? "page" : undefined}
-                title={label}
-              >
-                <Icon size={22} />
-                <span>{label}</span>
-              </PortalLink>
-            ))}
-          </nav>
-          <div className="live-sidebar-controls">
-            <form action={logout} className="live-sidebar-logout">
-              <button className="demo-nav" title="Đăng xuất">
-                <LogOut size={21} />
-                <span>Đăng xuất</span>
-              </button>
-            </form>
-            <button
-              type="button"
-              className="sidebar-toggle live-sidebar-toggle"
-              onClick={toggle}
-              aria-label={expanded ? "Thu gọn menu" : "Mở rộng menu"}
-              title={expanded ? "Thu gọn menu" : "Mở rộng menu"}
-              aria-expanded={expanded}
-            >
-              {expanded ? (
-                <PanelLeftClose size={21} />
-              ) : (
-                <PanelLeftOpen size={21} />
-              )}
-              <span>{expanded ? "Thu gọn menu" : "Mở rộng menu"}</span>
-            </button>
-          </div>
-        </aside>
+        <PortalSidebar items={items} expanded={expanded} toggle={toggle} active={active} home={teacher ? "/teacher" : "/"} path={path} />
         <div className="main-shell">
           {banner ? (
             <StableHomeBanner name={name} teacher={teacher} />

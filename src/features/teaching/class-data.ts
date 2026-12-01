@@ -21,6 +21,7 @@ export type TeacherClassData = Pick<
   | "submissions"
   | "care"
 > & {
+  assignmentCounts?: {total: number; submitted: number; pending: number};
   attendance: {
     enrollment_id: string;
     session_id: string;
@@ -38,6 +39,7 @@ export type TeacherClassData = Pick<
 };
 const array = z.array(z.unknown());
 const snapshotSchema = z.object({
+  assignmentCounts: z.object({total: z.number(), submitted: z.number(), pending: z.number()}).optional(),
   classes: array,
   summaries: array,
   enrollments: array,
@@ -65,7 +67,7 @@ export const loadTeacherClassTab = cache(
     const snapshot = requireData(
       await db.rpc("teacher_class_panel", {
         cid: classId,
-        view_name: tab,
+        view_name: tab === "care" ? "roster" : tab,
         ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
       }),
     );
