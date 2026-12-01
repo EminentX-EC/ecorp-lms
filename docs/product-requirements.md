@@ -8,6 +8,10 @@ The hierarchy is **Lộ trình → Khóa → Lớp**. Paths: IELTS, Giao tiếp,
 
 The user requested restoration of the entire approved Lesson 1 exercise set only: 3 Parts, 31 Questions (20 Reading, 10 Listening responses and one guided Writing response with four mandatory sections). No student submissions, scores or old dashboard sample data are restored. In this first persisted implementation, Reading auto-grades while Listening and Writing are teacher-graded. See START-HERE.md and docs/lesson-one-restoration.md for deployment and verification details.
 
+## Notification authors and presentation — 1 December 2026
+
+The three confirmed notification authors are **Teacher**, **Academic Dept (quality management)** and **ECORP**. Present the notification title and a separate sender label, with distinct blue/teal/purple gradient badges. Sender identity is separate from the notification category. The current UI illustrations support these three sender kinds; creating, delivering and authorizing notifications is a future feature and is not implemented by the current visual refinement.
+
 ## Current student learning experience — continuation notes
 
 The accepted student-facing hierarchy is Lesson → Bài tập → Exercise (also described as “Câu”, a shared exercise section) → Quiz (an individually answered/scored item). Text, image, audio/video instructions belong to the Exercise and can be shared by its Quiz items. Lesson review/“Ôn luyện” summarizes the lesson; reading it is optional and does not itself produce a score.

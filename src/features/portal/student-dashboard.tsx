@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
 import { sampleNotices } from "./sample-notices";
+import { NoticeSource } from "@/features/portal/notice-source";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
   icon: Icon,
@@ -408,7 +409,7 @@ export function StudentDashboard(data: DashboardData) {
                   </span>
                   <span className="reference-notice-copy">
                     <strong>{n.title}</strong>
-                    <span className="notice-source">{n.source}</span>
+                    <NoticeSource source={n.source} />
                   </span>
                 </a>
               );

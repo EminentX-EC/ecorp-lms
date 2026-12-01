@@ -3,6 +3,7 @@ body.lms-theme {
   --lms-font-heading: "Inter", "SVN-Poppins", Arial, sans-serif;
   --lms-font-body: "Be Vietnam Pro", "SVN-Poppins", Arial, sans-serif;
   --lms-control-radius: 999px;
+  --lms-control-padding-inline: 14px;
   --lms-control-blue: linear-gradient(160deg, #2999ff 0%, #0869e8 48%, #0648ad 100%);
   --lms-control-neutral: linear-gradient(160deg, #fff 0%, #f3f7ff 65%, #e6efff 100%);
   --lms-control-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 4px 10px rgb(17 77 167 / 17%);
@@ -86,4 +87,27 @@ body.lms-theme :is(button, a):not(:where(.exercise-types-demo *, .lesson-player 
 body.lms-theme .lms-exercise-navigation:focus-visible { outline: 3px solid #75acff; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   body.lms-theme :is(button, a):not(:where(.exercise-types-demo *, .lesson-player *)) { transition: none; }
+}
+
+/* Leave breathing room around labels and above toolbar dividers. No worksheet UI changes. */
+body.lms-theme :is(.teacher-tracks, .teacher-status-filters, .student-filter-group) {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+body.lms-theme :is(.teacher-tracks button, .teacher-status-filters button,
+  .student-filter-group button, .teacher-class-tabs button, .teacher-filter-clear,
+  .student-text-button, .teacher-notice-action, .teacher-roster-actions button) {
+  padding-inline: var(--lms-control-padding-inline);
+}
+body.lms-theme .teacher-class-toolbar {
+  gap: 10px;
+  padding-block: 8px 10px;
+}
+body.lms-theme .teacher-view-toggle { gap: 8px; }
+body.lms-theme .student-page-tools {
+  background: #fff;
+  border: 1px solid #e2eaf8;
+  border-radius: 18px;
+  padding: 12px 14px;
+  gap: 12px;
 }

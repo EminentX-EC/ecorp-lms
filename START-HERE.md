@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tinh chỉnh filter, thông báo và màu lớp — 01/12/2026
+
+Thanh lọc nền trắng để nổi nút đang chọn xanh. Nút filter/status/tab dùng padding ngang tối thiểu14px, gap8px; toolbar lớp cách divider dưới10px, tự wrap khi hẹp. Giữ ngoại lệ UI bài tập ở mục dưới. Card IELTS dùng xanh nhạt rõ hơn (#eaf2ff→#dce9fc); ô tình trạng lớp có nền/viền theo màu lộ trình (IELTS xanh, Giao tiếp ngọc, TOEIC tím), cảnh báo giữ đỏ, không fade về trắng.
+
+Thông báo sidebar hiển thị title + NoticeSource dùng chung: ECORP xanh, Academic Dept ngọc, Teacher tím, gradient hai đầu có màu rõ. Source tách khỏi category; sample hiện tại dùng ECORP/Academic Dept. Đã chốt cho chức năng thông báo tương lai: Teacher, Academic Dept (QLCL), ECORP là ba bên tạo thông báo. Chưa xây luồng tạo/gửi/quyền backend ở thay đổi giao diện này. Kiểm tra webpack + Chromium fixture desktop/mobile390/768, lọc trạng thái hoạt động, không tràn ngang. Chưa xác minh Netlify live.
+
 ## Font và control đồng bộ — 01/12/2026
 
 Yêu cầu mới nhất mở lại toàn bộ phạm vi font/nút/trạng thái, thay cho phạm vi “chỉ shadow” ở mục dưới. Tiêu đề Inter, nội dung/menu/form/nút Be Vietnam Pro; giữ weight hiện có, size chỉ đổi ở sidebar phải GV theo chốt mới. Font Google Fonts chính thức được lưu WOFF2 trong public/fonts, có OFL và hỗ trợ tiếng Việt; không phụ thuộc máy chủ Google khi chạy. Nguồn SVN-Poppins cũ giữ nguyên.

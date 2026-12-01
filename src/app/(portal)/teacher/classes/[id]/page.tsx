@@ -20,6 +20,7 @@ import {
 import { loadClassPanel } from "@/features/teaching/class-panel-action";
 import { AttendanceControl } from "@/features/teaching/attendance-control";
 import { sampleNotices } from "@/features/portal/sample-notices";
+import { NoticeSource } from "@/features/portal/notice-source";
 export const dynamic = "force-dynamic";
 export default async function TeacherClass({
   params,
@@ -160,7 +161,7 @@ export default async function TeacherClass({
               {sampleNotices.slice(0, 2).map((n) => (
                 <article className="teacher-class-notice" key={n.title}>
                   <h4>{n.title}</h4>
-                  <span className="notice-source">{n.source}</span>
+                  <NoticeSource source={n.source} />
                 </article>
               ))}
               <button className="teacher-notice-action" disabled>

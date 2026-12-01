@@ -20,6 +20,7 @@ import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import { avatarInitials } from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
 import { sampleNotices } from "@/features/portal/sample-notices";
+import { NoticeSource } from "@/features/portal/notice-source";
 export function TeacherHome({
   classes,
   care,
@@ -272,7 +273,7 @@ export function TeacherHome({
               </span>
               <span>
                 <strong>{n.title}</strong>
-                    <span className="notice-source">{n.source}</span>
+                <NoticeSource source={n.source} />
               </span>
               <ChevronRight size={15} />
             </a>

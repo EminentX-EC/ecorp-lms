@@ -6,7 +6,9 @@ Fonts are self-hosted WOFF2, with `font-display: swap`. Sources are the official
 
 `ui-theme.css` owns shared control gradients, pill radii, focus rings and selected states. `Button` exposes `.lms-button` and `data-lms-variant` for this shared styling. Existing page selectors map onto the same tokens; route IDs, ARIA associations, event handlers and data loaders are unchanged. Large cards, answer fields and table rows retain their layout. Selected controls use blue/white; unlocked assignments remain green and warning colors remain unchanged. Exercise UI is explicitly excluded from the control theme (including answer choices, matching, question navigation and submission controls); only Next/Previous opt in through `.lms-exercise-navigation`. Font changes still apply inside exercises. No new correctness icons are added.
 
-Dashboard/class-sidebar notifications show a title and sender badge using the shared `.notice-source` style; sender metadata comes from the existing sample notification definitions.
+Dashboard/class-sidebar notifications show a title and sender badge using the shared `.notice-source` style; sender metadata comes from the existing sample notification definitions. `NoticeSource` centralizes ECORP (blue), Academic Dept (teal) and Teacher (purple). Notification authoring remains a future feature.
+
+Filter bars use a white surface. Labelled filter/status/tab controls have 14px horizontal padding and 8px gaps; the class toolbar leaves 10px above its divider. IELTS class cards are more visibly blue. Class issue backgrounds/borders follow the learning path; warning issues remain red.
 
 Outer grid shadows remain in `grid-surfaces.css`; the typography/control theme does not add more shadow to nested content cards.
 
