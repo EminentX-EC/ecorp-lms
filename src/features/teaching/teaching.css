@@ -564,7 +564,9 @@
   background: var(--class-surface, linear-gradient(140deg, #f2f5fb, #e6edf7));
 }
 .live-teacher .teacher-profile-course {
-  padding:12px;
+  padding:14px;
+  margin-top:12px;
+  gap:12px;
   border-radius:16px;
   border:1px solid color-mix(in srgb, var(--class-accent, #45617e) 16%, transparent);
 }
@@ -922,9 +924,16 @@
 }
 body.lms-theme .live-portal .teacher-impact-card h2 { display:flex;align-items:center;gap:10px;margin:0;font-size:14px;line-height:1.45; }
 .teacher-impact-card .reference-heading-icon { flex-shrink:0; }
-body.lms-theme .live-portal .teacher-impact-number { display:block;margin:16px 0 8px;font-size:56px;line-height:1;letter-spacing:-2px;font-weight:800;color:#0c4fb3;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #ffffffb3; }
+body.lms-theme .live-portal .teacher-impact-number { display:block;margin:16px 0 8px;font-size:64px;line-height:1;letter-spacing:-2px;font-weight:800;color:#0c4fb3;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #ffffffb3; }
 body.lms-theme .live-portal .teacher-impact-card[data-kind="students"] .teacher-impact-number { color:#19704f; }
 .teacher-impact-card p { margin:0;font-size:11.5px;line-height:1.45;color:#304d72; }
 .teacher-impact-watermark { position:absolute;right:-16px;bottom:22px;width:112px;height:112px;opacity:.065;z-index:-1;color:#0c4fb3;transform:rotate(-12deg); }
-@media(max-width:1100px) { .teacher-profile-impact {gap:12px;} .live-portal .profile-page .teacher-impact-card {padding:16px;} body.lms-theme .live-portal .teacher-impact-number {font-size:46px;} }
+@media(max-width:1100px) { .teacher-profile-impact {gap:12px;} .live-portal .profile-page .teacher-impact-card {padding:16px;} body.lms-theme .live-portal .teacher-impact-number {font-size:52px;} }
 @media(max-width:500px) { body.lms-theme .live-portal .teacher-impact-card h2 {font-size:12px;flex-direction:column;align-items:flex-start;gap:8px;} .live-portal .profile-page .teacher-impact-card {padding:16px 12px;} .teacher-impact-card p {font-size:11px;} }
+
+.live-teacher .teacher-profile-course-details { display:grid;gap:6px; }
+.live-teacher .teacher-profile-course-details strong { line-height:1.35; }
+.live-teacher .teacher-profile-course-details :is(p, small) { display:flex;align-items:flex-start;gap:6px;margin:0;line-height:1.4; }
+.live-teacher .teacher-profile-course-details :is(p, small) svg { flex-shrink:0;margin-top:1px;color:var(--class-accent, #45617e); }
+body.lms-theme .live-portal .teacher-impact-card h2 { font-size:15.5px; }
+@media(max-width:500px) { body.lms-theme .live-portal .teacher-impact-card h2 { font-size:13px;min-height:64px; } }

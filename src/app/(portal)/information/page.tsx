@@ -183,7 +183,7 @@ export default async function InformationPage() {
                 <div>
                   <strong>{c.name}</strong>
                   <p>
-                    {c.learning_path} → {c.course}
+                    {c.learning_path} | {c.course}
                   </p>
                   {c.status !== "active" && c.status !== "completed" && (
                     <small>{statuses[c.status] ?? c.status}</small>

@@ -65,14 +65,14 @@ export default async function TeacherInformation() {
             {
               icon: BookOpen,
               value: totals.classes,
-              title: "Tổng lớp đã và đang dạy",
+              title: "Tổng lớp dạy",
               kind: "classes",
               detail: `${totals.current} đang dạy · ${totals.ended} đã kết thúc`,
             },
             {
               icon: Users,
               value: totals.students,
-              title: "Tổng học viên đã và đang dạy",
+              title: "Tổng học viên",
               kind: "students",
               detail: "Học viên đã đồng hành",
             },

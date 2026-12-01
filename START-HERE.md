@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tinh gọn nhãn và hàng lớp trong Profile — 01/12/2026
+
+Hai ô tổng đổi nhãn thành Tổng lớp dạy / Tổng học viên; title15.5px desktop, số64px desktop/52px màn nhỏ. Giữ nguyên cách tính tổng và layout50/50. Hàng lớp GV có icon Layers trước lộ trình và Users trước số học viên, padding14px, details gap6px, line-height1.4, không thay màu lộ trình. Dấu phân cách lộ trình/khóa/lớp dùng | thống nhất ở hồ sơ HV/GV và header bài tập; mũi tên hành động điều hướng vẫn là mũi tên. Build webpack qua; browser desktop/mobile kiểm tra nhãn/số/icon/separator và không tràn.
+
 ## Hồ sơ GV: hai grid tổng và màu lớp dùng chung — 01/12/2026
 
 Thay Tổng quan giảng dạy bằng2 grid50/50, gradient xanh dương/xanh lá, số56px desktop (46px màn nhỏ), icon watermark. Tổng lớp gồm lớp đã kết thúc và đang dạy; tổng HV đếm duy nhất student_id qua mọi enrollment của các lớp chính GV được phân công. Không cộng lớp chỉ nhìn thấy nhờ quyền quản lý cơ sở/Admin. Dùng dữ liệu sẵn trong workspace, không thêm query/RPC/migration. Lớp đang dạy trong hồ sơ cũng chỉ lấy lớp của chính GV, giữ phân trang3.

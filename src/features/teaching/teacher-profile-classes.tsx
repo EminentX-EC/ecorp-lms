@@ -2,7 +2,7 @@
 import { PortalLink } from "@/features/portal/portal-link";
 
 import { useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Layers, Users } from "lucide-react";
 import type { TeacherClassSummary } from "./teacher-data";
 import { pageItems } from "./attention";
 import { learningPathColor } from "@/features/portal/presentation";
@@ -40,12 +40,10 @@ export function TeacherProfileClasses({
           <span className="profile-course-symbol">
             <BookOpen />
           </span>
-          <div>
+          <div className="teacher-profile-course-details">
             <strong>{c.code}</strong>
-            <p>
-              {c.track} → {c.course}
-            </p>
-            <small>{c.students} học viên</small>
+            <p><Layers size={14} aria-hidden="true"/><span>{c.track} | {c.course}</span></p>
+            <small><Users size={14} aria-hidden="true"/><span>{c.students} học viên</span></small>
           </div>
           <PortalLink
             href={`/teacher/classes/${c.id}`}

@@ -103,7 +103,7 @@ export default async function AssignmentPage({
           <span className="eyebrow">
             {[catalog?.learning_path, catalog?.course_name, classRow.name]
               .filter(Boolean)
-              .join(" → ")}{" "}
+              .join(" | ")}{" "}
             / LESSON {assignment.class_sessions.number}
           </span>
           <h2 className="mt-3">{assignment.title}</h2>
