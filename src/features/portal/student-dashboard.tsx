@@ -283,11 +283,7 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
                 </table>
               </div>
             </div>
-            <p className="live-data-note">
-              {result
-                ? "Điểm đã được giáo viên công bố."
-                : "Chưa có điểm được công bố. Dấu — là chưa có dữ liệu, không phải điểm 0."}
-            </p>
+            {result && <p className="live-data-note">Điểm đã được giáo viên công bố.</p>}
           </section>
           <section className="card reference-history">
             <Heading
