@@ -25,3 +25,4 @@
   .teacher-class-workspace .overview-follow-up>header {margin-bottom:10px;}
   .teacher-class-workspace .overview-empty {padding:12px 16px;gap:6px;}
 }
+.teacher-class-workspace .teacher-class-info dl>div {grid-template-columns:80px minmax(0,1fr);}

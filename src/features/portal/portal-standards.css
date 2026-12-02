@@ -128,3 +128,7 @@ body.lms-theme .live-portal .main-shell > .compact-home-banner ~ main {
 @media(max-width:750px){
   body.lms-theme .live-portal {--portal-content-top-gap:16px;}
 }
+
+/* Learner identities share the same weight in all class tables. */
+body.lms-theme .live-portal :is(.learner-name,.teacher-grade-names tbody th,.teacher-attendance-grid tbody th,.care-table-scroll tbody th,.overview-follow-person strong) {font-weight:700;}
+.course-notices-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:#0c4fb3;font-size:13px;font-weight:600;}

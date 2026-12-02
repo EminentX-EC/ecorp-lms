@@ -275,7 +275,7 @@ export function StudentImport({ classId }: { classId: string }) {
                   <tbody>
                     {(results.length ? results : preview).map((r, i) => (
                       <tr key={r.email}>
-                        <td>{rows[i]?.full_name}</td>
+                        <td className="learner-name">{rows[i]?.full_name}</td>
                         <td>{r.email}</td>
                         <td>
                           <span

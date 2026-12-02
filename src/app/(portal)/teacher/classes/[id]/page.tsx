@@ -1,3 +1,5 @@
+import {loadClassNotices} from "@/features/notices/data";
+import {ComposeClassNotice} from "@/features/notices/compose";
 import {ClassRouteProgress} from "@/features/teaching/class-overview";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
@@ -8,7 +10,6 @@ import {
   Info,
   Zap,
   Bell,
-  HeartHandshake,
   ChevronRight,
 } from "lucide-react";
 import { loadTeacherClassTab } from "@/features/teaching/class-data";
@@ -37,6 +38,7 @@ export default async function TeacherClass({
   const data = await loadTeacherClassTab(id, tab);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
+  const notices=[...await loadClassNotices(id),...sampleNotices].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0,4);
   const sessions = data.sessions.filter((s) => s.class_id === id);
   return (
     <ClassTabs
@@ -83,6 +85,7 @@ export default async function TeacherClass({
                   ["Tên lớp", group.code],
                   ["Khóa học", group.course],
                   ["Cơ sở", group.room],
+                  ["Ngày bắt đầu", data.classes.find(c=>c.id===id)?.starts_on?.split("-").reverse().join("/") ?? "—"],
                   ["Lịch học", `${group.days} · ${group.time}`],
                   ["Trạng thái", group.ended ? "Đã kết thúc" : "Đang dạy"],
                 ].map(([label, value]) => (
@@ -123,7 +126,7 @@ export default async function TeacherClass({
                   </span>
                   Bài tập
                 </ClassTabLink>
-                <ClassTabLink tab="care"><span><HeartHandshake size={20}/></span>Chăm sóc</ClassTabLink>
+                <ComposeClassNotice classId={id} className={group.code}/>
               </div>
             </section>
             <section className="teacher-card teacher-panel teacher-class-announcements">
@@ -132,9 +135,9 @@ export default async function TeacherClass({
                 Thông báo
               </h3>
 
-              {sampleNotices.slice(0, 4).map((n) => (
-                <article className="teacher-class-notice" key={n.title}>
-                  <PortalLink href="/teacher/notifications"><h4>{n.title}</h4>
+              {notices.map((n) => (
+                <article className="teacher-class-notice" key={n.title + n.publishedAt}>
+                  <PortalLink href={n.source==="Teacher" ? `/teacher/classes/${id}?tab=notices` : "/teacher/notifications"}><h4>{n.title}</h4>
                   <NoticeSource source={n.source} /></PortalLink>
                 </article>
               ))}

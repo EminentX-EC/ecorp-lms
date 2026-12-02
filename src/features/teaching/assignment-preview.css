@@ -23,3 +23,18 @@ body.lms-theme .live-portal .teacher-assignment-preview-link:disabled { opacity:
   .teacher-assignment-actions .teacher-assignment-action-label { display:none; }
   .teacher-assignment-actions svg { width:18px;height:18px; }
 }
+
+/* Reserve identical title/metadata rows; paired actions align at the bottom. */
+.teacher-assignment-grid {grid-auto-rows:1fr;}
+.teacher-assignment-tile h4 {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;line-height:1.4;min-height:2.8em;max-height:2.8em;
+}
+.teacher-assignment-item>small {min-height:2.9em;}
+.teacher-assignment-actions {margin-top:auto;padding-top:12px;}
+body.lms-theme .live-portal .teacher-unlock,
+body.lms-theme .live-portal .teacher-unlock[data-opened="true"] {
+  background:linear-gradient(135deg,#1275ed,#084ab6);color:#fff;border-color:#ffffff70;
+  box-shadow:0 4px 10px #1358b82b,inset 0 1px 0 #ffffff55;
+}
+body.lms-theme .live-portal .teacher-unlock:disabled:not([data-opened="true"]) {opacity:.55;}

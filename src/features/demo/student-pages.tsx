@@ -25,6 +25,8 @@ export type StudentNotice = {
   text: string;
   tag: string;
   time: string;
+  source?: "ECORP" | "Academic Dept" | "Teacher";
+  id?: string;
 };
 function normalize(text: string) {
   return text
@@ -102,10 +104,12 @@ export function NotificationsPage({
   items,
   audience = "student",
   initialSelected = null,
+  initialSource = "all",
 }: {
   items: StudentNotice[];
   audience?: "student" | "teacher";
   initialSelected?: number | null;
+  initialSource?: "all" | "ECORP" | "Academic Dept" | "Teacher";
 }) {
   const [read, setRead] = useState<number[]>(
     initialSelected === null ? [] : [initialSelected],
@@ -113,10 +117,12 @@ export function NotificationsPage({
   const [selected, setSelected] = useState<number | null>(initialSelected);
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [query, setQuery] = useState("");
+  const [source, setSource] = useState(initialSource);
   const visible = items
     .map((item, index) => ({ item, index }))
     .filter(
       ({ item, index }) =>
+        (source === "all" || item.source === source) &&
         (filter === "all" || !read.includes(index)) &&
         normalize(item.title + " " + item.text).includes(normalize(query)),
     );
@@ -138,6 +144,9 @@ export function NotificationsPage({
             : "Cập nhật lịch học, bài học và hoạt động mới nhất từ ECORP."
         }
       />
+      <div className="student-filter-group student-notice-source-filters" aria-label="Nguồn thông báo">
+        {(["all","ECORP","Academic Dept","Teacher"] as const).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
+      </div>
       <div className="student-toolbar">
         <div className="student-filter-group" aria-label="Lọc thông báo">
           <button
@@ -173,7 +182,7 @@ export function NotificationsPage({
           {visible.length ? (
             visible.map(({ item, index }) => (
               <button
-                key={item.title}
+                key={item.id ?? item.title}
                 className={`student-notice-row ${selected === index ? "is-selected" : ""} ${read.includes(index) ? "is-read" : ""}`}
                 onClick={() => open(index)}
                 aria-expanded={selected === index}
@@ -189,7 +198,7 @@ export function NotificationsPage({
                 </span>
                 <span className="student-notice-row-copy">
                   <span className="student-notice-meta">
-                    <span>{item.tag}</span>
+                    <span>{item.source ?? item.tag}</span>
                     {!read.includes(index) && <i aria-label="Chưa đọc" />}
                   </span>
                   <strong>{item.title}</strong>
@@ -221,7 +230,7 @@ export function NotificationsPage({
               <h2>{current.title}</h2>
               <p className="student-detail-time">
                 <CalendarDays size={15} />
-                {current.time} · ECORP English
+                {current.time} · {current.source ?? "ECORP"}
               </p>
               <div className="student-reading">
                 <p>{current.text}</p>

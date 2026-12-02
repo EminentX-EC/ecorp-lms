@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Thông báo giáo viên / bài tập / ngày bắt đầu — 02/12/2026
+
+Tab bài tập: card cao đều, title tối đa2dòng, metadata giữ chỗ,2nút cuối card thẳng hàng; Unlock/Unlocked xanh. TênHV trong bảng dùng700 (Danh sách/import/Bảng điểm/Chuyên cần/CSHV). Thông tin lớp có starts_on; S12049+S12050 cùng30/11/2026 theo xác nhận. FutureQLCL tạo lớp dùng field này, không đổi lịch sessions.
+
+Quick action Chăm sóc→Thông báo: popup ECORP headerxanh/fieldnổi, nhập title/body. Table class_notices có RLS theo lớp, server trigger gán sender/time/class, chỉcan_teach gửi, thành viên đọc; không ghi giảsender, không gửi mail. UUID chốngtrùng khi retry. Tab Thông báo trong lớp + mục Thông báo chung của2role có filterTeacher; HV có linkThông báo lớp trong khóa. Sidebarlớp tối đa4tinmớinhất, bao gồmTeacher thật; mẫuECORP/AcademicDept vẫn giữ. Chưa làm lưu readstate trênDB; tốiđa200tin/lượt.38Node+SQLrollback+browserdesktop/mobile qua, không gửi thông báo thật khi QA. Migration20261202140608 đãápdụng. Chi tiết docs/class-teacher-notices.md.
+
 ## Tab lớp / nút điểm thi — 02/12/2026
 
 Tab Danh sách học viên→Danh sách, Chăm sóc học viên→CSHV; bỏ Test và2grid Midterm/Final. Link cũ ?tab=tests về Bảng điểm. Cột Mid đổi Midterm; mỗi ô Midterm/Final có điểm hoặc— và icon bút24px disabled, có aria-label/tooltip; cùng nút ở bảng tổng hợp mobile. Chưa có popup hay ghi điểm mới, không đổi backend/công thức. Ring bài tập số16px,64px đường kính desktop, đảm bảo100% vừa lòng vòng tròn; giữ số25px ở các stat khác.

@@ -376,8 +376,59 @@ export type Database = {
           },
         ];
       };
+      // Insert sender/class labels are assigned by the database trigger, never accepted from callers.
+      class_notices: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          class_id: string
+          class_name: string
+          created_at: string
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: never
+          author_name?: never
+          body: string
+          class_id: string
+          class_name?: never
+          created_at?: string
+          id?: string
+          title: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          class_id?: string
+          class_name?: string
+          created_at?: string
+          id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_notices_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_notices_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       classes: {
         Row: {
+          starts_on: string | null;
           schedule_days: number[];
           start_time: string | null;
           end_time: string | null;
@@ -388,6 +439,7 @@ export type Database = {
           name: string;
         };
         Insert: {
+          starts_on?: string | null;
           schedule_days?: number[];
           start_time?: string | null;
           end_time?: string | null;
@@ -398,6 +450,7 @@ export type Database = {
           name: string;
         };
         Update: {
+          starts_on?: string | null;
           schedule_days?: number[];
           start_time?: string | null;
           end_time?: string | null;

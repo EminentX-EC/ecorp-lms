@@ -1,3 +1,4 @@
+import {loadClassNotices} from "@/features/notices/data";
 import {
   NotificationsPage,
   ResourcesPage,
@@ -12,7 +13,7 @@ export async function SupportingPage({
   return (
     <>
       {kind === "notifications" ? (
-        <NotificationsPage items={sampleNotices} />
+        <NotificationsPage items={[...await loadClassNotices(), ...sampleNotices]} />
       ) : kind === "resources" ? (
         <ResourcesPage />
       ) : (

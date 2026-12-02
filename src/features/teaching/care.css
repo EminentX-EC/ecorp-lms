@@ -64,3 +64,11 @@ body.lms-theme .live-portal .care-panel { padding: 24px; }
 @media(max-width:600px) { body.lms-theme .live-portal .care-panel { padding: 16px; } }
 
 .care-dialog { white-space: normal; text-align: left; font-size: 13px; font-weight: 400; line-height: 1.5; }
+.notice-compose-fields {display:grid;gap:16px;margin:0;padding:0;border:0;min-width:0;}
+.notice-compose-fields label {display:grid;gap:8px;font-size:13px;font-weight:600;}
+.notice-compose-fields input,.notice-compose-fields textarea {width:100%;box-sizing:border-box;}
+.student-notice-source-filters {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.student-reading p {white-space:pre-wrap;overflow-wrap:anywhere;}
+.teacher-class-shortcuts>button {display:grid;justify-items:center;gap:6px;font-size:10px;color:#0c4fb3;}
+.teacher-class-shortcuts>button>span {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#fff,#deebff);box-shadow:0 3px 9px #174a9320;}
+.notice-compose-fields input {border:1px solid #cfdef4;border-radius:12px;background:linear-gradient(145deg,#fff,#eef5ff);padding:11px 13px;color:#17345e;box-shadow:inset 0 1px 0 #fff,0 3px 9px #153d7b0c;font-weight:400;}

@@ -1,3 +1,4 @@
+import {loadClassNotices} from "@/features/notices/data";
 import { redirect } from "next/navigation";
 import { portalViewer } from "@/lib/data";
 import { NotificationsPage } from "@/features/demo/student-pages";
@@ -7,6 +8,6 @@ export default async function TeacherNotices() {
   const { teacher } = await portalViewer();
   if (!teacher) redirect("/");
   return (
-    <NotificationsPage items={sampleNotices} audience="teacher" />
+    <NotificationsPage items={[...await loadClassNotices(), ...sampleNotices]} audience="teacher" />
   );
 }

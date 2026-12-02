@@ -74,7 +74,7 @@ export const loadTeacherClassTab = cache(
     const snapshot = requireData(
       await db.rpc("teacher_class_panel", {
         cid: classId,
-        view_name: tab === "care" ? "roster" : tab,
+        view_name: tab === "care" ? "roster" : tab === "notices" ? "grades" : tab,
         ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
       }),
     );

@@ -1,0 +1,11 @@
+# Thông báo lớp và tinh chỉnh giao diện — 2 December 2026
+
+Teacher class quick action Thông báo opens a native ECORP dialog with title/body. Sender, class label and created_at are stamped by an invoker trigger from the authenticated database identity; the client can insert only id/class_id/title/body. Teachers/managers need existing can_teach scope; archived classes reject creation. Read access uses existing class membership/can_teach through RLS. No notification edit/delete UI or grants. Bodies render as escaped React text with preserved newlines. No email/push delivery.
+
+Saved records appear in the class Thông báo tab and the shared student/teacher notification page under Teacher. Students also have Thông báo lớp link from the course. Existing ECORP/Academic Dept sample notices remain UI illustrations; read/unread state remains session UI state. Class sidebar shows the four newest class/system notices. Lists load at most200 records, newest first, using a request-local cache only. Insert UUID is retained across retries; duplicates count as success only for the same actor/class/title/body. Route revalidation refreshes both audiences; no shared authenticated server cache.
+
+New optional classes.starts_on is ready for future quality-manager class setup. Only S12049/S12050 are seeded30/11/2026 per user instruction; do not infer other dates from schedules. No change to class_sessions dates.
+
+Assignment cards reserve a two-line title and equal metadata row; action pairs sit at the bottom of equal-height cards. Unlock and Unlocked use ECORP blue; unavailable controls remain disabled. Learner-name table cells use700, including roster/import result/attendance/care/gradebook. Popup is portaled into the themed root so shortcut-grid button rules cannot affect dialog buttons.
+
+Validation:38 Node tests passed; SQL class-notices fixture rolls back sender stamping, teaching scope, member read, cross-class denial, spoof/update prevention. Migration20261202140608 applied to hosted project; advisor adds no new security issue. Browser1680/1440/1024/390 verifies button alignment, title clamp, blue buttons, roster weight700, date, popup, class Teacher tab and student source filter. No notification was sent to real accounts during QA; persisted notice count remains0. Final build recorded separately in chat.

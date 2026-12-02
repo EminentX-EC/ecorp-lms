@@ -1,3 +1,4 @@
+import {ClassNotices} from "@/features/notices/class-notices";
 import {ClassOverview} from "./class-overview";
 import {StudentImport} from "./student-import";
 import {HomeworkReset} from "./homework-reset";
@@ -33,6 +34,7 @@ export function ClassPanel({
   tab: ClassTab;
   selectedCareEnrollment?: string;
 }) {
+  if (tab === "notices") return <ClassNotices classId={id} audience="teacher"/>;
   if (tab === "overview") return <ClassOverview data={data} classId={id}/>;
   if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
   const group = data.summaries.find((c) => c.id === id)!;
@@ -290,7 +292,7 @@ export function ClassPanel({
                     if (!student) return null;
                     return (
                       <tr key={e.id}>
-                        <td>{student.full_name}</td>
+                        <td className="learner-name">{student.full_name}</td>
                         <td>{student.phone || "—"}</td>
                         <td>{student.email || "—"}</td>
                         <td>
@@ -363,14 +365,12 @@ export function ClassPanel({
                                 {submitted.length}/{members.length} học viên đã
                                 nộp · {questions} câu hỏi
                               </p>
-                              {a.due_at && (
-                                <small>
-                                  {new Date(a.due_at).getTime() <= Date.now()
+                              <small>
+                                  {a.due_at && (new Date(a.due_at).getTime() <= Date.now()
                                     ? "Đã qua 72 giờ"
-                                    : "Hạn nộp"}
-                                  : {displayDate(a.due_at)}
+                                    : "Hạn nộp")}
+                                  {a.due_at ? `: ${displayDate(a.due_at)}` : " "}
                                 </small>
-                              )}
                               <div className="teacher-assignment-actions"><AssignmentUnlock
                                 action={openAssignment.bind(null, a.id)}
                                 opened={Boolean(a.opened_at)}
