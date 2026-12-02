@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Khoảng cách dưới topbar — 02/12/2026
+
+Quy ước chung: nội dung dưới compact topbar luôn có khoảng trống20px desktop/16px mobile qua --portal-content-top-gap trong portal-standards.css; áp dụng cả main lẫn sidebar phải, không thêm margin riêng từng card. Dùng padding vùng main để không bị margin collapse.
+
 ## Topbar trang lớp — 02/12/2026
 
 Thay banner116px của /teacher/classes/* bằng StableCompactHeader chung với trang bài tập (lời chào/tên/ngày/avatar). Dùng reference-inner/reference-supporting để nền/header đồng nhất; sidebar mở như cũ, chỉ bài tập tự thu gọn. Bỏ CSS banner thu gọn cũ, giữ density của card.

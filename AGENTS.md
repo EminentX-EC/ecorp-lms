@@ -111,3 +111,7 @@ Teacher/quality-manager/Admin scoped class enrollment supports single and XLSX/C
 ## Teacher class overview — confirmed 2 December 2026
 
 Default class tab is overview; explicit existing tab links remain valid. Use the single authorized read-only teacher_class_panel overview snapshot, not an RPC per card/learner or grade-writing assignment_progress. Missing homework combines overdue unsubmitted and fully graded not-passed outcomes; pending/open/locked are excluded. Keep care satisfaction separate from attendance feedback; count dissatisfied care once per form. Total enrollments are not an initial-cohort snapshot. Planned teaching/Vlog counts are distinct; elapsed calendar dates alone are not proof of teaching and unknown completed Vlog stays null. Preserve15.5/13/12px title/body/detail and25px statistic scale, equal desktop cards and mobile learner cards. See docs/teacher-class-overview.md for scope and verification.
+
+## Shared topbar clearance — 2 December 2026
+
+Always keep space between a compact topbar and the entire content region, including right sidebars. Use the shared `--portal-content-top-gap` token (20px desktop,16px mobile) in portal-standards.css. Do not remove this gap to compact a page or add duplicate per-card top margins.

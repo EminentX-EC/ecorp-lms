@@ -119,3 +119,12 @@ body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.
 body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar {height:6px;width:6px;}
 body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar-track {background:#eef3fc;border-radius:999px;}
 body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar-thumb {background:#a3bfe9;border-radius:999px;}
+
+/* Shared topbar clearance: move the whole content area, including right-hand cards. */
+body.lms-theme .live-portal {--portal-content-top-gap:20px;}
+body.lms-theme .live-portal .main-shell > .compact-home-banner ~ main {
+  padding-top:var(--portal-content-top-gap);
+}
+@media(max-width:750px){
+  body.lms-theme .live-portal {--portal-content-top-gap:16px;}
+}
