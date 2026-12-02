@@ -7,8 +7,7 @@ import {
   ClipboardList,
   Info,
   Users,
-  Mic,
-  Award,
+  Pencil,
   Eye,
 } from "lucide-react";
 import { CarePanel } from "./care-panel";
@@ -48,7 +47,7 @@ export function ClassPanel({
   const scoreColumns = [
     "HW",
     ...(experience ? ["TB Experience"] : []),
-    "Mid",
+    "Midterm",
     "Final",
     "Tổng kết",
   ];
@@ -79,6 +78,15 @@ export function ClassPanel({
       published?.overall,
     ];
   };
+  const assessmentCell = (value: number | null | undefined, column: string, name: string) => (
+    <span className="teacher-assessment-cell">
+      <span>{displayScore(value)}</span>
+      <button type="button" className="teacher-assessment-entry" disabled
+        aria-label={`Nhập điểm ${column} · ${name}`} title={`Nhập điểm ${column}`}>
+        <Pencil size={12} aria-hidden="true" />
+      </button>
+    </span>
+  );
   const ownCare = data.care.filter((c) => c.classId === id);
   return (
     <>
@@ -91,9 +99,7 @@ export function ClassPanel({
                 ? "Danh sách học viên"
                 : tab === "attendance"
                   ? "Chuyên cần"
-                  : tab === "tests"
-                    ? "Test"
-                    : "Bài tập"}
+                  : "Bài tập"}
           </h3>
           {tab === "grades" && <span>Lesson · 0/1</span>}
         </div>
@@ -220,9 +226,9 @@ export function ClassPanel({
                                 <span className="grade-total-pill">
                                   {displayScore(v)}
                                 </span>
-                              ) : (
-                                displayScore(v)
-                              )}
+                              ) : ["Midterm", "Final"].includes(scoreColumns[i]) ? (
+                                assessmentCell(v, scoreColumns[i], careStudents.find(s => s.enrollmentId === e.id)?.name ?? "Học viên")
+                              ) : displayScore(v)}
                             </td>
                           ))}
                         </tr>
@@ -246,7 +252,7 @@ export function ClassPanel({
                     {summaryScores(e.id).map((v, i) => (
                       <div key={i}>
                         <dt>{scoreColumns[i]}</dt>
-                        <dd>{displayScore(v)}</dd>
+                        <dd>{["Midterm", "Final"].includes(scoreColumns[i]) ? assessmentCell(v, scoreColumns[i], careStudents.find(s => s.enrollmentId === e.id)?.name ?? "Học viên") : displayScore(v)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -258,29 +264,6 @@ export function ClassPanel({
           <AttendanceTable
             data={{ ...data, enrollments: students, sessions }}
           />
-        ) : tab === "tests" ? (
-          <div className="teacher-test-grid">
-            <button type="button" className="teacher-test-card" disabled>
-              <span className="teacher-test-icon">
-                <Mic size={30} />
-              </span>
-              <small>ĐÁNH GIÁ GIỮA KHÓA</small>
-              <h4>Midterm Test</h4>
-              <span className="teacher-test-decoration">01</span>
-            </button>
-            <button
-              type="button"
-              className="teacher-test-card teacher-test-final"
-              disabled
-            >
-              <span className="teacher-test-icon">
-                <Award size={30} />
-              </span>
-              <small>ĐÁNH GIÁ CUỐI KHÓA</small>
-              <h4>Final Test</h4>
-              <span className="teacher-test-decoration">02</span>
-            </button>
-          </div>
         ) : tab === "roster" ? (
           <>
             <StudentImport classId={id} />

@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tab lớp / nút điểm thi — 02/12/2026
+
+Tab Danh sách học viên→Danh sách, Chăm sóc học viên→CSHV; bỏ Test và2grid Midterm/Final. Link cũ ?tab=tests về Bảng điểm. Cột Mid đổi Midterm; mỗi ô Midterm/Final có điểm hoặc— và icon bút24px disabled, có aria-label/tooltip; cùng nút ở bảng tổng hợp mobile. Chưa có popup hay ghi điểm mới, không đổi backend/công thức. Ring bài tập số16px,64px đường kính desktop, đảm bảo100% vừa lòng vòng tròn; giữ số25px ở các stat khác.
+
 ## Khoảng cách dưới topbar — 02/12/2026
 
 Quy ước chung: nội dung dưới compact topbar luôn có khoảng trống20px desktop/16px mobile qua --portal-content-top-gap trong portal-standards.css; áp dụng cả main lẫn sidebar phải, không thêm margin riêng từng card. Dùng padding vùng main để không bị margin collapse.

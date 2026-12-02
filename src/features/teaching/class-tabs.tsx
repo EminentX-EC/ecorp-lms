@@ -14,7 +14,6 @@ import {
   Users,
   CalendarDays,
   ClipboardList,
-  Award,
   HeartHandshake,
 } from "lucide-react";
 import { classTab, type ClassTab } from "./class-tab-state";
@@ -232,11 +231,10 @@ export function ClassTabContent() {
         {[
           { key: "overview", label: "Tổng quan", icon: LayoutDashboard },
           { key: "grades", label: "Bảng điểm", icon: BarChart3 },
-          { key: "roster", label: "Danh sách học viên", icon: Users },
+          { key: "roster", label: "Danh sách", icon: Users },
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
-          { key: "tests", label: "Test", icon: Award },
           { key: "assignments", label: "Bài tập", icon: ClipboardList },
-          { key: "care", label: "Chăm sóc học viên", icon: HeartHandshake },
+          { key: "care", label: "CSHV", icon: HeartHandshake },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -253,7 +251,7 @@ export function ClassTabContent() {
         ))}
       </div>
       {(
-        ["overview", "grades", "roster", "attendance", "tests", "assignments", "care"] as const
+        ["overview", "grades", "roster", "attendance", "assignments", "care"] as const
       ).map((key) => (
         <div
           key={key}

@@ -109,3 +109,6 @@ body.lms-theme .live-portal .teacher-homework-summary>a {display:inline-flex;ali
 .overview-homework-counts>div {padding:8px 10px;}
 .overview-card-link>a {min-height:28px;}
 @media(max-width:750px){.overview-grid {grid-auto-rows:auto;}.overview-card {padding:18px;gap:10px;}}
+
+/* Small homework ring must also contain 100% without touching its stroke. */
+.overview-homework-top .overview-ring strong {font-size:16px;letter-spacing:-.5px;white-space:nowrap;font-variant-numeric:tabular-nums;}

@@ -7,7 +7,7 @@
   .teacher-class-workspace .overview-card {min-height:192px;padding:12px 16px;gap:6px;}
   .teacher-class-workspace .overview-card .overview-heading-icon {width:30px;height:30px;}
   .teacher-class-workspace .overview-ring {width:72px;height:72px;}
-  .teacher-class-workspace .overview-homework-top .overview-ring {width:52px;height:52px;}
+  .teacher-class-workspace .overview-homework-top .overview-ring {width:64px;height:64px;}
   .teacher-class-workspace .overview-homework-counts>div {padding:6px 10px;}
   .teacher-class-workspace .overview-feedback-counts>div {padding:10px;gap:8px;}
   .teacher-class-workspace .overview-care-warning {padding:6px 9px;}
