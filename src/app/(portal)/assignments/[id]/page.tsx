@@ -1,8 +1,10 @@
 import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
 import { QuestionFields } from "@/features/learning/question-fields";
-import { PortalLink } from "@/features/portal/portal-link";
 import { PersistedLesson } from "@/features/learning/persisted-lesson";
-import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
+import {
+  loadAssignmentHeader,
+  loadAssignmentMaterial,
+} from "@/features/learning/assignment-data";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import {
@@ -21,18 +23,8 @@ export default async function AssignmentPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, user } = await authenticated();
-  const assignment = requireData(
-    await db
-      .from("class_assignments")
-      .select(
-        "*, class_sessions(number, title), lesson_templates(template_key)",
-      )
-      .eq("id", id)
-      .maybeSingle(),
-  );
-  if (!assignment) notFound();
+  const { assignment, group: classRow } = await loadAssignmentHeader(id);
   const enrollment = requireData(
     await db
       .from("enrollments")
@@ -42,78 +34,51 @@ export default async function AssignmentPage({
       .maybeSingle(),
   );
   if (!enrollment) notFound();
-  const progress = z
-    .object({
-      status: z.string(),
-      due_at: z.string().nullable(),
-      score: z.number().nullable(),
-      correct_questions: z.number(),
-      total_questions: z.number(),
-      maximum: z.number(),
-    })
-    .parse(
-      requireData(
-        await db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
-      ),
-    );
-  const classRow = requireData(
-    await db
-      .from("classes")
-      .select("name,archived_at")
-      .eq("id", assignment.class_id)
-      .single(),
-  );
-  const questions = requireData(
-    await db
-      .from("assignment_questions")
-      .select("*")
-      .eq("assignment_id", id)
-      .order("position"),
-  );
-  const submission = requireData(
-    await db
+  const [
+    material,
+    progressResult,
+    submissionResult,
+    profileResult,
+    resetResult,
+  ] = await Promise.all([
+    loadAssignmentMaterial(id),
+    db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
+    db
       .from("submissions")
       .select("*, submission_answers(*)")
       .eq("assignment_id", id)
       .eq("enrollment_id", enrollment.id)
       .maybeSingle(),
-  );
-  const profile = requireData(
-    await db
-      .from("profiles")
-      .select("full_name")
-      .eq("id", user.id)
+    db.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    db
+      .from("homework_reset_history")
+      .select("request_id")
+      .eq("enrollment_id", enrollment.id)
+      .eq("assignment_id", id)
+      .order("reset_at", { ascending: false })
+      .limit(1)
       .maybeSingle(),
-  );
-  const catalog = requireData(await db.rpc("class_course_catalog")).find(
-    (c) => c.class_id === assignment.class_id,
-  );
-  const lessonList = requireData(
-    await db
-      .from("class_sessions")
-      .select("id,number,title")
-      .eq("class_id", assignment.class_id)
-      .order("number"),
-  );
+  ]);
+  const { questions, lessons: lessonList, courseTitle, fullLesson } = material;
+  const progress = z
+    .object({ status: z.string() })
+    .parse(requireData(progressResult));
+  const submission = requireData(submissionResult);
+  const profile = requireData(profileResult);
+  const attemptKey = requireData(resetResult)?.request_id ?? "initial";
   const canSubmit =
     assignment.opened_at !== null &&
     enrollment.status === "active" &&
     classRow.archived_at === null;
-  const previousReset=requireData(await db.from("homework_reset_history").select("request_id").eq("enrollment_id",enrollment.id).eq("assignment_id",id).order("reset_at",{ascending:false}).limit(1).maybeSingle());
-  const attemptKey=previousReset?.request_id??"initial";
-  const fullLesson =
-    assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
-    questions.length === 31 &&
-    questions.every((q) => q.ui_key);
   const pending = submission?.submission_answers.some(
     (a) => a.earned_points === null,
   );
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
-      <div className="assignment-page student-assignment">
+      <div className="assignment-page assignment-player">
         <AssignmentNavigation
           courseId={assignment.class_id}
-          courseTitle={catalog?.course_name ?? "Khóa học"}
+          courseTitle={courseTitle}
           className={classRow.name}
           sessionId={assignment.session_id}
           number={assignment.class_sessions.number}
@@ -132,6 +97,7 @@ export default async function AssignmentPage({
               key={`${id}:${attemptKey}`}
               attemptKey={attemptKey}
               assignmentId={id}
+              lessonTitle={`Lesson ${assignment.class_sessions.number} · ${assignment.class_sessions.title}`}
               userId={user.id}
               questions={questions}
               responses={submission?.submission_answers ?? []}

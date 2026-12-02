@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
-import { portalViewer, requireData } from "@/lib/data";
-import { databaseId } from "@/lib/identifiers";
-import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
+import { portalViewer } from "@/lib/data";
+import {
+  loadAssignmentHeader,
+  loadAssignmentMaterial,
+} from "@/features/learning/assignment-data";
+import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
 import { AssignmentPreview } from "@/features/teaching/assignment-preview";
-import { PortalLink } from "@/features/portal/portal-link";
 export const dynamic = "force-dynamic";
 export default async function TeacherAssignmentPreview({
   params,
@@ -11,26 +13,8 @@ export default async function TeacherAssignmentPreview({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!databaseId.safeParse(id).success) notFound();
-  const { db, isAdmin, teacherClassIds, managedBranchIds } =
-    await portalViewer();
-  const assignment = requireData(
-    await db
-      .from("class_assignments")
-      .select(
-        "id,class_id,title,class_sessions(number,title),lesson_templates(template_key)",
-      )
-      .eq("id", id)
-      .maybeSingle(),
-  );
-  if (!assignment) notFound();
-  const group = requireData(
-    await db
-      .from("classes")
-      .select("id,name,branch_id")
-      .eq("id", assignment.class_id)
-      .maybeSingle(),
-  );
+  const { isAdmin, teacherClassIds, managedBranchIds } = await portalViewer();
+  const { assignment, group } = await loadAssignmentHeader(id);
   if (
     !group ||
     !(
@@ -40,44 +24,36 @@ export default async function TeacherAssignmentPreview({
     )
   )
     notFound();
-  const questions = requireData(
-    await db
-      .from("assignment_questions")
-      .select("*")
-      .eq("assignment_id", id)
-      .order("position"),
-  );
-  const fullLesson =
-    assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
-    questions.length === 31 &&
-    questions.every((q) => q.ui_key);
+  const { questions, lessons, courseTitle, fullLesson } =
+    await loadAssignmentMaterial(id);
   return (
-    <div className="assignment-page">
-      <PortalLink
-        className="back-link"
-        href={`/teacher/classes/${group.id}?tab=assignments`}
-      >
-        ← Trở về bài tập của lớp
-      </PortalLink>
-      <section className="card">
-        <span className="eyebrow">
-          {group.name} | Lesson {assignment.class_sessions.number} | Preview
-        </span>
-        <h2 className="mt-3">{assignment.title}</h2>
-        <p className="notice mt-3">
-          Làm thử bài tập. Kết quả chỉ hiển thị đúng/sai, không lưu bài nộp hoặc
-          điểm. Các câu cần chấm thủ công được ghi “Tự đánh giá”.
-        </p>
+    <div className="assignment-page assignment-player">
+      <AssignmentNavigation
+        courseId={group.id}
+        courseTitle={courseTitle}
+        className={group.name}
+        sessionId={assignment.session_id}
+        number={assignment.class_sessions.number}
+        title={assignment.class_sessions.title}
+        lessons={lessons}
+        mode="teacher"
+      />
+      <section className="assignment-workspace">
         {questions.length ? (
           <AssignmentPreview
             key={id}
             assignmentId={id}
+            lessonTitle={`Lesson ${assignment.class_sessions.number} · ${assignment.class_sessions.title}`}
             questions={questions}
             fullLesson={fullLesson}
           />
         ) : (
           <p className="live-empty">Bài tập chưa có câu hỏi.</p>
         )}
+        <p className="assignment-summary">
+          Làm thử · Kết quả đúng/sai không lưu vào lớp. Câu chấm thủ công: Tự
+          đánh giá.
+        </p>
       </section>
     </div>
   );

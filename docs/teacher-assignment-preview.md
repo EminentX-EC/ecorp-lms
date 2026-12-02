@@ -21,3 +21,11 @@ Verification:
 ## Responsive controls — 2 December 2026
 
 Unlock/Unlocked and Preview share a two-column row at every viewport. Desktop uses compact 36px controls; at ≤750px both labels hide, leaving 44px circular lock/eye targets with aria-label/title. Lessons without an assignment show both unavailable controls disabled. Production build and authenticated Chromium verify 12 widths from 320px to 1600px, equal button heights, one row per pair and no document overflow.
+
+## Shared assignment loading and layout — 2 December 2026
+
+Both student and teacher routes use `assignment-data.ts` for the same RLS-protected assignment header and ordered questions, template identity, course title and class sessions. Callers establish enrollment ownership or teacher/manager/Admin scope before material loading. Independent reads run in parallel; React cache is request-local only. Student submissions/progress/reset identity are still loaded only in the student route, and teacher correctness remains a separate read-only RPC.
+
+`AssignmentNavigation` and `.assignment-player` CSS now serve both roles, including the compact breadcrumb, lesson list, worksheet dimensions and outer portal padding. The older teacher title/card/notice block is removed; the preview notice appears below the worksheet. Lesson labels use persisted session data. Teacher lesson links stay within teacher preview routes; unavailable exercises and the teacher content route are disabled rather than linking to student pages. Student content navigation remains unchanged.
+
+Verification for this update: webpack production build and all 25 Node tests pass. Authenticated Chromium against hosted read-only data completed the 31-question preview (20 automatic correctness results, 11 manual), retried without local drafts, verified student denial at the rendered not-found boundary and teacher-only lesson links. The same assignment has matching breadcrumbs and worksheet geometry for both roles (desktop top141px), with no horizontal overflow at390px and no page errors. No hosted student submissions or grades were changed. Netlify deployment has not been checked.

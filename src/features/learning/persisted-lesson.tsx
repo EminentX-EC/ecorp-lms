@@ -13,6 +13,7 @@ import "./persisted-lesson.css";
 
 export function PersistedLesson({
   assignmentId,
+  lessonTitle = "Lesson 1 · IELTS Foundation",
   attemptKey = "initial",
   userId,
   questions,
@@ -20,6 +21,7 @@ export function PersistedLesson({
   submitted,
 }: {
   assignmentId: string;
+  lessonTitle?: string;
   attemptKey?: string;
   userId: string;
   questions: PersistedQuestion[];
@@ -31,7 +33,7 @@ export function PersistedLesson({
     <div className="live-lesson lesson-player">
       <ExerciseTypesDemo
         lesson={1}
-        lessonTitle="Lesson 1 · IELTS Foundation"
+        lessonTitle={lessonTitle}
         live={{
           storageKey: `ecorp-live-lesson-v1:${userId}:${assignmentId}${attemptKey==="initial"?"":":"+attemptKey}`,
           initialAnswers: decodeLessonAnswers(questions, responses),

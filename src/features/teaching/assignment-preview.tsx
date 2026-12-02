@@ -48,10 +48,12 @@ function Results({ items }: { items: Result[] }) {
 }
 export function AssignmentPreview({
   assignmentId,
+  lessonTitle = "Lesson 1 · IELTS Foundation",
   questions,
   fullLesson,
 }: {
   assignmentId: string;
+  lessonTitle?: string;
   questions: PersistedQuestion[];
   fullLesson: boolean;
 }) {
@@ -82,7 +84,7 @@ export function AssignmentPreview({
       <div className="live-lesson lesson-player teacher-preview">
         <ExerciseTypesDemo
           lesson={1}
-          lessonTitle="Lesson 1 · IELTS Foundation"
+          lessonTitle={lessonTitle}
           live={{
             storageKey: `ecorp-teacher-preview:${assignmentId}`,
             initialAnswers: {},

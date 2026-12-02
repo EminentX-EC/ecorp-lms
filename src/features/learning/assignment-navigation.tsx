@@ -10,6 +10,7 @@ export function AssignmentNavigation({
   number,
   title,
   lessons,
+  mode = "student",
 }: {
   courseId: string;
   courseTitle: string;
@@ -17,17 +18,29 @@ export function AssignmentNavigation({
   sessionId: string;
   number: number;
   title: string;
-  lessons: { id: string; number: number; title: string }[];
+  lessons: {
+    id: string;
+    number: number;
+    title: string;
+    assignmentId?: string;
+  }[];
+  mode?: "student" | "teacher";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const teacher = mode === "teacher";
+  const classHref = teacher
+    ? `/teacher/classes/${courseId}?tab=assignments`
+    : `/courses/${courseId}`;
   const content = `/courses/${courseId}/lessons/${sessionId}`;
   return (
     <>
       <div className="assignment-navigation">
         <nav className="assignment-breadcrumb" aria-label="Đường dẫn bài học">
-          <PortalLink href="/courses">{courseTitle}</PortalLink>
+          <PortalLink href={teacher ? "/teacher" : "/courses"}>
+            {courseTitle}
+          </PortalLink>
           <ChevronRight size={12} />
-          <PortalLink href={`/courses/${courseId}`}>{className}</PortalLink>
+          <PortalLink href={classHref}>{className}</PortalLink>
           <ChevronRight size={12} />
           <strong>
             Lesson {String(number).padStart(2, "0")}: {title}
@@ -35,7 +48,7 @@ export function AssignmentNavigation({
         </nav>
         <div className="assignment-controls">
           <div className="assignment-tabs">
-            {number === 1 ? (
+            {!teacher && number === 1 ? (
               <PortalLink href={content}>
                 <BookOpen size={17} />
                 Nội dung bài học
@@ -81,23 +94,35 @@ export function AssignmentNavigation({
           </button>
         </header>
         <div className="assignment-lesson-links">
-          {lessons.map((s) => (
-            <PortalLink
-              key={s.id}
-              href={
-                s.number === 1
-                  ? `/courses/${courseId}/lessons/${s.id}`
-                  : `/courses/${courseId}#lesson-${s.number}`
-              }
-              aria-current={s.id === sessionId ? "page" : undefined}
-              onClick={() => ref.current?.close()}
-            >
-              <span>
+          {lessons.map((s) =>
+            teacher && !s.assignmentId ? (
+              <span
+                key={s.id}
+                className="assignment-lesson-unavailable"
+                aria-disabled="true"
+              >
                 Lesson {s.number} · {s.title}
               </span>
-              <ChevronRight size={16} />
-            </PortalLink>
-          ))}
+            ) : (
+              <PortalLink
+                key={s.id}
+                href={
+                  teacher
+                    ? `/teacher/assignments/${s.assignmentId}/preview`
+                    : s.number === 1
+                      ? `/courses/${courseId}/lessons/${s.id}`
+                      : `/courses/${courseId}#lesson-${s.number}`
+                }
+                aria-current={s.id === sessionId ? "page" : undefined}
+                onClick={() => ref.current?.close()}
+              >
+                <span>
+                  Lesson {s.number} · {s.title}
+                </span>
+                <ChevronRight size={16} />
+              </PortalLink>
+            ),
+          )}
         </div>
       </dialog>
     </>

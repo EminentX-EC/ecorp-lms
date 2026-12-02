@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đồng bộ bài tập Giáo viên / Học viên — 02/12/2026
+
+Preview giáo viên dùng chung AssignmentNavigation và `.assignment-player`/CSS workspace với học viên, bỏ khung tiêu đề cũ, trả lời ở footer; cùng khoảng cách portal bao ngoài để tránh padding riêng từng role. Loader server `assignment-data.ts` đọc cùng class assignment, template, câu hỏi theo position, khóa học và danh sách Lesson; các truy vấn độc lập chạy song song, cache chỉ trong request, không cache dữ liệu chung giữa người dùng. Mỗi route kiểm tra enrollment hoặc quyền lớp trước khi tải material. Tên Lesson lấy từ dữ liệu thay vì hardcode. Bài nộp/nháp/điểm của HV vẫn riêng; Preview chỉ kiểm tra đúng/sai và không ghi điểm. Danh sách bài học GV dẫn tới Preview của bài thật, bài chưa có disabled; Nội dung bài học của GV chưa có route nên disabled, không dẫn nhầm route HV. Build+25Node qua; browser đủ31câu Preview/check/retry, không nháp/điểm, chặn HV, khung bài cùng kích thước/top141px hai role, mobile390 không tràn và không pageerror. Chưa kiểm tra Netlify sau deploy.
+
 ## Điểm danh học viên, Lesson 0/1 và Reset Homework — 02/12/2026
 
 Đã triển khai toàn bộ chốt mới: Profile lớp đang học lên đầu, lớp kết thúc/archived không vào được từ danh sách. Popup điểm danh ECORP bắt buộc hai cảm nhận buổi trước (giáo viên / ECORP), Đạt / Hài lòng / Không hài lòng; lưu một lần cùng điểm danh trong phiên3h, xem lại đầy đủ read-only với nút Đã điểm danh. Vlog miễn. GV bấm ✓ trong Chuyên cần xem phản hồi; không hài lòng có chấm cam. Quyền phản hồi này được chốt riêng, không mở rộng sang private feedback khác.
