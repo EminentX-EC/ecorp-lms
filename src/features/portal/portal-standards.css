@@ -140,3 +140,5 @@ body.lms-theme .live-portal :is(.learner-name,.teacher-grade-names tbody th,.tea
 .student-notifications-page .student-page-heading h1 {margin:0 0 4px;}
 .student-notifications-page .student-page-symbol {width:44px;height:44px;border-radius:14px;}
 @media(max-width:750px){.notification-filters {gap:8px;}.notification-read-filters {padding-left:0;border-left:0;}}
+/* Quick actions share their label color, whether rendered as a link or button. */
+body.lms-theme .live-portal .teacher-class-shortcuts > :is(a,button) {color:var(--ref-blue,#0c4fb3);}
