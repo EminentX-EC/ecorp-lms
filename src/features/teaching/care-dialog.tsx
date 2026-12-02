@@ -4,8 +4,8 @@ import { HeartHandshake, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveCareRecord } from "./care-actions";
 import { careQuestions, careRatingLabels, type CareStudent } from "./care-model";
-export function CareDialog({classId, className, students, selected, iconOnly = false, autoOpen = false}: {
-  classId: string; className: string; students: CareStudent[]; selected?: string; iconOnly?: boolean; autoOpen?: boolean;
+export function CareDialog({classId, className, students, selected, iconOnly = false, autoOpen = false, buttonLabel = "Thêm ghi nhận"}: {
+  classId: string; className: string; students: CareStudent[]; selected?: string; iconOnly?: boolean; autoOpen?: boolean; buttonLabel?:string;
 }) {
   const ref = useRef<HTMLDialogElement>(null), formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
@@ -24,7 +24,7 @@ export function CareDialog({classId, className, students, selected, iconOnly = f
     finally { setPending(false); }
   }
   return <>
-    {iconOnly ? <button type="button" className="teacher-edit-icon care-inline-trigger" onClick={open} title="Chăm sóc học viên" aria-label="Chăm sóc học viên"><HeartHandshake size={17}/></button> : <Button type="button" onClick={open} disabled={!students.length}><HeartHandshake size={17}/>Thêm ghi nhận</Button>}
+    {iconOnly ? <button type="button" className="teacher-edit-icon care-inline-trigger" onClick={open} title="Chăm sóc học viên" aria-label="Chăm sóc học viên"><HeartHandshake size={17}/></button> : <Button type="button" onClick={open} disabled={!students.length}><HeartHandshake size={17}/>{buttonLabel}</Button>}
     {saved && <span className={iconOnly ? "sr-only" : "care-saved"} role="status">Đã lưu phiếu</span>}
     <dialog ref={ref} className="care-dialog" aria-labelledby={titleId} onCancel={e => { if (pending) e.preventDefault(); }} onClick={e => {if (e.target === e.currentTarget && !pending) ref.current?.close();}}>
       <header><HeartHandshake size={24}/><div><h2 id={titleId}>Ghi nhận chăm sóc học viên</h2><p>{className}</p></div><button type="button" aria-label="Đóng phiếu chăm sóc" disabled={pending} onClick={() => ref.current?.close()}><X size={20}/></button></header>

@@ -1,11 +1,11 @@
 export type ClassTab =
-  "grades" | "roster" | "attendance" | "tests" | "assignments" | "care";
+  "overview" | "grades" | "roster" | "attendance" | "tests" | "assignments" | "care";
 export function classTab(value: string | null | undefined): ClassTab {
-  return value === "care" ||
+  return value === "overview" || value === "grades" || value === "care" ||
     value === "roster" ||
     value === "attendance" ||
     value === "tests" ||
     value === "assignments"
     ? value
-    : "grades";
+    : "overview";
 }

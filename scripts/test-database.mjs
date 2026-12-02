@@ -20,6 +20,7 @@ try {
     "attendance-feedback",
     "late-homework-reset",
     "student-roster",
+    "class-overview",
   ]) {
     const results = await client.query(
       await readFile(new URL(`../tests/${file}.sql`, import.meta.url), "utf8"),

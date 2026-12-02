@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   BarChart3,
+  LayoutDashboard,
   Users,
   CalendarDays,
   ClipboardList,
@@ -131,7 +132,7 @@ export function ClassTabs({
     return () => clearTimeout(timer);
   }, [panels, loadPanel]);
   useEffect(() => {
-    if (!attendanceUntil || !["grades", "attendance"].includes(tab)) return;
+    if (!attendanceUntil || !["overview", "grades", "attendance"].includes(tab)) return;
     const version = generation.current;
     const refresh = () => {
       if (document.visibilityState !== "visible" || requests.current.has(tab) || document.querySelector("dialog[open]"))
@@ -162,9 +163,10 @@ export function ClassTabs({
       clearTimeout(expiry);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [attendanceUntil, tab, loadPanel]);
-  useEffect(()=>{const reset=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.grades;delete next.assignments;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-homework-reset",reset);return()=>window.removeEventListener("ecorp-homework-reset",reset);},[]);
+  }, [attendanceUntil, tab, loadPanel, retry]);
+  useEffect(()=>{const reset=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.grades;delete next.assignments;delete next.overview;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-homework-reset",reset);return()=>window.removeEventListener("ecorp-homework-reset",reset);},[]);
   useEffect(()=>{const changed=()=>{generation.current++;requests.current.clear();setPanels({});setRetry(n=>n+1);};window.addEventListener("ecorp-roster-changed",changed);return()=>window.removeEventListener("ecorp-roster-changed",changed);},[]);
+  useEffect(()=>{const changed=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.overview;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-care-saved",changed);return()=>window.removeEventListener("ecorp-care-saved",changed);},[]);
   function select(next: ClassTab) {
     if (next === tab) return;
     const url = new URL(window.location.href);
@@ -228,6 +230,7 @@ export function ClassTabContent() {
         aria-label="Nội dung lớp"
       >
         {[
+          { key: "overview", label: "Tổng quan", icon: LayoutDashboard },
           { key: "grades", label: "Bảng điểm", icon: BarChart3 },
           { key: "roster", label: "Danh sách học viên", icon: Users },
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
@@ -250,7 +253,7 @@ export function ClassTabContent() {
         ))}
       </div>
       {(
-        ["grades", "roster", "attendance", "tests", "assignments", "care"] as const
+        ["overview", "grades", "roster", "attendance", "tests", "assignments", "care"] as const
       ).map((key) => (
         <div
           key={key}

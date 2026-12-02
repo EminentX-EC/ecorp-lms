@@ -1,3 +1,4 @@
+import {overviewSchema,type ClassOverviewData} from "./overview-model";
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ export type TeacherClassData = Pick<
   | "submissions"
   | "care"
 > & {
+  overview?:ClassOverviewData;
   students: (TeacherWorkspace["students"][number] & {email?:string|null})[];
   lessonCompletions?: {enrollment_id:string;session_id:string;value:0|1|null}[];
   attendanceFeedback?: {enrollment_id:string;session_id:string;teacher_rating:number;ecorp_rating:number}[];
@@ -41,6 +43,7 @@ export type TeacherClassData = Pick<
 };
 const array = z.array(z.unknown());
 const snapshotSchema = z.object({
+  overview: overviewSchema.optional(),
   lessonCompletions: array.optional(),
   attendanceFeedback: array.optional(),
   assignmentCounts: z.object({total: z.number(), submitted: z.number(), pending: z.number()}).optional(),

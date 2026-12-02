@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Tổng quan lớp giáo viên — 02/12/2026
+
+Đã build theo ảnh duyệt: tab Tổng quan làm mặc định, strip biến động HV,4grid cân nhau Chuyên cần/Bài tập/Chăm sóc/Phản hồi, danh sách cần theo dõi6HV/trang; mobile chuyển từng thẻHV, giữ sidebar khi đổi tab. Font Inter title15.5/w700, main13, phụ12, số25. Đã sửa chữ quá to trong grid Tình hình bài tập cũ. Sidebar Lộ trình tách buổi dạy/Vlog. Không thêm quỹ lớp/ngày dự kiến/số buổi không điểm danh/luồng Test.
+
+Số liệu thật qua một RPC theo lớp; migration20261202130017 đã áp dụng, không tải đáp án hay ghi lại điểm. ThiếuBT=chưa nộp sau72h hoặc đã làm chưa đạt, pending/open/locked không tính thiếu. Care không hài lòng đếm tối đa1lượt/phiếu; feedbackGV/ECORP tách riêng. Dùng Tổng ghi danh thay Ban đầu vì chưa có snapshot ban đầu; chênh lệch tách bảo lưu/rời lớp/đã học. Buổi dạy ghi nhận từ phiên điểm danh đã hết hạn, không suy từ ngày lịch; Vlog chưa có xác nhận hoàn thành nên hiện—. Tên người chăm sóc lấy snapshot, không đoán vai trò lịch sử.
+
+Build/typecheck+34Node qua; SQL overview rollback (cả lớp trống/quyền) và teacher-tab regression qua. Browser1680→320px không tràn, cân grid, font đúng; fixture13HV kiểm tra phân trang/popup/action/mobile. Advisor không thêm finding. Skill UI UX Pro Max chưa có trong Cloud/catalog/thư mục đã tìm, đã thông báo và hỏi đường dẫn, không claim áp dụng. Chưa kiểm tra Netlify sau deploy. Chi tiết docs/teacher-class-overview.md.
+
 ## Thêm học viên / Excel-CSV / Email — 02/12/2026
 
 Tab Danh sách học viên có popup Thêm học viên và Nhập danh sách: Họ và tên, Năm sinh, Giới tính, SĐT, Email; xem trước → xác nhận → kết quả. Email là định danh đối chiếu: chưa có tạo Auth tài khoản mặc định123456 (không ghi popup), đã có học viên vẫn nhận vào lớp mới và báo rõ; giữ nguyên password/hồ sơ cũ, đã ở lớp không tạo enrollment trùng/không tự kích hoạt lại trạng thái cũ. Tài khoản nhân sự/lớp archived bị chặn. Email thêm vào roster snapshot có quyền lớp. File mẫu xlsx+csv trong public/templates; giới hạn100dòng/1MB, kiểm tra từng dòng, trùng email trong file là lỗi nhưng trùng database vẫn được nhập. XLSX lazy-load, SĐT cột text; CSV UTF8 BOM. Thanh cuộn toàn bộ bảng lớp/import dùng chung thin xanh; roster có positioned scroller chống sr-only header làm tràn mobile.

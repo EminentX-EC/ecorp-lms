@@ -1,3 +1,4 @@
+import {ClassOverview} from "./class-overview";
 import {StudentImport} from "./student-import";
 import {HomeworkReset} from "./homework-reset";
 import {PortalLink} from "@/features/portal/portal-link";
@@ -33,6 +34,7 @@ export function ClassPanel({
   tab: ClassTab;
   selectedCareEnrollment?: string;
 }) {
+  if (tab === "overview") return <ClassOverview data={data} classId={id}/>;
   if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
   const group = data.summaries.find((c) => c.id === id)!;
   const students = data.enrollments.filter((e) => e.class_id === id);
@@ -448,7 +450,7 @@ export function ClassPanel({
               <p className="teacher-disabled-value">—</p>
             )}
           </section>
-          <section className="teacher-card teacher-panel">
+          <section className="teacher-card teacher-panel teacher-homework-summary">
             <h3>
               <Users size={18} />
               Tình hình bài tập

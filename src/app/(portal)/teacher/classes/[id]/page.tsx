@@ -1,3 +1,4 @@
+import {ClassRouteProgress} from "@/features/teaching/class-overview";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import {
@@ -83,7 +84,6 @@ export default async function TeacherClass({
                   ["Khóa học", group.course],
                   ["Cơ sở", group.room],
                   ["Lịch học", `${group.days} · ${group.time}`],
-                  ["Sĩ số", `${group.students} học viên`],
                   ["Trạng thái", group.ended ? "Đã kết thúc" : "Đang dạy"],
                 ].map(([label, value]) => (
                   <div key={label}>
@@ -104,26 +104,7 @@ export default async function TeacherClass({
                 ))}
               </dl>
             </section>
-            <section className="teacher-card teacher-panel teacher-class-progress">
-              <h3>
-                <CalendarDays size={18} />
-                Tình hình lớp
-              </h3>
-              <div className="teacher-progress-content">
-                <div
-                  className="teacher-progress-ring"
-                  style={{ background: "#e4edfc" }}
-                >
-                  <span>—</span>
-                </div>
-                <div>
-                  <p>Tiến độ lộ trình</p>
-                  <p>
-                    <strong>— / {sessions.length}</strong> buổi học
-                  </p>
-                </div>
-              </div>
-            </section>
+            <ClassRouteProgress data={data}/>
             <section className="teacher-card teacher-panel">
               <h3>
                 <Zap size={18} />
