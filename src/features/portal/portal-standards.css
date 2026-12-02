@@ -155,3 +155,14 @@ body.lms-theme .live-portal.reference-home .reference-hero.home-banner {height:1
 @media(max-width:600px){
   body.lms-theme .live-portal.reference-home .reference-hero.home-banner {min-height:172px;}
 }
+/* Title-only course banner: smaller type and a compact surrounding surface. */
+.live-portal .course-detail-hero--title-only {min-height:88px;padding:14px 22px;}
+.live-portal .course-detail-hero--title-only h1 {font-size:27.5px;}
+@media(max-width:750px){
+  .live-portal .course-detail-hero--title-only {min-height:80px;padding:12px 18px;}
+  .live-portal .course-detail-hero--title-only h1 {font-size:23.5px;}
+}
+@media(max-width:500px){
+  .live-portal .course-detail-hero--title-only {min-height:76px;padding:12px 14px;}
+  .live-portal .course-detail-hero--title-only h1 {font-size:21.5px;}
+}

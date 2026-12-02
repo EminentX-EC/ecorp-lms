@@ -28,7 +28,7 @@ export default async function CoursePage({
         <span>{course.title}</span>
       </nav>
       <PortalLink className="course-notices-link" href={`/notifications?source=Teacher&class=${id}`}><Bell size={16}/>Thông báo lớp</PortalLink>
-      <header className="course-detail-hero">
+      <header className="course-detail-hero course-detail-hero--title-only">
         <div>
           <h1>{course.title}</h1>
 
