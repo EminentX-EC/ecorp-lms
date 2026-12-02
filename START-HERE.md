@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Điểm danh học viên, Lesson 0/1 và Reset Homework — 02/12/2026
+
+Đã triển khai toàn bộ chốt mới: Profile lớp đang học lên đầu, lớp kết thúc/archived không vào được từ danh sách. Popup điểm danh ECORP bắt buộc hai cảm nhận buổi trước (giáo viên / ECORP), Đạt / Hài lòng / Không hài lòng; lưu một lần cùng điểm danh trong phiên3h, xem lại đầy đủ read-only với nút Đã điểm danh. Vlog miễn. GV bấm ✓ trong Chuyên cần xem phản hồi; không hài lòng có chấm cam. Quyền phản hồi này được chốt riêng, không mở rộng sang private feedback khác.
+
+72h chỉ đánh dấu chưa làm, KHÔNG chặn nộp muộn. Cột L1/L2/L3… là0/1, KHÔNG thêm cột HW0/1: đủ bài và đúng≥50% SỐ CÂU thành1 kể cả nộp muộn; quá72h chưa nộp thành0; chờ chấm vẫnnull. Lesson nhiều bài phải giải quyết đủ tất cả. Điểm thô/thang10 và công thức tổng kết vẫn riêng. Bấm ô L → Reset Homework → xác nhận; lưu lịch sử bài cũ/đáp án/điểm/người reset, xóa lượt hiện hành, mở lượt mới, không reset lặp nhầm bài mới. Nháp trên thiết bị được tách theo reset ID.
+
+Trang bài tập bỏ khung/title/count/deadline lớn; breadcrumb + Nội dung bài học / Exercises / Danh sách bài học gọn trên cùng, trạng thái trả lời ở cuối. Không áp nút nổi lên đáp án. Reset chỉ tải lại snapshot Bảng điểm/Bài tập, giữ shell/tab khác. Ba migration20261202031538/033724/034026 đã áp dụng và khớp hosted history. Build webpack,25Node,11SQL rollback qua; browser production local đọc Supabase thật + fixture mutation/mobile390 qua, không ghi dữ liệu test hosted. Advisor không thêm finding. Chưa xác minh deployment Netlify của bản này. Chi tiết: docs/student-attendance-and-homework.md. Các ghi chú cũ bên dưới về cấm nộp muộn/UI điểm danh chưa làm đã được thay thế.
+
 ## Hai nút bài tập responsive — 02/12/2026
 
 Unlock/Unlocked + Preview luôn cùng1 hàng bằng grid2cột minmax(0,1fr), gap8px, desktop nút36px/font11.5px/icon14px. Mobile≤750px ẩn chữ, chỉ2icon trong nút44×44 tròn; giữ aria-label/title cho trạng thái khóa/Preview. Card chưa có assignment hiển thị cả2 nút disabled. Không thay luồng mở bài/preview. CSS trong assignment-preview.css; nhãn trong AssignmentUnlock và ClassPanel.

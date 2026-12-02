@@ -1,3 +1,4 @@
+import {StudentAttendance} from "@/features/attendance/student-attendance";
 import { AccountAvatar } from "@/features/account/account-context";
 import { AccountControls } from "@/features/account/account-controls";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -65,10 +66,7 @@ export default async function InformationPage() {
             </div>
           </div>
           <AccountControls>
-            <button disabled className="profile-attendance">
-              <CalendarDays size={18} />
-              Điểm danh
-            </button>
+            <StudentAttendance/>
           </AccountControls>
         </section>
         <section className="student-card profile-progress">
@@ -160,8 +158,8 @@ export default async function InformationPage() {
               <ChevronRight />
             </PortalLink>
           </div>
-          {info.classes.map((c) => {
-            const current = data.courses.find((x) => x.name === c.name);
+          {[...info.classes].sort((a,b)=>Number(b.status==="active")-Number(a.status==="active")).map((c) => {
+            const current = data.courses.find((x) => x.id === c.classId);
             const rate =
               c.status === "completed"
                 ? 100
@@ -199,7 +197,7 @@ export default async function InformationPage() {
                     </div>
                   )}
                 </div>
-                {current ? (
+                {current && c.status === "active" ? (
                   <PortalLink
                     href={`/courses/${current.id}`}
                     aria-label={`Vào lớp ${c.name}`}

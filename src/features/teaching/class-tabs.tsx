@@ -134,7 +134,7 @@ export function ClassTabs({
     if (!attendanceUntil || !["grades", "attendance"].includes(tab)) return;
     const version = generation.current;
     const refresh = () => {
-      if (document.visibilityState !== "visible" || requests.current.has(tab))
+      if (document.visibilityState !== "visible" || requests.current.has(tab) || document.querySelector("dialog[open]"))
         return;
       const request = loadPanel(tab);
       requests.current.set(tab, request);
@@ -163,6 +163,7 @@ export function ClassTabs({
       document.removeEventListener("visibilitychange", visible);
     };
   }, [attendanceUntil, tab, loadPanel]);
+  useEffect(()=>{const reset=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.grades;delete next.assignments;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-homework-reset",reset);return()=>window.removeEventListener("ecorp-homework-reset",reset);},[]);
   function select(next: ClassTab) {
     if (next === tab) return;
     const url = new URL(window.location.href);

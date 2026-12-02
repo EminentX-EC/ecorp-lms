@@ -1,3 +1,4 @@
+import {HomeworkReset} from "./homework-reset";
 import {PortalLink} from "@/features/portal/portal-link";
 import {
   CalendarDays,
@@ -91,7 +92,7 @@ export function ClassPanel({
                     ? "Test"
                     : "Bài tập"}
           </h3>
-          {tab === "grades" && <span>Điểm HW · thang 10</span>}
+          {tab === "grades" && <span>Lesson · 0/1</span>}
         </div>
         {tab === "grades" ? (
           <>
@@ -174,20 +175,10 @@ export function ClassPanel({
                           {sessions.map((s) => (
                             <td
                               key={s.id}
-                              data-alert-cell={data.lessons.some(
-                                (l) =>
-                                  l.enrollment_id === e.id &&
-                                  l.session_id === s.id &&
-                                  l.score === 0,
-                              )}
+                              data-alert-cell={data.lessonCompletions?.some(l=>l.enrollment_id===e.id&&l.session_id===s.id&&l.value===0)}
                             >
-                              {displayScore(
-                                data.lessons.find(
-                                  (l) =>
-                                    l.enrollment_id === e.id &&
-                                    l.session_id === s.id,
-                                )?.score,
-                              )}
+                              <HomeworkReset eid={e.id} sid={s.id} name={data.students.find(p=>p.id===e.student_id)?.full_name??"Học viên"} lesson={`Lesson ${s.number} · ${s.title}`} value={data.lessonCompletions?.find(l=>l.enrollment_id===e.id&&l.session_id===s.id)?.value??null} available={assignments.some(a=>a.session_id===s.id)}/>
+
                             </td>
                           ))}
                         </tr>

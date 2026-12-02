@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';
+const r=await build({entryPoints:['src/features/learning/lesson-completion.ts'],bundle:true,format:'esm',platform:'node',write:false});const {lessonCompletion}=await import(`data:text/javascript;base64,${Buffer.from(r.outputFiles[0].text).toString('base64')}`);
+test('Lesson completion is binary only when every required assignment is resolved',()=>{assert.equal(lessonCompletion(['completed']),1);assert.equal(lessonCompletion(['completed','not_completed']),0);assert.equal(lessonCompletion(['not_completed']),0);for(const s of [[],['locked'],['open'],['pending_grading'],['completed','pending_grading']])assert.equal(lessonCompletion(s),null);});

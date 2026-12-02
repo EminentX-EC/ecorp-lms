@@ -284,7 +284,7 @@ export function ExerciseTypesDemo({
     [saved, setSaved] = useState(false),
     [confirm, setConfirm] = useState(false),
     [submitted, setSubmitted] = useState(live?.submitted ?? false),
-    [reviewing, setReviewing] = useState(false);
+    [reviewing, setReviewing] = useState(live?.submitted ?? false);
   const workspaceRef = useRef<HTMLDivElement>(null);
 
   const cancelRef = useRef<HTMLButtonElement>(null),
@@ -634,9 +634,7 @@ export function ExerciseTypesDemo({
                   setJump({ target });
                 }}
               />
-              <span className="ed-total">
-                <b>{done}</b>/{total} answered
-              </span>
+              {!live && <span className="ed-total"><b>{done}</b>/{total} answered</span>}
             </header>
             <div
               className="ed-body"
@@ -862,6 +860,7 @@ export function ExerciseTypesDemo({
                   : live?.preview ? "Teacher preview" : saved
                     ? "Draft saved on this device"
                     : "Draft could not be saved"}
+                {live && <small className="ed-completion-summary"> · Đã trả lời {done} câu</small>}
               </span>
               {index < exercises.length - 1 ? (
                 <Button className="lms-exercise-navigation" onClick={() => move(index + 1)}>

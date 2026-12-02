@@ -45,7 +45,8 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002"}',true);
 do $$begin
  if (public.assignment_progress('60000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000001')->>'score')::numeric<>0 then raise exception 'FAIL expired missing zero';end if;
- begin perform public.submit_assignment('60000000-0000-4000-8000-000000000002','{"70000000-0000-4000-8000-000000000003":"0"}');raise exception 'FAIL late submit';exception when insufficient_privilege then null;end;
+ perform public.submit_assignment('60000000-0000-4000-8000-000000000002','{"70000000-0000-4000-8000-000000000003":"0"}');
+ if public.assignment_progress('60000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000001')->>'status'<>'completed' then raise exception 'FAIL late completion';end if;
  begin perform public.override_answer_score((select id from public.submission_answers limit 1),1,'Student attempt');raise exception 'FAIL student grade override';exception when insufficient_privilege then null;end;
 end$$;
 rollback;

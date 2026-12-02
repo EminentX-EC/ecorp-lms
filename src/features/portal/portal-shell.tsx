@@ -34,6 +34,7 @@ import "@/features/teaching/care.css";
 import {AccountProvider} from "@/features/account/account-context";
 import "@/features/account/account.css";
 import "./track-colors.css";
+import "@/features/attendance/attendance.css";
 import "@/features/teaching/assignment-preview.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);

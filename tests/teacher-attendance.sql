@@ -47,8 +47,8 @@ do $$begin
  if exists(select 1 from public.attendance_windows) then raise exception 'Cross-class SELECT leaked';end if;
 end$$;
 select set_config('request.jwt.claims','{"sub":"a1000000-0000-4000-8000-000000000003"}',true);
-select public.check_in(id) from public.attendance_windows;
-select public.check_in(id) from public.attendance_windows;
+select public.check_in_with_feedback(id,3::smallint,2::smallint) from public.attendance_windows;
+select public.check_in_with_feedback(id,3::smallint,2::smallint) from public.attendance_windows;
 do $$begin if (select count(*) from public.attendance_records)<>1 then raise exception 'Duplicate check-in';end if;end$$;
 select set_config('request.jwt.claims','{"sub":"a1000000-0000-4000-8000-000000000001"}',true);
 select public.close_attendance(id) from public.attendance_windows;
@@ -75,7 +75,7 @@ select public.update_student_details('a4000000-0000-4000-8000-000000000001','a10
 do $$begin if not exists(select 1 from public.profiles where id='a1000000-0000-4000-8000-000000000003' and gender='female' and birth_year=2004) then raise exception 'Demographics not saved';end if;end$$;
 select set_config('request.jwt.claims','{"sub":"a1000000-0000-4000-8000-000000000004"}',true);
 do $$begin
- begin perform public.check_in(id) from public.attendance_windows where not cancelled;raise exception 'Late check accepted';exception when raise_exception then if sqlerrm='Late check accepted' then raise;end if;end;
+ begin perform public.check_in_with_feedback(id,2::smallint,2::smallint) from public.attendance_windows where not cancelled;raise exception 'Late check accepted';exception when raise_exception then if sqlerrm='Late check accepted' then raise;end if;end;
  begin perform public.open_attendance('a4000000-0000-4000-8000-000000000001','a6000000-0000-4000-8000-000000000004');raise exception 'Student opened attendance';exception when insufficient_privilege then null;end;
  begin insert into public.attendance_records(enrollment_id,session_id,class_id,window_id) select 'a5000000-0000-4000-8000-000000000003',session_id,class_id,id from public.attendance_windows limit 1;raise exception 'Direct write accepted';exception when insufficient_privilege then null;end;
 end$$;

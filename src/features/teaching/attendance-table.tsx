@@ -1,3 +1,4 @@
+import {AttendanceDetail} from "@/features/attendance/attendance-detail";
 import { Check, X } from "lucide-react";
 import type { TeacherClassData } from "./class-data";
 export function AttendanceTable({ data }: { data: TeacherClassData }) {
@@ -80,7 +81,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
                         }
                       >
                         {status === "present" ? (
-                          <Check className="attendance-present" size={18} />
+                          <AttendanceDetail eid={e.id} sid={s.id} name={data.students.find(p=>p.id===e.student_id)?.full_name??"Học viên"} lesson={`Lesson ${s.number} · ${s.title}`} startsAt={s.starts_at} attention={data.attendanceFeedback?.some(f=>f.enrollment_id===e.id&&f.session_id===s.id&&(f.teacher_rating===1||f.ecorp_rating===1))}/>
                         ) : status === "absent" ? (
                           <X className="attendance-absent" size={18} />
                         ) : (

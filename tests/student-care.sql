@@ -63,7 +63,7 @@ do $$begin
 end;$$;
 select set_config('request.jwt.claims','{"sub":"a1000000-0000-4000-8000-000000000006"}',true);
 do $$begin
- if (select count(*) from public.student_care_records)<>3 then raise exception 'Admin cannot read';end if;
+ if (select count(*) from public.student_care_records where class_id in ('a4000000-0000-4000-8000-000000000001','a4000000-0000-4000-8000-000000000002','a4000000-0000-4000-8000-000000000003'))<>3 then raise exception 'Admin cannot read';end if;
  begin update public.student_care_records set notes='Edit';raise exception 'Admin edited';exception when insufficient_privilege then null;end;
  begin delete from public.student_care_records;raise exception 'Admin deleted';exception when insufficient_privilege then null;end;
 end;$$;
@@ -72,7 +72,7 @@ do $$begin
  begin update public.student_care_records set notes='Owner edit';raise exception 'Owner edited';exception when sqlstate '55000' then null;end;
  begin delete from public.student_care_records;raise exception 'Owner deleted';exception when sqlstate '55000' then null;end;
  begin truncate public.student_care_records;raise exception 'Owner truncated';exception when sqlstate '55000' then null;end;
- if (select count(*) from public.audit_logs where event='student_care_recorded')<>3 then raise exception 'Audit/retry mismatch';end if;
+ if (select count(*) from public.audit_logs where event='student_care_recorded' and class_id in ('a4000000-0000-4000-8000-000000000001','a4000000-0000-4000-8000-000000000002','a4000000-0000-4000-8000-000000000003'))<>3 then raise exception 'Audit/retry mismatch';end if;
 end;$$;
 set local role anon;
 do $$begin

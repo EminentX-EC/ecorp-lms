@@ -50,3 +50,28 @@
     gap: 12px;
   }
 }
+
+/* Student exercise keeps the same compact workspace as the approved demo. */
+.live-portal .student-assignment {max-width:none;width:100%;margin:0;}
+.student-assignment .assignment-workspace {padding:0;border:0;background:none;box-shadow:none;}
+.student-assignment .live-lesson {margin-top:0;}
+.student-assignment .ed-workspace {border-radius:0;box-shadow:none;}
+.student-assignment .ed-header {min-height:50px;padding:8px 16px;}
+.student-assignment .ed-header h2 {font-size:14px;margin:0;}
+.student-assignment .ed-body {height:clamp(380px,calc(100dvh - 235px),1100px);}
+.student-assignment .ed-source,.student-assignment .ed-answers {padding:16px;}
+.assignment-navigation {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;min-height:42px;flex-wrap:wrap;}
+.assignment-breadcrumb {display:flex;align-items:center;gap:7px;font-size:11.5px;flex-wrap:wrap;min-width:0;}
+.assignment-breadcrumb strong {font-weight:700;}
+.assignment-controls,.assignment-tabs {display:flex;align-items:center;gap:8px;}
+.assignment-tabs {gap:4px;padding:3px;background:#e3eeff;border:1px solid #d4e3fa;border-radius:12px;}
+.assignment-controls :is(a,button,.selected) {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;white-space:nowrap;font-size:12px;font-weight:600;line-height:1.2;}
+.assignment-tabs .selected {background:#0c4fb3;color:#fff;font-weight:700;}
+.assignment-controls .assignment-lesson-list {background:#fff;color:#0c4fb3;border:1px solid #d4e3fa;}
+.assignment-summary {font-size:12px;line-height:1.5;padding:8px 0;color:#354d72;}
+.ed-completion-summary {font:inherit;}
+.assignment-lessons-dialog {width:min(600px,calc(100vw - 28px));}
+.assignment-lesson-links {padding:18px;display:grid;gap:8px;}
+.assignment-lesson-links a {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid #d5e4f9;border-radius:10px;}
+.assignment-lesson-links a[aria-current] {background:#e1edff;font-weight:700;}
+@media(max-width:750px){.assignment-navigation {gap:8px;}.assignment-controls {width:100%;flex-wrap:wrap;}.assignment-controls :is(a,button,.selected){font-size:11px;padding:8px;}.student-assignment .ed-body {height:auto;}.student-assignment .ed-source {max-height:38dvh;}.student-assignment .ed-header {flex-wrap:nowrap;gap:8px;}.student-assignment .ed-header h2 {font-size:12px;}}

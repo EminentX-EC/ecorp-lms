@@ -1,4 +1,5 @@
-import {QuestionFields} from "@/features/learning/question-fields";
+import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
+import { QuestionFields } from "@/features/learning/question-fields";
 import { PortalLink } from "@/features/portal/portal-link";
 import { PersistedLesson } from "@/features/learning/persisted-lesson";
 import { lessonOneTemplateKey } from "@/features/learning/lesson-one";
@@ -35,7 +36,7 @@ export default async function AssignmentPage({
   const enrollment = requireData(
     await db
       .from("enrollments")
-      .select("id")
+      .select("id,status")
       .eq("student_id", user.id)
       .eq("class_id", assignment.class_id)
       .maybeSingle(),
@@ -58,7 +59,7 @@ export default async function AssignmentPage({
   const classRow = requireData(
     await db
       .from("classes")
-      .select("name")
+      .select("name,archived_at")
       .eq("id", assignment.class_id)
       .single(),
   );
@@ -87,6 +88,19 @@ export default async function AssignmentPage({
   const catalog = requireData(await db.rpc("class_course_catalog")).find(
     (c) => c.class_id === assignment.class_id,
   );
+  const lessonList = requireData(
+    await db
+      .from("class_sessions")
+      .select("id,number,title")
+      .eq("class_id", assignment.class_id)
+      .order("number"),
+  );
+  const canSubmit =
+    assignment.opened_at !== null &&
+    enrollment.status === "active" &&
+    classRow.archived_at === null;
+  const previousReset=requireData(await db.from("homework_reset_history").select("request_id").eq("enrollment_id",enrollment.id).eq("assignment_id",id).order("reset_at",{ascending:false}).limit(1).maybeSingle());
+  const attemptKey=previousReset?.request_id??"initial";
   const fullLesson =
     assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
     questions.length === 31 &&
@@ -96,60 +110,27 @@ export default async function AssignmentPage({
   );
   return (
     <Shell name={profile?.full_name ?? "bạn"}>
-      <div className="assignment-page">
-        <PortalLink href={`/courses/${assignment.class_id}`} className="back-link">
-          ← Trở về khóa học
-        </PortalLink>
-        <section className="card">
-          <span className="eyebrow">
-            {[catalog?.learning_path, catalog?.course_name, classRow.name]
-              .filter(Boolean)
-              .join(" | ")}{" "}
-            / LESSON {assignment.class_sessions.number}
-          </span>
-          <h2 className="mt-3">{assignment.title}</h2>
-          <p className="mt-2">
-            {progress.total_questions} câu hỏi · {progress.maximum} điểm tối đa
-          </p>
-          {progress.status !== "locked" && (
-            <p className="notice mt-4">
-              {progress.due_at
-                ? `Hạn nộp: ${displayDate(progress.due_at)}`
-                : "Locked"}{" "}
-              · Đạt từ 50% số câu đúng.
-            </p>
-          )}
-          {progress.status === "completed" && (
-            <p>
-              Đã hoàn thành · {progress.correct_questions}/
-              {progress.total_questions} câu đúng ·{" "}
-              {displayScore(progress.score)}
-            </p>
-          )}
-          {progress.status === "not_completed" && (
-            <p>Chưa hoàn thành · Điểm tính: 0.0</p>
-          )}
-          {submission && (
-            <p className="notice mt-4">
-              Điểm phần đã chấm:{" "}
-              {submission.submission_answers.reduce(
-                (sum, a) => sum + (a.earned_points ?? 0),
-                0,
-              )}{" "}
-              / {questions.reduce((sum, q) => sum + q.max_points, 0)} điểm tối
-              đa.
-              {pending
-                ? " Còn phần chờ giáo viên chấm; chưa phải điểm Lesson hoàn tất."
-                : " Đã chấm đủ các phần."}
-            </p>
-          )}
-          {!submission && progress.status !== "open" ? (
+      <div className="assignment-page student-assignment">
+        <AssignmentNavigation
+          courseId={assignment.class_id}
+          courseTitle={catalog?.course_name ?? "Khóa học"}
+          className={classRow.name}
+          sessionId={assignment.session_id}
+          number={assignment.class_sessions.number}
+          title={assignment.class_sessions.title}
+          lessons={lessonList}
+        />
+        <section className="assignment-workspace">
+          {!submission && !canSubmit ? (
             <p className="mt-4">
-              {progress.status === "locked" ? "Locked" : "Đã hết thời hạn nộp."}
+              {progress.status === "locked"
+                ? "Locked"
+                : "Lớp hoặc học viên không còn hoạt động."}
             </p>
           ) : fullLesson ? (
             <PersistedLesson
-              key={id}
+              key={`${id}:${attemptKey}`}
+              attemptKey={attemptKey}
               assignmentId={id}
               userId={user.id}
               questions={questions}
@@ -198,9 +179,23 @@ export default async function AssignmentPage({
               <p className="notice mt-5">
                 Bạn chỉ được nộp một lần. Trả lời tất cả câu hỏi trước khi nộp.
               </p>
-              <QuestionFields questions={questions}/>
+              <QuestionFields questions={questions} />
             </ActionForm>
           )}
+          <div className="assignment-summary" role="status">
+            {progress.status === "completed"
+              ? "Đã làm — 1"
+              : progress.status === "pending_grading"
+                ? "Đã nộp · Chờ giáo viên chấm"
+                : progress.status === "not_completed"
+                  ? "Chưa làm / Chưa đạt — 0"
+                  : progress.status === "locked"
+                    ? "Locked"
+                    : "Chưa nộp bài"}
+            {submission && (
+              <span> · Đã nộp {displayDate(submission.submitted_at)}</span>
+            )}
+          </div>
         </section>
       </div>
     </Shell>

@@ -64,6 +64,7 @@ export default async function CoursePage({
                 tasks.length > 0 && tasks.every((t) => t.status === "locked");
               return (
                 <details
+                  id={`lesson-${s.number}`}
                   className="course-lesson portal-lesson"
                   key={s.id}
                   open={s.number === 1}

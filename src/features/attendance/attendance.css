@@ -1,0 +1,73 @@
+.attendance-dialog {
+  width: min(600px, calc(100vw - 28px));
+  white-space: normal;
+  text-align: left;
+}
+.attendance-session {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #e6f0ff;
+  line-height: 1.6;
+}
+.attendance-session p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.attendance-detail-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #d3e5f4;
+  background: #f3f9ff;
+  cursor: pointer;
+}
+.attendance-detail-trigger i {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e79827;
+  border: 1px solid #fff;
+}
+.attendance-detail-body {
+  padding: 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.attendance-detail-body dl {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.attendance-detail-body dd {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.attendance-dialog .care-form-fields {
+  font-size: 13px;
+}
+.homework-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 9px;
+  background: #edf4ff;
+  color: #0c4fb3;
+  border: 1px solid #dce8fa;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.homework-cell:disabled {
+  background: none;
+  border-color: transparent;
+  color: inherit;
+}

@@ -1,3 +1,4 @@
+import {lessonCompletion} from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   LockKeyhole,
@@ -214,10 +215,7 @@ export function StudentDashboard(data: DashboardData) {
                     <tr>
                       {course?.sessions.map((s) => (
                         <td key={s.id}>
-                          {score(
-                            result?.lessons.find((l) => l.number === s.number)
-                              ?.score,
-                          )}
+                          {lessonCompletion(tasks.filter(t=>t.sessionId===s.id&&t.classId===course?.id).map(t=>t.status))??"—"}
                         </td>
                       ))}
                     </tr>

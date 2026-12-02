@@ -14,6 +14,9 @@ export type Database = {
   };
   public: {
     Tables: {
+      homework_reset_history: {Row:{id:string;request_id:string;enrollment_id:string;session_id:string;class_id:string;assignment_id:string;original_submission_id:string;reset_by:string;reset_at:string;submission_snapshot:Json;answers_snapshot:Json};Insert:never;Update:never;Relationships:[]};
+      attendance_records: {Row:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at:string};Insert:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at?:string};Update:{checked_at?:string};Relationships:[]};
+      attendance_feedback: {Row:{enrollment_id:string;session_id:string;class_id:string;teacher_rating:number;ecorp_rating:number};Insert:{enrollment_id:string;session_id:string;class_id:string;teacher_rating:number;ecorp_rating:number};Update:{teacher_rating?:number;ecorp_rating?:number};Relationships:[]};
       student_care_records: {
         Row: {id: string; class_id: string; enrollment_id: string; actor_id: string; actor_name: string; request_id: string; visit_number: number; form_version: number; ratings: number[]; notes: string; created_at: string};
         Insert: never; Update: never; Relationships: [];
@@ -869,6 +872,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      reset_homework: {Args:{eid:string;sid:string;nonce:string};Returns:number};
+      lesson_homework_state: {Args:{eid:string;sid:string};Returns:Json};
+      check_in_with_feedback: {Args:{wid:string;teacher_rating:number;ecorp_rating:number};Returns:Json};
+      student_attendance_options: {Args:never;Returns:Json};
       check_teacher_preview: { Args: {aid:string; answers: Json}; Returns: Json };
       record_student_care: { Args: {cid: string; eid: string; nonce: string; answers: number[]; comment_text?: string}; Returns: string };
       open_attendance: { Args: { cid: string; sid: string }; Returns: Json };
