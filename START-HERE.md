@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Chuyển trang portal liền mạch — 02/12/2026
+
+Không phải reload document: sidebar vốn đã nằm trong shared layout. Cảm giác ngắt do portal/loading.tsx thay content bằng skeleton và PortalLink tắt prefetch toàn bộ. Đã bỏ global loading boundary để giữ trang hiện tại đến khi trang mới đủ dữ liệu, shell/banner đổi cùng content; không chèn fade cho toàn app. PortalLink tải trước sau hover/focus/touch, giữ các handler/prefetch explicit của caller, không tải hết link đang nhìn thấy. next.config.ts staleTimes static30/dynamic0 giới hạn snapshot tải trước trong trình duyệt, không cache server dùng chung hay sửa auth/RLS; server mutation vẫn xác thực/revalidate như cũ. Thanh progress chờ180ms mới hiện để tránh chớp ở lượt nhanh. Áp dụng chung HV/GV.
+
+Build webpack và25Node qua. Chromium production+Supabase thật kiểm tra cả2role: cố tình giữ request Dashboard để xác nhận Profile/DOM/sidebar vẫn nguyên, không skeleton; nhả request mới chuyển nội dung. Quay lại Profile khoảng63–64ms mẫu local, không request document; hover dùng cache đã có, focus link mới phát request prefetch; không pageerror. Không sửa dữ liệu hosted. Chưa kiểm tra Netlify sau deploy; thời gian local không đại diện cho mạng người dùng.
+
 ## Logo và thanh cuộn sidebar — 02/12/2026
 
 CSS chung `portal-sidebar.css`: logo ở sidebar mở rộng thu10% (185→166.5px tại viewport kiểm tra), margin-top26→34px; giữ nguyên symbol khi thu gọn và logo đầy đủ khi hover mở. Họa tiết pseudo xoay trước đây làm sidebar HV tràn chiều cao, thay bằng background layers nằm trong box; không che nội dung bằng overflow hidden. Viewport cao≤650px giảm khoảng logo/menu (top30px/nav14px), giữ các nút50px đồng nhất. Build webpack qua; Chromium authenticated HV1366×768/1600×900/1280×720/1024×600 đều scrollHeight=clientHeight, nav không tràn, thu/mở/hover đúng; ở480px vẫn cuộn tới nút cuối được. Chưa kiểm tra Netlify sau deploy.

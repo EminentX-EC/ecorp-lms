@@ -110,3 +110,7 @@ body.lms-theme .live-portal .course-class-card dd { font-size: 13px; font-weight
     background-size: 100% calc((100vw - 76px) / 3), 100% auto;
   }
 }
+/* Fast cached transitions need no flashing progress line. */
+.portal-navigation-progress { animation:portal-navigation-reveal 120ms 180ms both; }
+@keyframes portal-navigation-reveal { from {opacity:0;} to {opacity:1;} }
+@media(prefers-reduced-motion:reduce){.portal-navigation-progress {animation:none;}}
