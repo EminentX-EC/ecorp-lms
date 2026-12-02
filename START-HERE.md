@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đẩy nội dung dưới banner lớn lên — 03/12/2026
+
+CSS chung portal-standards.css giảm banner lớn184→164px desktop; màn≤1250 giảm min-height/padding-bottom12px (208→196,196→184,184→172). Nội dung của tất cả trangHomeBanner (HV Dashboard, GV Dashboard/Thông báo) lên20px desktop/12px tabletmobile. Không thay font/avatar/hình nền; không kéo bằng transform/negative margin; topbar nhỏ và khoảng cách20/16px vẫn giữ. Buildwebpack qua; browser2role,3route×6viewport1920→390 so vớiCSS cũ đo đúng20/12, khôngtràn/khôngchồngdate/avatar/motto, topbarlớp khôngđổi.
+
 ## Phạm vi tin Dashboard/Menu — 02/12/2026
 
 DashboardHV trước đó chỉ đọc sampleNotices nên không thấy Teacher thật. Đã nối DashboardHV và menuHV vào loadNoticeFeed chung: gộpTeacher của các lớp có enrollment củaHV + nguồnECORP/AcademicDept toàn hệ thống, sortmới nhất; dashboard tốiđa4. TinTeacher trỏmenu?source=Teacher.
