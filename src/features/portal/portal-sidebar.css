@@ -21,3 +21,16 @@ body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .compact-ecorp
 @media (prefers-reduced-motion: reduce) { body.lms-theme .live-portal .ecorp-rail, .ecorp-rail *, .ecorp-rail *::before { transition: none !important; animation: none !important; } }
 body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: margin-left .6s cubic-bezier(.34,1.45,.64,1), width .6s cubic-bezier(.34,1.45,.64,1); }
 @media(prefers-reduced-motion:reduce) { body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: none; } }
+
+/* Logo spacing and decoration share one rule across portal roles. */
+body.lms-theme .live-portal .ecorp-rail.is-wide .brand { margin-top:34px; }
+body.lms-theme .live-portal .ecorp-rail.is-wide .reference-logo { width:90%;margin-inline:auto; }
+/* Rotated pseudo-elements extended the student's scroll area past the rail.
+   Background layers keep the blue accents inside its box. */
+body.lms-theme .live-portal .ecorp-rail::before,
+body.lms-theme .live-portal .ecorp-rail::after { content:none; }
+body.lms-theme .live-portal .ecorp-rail { background-image:linear-gradient(150deg,transparent 58%,#1975ed36 58%,#1975ed36 70%,transparent 70%),linear-gradient(155deg,#0040a9 0%,#004dc7 65%,#0052cf 100%); }
+@media (max-height:650px) {
+  body.lms-theme .live-portal .ecorp-rail.is-wide .brand { margin-top:30px; }
+  body.lms-theme .live-portal .ecorp-rail nav { margin-top:14px; }
+}

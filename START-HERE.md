@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Logo và thanh cuộn sidebar — 02/12/2026
+
+CSS chung `portal-sidebar.css`: logo ở sidebar mở rộng thu10% (185→166.5px tại viewport kiểm tra), margin-top26→34px; giữ nguyên symbol khi thu gọn và logo đầy đủ khi hover mở. Họa tiết pseudo xoay trước đây làm sidebar HV tràn chiều cao, thay bằng background layers nằm trong box; không che nội dung bằng overflow hidden. Viewport cao≤650px giảm khoảng logo/menu (top30px/nav14px), giữ các nút50px đồng nhất. Build webpack qua; Chromium authenticated HV1366×768/1600×900/1280×720/1024×600 đều scrollHeight=clientHeight, nav không tràn, thu/mở/hover đúng; ở480px vẫn cuộn tới nút cuối được. Chưa kiểm tra Netlify sau deploy.
+
 ## Đồng bộ bài tập Giáo viên / Học viên — 02/12/2026
 
 Preview giáo viên dùng chung AssignmentNavigation và `.assignment-player`/CSS workspace với học viên, bỏ khung tiêu đề cũ, trả lời ở footer; cùng khoảng cách portal bao ngoài để tránh padding riêng từng role. Loader server `assignment-data.ts` đọc cùng class assignment, template, câu hỏi theo position, khóa học và danh sách Lesson; các truy vấn độc lập chạy song song, cache chỉ trong request, không cache dữ liệu chung giữa người dùng. Mỗi route kiểm tra enrollment hoặc quyền lớp trước khi tải material. Tên Lesson lấy từ dữ liệu thay vì hardcode. Bài nộp/nháp/điểm của HV vẫn riêng; Preview chỉ kiểm tra đúng/sai và không ghi điểm. Danh sách bài học GV dẫn tới Preview của bài thật, bài chưa có disabled; Nội dung bài học của GV chưa có route nên disabled, không dẫn nhầm route HV. Build+25Node qua; browser đủ31câu Preview/check/retry, không nháp/điểm, chặn HV, khung bài cùng kích thước/top141px hai role, mobile390 không tràn và không pageerror. Chưa kiểm tra Netlify sau deploy.
