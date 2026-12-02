@@ -1,3 +1,4 @@
+import {loadStudentClassDetails} from "@/features/portal/student-class-details";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import {
@@ -5,8 +6,6 @@ import {
   BookOpen,
   ClipboardList,
   GraduationCap,
-  Layers,
-  UserRound,
   ChevronRight,
   LockKeyhole,
 } from "lucide-react";
@@ -18,9 +17,9 @@ export default async function CoursePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const data = await loadStudentDashboard("courses", id);
+  const [data,classInfo] = await Promise.all([loadStudentDashboard("courses", id),loadStudentClassDetails(id)]);
   const course = data.courses.find((c) => c.id === id);
-  if (!course) notFound();
+  if (!course || !classInfo) notFound();
   return (
     <div className="course-page course-detail-page">
       <nav className="course-breadcrumb" aria-label="Đường dẫn">
@@ -32,20 +31,7 @@ export default async function CoursePage({
       <header className="course-detail-hero">
         <div>
           <h1>{course.title}</h1>
-          <div className="course-hero-meta">
-            <span>
-              <Layers size={16} />
-              {course.sessions.length} Lesson
-            </span>
-            <span>
-              <UserRound size={16} />
-              Giáo viên: —
-            </span>
-            <span className="course-status">
-              <span />
-              Đang học
-            </span>
-          </div>
+
         </div>
       </header>
       <div className="course-detail-layout">
@@ -176,9 +162,12 @@ export default async function CoursePage({
             <dl>
               {[
                 ["Lớp", course.name],
-                ["Giáo viên", "—"],
+                ["Giáo viên", classInfo.teacher],
                 ["Chương trình", course.title],
                 ["Số bài học", `${course.sessions.length} Lesson`],
+                ["Ngày học", classInfo.days],
+                ["Ca học", classInfo.time],
+                ["Ngày bắt đầu", classInfo.startsOn],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt>{label}</dt>

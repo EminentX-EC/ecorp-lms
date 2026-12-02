@@ -22,6 +22,7 @@ try {
     "student-roster",
     "class-overview",
     "class-notices",
+    "student-class-details",
   ]) {
     const results = await client.query(
       await readFile(new URL(`../tests/${file}.sql`, import.meta.url), "utf8"),

@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Trang khóa đang học — 03/12/2026
+
+Banner khóa chỉgiữtên khóa, bỏLesson/giáo viên—/status ởbanner. SidebarThông tinlớp nối giáo viên phân công (teacherDisplayName chung Ms/Mr), bổsungNgàyhọc/Cahọc/Ngàybắtđầu theo classes.schedule_days/start_time/end_time/starts_on. Không suy từ bài học hayhardcodegiáo viên. Trang tải details vàcurriculum song song.
+
+RPCstudent_class_details invoker giới hạn enrollment củangười đangđăngnhập; privatehelper địnhquyền chỉtrảfull_name/gender giáo viên củalớp, khôngmởRLSprofiles/phone/email. Migration20261202175324 đãápdụng; SQLrollback kiểmtra2lớp/scope/privacy/schedule qua, advisor khôngfindingmới. Không đổiphâncông giáo viên haylịchdạy. Buildwebpack qua; browser2HV xác nhậnS12049 Ms.LanAnh/T2-T4-T6/17:30-19:30 vàS12050 Mr.MinhKhoa/T3-T5/19:30-21:30, cùng30/11/2026; bannerchỉtênkhóa,1680/1024/390khôngtràn/khôngpageerror.
+
 ## Đẩy nội dung dưới banner lớn lên — 03/12/2026
 
 CSS chung portal-standards.css giảm banner lớn184→164px desktop; màn≤1250 giảm min-height/padding-bottom12px (208→196,196→184,184→172). Nội dung của tất cả trangHomeBanner (HV Dashboard, GV Dashboard/Thông báo) lên20px desktop/12px tabletmobile. Không thay font/avatar/hình nền; không kéo bằng transform/negative margin; topbar nhỏ và khoảng cách20/16px vẫn giữ. Buildwebpack qua; browser2role,3route×6viewport1920→390 so vớiCSS cũ đo đúng20/12, khôngtràn/khôngchồngdate/avatar/motto, topbarlớp khôngđổi.

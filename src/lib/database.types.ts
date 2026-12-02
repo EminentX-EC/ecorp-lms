@@ -925,6 +925,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      student_class_details: {
+        Args: {cid:string};
+        Returns: {schedule_days:number[];start_time:string|null;end_time:string|null;starts_on:string|null;teachers:Json}[];
+      };
       student_import_preview: { Args: {cid:string;students:Json}; Returns:Json };
       reset_homework: {Args:{eid:string;sid:string;nonce:string};Returns:number};
       lesson_homework_state: {Args:{eid:string;sid:string};Returns:Json};
