@@ -2,7 +2,6 @@ import {loadStudentClassDetails} from "@/features/portal/student-class-details";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import {
-  Bell,
   BookOpen,
   ClipboardList,
   GraduationCap,
@@ -27,7 +26,6 @@ export default async function CoursePage({
         <ChevronRight size={14} />
         <span>{course.title}</span>
       </nav>
-      <PortalLink className="course-notices-link" href={`/notifications?source=Teacher&class=${id}`}><Bell size={16}/>Thông báo lớp</PortalLink>
       <header className="course-detail-hero course-detail-hero--title-only">
         <div>
           <h1>{course.title}</h1>
