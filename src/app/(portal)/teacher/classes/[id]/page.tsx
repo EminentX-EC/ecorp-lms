@@ -1,5 +1,5 @@
 import {redirect} from "next/navigation";
-import {loadClassNotices} from "@/features/notices/data";
+import {loadNoticeFeed} from "@/features/notices/data";
 import {ComposeClassNotice} from "@/features/notices/compose";
 import {ClassRouteProgress} from "@/features/teaching/class-overview";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -23,7 +23,6 @@ import {
 } from "@/features/teaching/class-tabs";
 import { loadClassPanel } from "@/features/teaching/class-panel-action";
 import { AttendanceControl } from "@/features/teaching/attendance-control";
-import { newestNotices as sampleNotices } from "@/features/portal/sample-notices";
 import { NoticeSource } from "@/features/portal/notice-source";
 export const dynamic = "force-dynamic";
 export default async function TeacherClass({
@@ -40,7 +39,7 @@ export default async function TeacherClass({
   const data = await loadTeacherClassTab(id, tab);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
-  const notices=[...await loadClassNotices(id),...sampleNotices].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0,4);
+  const notices=(await loadNoticeFeed("teacher",id)).slice(0,4);
   const sessions = data.sessions.filter((s) => s.class_id === id);
   return (
     <ClassTabs

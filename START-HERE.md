@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Phạm vi tin Dashboard/Menu — 02/12/2026
+
+DashboardHV trước đó chỉ đọc sampleNotices nên không thấy Teacher thật. Đã nối DashboardHV và menuHV vào loadNoticeFeed chung: gộpTeacher của các lớp có enrollment củaHV + nguồnECORP/AcademicDept toàn hệ thống, sortmới nhất; dashboard tốiđa4. TinTeacher trỏmenu?source=Teacher.
+
+DashboardGV + menuThông báoGV chung CHỈ nguồnECORP/AcademicDept, không hiện filterTeacher. Chỉ khi từlớp mởmenu kèmclass=... mới choTeacher của đúnglớp, kiểm tra assignment/branch/admin trước khitải; RLS vẫn giữ. Sidebarlớp dùng cùngfeed theo lớp, không thêm tab. Feedcache chỉ trongrequest. BroadcastECORP/AcademicDept hiện vẫn là dữ liệu UI cósẵn, chưa buildauthoringphát tin hệthống tronglần này.
+
+Build+42Node qua; browser2role với1tinTeacher đangcó xác nhậnHV Dashboard vàmenu cùngthấy đúngtin,GVgeneralẩnTeacher,GVclasscóTeacher, mobile390khôngtràn/khôngpageerror. Không ghi/xóa thông báo thật hoặc đổiSQL khiQA.
+
 ## Chỉ dùng menu Thông báo — 02/12/2026
 
 User sửa quyết định: KHÔNG tạo tab Thông báo trong lớp. Đã bỏ tab/component, giữ popupTeacher trong quickaction. Tin xem ở menuThông báo cósourceTeacher; link từkhóa/sidebar vàURLcũ chuyển vềmenu với sourceTeacher/class. Nguồn + Tất cả/Chưa đọc/Đã đọc cùng1toolbar desktop, mobilewrap. BỏeyebrowKhông gianGV/HV/học tập trênheading chung/khóa/login; giữtopbarclearance20/16. Đây là quyết định mới thay ghi chú tabThông báo ở dưới. Không đổiRLS/schema/dữ liệu. Readstate vẫn sessionUI.

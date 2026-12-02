@@ -13,3 +13,9 @@ Validation:38 Node tests passed; SQL class-notices fixture rolls back sender sta
 ## Compact notification menu — 2 December 2026
 
 Source and all/unread/read filters share one desktop toolbar; mobile wraps naturally. Removed the Không gian giáo viên/học viên/học tập eyebrow from shared page headings, course headings and login. Kept the global20px/16px topbar clearance. No changes to DB, permissions, sender stamping or compose popup. Read state remains browser component state, as before; the new read filter does not imply persisted read receipts.
+
+## Audience feeds — 2 December 2026
+
+Dashboard and menu now share loadNoticeFeed/noticeFeed. Students merge all their enrollment-scoped Teacher records with ECORP/Academic Dept broadcasts, sorted newest first; dashboard shows four. Teacher dashboard/general notification menu shows only broadcasts and hides Teacher source. Explicit class context can include that class's Teacher notices, with teacher/manager/admin authorization before reading; the existing RLS remains in force. System broadcast authoring remains outside this change; current ECORP/Academic Dept UI data is unchanged.
+
+Verification:42 Node tests passed, including student merged ordering, teacher general exclusion, and class-context isolation. Read-only browser check using an existing Teacher notice confirms the same notice in student dashboard/menu, teacher general exclusion and explicit class filter, plus390px without overflow. No persisted message or schema changed.

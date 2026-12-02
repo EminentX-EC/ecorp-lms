@@ -20,7 +20,7 @@ import {
 import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
-import { newestNotices as sampleNotices } from "./sample-notices";
+import type {NoticeItem} from "@/features/notices/feed";
 import { NoticeSource } from "@/features/portal/notice-source";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
@@ -53,7 +53,7 @@ function Arrow({ href, label }: { href: string; label: string }) {
 }
 const score = (n: number | null | undefined) =>
   n == null ? "—" : n.toFixed(1);
-export function StudentDashboard(data: DashboardData) {
+export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
   const { name, teacher, courses, tasks, scores, completed } = data;
   const course = courses[0];
   const result = scores.find((s) => s.classId === course?.id);
@@ -395,12 +395,12 @@ export function StudentDashboard(data: DashboardData) {
               Thông báo
             </Heading>
 
-            {sampleNotices.slice(0, 4).map((n, i) => {
+            {data.notices.slice(0, 4).map((n, i) => {
               const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink
-                  href="/notifications"
-                  key={n.title}
+                  href={n.source==="Teacher"?"/notifications?source=Teacher":"/notifications"}
+                  key={n.id ?? n.title}
                   className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
                 >
                   <span className="reference-notice-icon">

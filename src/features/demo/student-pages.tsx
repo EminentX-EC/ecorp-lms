@@ -101,11 +101,13 @@ export function NotificationsPage({
   audience = "student",
   initialSelected = null,
   initialSource = "all",
+  sources = ["ECORP","Academic Dept","Teacher"],
 }: {
   items: StudentNotice[];
   audience?: "student" | "teacher";
   initialSelected?: number | null;
   initialSource?: "all" | "ECORP" | "Academic Dept" | "Teacher";
+  sources?: ("ECORP" | "Academic Dept" | "Teacher")[];
 }) {
   const [read, setRead] = useState<number[]>(
     initialSelected === null ? [] : [initialSelected],
@@ -143,7 +145,7 @@ export function NotificationsPage({
       <div className="student-toolbar notification-toolbar">
         <div className="notification-filters">
           <div className="student-filter-group" aria-label="Nguồn thông báo">
-            {(["all","ECORP","Academic Dept","Teacher"] as const).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
+            {(["all" as const,...sources]).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
           </div>
           <div className="student-filter-group notification-read-filters" aria-label="Lọc thông báo">
             <button type="button" aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>Tất cả <span>{items.length}</span></button>

@@ -1,10 +1,9 @@
-import {loadClassNotices} from "@/features/notices/data";
+import {loadNoticeFeed} from "@/features/notices/data";
 import {
   NotificationsPage,
   ResourcesPage,
   SupportPage,
 } from "@/features/demo/student-pages";
-import { sampleNotices } from "./sample-notices";
 export async function SupportingPage({
   kind,
 }: {
@@ -13,7 +12,7 @@ export async function SupportingPage({
   return (
     <>
       {kind === "notifications" ? (
-        <NotificationsPage items={[...await loadClassNotices(), ...sampleNotices]} />
+        <NotificationsPage items={await loadNoticeFeed("student")} />
       ) : kind === "resources" ? (
         <ResourcesPage />
       ) : (

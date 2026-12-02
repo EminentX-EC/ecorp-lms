@@ -21,18 +21,20 @@ import {
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import { learningPathColor, avatarInitials } from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
-import { newestNotices as sampleNotices } from "@/features/portal/sample-notices";
+import type {NoticeItem} from "@/features/notices/feed";
 import { NoticeSource } from "@/features/portal/notice-source";
 export function TeacherHome({
   classes,
   care,
   upcoming,
   assignmentView = false,
+  notices,
 }: {
   classes: TeacherClassSummary[];
   care: TeacherWorkspace["care"];
   upcoming: TeacherWorkspace["upcoming"];
   assignmentView?: boolean;
+  notices:NoticeItem[];
 }) {
   const [track, setTrack] = useState("Tất cả"),
     [course, setCourse] = useState(""),
@@ -265,7 +267,7 @@ export function TeacherHome({
             <Megaphone size={20} />
             Thông báo
           </h2>
-          {sampleNotices.slice(0, 4).map((n) => (
+          {notices.slice(0, 4).map((n) => (
             <PortalLink
               href="/teacher/notifications"
               className="teacher-panel-row"
