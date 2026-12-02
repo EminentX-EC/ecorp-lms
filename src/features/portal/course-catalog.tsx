@@ -29,7 +29,7 @@ export function CourseCatalog({
           <BookOpen />
         </span>
         <div>
-          <span className="student-eyebrow">KHÔNG GIAN HỌC VIÊN</span>
+
           <h1>Khóa học của tôi</h1>
           <p>Từng bài học nhỏ, từng bước tiến xa hơn.</p>
         </div>

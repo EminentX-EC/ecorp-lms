@@ -28,7 +28,7 @@ export default async function CoursePage({
         <ChevronRight size={14} />
         <span>{course.title}</span>
       </nav>
-      <PortalLink className="course-notices-link" href={`/courses/${id}/notifications`}><Bell size={16}/>Thông báo lớp</PortalLink>
+      <PortalLink className="course-notices-link" href={`/notifications?source=Teacher&class=${id}`}><Bell size={16}/>Thông báo lớp</PortalLink>
       <header className="course-detail-hero">
         <div>
           <h1>{course.title}</h1>

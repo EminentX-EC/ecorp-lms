@@ -73,7 +73,6 @@ export default async function LoginPage() {
             <span className="ecorp-login-emblem">
               <GraduationCap size={28} aria-hidden="true" />
             </span>
-            <span className="ecorp-signin-eyebrow">KHÔNG GIAN HỌC TẬP</span>
             <h2 id="signin-title">Chào mừng trở lại!</h2>
             <p className="ecorp-signin-description">
               Đăng nhập để tiếp tục hành trình của bạn.

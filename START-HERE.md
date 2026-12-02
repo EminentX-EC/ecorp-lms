@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Chỉ dùng menu Thông báo — 02/12/2026
+
+User sửa quyết định: KHÔNG tạo tab Thông báo trong lớp. Đã bỏ tab/component, giữ popupTeacher trong quickaction. Tin xem ở menuThông báo cósourceTeacher; link từkhóa/sidebar vàURLcũ chuyển vềmenu với sourceTeacher/class. Nguồn + Tất cả/Chưa đọc/Đã đọc cùng1toolbar desktop, mobilewrap. BỏeyebrowKhông gianGV/HV/học tập trênheading chung/khóa/login; giữtopbarclearance20/16. Đây là quyết định mới thay ghi chú tabThông báo ở dưới. Không đổiRLS/schema/dữ liệu. Readstate vẫn sessionUI.
+
 ## Thông báo giáo viên / bài tập / ngày bắt đầu — 02/12/2026
 
 Tab bài tập: card cao đều, title tối đa2dòng, metadata giữ chỗ,2nút cuối card thẳng hàng; Unlock/Unlocked xanh. TênHV trong bảng dùng700 (Danh sách/import/Bảng điểm/Chuyên cần/CSHV). Thông tin lớp có starts_on; S12049+S12050 cùng30/11/2026 theo xác nhận. FutureQLCL tạo lớp dùng field này, không đổi lịch sessions.

@@ -132,3 +132,11 @@ body.lms-theme .live-portal .main-shell > .compact-home-banner ~ main {
 /* Learner identities share the same weight in all class tables. */
 body.lms-theme .live-portal :is(.learner-name,.teacher-grade-names tbody th,.teacher-attendance-grid tbody th,.care-table-scroll tbody th,.overview-follow-person strong) {font-weight:700;}
 .course-notices-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;color:#0c4fb3;font-size:13px;font-weight:600;}
+/* Notification sources and read state share one compact toolbar. */
+.notification-toolbar {gap:12px;}
+.notification-filters {display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-width:0;}
+.notification-read-filters {padding-left:12px;border-left:1px solid #ccdbef;}
+.student-notifications-page .student-page-heading {margin-bottom:12px;gap:12px;}
+.student-notifications-page .student-page-heading h1 {margin:0 0 4px;}
+.student-notifications-page .student-page-symbol {width:44px;height:44px;border-radius:14px;}
+@media(max-width:750px){.notification-filters {gap:8px;}.notification-read-filters {padding-left:0;border-left:0;}}

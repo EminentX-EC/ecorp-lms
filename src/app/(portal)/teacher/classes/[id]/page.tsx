@@ -1,3 +1,4 @@
+import {redirect} from "next/navigation";
 import {loadClassNotices} from "@/features/notices/data";
 import {ComposeClassNotice} from "@/features/notices/compose";
 import {ClassRouteProgress} from "@/features/teaching/class-overview";
@@ -34,6 +35,7 @@ export default async function TeacherClass({
 }) {
   const { id } = await params;
   const query = await searchParams;
+  if(query.tab==="notices") redirect(`/teacher/notifications?source=Teacher&class=${id}`);
   const tab = classTab(query.tab);
   const data = await loadTeacherClassTab(id, tab);
   const group = data.summaries.find((c) => c.id === id);
@@ -137,7 +139,7 @@ export default async function TeacherClass({
 
               {notices.map((n) => (
                 <article className="teacher-class-notice" key={n.title + n.publishedAt}>
-                  <PortalLink href={n.source==="Teacher" ? `/teacher/classes/${id}?tab=notices` : "/teacher/notifications"}><h4>{n.title}</h4>
+                  <PortalLink href={n.source==="Teacher" ? `/teacher/notifications?source=Teacher&class=${id}` : "/teacher/notifications"}><h4>{n.title}</h4>
                   <NoticeSource source={n.source} /></PortalLink>
                 </article>
               ))}

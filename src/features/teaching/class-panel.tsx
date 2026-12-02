@@ -1,4 +1,3 @@
-import {ClassNotices} from "@/features/notices/class-notices";
 import {ClassOverview} from "./class-overview";
 import {StudentImport} from "./student-import";
 import {HomeworkReset} from "./homework-reset";
@@ -34,7 +33,6 @@ export function ClassPanel({
   tab: ClassTab;
   selectedCareEnrollment?: string;
 }) {
-  if (tab === "notices") return <ClassNotices classId={id} audience="teacher"/>;
   if (tab === "overview") return <ClassOverview data={data} classId={id}/>;
   if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
   const group = data.summaries.find((c) => c.id === id)!;

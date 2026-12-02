@@ -52,11 +52,7 @@ function PageHeading({
         <Icon aria-hidden="true" />
       </span>
       <div>
-        <span className="student-eyebrow">
-          {audience === "teacher"
-            ? "KHÔNG GIAN GIÁO VIÊN"
-            : "KHÔNG GIAN HỌC VIÊN"}
-        </span>
+
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -115,7 +111,7 @@ export function NotificationsPage({
     initialSelected === null ? [] : [initialSelected],
   );
   const [selected, setSelected] = useState<number | null>(initialSelected);
-  const [filter, setFilter] = useState<"all" | "unread">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const [query, setQuery] = useState("");
   const [source, setSource] = useState(initialSource);
   const visible = items
@@ -123,7 +119,7 @@ export function NotificationsPage({
     .filter(
       ({ item, index }) =>
         (source === "all" || item.source === source) &&
-        (filter === "all" || !read.includes(index)) &&
+        (filter === "all" || (filter === "read" ? read.includes(index) : !read.includes(index))) &&
         normalize(item.title + " " + item.text).includes(normalize(query)),
     );
   const unread = items.length - read.length;
@@ -144,23 +140,16 @@ export function NotificationsPage({
             : "Cập nhật lịch học, bài học và hoạt động mới nhất từ ECORP."
         }
       />
-      <div className="student-filter-group student-notice-source-filters" aria-label="Nguồn thông báo">
-        {(["all","ECORP","Academic Dept","Teacher"] as const).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
-      </div>
-      <div className="student-toolbar">
-        <div className="student-filter-group" aria-label="Lọc thông báo">
-          <button
-            aria-pressed={filter === "all"}
-            onClick={() => setFilter("all")}
-          >
-            Tất cả <span>{items.length}</span>
-          </button>
-          <button
-            aria-pressed={filter === "unread"}
-            onClick={() => setFilter("unread")}
-          >
-            Chưa đọc <span>{unread}</span>
-          </button>
+      <div className="student-toolbar notification-toolbar">
+        <div className="notification-filters">
+          <div className="student-filter-group" aria-label="Nguồn thông báo">
+            {(["all","ECORP","Academic Dept","Teacher"] as const).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
+          </div>
+          <div className="student-filter-group notification-read-filters" aria-label="Lọc thông báo">
+            <button type="button" aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>Tất cả <span>{items.length}</span></button>
+            <button type="button" aria-pressed={filter==="unread"} onClick={()=>setFilter("unread")}>Chưa đọc <span>{unread}</span></button>
+            <button type="button" aria-pressed={filter==="read"} onClick={()=>setFilter("read")}>Đã đọc <span>{read.length}</span></button>
+          </div>
         </div>
         <SearchField label="Tìm thông báo" value={query} onChange={setQuery} />
       </div>

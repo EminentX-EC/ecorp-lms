@@ -9,7 +9,6 @@ import {
   type MouseEvent,
 } from "react";
 import {
-  Bell,
   BarChart3,
   LayoutDashboard,
   Users,
@@ -236,7 +235,6 @@ export function ClassTabContent() {
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
           { key: "assignments", label: "Bài tập", icon: ClipboardList },
           { key: "care", label: "CSHV", icon: HeartHandshake },
-          { key: "notices", label: "Thông báo", icon: Bell },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
@@ -253,7 +251,7 @@ export function ClassTabContent() {
         ))}
       </div>
       {(
-        ["overview", "grades", "roster", "attendance", "assignments", "care", "notices"] as const
+        ["overview", "grades", "roster", "attendance", "assignments", "care"] as const
       ).map((key) => (
         <div
           key={key}
