@@ -81,7 +81,8 @@ export function PortalShell({
         { href: "/information", label: "Thông tin", icon: UserRound },
         { href: "/support", label: "Hỗ trợ", icon: Headphones },
       ];
-  const banner = !isExercise && (path === "/" ||
+  const isTeacherClass = teacher && path.startsWith("/teacher/classes/");
+  const banner = !isExercise && !isTeacherClass && (path === "/" ||
     (teacher && path.startsWith("/teacher") && path !== "/teacher/information"));
   function active(href: string) {
     return (
@@ -94,7 +95,7 @@ export function PortalShell({
   }
   return (
     <AccountProvider initialUrl={initialAvatarUrl}><div
-      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" || isExercise ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${teacher && path.startsWith("/teacher/classes/") ? "teacher-class-workspace" : ""}`}
+      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" || isExercise || isTeacherClass ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${isTeacherClass ? "teacher-class-workspace" : ""}`}
     >
       <div className="app-shell">
         <PortalSidebar items={items} expanded={expanded} toggle={toggle} active={active} home={teacher ? "/teacher" : "/"} path={path} />

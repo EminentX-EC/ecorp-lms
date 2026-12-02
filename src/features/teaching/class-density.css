@@ -1,15 +1,5 @@
 /* Class workspace only: preserve the shared shell, readable type and fluid content. */
 @media (min-width: 751px) {
-  body.lms-theme .live-portal.teacher-class-workspace .reference-hero.home-banner {height:116px;}
-  .teacher-class-workspace .home-banner-inner {padding-top:16px;align-items:flex-start;}
-  .teacher-class-workspace .reference-person {gap:20px;}
-  body.lms-theme .teacher-class-workspace .live-person-initial {width:76px;height:76px;border-radius:18px;font-size:28px;}
-  .teacher-class-workspace .reference-welcome:before {height:76px;}
-  body.lms-theme .teacher-class-workspace .reference-welcome h1 {font-size:26px;}
-  .teacher-class-workspace .reference-welcome>p {margin-bottom:3px;font-size:16px;}
-  .teacher-class-workspace .reference-motto {margin-top:4px;font-size:14px;}
-  .teacher-class-workspace .reference-motto:after {bottom:-7px;}
-  .teacher-class-workspace .home-date-frame {top:28px;align-self:center;margin-top:0;}
   .teacher-class-workspace .teacher-class-breadcrumb {margin-bottom:8px;}
   .teacher-class-workspace .teacher-class-tabs {margin-bottom:12px;}
   .teacher-class-workspace .class-overview,.teacher-class-workspace .overview-grid {gap:12px;}
