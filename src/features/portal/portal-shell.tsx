@@ -36,6 +36,7 @@ import "@/features/account/account.css";
 import "./track-colors.css";
 import "@/features/attendance/attendance.css";
 import "@/features/teaching/assignment-preview.css";
+import "@/features/teaching/class-density.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 
@@ -93,7 +94,7 @@ export function PortalShell({
   }
   return (
     <AccountProvider initialUrl={initialAvatarUrl}><div
-      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" || isExercise ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""}`}
+      className={`reference-demo live-portal ${teacher ? (path === "/teacher/information" || isExercise ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${teacher && path.startsWith("/teacher/classes/") ? "teacher-class-workspace" : ""}`}
     >
       <div className="app-shell">
         <PortalSidebar items={items} expanded={expanded} toggle={toggle} active={active} home={teacher ? "/teacher" : "/"} path={path} />

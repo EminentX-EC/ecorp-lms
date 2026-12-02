@@ -1,0 +1,37 @@
+/* Class workspace only: preserve the shared shell, readable type and fluid content. */
+@media (min-width: 751px) {
+  body.lms-theme .live-portal.teacher-class-workspace .reference-hero.home-banner {height:116px;}
+  .teacher-class-workspace .home-banner-inner {padding-top:16px;align-items:flex-start;}
+  .teacher-class-workspace .reference-person {gap:20px;}
+  body.lms-theme .teacher-class-workspace .live-person-initial {width:76px;height:76px;border-radius:18px;font-size:28px;}
+  .teacher-class-workspace .reference-welcome:before {height:76px;}
+  body.lms-theme .teacher-class-workspace .reference-welcome h1 {font-size:26px;}
+  .teacher-class-workspace .reference-welcome>p {margin-bottom:3px;font-size:16px;}
+  .teacher-class-workspace .reference-motto {margin-top:4px;font-size:14px;}
+  .teacher-class-workspace .reference-motto:after {bottom:-7px;}
+  .teacher-class-workspace .home-date-frame {top:28px;align-self:center;margin-top:0;}
+  .teacher-class-workspace .teacher-class-breadcrumb {margin-bottom:8px;}
+  .teacher-class-workspace .teacher-class-tabs {margin-bottom:12px;}
+  .teacher-class-workspace .class-overview,.teacher-class-workspace .overview-grid {gap:12px;}
+  .teacher-class-workspace .overview-enrollment {padding:12px 16px;}
+  .teacher-class-workspace .overview-card {min-height:192px;padding:12px 16px;gap:6px;}
+  .teacher-class-workspace .overview-card .overview-heading-icon {width:30px;height:30px;}
+  .teacher-class-workspace .overview-ring {width:72px;height:72px;}
+  .teacher-class-workspace .overview-homework-top .overview-ring {width:52px;height:52px;}
+  .teacher-class-workspace .overview-homework-counts>div {padding:6px 10px;}
+  .teacher-class-workspace .overview-feedback-counts>div {padding:10px;gap:8px;}
+  .teacher-class-workspace .overview-care-warning {padding:6px 9px;}
+  .teacher-class-workspace .overview-author-badges {margin-top:5px;}
+  .teacher-class-workspace .teacher-secondary {gap:12px;}
+  body.lms-theme .teacher-class-workspace .teacher-secondary .teacher-panel {padding:13px 16px;}
+  .teacher-class-workspace .teacher-class-info dl {gap:4px;margin-top:8px;}
+  .teacher-class-workspace .overview-route-total {margin:8px 0;font-size:25px;}
+  .teacher-class-workspace .overview-route-pills>span {padding:5px 8px;}
+  .teacher-class-workspace .overview-route-bar {margin-top:10px;height:7px;}
+  body.lms-theme .teacher-class-workspace .overview-route .overview-route-caption {margin:6px 0 8px;}
+  .teacher-class-workspace .overview-route dl>div {padding:7px 0;}
+  .teacher-class-workspace .teacher-class-notice {padding-block:6px;}
+  .teacher-class-workspace .overview-follow-up {padding:14px 16px;}
+  .teacher-class-workspace .overview-follow-up>header {margin-bottom:10px;}
+  .teacher-class-workspace .overview-empty {padding:12px 16px;gap:6px;}
+}

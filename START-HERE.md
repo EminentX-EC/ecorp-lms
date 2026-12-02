@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Thu gọn trang lớp — 02/12/2026
+
+Áp dụng UI UX Pro Max đã cài tại ~/.agents/skills/ui-ux-pro-max, tra UX reflow/spacing và stack Next.js. Trang /teacher/classes/* có scope teacher-class-workspace trong shell chung: banner116px desktop, avatar76px, card/padding/gap gọn, giữ title15.5/main13/phụ12/số25; không ép chiều cao hay giấu nội dung. Bỏ breakpoint1101–1279 ép overview thành1cột. CSS điều chỉnh tập trung class-density.css, không ảnh hưởng dashboard/Profile/bài tập. Chromium9viewport320→1920px không tràn,4card cân nhau, tab giữ sidebar; tại1920px bottom4card734px và sidebar997px, vừa viewport1920×1280 và1920×1080 với dữ liệu hiện tại. Danh sách nhiềuHV vẫn cuộn/phân trang tự nhiên. Không đổi dữ liệu/RPC.
+
 ## Tổng quan lớp giáo viên — 02/12/2026
 
 Đã build theo ảnh duyệt: tab Tổng quan làm mặc định, strip biến động HV,4grid cân nhau Chuyên cần/Bài tập/Chăm sóc/Phản hồi, danh sách cần theo dõi6HV/trang; mobile chuyển từng thẻHV, giữ sidebar khi đổi tab. Font Inter title15.5/w700, main13, phụ12, số25. Đã sửa chữ quá to trong grid Tình hình bài tập cũ. Sidebar Lộ trình tách buổi dạy/Vlog. Không thêm quỹ lớp/ngày dự kiến/số buổi không điểm danh/luồng Test.
