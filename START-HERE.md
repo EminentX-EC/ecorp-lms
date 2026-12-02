@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Thêm học viên / Excel-CSV / Email — 02/12/2026
+
+Tab Danh sách học viên có popup Thêm học viên và Nhập danh sách: Họ và tên, Năm sinh, Giới tính, SĐT, Email; xem trước → xác nhận → kết quả. Email là định danh đối chiếu: chưa có tạo Auth tài khoản mặc định123456 (không ghi popup), đã có học viên vẫn nhận vào lớp mới và báo rõ; giữ nguyên password/hồ sơ cũ, đã ở lớp không tạo enrollment trùng/không tự kích hoạt lại trạng thái cũ. Tài khoản nhân sự/lớp archived bị chặn. Email thêm vào roster snapshot có quyền lớp. File mẫu xlsx+csv trong public/templates; giới hạn100dòng/1MB, kiểm tra từng dòng, trùng email trong file là lỗi nhưng trùng database vẫn được nhập. XLSX lazy-load, SĐT cột text; CSV UTF8 BOM. Thanh cuộn toàn bộ bảng lớp/import dùng chung thin xanh; roster có positioned scroller chống sr-only header làm tràn mobile.
+
+Migration20261202043629+043838 đã áp dụng, Edge enroll-students đã deploy; caller getUser thật + SQL service-only helper kiểm tra quyền theo actor/lớp từng dòng. Không cần thêm Netlify secret, không lộ service key. Idempotency và unique enrollment chặn lặp, profile cũ không ghi đè. Đợi đóng popup kết quả mới refresh snapshot và invalidate navigation cache, tránh popup bị thay mất trước khi xem kết quả. Auth tạo user và enrollment là hai dịch vụ; lỗi giữa chừng có thể retry theo email an toàn.
+
+Build webpack/typecheck +31Node qua; SQL roster rollback và3suite liên quan qua; browser production kiểm tra rosterEmail/previewExcel/trùng/sameScrollbar/mobile390; fixture kiểm tra luồng nhập thành công; Edge thật xác minh already_in_class/anon401, xóa đúng1ledger test afterward, không tạo account/enrollment thật. npm production audit0, advisor không thêm finding. Chưa kiểm tra Netlify sau deploy. Chi tiết docs/student-roster-import.md.
+
 ## Chuyển trang portal liền mạch — 02/12/2026
 
 Không phải reload document: sidebar vốn đã nằm trong shared layout. Cảm giác ngắt do portal/loading.tsx thay content bằng skeleton và PortalLink tắt prefetch toàn bộ. Đã bỏ global loading boundary để giữ trang hiện tại đến khi trang mới đủ dữ liệu, shell/banner đổi cùng content; không chèn fade cho toàn app. PortalLink tải trước sau hover/focus/touch, giữ các handler/prefetch explicit của caller, không tải hết link đang nhìn thấy. next.config.ts staleTimes static30/dynamic0 giới hạn snapshot tải trước trong trình duyệt, không cache server dùng chung hay sửa auth/RLS; server mutation vẫn xác thực/revalidate như cũ. Thanh progress chờ180ms mới hiện để tránh chớp ở lượt nhanh. Áp dụng chung HV/GV.

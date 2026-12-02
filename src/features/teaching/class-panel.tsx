@@ -1,3 +1,4 @@
+import {StudentImport} from "./student-import";
 import {HomeworkReset} from "./homework-reset";
 import {PortalLink} from "@/features/portal/portal-link";
 import {
@@ -280,16 +281,14 @@ export function ClassPanel({
           </div>
         ) : tab === "roster" ? (
           <>
-            <div className="teacher-roster-actions">
-              <button disabled>Thêm học viên</button>
-              <button disabled>Nhập danh sách</button>
-            </div>
+            <StudentImport classId={id} />
             <div className="teacher-roster">
               <table className="teacher-class-table">
                 <thead>
                   <tr>
                     <th>Họ và tên</th>
                     <th>Số điện thoại</th>
+                    <th>Email</th>
                     <th>Giới tính</th>
                     <th>Năm sinh</th>
                     <th>Trạng thái</th>
@@ -308,6 +307,7 @@ export function ClassPanel({
                       <tr key={e.id}>
                         <td>{student.full_name}</td>
                         <td>{student.phone || "—"}</td>
+                        <td>{student.email || "—"}</td>
                         <td>
                           {student.gender === "male"
                             ? "Nam"

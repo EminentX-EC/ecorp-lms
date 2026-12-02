@@ -164,6 +164,7 @@ export function ClassTabs({
     };
   }, [attendanceUntil, tab, loadPanel]);
   useEffect(()=>{const reset=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.grades;delete next.assignments;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-homework-reset",reset);return()=>window.removeEventListener("ecorp-homework-reset",reset);},[]);
+  useEffect(()=>{const changed=()=>{generation.current++;requests.current.clear();setPanels({});setRetry(n=>n+1);};window.addEventListener("ecorp-roster-changed",changed);return()=>window.removeEventListener("ecorp-roster-changed",changed);},[]);
   function select(next: ClassTab) {
     if (next === tab) return;
     const url = new URL(window.location.href);

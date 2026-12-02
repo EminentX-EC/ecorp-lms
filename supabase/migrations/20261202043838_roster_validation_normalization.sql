@@ -1,0 +1,4 @@
+create or replace function private.validate_student_row(student jsonb) returns void language plpgsql stable set search_path='' as $$begin
+ if jsonb_typeof(student) is distinct from 'object' or length(btrim(coalesce(student->>'full_name','')))=0 or length(student->>'full_name')>150 or length(coalesce(student->>'email',''))>254 or btrim(coalesce(student->>'email','')) !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' or length(coalesce(student->>'phone',''))>30 or (coalesce(student->>'gender','') not in ('','male','female','other')) then raise exception 'Thông tin học viên không hợp lệ' using errcode='22023';end if;
+ if student->>'birth_year' is not null and ((student->>'birth_year') !~ '^[0-9]{4}$' or (student->>'birth_year')::int not between 1900 and extract(year from current_date)::int) then raise exception 'Năm sinh không hợp lệ' using errcode='22023';end if;
+end$$;

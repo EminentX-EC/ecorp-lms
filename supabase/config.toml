@@ -1,0 +1,6 @@
+project_id = "ecorp-lms"
+
+[functions.enroll-students]
+# Modern publishable keys: the handler verifies the user token with Auth.getUser
+# before any operation, then SQL rechecks the actor's actual class permissions.
+verify_jwt = false

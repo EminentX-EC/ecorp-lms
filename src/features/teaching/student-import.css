@@ -1,0 +1,161 @@
+.student-import-dialog {
+  width: min(780px, calc(100vw - 28px));
+}
+.student-import-body {
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+}
+.student-import-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.student-import-fields label,
+.student-import-upload label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #17345e;
+}
+.student-import-wide {
+  grid-column: 1/-1;
+}
+.student-import-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #cbdff8;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fff, #edf4ff);
+  box-shadow:
+    0 3px 9px #174b9310,
+    inset 0 1px #fff;
+  font: inherit;
+  font-weight: 400;
+}
+.student-import-upload {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px dashed #a4c5ef;
+  border-radius: 14px;
+  background: #f1f7ff;
+}
+.student-import-templates {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.student-import-templates a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d8e6fa;
+  color: #0c4fb3;
+  font-size: 13px;
+  font-weight: 600;
+}
+.student-import-upload small {
+  font-size: 12px;
+  color: #57708e;
+}
+.student-import-status,
+.student-import-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #17345e;
+}
+.student-import-summary {
+  font-weight: 600;
+}
+.student-import-errors {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff0f1;
+  color: #a02f3c;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.student-import-preview {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid #dce6f7;
+  border-radius: 12px;
+}
+.student-import-preview table {
+  min-width: 620px;
+  width: 100%;
+  border-collapse: collapse;
+}
+.student-import-preview :is(th, td) {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 13px;
+}
+.student-import-preview th {
+  background: #0c4fb3;
+  color: #fff;
+}
+.student-import-preview tr:nth-child(odd) {
+  background: #edf4ff;
+}
+.student-import-preview tr:nth-child(even) {
+  background: #f6f7fa;
+}
+.student-import-badge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #dceaff;
+  color: #174d91;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.student-import-badge[data-state="added"] {
+  background: #d9f0e7;
+  color: #236b52;
+}
+.student-import-badge:is([data-state="staff_account"], [data-state="error"]) {
+  background: #ffe1e5;
+  color: #a02f3c;
+}
+.student-import-body > footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .student-import-body {
+    padding: 18px;
+  }
+  .student-import-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .student-import-wide {
+    grid-column: auto;
+  }
+  .student-import-body > footer button {
+    flex: 1;
+  }
+}
+/* Keep table-only overflow (including visually hidden headers) inside its scroller. */
+.teacher-roster {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}

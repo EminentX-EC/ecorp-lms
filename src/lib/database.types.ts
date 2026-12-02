@@ -872,6 +872,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      student_import_preview: { Args: {cid:string;students:Json}; Returns:Json };
       reset_homework: {Args:{eid:string;sid:string;nonce:string};Returns:number};
       lesson_homework_state: {Args:{eid:string;sid:string};Returns:Json};
       check_in_with_feedback: {Args:{wid:string;teacher_rating:number;ecorp_rating:number};Returns:Json};

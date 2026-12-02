@@ -10,7 +10,6 @@ export type TeacherClassData = Pick<
   | "classes"
   | "summaries"
   | "enrollments"
-  | "students"
   | "sessions"
   | "assignments"
   | "lessons"
@@ -21,6 +20,7 @@ export type TeacherClassData = Pick<
   | "submissions"
   | "care"
 > & {
+  students: (TeacherWorkspace["students"][number] & {email?:string|null})[];
   lessonCompletions?: {enrollment_id:string;session_id:string;value:0|1|null}[];
   attendanceFeedback?: {enrollment_id:string;session_id:string;teacher_rating:number;ecorp_rating:number}[];
   assignmentCounts?: {total: number; submitted: number; pending: number};
