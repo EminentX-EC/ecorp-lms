@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Bài học / Bài tập cùng hàng — 03/12/2026
+
+Trong mỗi card Lesson, Bài học và Bài tập là hai nút cùng một hàng ở mọi breakpoint; bỏ chữ Biên soạn lặp trong card. Giữ icon, nhãn, số bài tập và trạng thái chưa bật editor; không đổi chức năng xóa hay số cột Lesson.
+
 ## Xóa Lesson và bố cục Đào tạo — 03/12/2026
 
 Đào tạo có xóa từng Lesson, checkbox/chọn tất cả và xóa hàng loạt qua popup xác nhận chung. Desktop hai Lesson mỗi hàng; màn hẹp một hàng. Xóa mềm khỏi danh mục và kế hoạch lớp tạo mới, giữ nguyên số Lesson cùng toàn bộ dữ liệu lớp cũ. Không tự đổi số buổi/Vlog hay điểm của lớp đang chạy. Migration20261203120123 đã áp dụng; có khóa phiên bản khi tạo lớp/xóa, audit, retry an toàn và kiểm tra quyền biên soạn. SQL integration trên PostgreSQL17 tách biệt và database kết nối đều qua, toàn bộ fixture rollback. Chi tiết docs/training-course-builder.md.

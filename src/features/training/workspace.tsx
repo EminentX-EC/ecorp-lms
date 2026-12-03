@@ -292,27 +292,31 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                       </button>
                     </div>
                     <div className="training-lesson-content">
-                      <div>
-                        <BookOpen size={21} />
+                      <button
+                        type="button"
+                        className="training-content-button"
+                        disabled
+                        aria-label="Biên soạn bài học"
+                      >
+                        <BookOpen size={18} />
                         <span>
                           <strong>Bài học</strong>
                         </span>
-                        <button type="button" disabled>
-                          Biên soạn
-                        </button>
-                      </div>
-                      <div>
-                        <ClipboardList size={21} />
+                      </button>
+                      <button
+                        type="button"
+                        className="training-content-button"
+                        disabled
+                        aria-label="Biên soạn bài tập"
+                      >
+                        <ClipboardList size={18} />
                         <span>
                           <strong>Bài tập</strong>
                           {l.exercises > 0 && (
                             <small>{l.exercises} bài tập</small>
                           )}
                         </span>
-                        <button type="button" disabled>
-                          Biên soạn
-                        </button>
-                      </div>
+                      </button>
                     </div>
                   </article>
                 ))}

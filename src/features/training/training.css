@@ -168,40 +168,49 @@ body.lms-theme
   color: #16796c;
   margin-left: auto;
 }
+/* Lesson content and exercises always share a single row. */
 .training-lesson-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.training-lesson-content > div {
+body.lms-theme .live-portal .training-content-button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px;
   border: 1px solid #dce7f8;
   border-radius: 12px;
-  padding: 12px;
   background: #ffffffc9;
-  min-width: 0;
-  color: #0c4fb3;
+  box-shadow: none;
+  color: #173357;
+  text-align: left;
 }
-.training-lesson-content > div > svg {
+.training-page .training-content-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.training-content-button > svg {
   flex-shrink: 0;
+  color: #527db5;
 }
-.training-lesson-content span {
+.training-content-button > span {
   display: grid;
   gap: 4px;
+  min-width: 0;
+}
+.training-content-button strong {
   font-size: 13px;
-  color: #173357;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.training-lesson-content small {
+.training-content-button small {
   font-size: 11px;
+  font-weight: 400;
   color: #6c819d;
-}
-.training-lesson-content button {
-  margin-left: auto;
-  flex-shrink: 0;
-  font-size: 12px;
-  padding-inline: 12px;
 }
 .training-empty {
   display: grid;
@@ -363,9 +372,6 @@ body.lms-theme
   .training-layout {
     grid-template-columns: 220px minmax(0, 1fr);
   }
-  .training-lesson-content {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (max-width: 750px) {
   .training-layout {
@@ -493,12 +499,24 @@ body.lms-theme .live-portal .training-delete-confirm {
   }
 }
 /* Keep two Lesson columns usable when the portal navigation consumes width. */
-@media (max-width:1100px) {
-  .training-layout {grid-template-columns:minmax(0,1fr);}
-  .training-courses {min-width:0;}
-  .training-course-options {flex-direction:row;overflow:auto;}
-  .training-course-options button {flex-shrink:0;max-width:230px;}
+@media (max-width: 1100px) {
+  .training-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .training-courses {
+    min-width: 0;
+  }
+  .training-course-options {
+    flex-direction: row;
+    overflow: auto;
+  }
+  .training-course-options button {
+    flex-shrink: 0;
+    max-width: 230px;
+  }
 }
-@media (max-width:900px) {
-  .training-lesson-list {grid-template-columns:minmax(0,1fr);}
+@media (max-width: 900px) {
+  .training-lesson-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
