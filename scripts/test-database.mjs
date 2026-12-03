@@ -22,6 +22,7 @@ try {
     "student-roster",
     "class-overview",
     "class-notices",
+    "notice-sender",
     "student-class-details",
     "admin-dashboard",
   ]) {

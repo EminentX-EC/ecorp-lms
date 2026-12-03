@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Nguồn thông báo theo tài khoản — 03/12/2026
+
+KhônghardcodeTeachermọitinvàolớp. DBsnapshotnguồnngườigửi: Admin→ECORP,QLCL→AcademicDept,Teacher→Teacher (Adminưu tiên). Migration20261203064114đãápdụng: class_notices.sourcecheck/notnull,triggerInvokergánnguồntừroleDB,khôngcấpINSERT/UPDATEnguồnchoclient. Backfill2tincó1Admin→ECORP/1Teacher;futuregiữnguồnkhiđổichứcdanh.
+
+PopupThôngbáotừ{sender};feed/nguồn/filter/linkđọctrựctiếpsourceDBvàgiữclassscope. TinECORP/QLCLgửitronglớpkhôngtựthànhbroadcast;thứtựmớinhất/max4/phạmvidashboardgiữnhưcũ. LegacylinkthôngbáolớpkhôngépsourceTeacher. SendinvalidatecảDashboardHV.
+
+SQLrollback3role/spoof/snapshot/scopevàclass-noticeregressionqua;48Node/buildwebpackqua;browserAdmin/QLCL/Teacherheader,HVmixedfeed,Adminsourceclasslink/mobilequa,khôngpageerror/khônggửitinmớiđểQA. Advisorchỉfindingscũ. docs/notice-sender-identity.md. Chưa xácnhậnNetlifydeploy.
+
 ## Đồng bộ bảng toàn portal — 03/12/2026
 
 Bộchuẩn `src/features/portal/table-system.css` dùngtokenchung +opt-in `portal-table`/`portal-table--named`/frame/card/toolbar. Áp dụngTeacher/QLCL/Admin Bảngđiểm/Danhsách/Chuyêncần/CSHV/importpreview,4tabreportAdmin,vàbảngđiểmDashboardHV. Headerxanh#0c4fb3/chữtrắng13w600;body13w400;tênHV/cơsở700;hàngxanh#edf4ff/xám#f7f8fa;header52,rowmin44,border12,scrollbarchung. Khôngđổibàilàm/worksheet.

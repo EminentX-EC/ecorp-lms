@@ -1,3 +1,4 @@
+import { noticeHref } from "./sender";
 import { Bell, ChevronRight, Megaphone } from "lucide-react";
 import { PortalLink } from "@/features/portal/portal-link";
 import { NoticeSource } from "@/features/portal/notice-source";
@@ -19,7 +20,9 @@ export function NoticePanel({
       </h2>
       {notices.slice(0, 4).map((n) => (
         <PortalLink
-          href={href}
+          href={
+            href === "/teacher/notifications" ? noticeHref(n, "teacher") : href
+          }
           className="teacher-panel-row"
           key={n.id ?? `${n.source}-${n.title}`}
         >

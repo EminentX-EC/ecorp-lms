@@ -379,6 +379,7 @@ export type Database = {
       // Insert sender/class labels are assigned by the database trigger, never accepted from callers.
       class_notices: {
         Row: {
+          source: "Teacher" | "Academic Dept" | "ECORP"
           author_id: string
           author_name: string
           body: string
@@ -390,6 +391,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          source?: never
           author_id?: never
           author_name?: never
           body: string
@@ -400,6 +402,7 @@ export type Database = {
           title: string
         }
         Update: {
+          source?: never
           author_id?: string
           author_name?: string
           body?: string

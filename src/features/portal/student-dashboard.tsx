@@ -1,3 +1,4 @@
+import { noticeHref } from "@/features/notices/sender";
 import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
@@ -428,11 +429,7 @@ export function StudentDashboard(
               const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink
-                  href={
-                    n.source === "Teacher"
-                      ? "/notifications?source=Teacher"
-                      : "/notifications"
-                  }
+                  href={noticeHref(n, "student")}
                   key={n.id ?? n.title}
                   className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
                 >

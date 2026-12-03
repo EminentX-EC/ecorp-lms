@@ -1,0 +1,13 @@
+# Notice sender identity — 3 December 2026
+
+Every class notice snapshots its source from the authenticated account at insertion: platform Admin → ECORP; QLCL/branch manager → Academic Dept; Teacher → Teacher. Admin takes precedence when permissions overlap. Source is independent of class audience.
+
+Migration20261203064114 adds a checked, non-null source column to class_notices. The existing invoker trigger derives author/name/source/time on the server. Existing column-level INSERT grants still exclude source, so callers cannot impersonate a department through either application forms or direct REST inserts. Existing RLS, class/archive authorization and lack of application UPDATE grants are unchanged. No new broad SELECT policies or SECURITY DEFINER endpoints.
+
+Existing records are backfilled once from their authors' current persisted role relationships (no historical role snapshot existed). Current development data has one Teacher notice and one Admin notice, now correctly branded ECORP. Future notices retain their saved source after role changes; readers must not infer source from current profile permissions.
+
+Compose preview receives a server-derived sender and says Thông báo từ {source}; it does not offer a sender picker. The insert action continues sending only nonce/class/title/body, with database-authoritative identity. The shared feed reads saved sources. Source chips, filters and navigation links preserve actual source and class scope. Legacy class-notification links open all sources of their authorized class.
+
+An ECORP/Academic Dept notice posted into a class remains class-specific. It does not become a broadcast or reach unrelated learners. Staff general dashboards still read system notices only, and staff class contexts include the requested class's notices from any of the three sources. Student feeds merge notices from authorized enrolled classes with system broadcasts. Posting revalidates the learner dashboard as well as notification/class routes.
+
+Verification: rollback SQL tests before and after migration covered all three identities, overlapping roles, source snapshot after promotion, rejected spoofing/updates and enrolled/foreign student access. Existing class-notice SQL tests still pass.48 Node tests and webpack build cover mixed-source feed filtering, scoped URLs, source priority and existing send/retry behavior. Browser Admin/QLCL/Teacher compose headers, Admin class notice link/source filter, learner merged feed and Admin mobile popup passed without page errors. Browser QA did not send any messages; SQL fixtures rolled back. Security advisor adds no new findings; pre-existing private answer-key RLS info and leaked-password-protection warning remain.

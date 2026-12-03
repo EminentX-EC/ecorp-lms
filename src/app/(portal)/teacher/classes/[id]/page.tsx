@@ -1,7 +1,9 @@
-import {redirect} from "next/navigation";
-import {loadNoticeFeed} from "@/features/notices/data";
-import {ComposeClassNotice} from "@/features/notices/compose";
-import {ClassRouteProgress} from "@/features/teaching/class-overview";
+import { portalViewer } from "@/lib/data";
+import { noticeSender, noticeHref } from "@/features/notices/sender";
+import { redirect } from "next/navigation";
+import { loadNoticeFeed } from "@/features/notices/data";
+import { ComposeClassNotice } from "@/features/notices/compose";
+import { ClassRouteProgress } from "@/features/teaching/class-overview";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
 import {
@@ -32,20 +34,29 @@ export default async function TeacherClass({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string; student?: string }>;
 }) {
+  const sender = noticeSender(await portalViewer());
+  if (!sender) notFound();
   const { id } = await params;
   const query = await searchParams;
-  if(query.tab==="notices") redirect(`/teacher/notifications?source=Teacher&class=${id}`);
+  if (query.tab === "notices") redirect(`/teacher/notifications?class=${id}`);
   const tab = classTab(query.tab);
   const data = await loadTeacherClassTab(id, tab);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
-  const notices=(await loadNoticeFeed("teacher",id)).slice(0,4);
+  const notices = (await loadNoticeFeed("teacher", id)).slice(0, 4);
   const sessions = data.sessions.filter((s) => s.class_id === id);
   return (
     <ClassTabs
       classId={id}
       initialTab={tab}
-      initialContent={<ClassPanel data={data} classId={id} tab={tab} selectedCareEnrollment={query.student} />}
+      initialContent={
+        <ClassPanel
+          data={data}
+          classId={id}
+          tab={tab}
+          selectedCareEnrollment={query.student}
+        />
+      }
       loadPanel={loadClassPanel.bind(null, id)}
       attendanceUntil={
         data.attendanceWindows.find(
@@ -86,7 +97,14 @@ export default async function TeacherClass({
                   ["Tên lớp", group.code],
                   ["Khóa học", group.course],
                   ["Cơ sở", group.room],
-                  ["Ngày bắt đầu", data.classes.find(c=>c.id===id)?.starts_on?.split("-").reverse().join("/") ?? "—"],
+                  [
+                    "Ngày bắt đầu",
+                    data.classes
+                      .find((c) => c.id === id)
+                      ?.starts_on?.split("-")
+                      .reverse()
+                      .join("/") ?? "—",
+                  ],
                   ["Lịch học", `${group.days} · ${group.time}`],
                   ["Trạng thái", group.ended ? "Đã kết thúc" : "Đang dạy"],
                 ].map(([label, value]) => (
@@ -108,7 +126,7 @@ export default async function TeacherClass({
                 ))}
               </dl>
             </section>
-            <ClassRouteProgress data={data}/>
+            <ClassRouteProgress data={data} />
             <section className="teacher-card teacher-panel">
               <h3>
                 <Zap size={18} />
@@ -127,7 +145,11 @@ export default async function TeacherClass({
                   </span>
                   Bài tập
                 </ClassTabLink>
-                <ComposeClassNotice classId={id} className={group.code}/>
+                <ComposeClassNotice
+                  classId={id}
+                  className={group.code}
+                  sender={sender}
+                />
               </div>
             </section>
             <section className="teacher-card teacher-panel teacher-class-announcements">
@@ -137,12 +159,16 @@ export default async function TeacherClass({
               </h3>
 
               {notices.map((n) => (
-                <article className="teacher-class-notice" key={n.title + n.publishedAt}>
-                  <PortalLink href={n.source==="Teacher" ? `/teacher/notifications?source=Teacher&class=${id}` : "/teacher/notifications"}><h4>{n.title}</h4>
-                  <NoticeSource source={n.source} /></PortalLink>
+                <article
+                  className="teacher-class-notice"
+                  key={n.title + n.publishedAt}
+                >
+                  <PortalLink href={noticeHref(n, "teacher")}>
+                    <h4>{n.title}</h4>
+                    <NoticeSource source={n.source} />
+                  </PortalLink>
                 </article>
               ))}
-
             </section>
           </aside>
         </div>
