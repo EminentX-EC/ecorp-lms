@@ -23,6 +23,7 @@ try {
     "class-overview",
     "class-notices",
     "notice-sender",
+    "class-lifecycle",
     "student-class-details",
     "admin-dashboard",
   ]) {

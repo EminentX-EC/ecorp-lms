@@ -1,0 +1,5 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{build}from'esbuild';
+const r=await build({entryPoints:['src/features/classes/model.ts'],bundle:true,platform:'node',format:'esm',write:false});const{saveClassSchema}=await import(`data:text/javascript;base64,${Buffer.from(r.outputFiles[0].text).toString('base64')}`);
+const id='00000000-0000-4000-8000-000000000001';const valid={id,is_new:true,revision:0,branch_id:id,course_version_id:id,teacher_id:id,name:' S12099 ',starts_on:'2026-12-03',start_time:'17:30',end_time:'19:30',schedule_days:[1,3,5]};
+test('class metadata accepts defined slots/days and normalizes its code',()=>{assert.equal(saveClassSchema.parse(valid).name,'S12099');assert(saveClassSchema.safeParse({...valid,schedule_days:[2,4],start_time:'19:30',end_time:'21:30'}).success);});
+test('incomplete and unsupported class metadata is rejected before persistence',()=>{for(const bad of[{name:' '},{teacher_id:''},{starts_on:'2026-02-31'},{start_time:'17:30',end_time:'16:00'},{schedule_days:[1,2]},{revision:-1}])assert(!saveClassSchema.safeParse({...valid,...bad}).success,JSON.stringify(bad));});

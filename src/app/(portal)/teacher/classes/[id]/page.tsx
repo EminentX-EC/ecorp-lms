@@ -1,3 +1,5 @@
+import { loadClassOptions } from "@/features/classes/data";
+import { ClassControls } from "@/features/classes/controls";
 import { portalViewer } from "@/lib/data";
 import { noticeSender, noticeHref } from "@/features/notices/sender";
 import { redirect } from "next/navigation";
@@ -40,7 +42,10 @@ export default async function TeacherClass({
   const query = await searchParams;
   if (query.tab === "notices") redirect(`/teacher/notifications?class=${id}`);
   const tab = classTab(query.tab);
-  const data = await loadTeacherClassTab(id, tab);
+  const [data, options] = await Promise.all([
+    loadTeacherClassTab(id, tab),
+    loadClassOptions(),
+  ]);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
   const notices = (await loadNoticeFeed("teacher", id)).slice(0, 4);
@@ -88,10 +93,19 @@ export default async function TeacherClass({
             aria-label="Thông tin và thông báo lớp"
           >
             <section className="teacher-card teacher-panel teacher-class-info">
-              <h3>
-                <Info size={18} />
-                Thông tin lớp học
-              </h3>
+              <div className="class-info-heading">
+                <h3>
+                  <Info size={18} />
+                  Thông tin lớp học
+                </h3>
+                {options && options.classes.find((x) => x.id === id) && (
+                  <ClassControls
+                    options={options}
+                    item={options.classes.find((x) => x.id === id)!}
+                    ended={group.ended}
+                  />
+                )}
+              </div>
               <dl>
                 {[
                   ["Tên lớp", group.code],

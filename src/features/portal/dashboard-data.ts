@@ -9,13 +9,21 @@ export async function loadStudentDashboard(
   if (teacher && view !== "profile") redirect("/teacher");
   // Course detail/review only needs the requested class. Keep RLS and membership
   // checks in place, and never fetch response bodies/answer scores for navigation.
-  const classesQuery = db.from("classes").select("id,name,archived_at,course_versions(title)");
-  const enrollmentsQuery = db.from("enrollments")
-    .select("id,class_id").eq("student_id", user.id);
-  const assignmentsQuery = db.from("class_assignments")
+  const classesQuery = db
+    .from("classes")
+    .select("id,name,archived_at,course_versions(title)")
+    .is("deleted_at", null);
+  const enrollmentsQuery = db
+    .from("enrollments")
+    .select("id,class_id")
+    .eq("student_id", user.id);
+  const assignmentsQuery = db
+    .from("class_assignments")
     .select("id,class_id,session_id,title,due_at");
-  const sessionsQuery = db.from("class_sessions")
-    .select("id,class_id,number,title").order("number");
+  const sessionsQuery = db
+    .from("class_sessions")
+    .select("id,class_id,number,title")
+    .order("number");
   if (classId) {
     classesQuery.eq("id", classId);
     enrollmentsQuery.eq("class_id", classId);
@@ -65,10 +73,19 @@ export async function loadStudentDashboard(
   // An archived class is read-only even if an older enrollment still says active.
   info.classes = info.classes.map((item) => {
     const enrollment = enrollments.find((e) => e.id === item.id);
-    const archived = classes.find((c) => c.id === enrollment?.class_id)?.archived_at;
-    return archived && item.status === "active" ? { ...item, status: "completed" } : item;
+    const archived = classes.find(
+      (c) => c.id === enrollment?.class_id,
+    )?.archived_at;
+    return archived && item.status === "active"
+      ? { ...item, status: "completed" }
+      : item;
   });
   const catalog = requireData(catalogResult);
+  info.classes = info.classes.filter((c) =>
+    enrollments.some(
+      (e) => e.id === c.id && classes.some((group) => group.id === e.class_id),
+    ),
+  );
   const activeClasses = classes.filter((c) =>
     enrollments.some(
       (e) =>
@@ -124,7 +141,10 @@ export async function loadStudentDashboard(
     teacher,
     email: user.email ?? "",
     phone: profile.phone,
-    studentClasses: info.classes.map(c=>({...c,classId:enrollments.find(e=>e.id===c.id)?.class_id})),
+    studentClasses: info.classes.map((c) => ({
+      ...c,
+      classId: enrollments.find((e) => e.id === c.id)?.class_id,
+    })),
     courses: activeClasses.map((c) => ({
       id: c.id,
       name: c.name,

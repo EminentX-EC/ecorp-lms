@@ -1,0 +1,54 @@
+/* One right-side information width for all authenticated portal roles. */
+.live-portal {
+  --portal-right-sidebar-width: clamp(280px, 30%, 420px);
+}
+body.lms-theme
+  .live-portal
+  .main-shell
+  :is(
+    .reference-grid,
+    .teacher-layout,
+    .teacher-class-layout,
+    .admin-workspace,
+    .course-detail-layout
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width);
+  gap: 16px;
+  align-items: start;
+}
+body.lms-theme
+  .live-portal
+  :is(
+    .reference-right,
+    .teacher-secondary,
+    .admin-sidebar,
+    .course-detail-aside
+  ) {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 1110px) {
+  body.lms-theme
+    .live-portal
+    .main-shell
+    :is(
+      .reference-grid,
+      .teacher-layout,
+      .teacher-class-layout,
+      .admin-workspace,
+      .course-detail-layout
+    ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Equal outer gutters make the sidebar's percentage resolve to the same pixels. */
+body.lms-theme .live-portal .main-shell > main {
+  padding-inline: 28px;
+}
+@media (max-width: 750px) {
+  body.lms-theme .live-portal .main-shell > main {
+    padding-inline: 14px;
+  }
+}

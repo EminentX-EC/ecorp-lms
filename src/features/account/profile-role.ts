@@ -1,6 +1,7 @@
 /** Display only. Authorization continues to use server-side role/scope checks. */
 export function profileRole(viewer: {
   isAdmin: boolean;
+  isTeachingStaff?: boolean;
   managedBranchIds: readonly string[];
   teacherClassIds: readonly string[];
 }) {
@@ -8,7 +9,7 @@ export function profileRole(viewer: {
     ? "Admin"
     : viewer.managedBranchIds.length
       ? "QLCL"
-      : viewer.teacherClassIds.length
+      : viewer.isTeachingStaff || viewer.teacherClassIds.length
         ? "Teacher"
         : "Học viên";
 }

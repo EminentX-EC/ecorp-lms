@@ -1,4 +1,7 @@
 "use client";
+import { ClassControls } from "@/features/classes/controls";
+import { ClassListTable } from "@/features/classes/list-table";
+import type { ClassOptions, ClassReport } from "@/features/classes/model";
 import { PortalLink } from "@/features/portal/portal-link";
 
 import { useState } from "react";
@@ -15,6 +18,9 @@ import {
   Users,
   MapPin,
   X,
+  Zap,
+  Bell,
+  ClipboardList,
 } from "lucide-react";
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import {
@@ -31,6 +37,9 @@ export function TeacherHome({
   assignmentView = false,
   management = false,
   notices,
+  options,
+  reports,
+  assignmentHref,
 }: {
   classes: TeacherClassSummary[];
   care: TeacherWorkspace["care"];
@@ -38,12 +47,16 @@ export function TeacherHome({
   assignmentView?: boolean;
   management?: boolean;
   notices: NoticeItem[];
+  options: ClassOptions | null;
+  reports: ClassReport[];
+  assignmentHref: string;
 }) {
   const [track, setTrack] = useState("Tất cả"),
     [course, setCourse] = useState(""),
     [ended, setEnded] = useState(false),
     [listView, setListView] = useState(false),
-    [attention, setAttention] = useState(false);
+    [attention, setAttention] = useState(false),
+    [branch, setBranch] = useState("");
   const current = classes.filter((c) => !c.ended),
     closed = classes.filter((c) => c.ended);
   const activity = ended ? closed : current;
@@ -52,7 +65,10 @@ export function TeacherHome({
   );
   const courses = [...new Set(trackClasses.map((c) => c.course))];
   const shown = trackClasses.filter(
-    (c) => (!course || c.course === course) && (!attention || c.attention),
+    (c) =>
+      (!branch || c.room === branch) &&
+      (!course || c.course === course) &&
+      (!attention || c.attention),
   );
   function chooseStatus(value: boolean) {
     setEnded(value);
@@ -62,6 +78,12 @@ export function TeacherHome({
   return (
     <div className={`teacher-layout ${management ? "teacher-management" : ""}`}>
       <div className="teacher-primary">
+        {management && (
+          <div className="class-index-heading">
+            <h1>Lớp học</h1>
+            {options && <ClassControls options={options} />}
+          </div>
+        )}
         <section
           className="teacher-stats"
           aria-label={management ? "Tổng quan lớp học" : "Tổng quan giảng dạy"}
@@ -147,6 +169,20 @@ export function TeacherHome({
                 </button>
               ))}
             </div>
+            {management && (
+              <label>
+                Cơ sở
+                <select
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                >
+                  <option value="">Tất cả cơ sở</option>
+                  {[...new Set(classes.map((c) => c.room))].map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               Khóa học
               <select
@@ -205,68 +241,87 @@ export function TeacherHome({
               Đang lọc lớp cần chú ý<X size={14} />
             </button>
           )}
-          <div
-            className={`teacher-class-grid ${listView ? "teacher-class-grid--list" : ""}`}
-          >
-            {shown.map((c) => (
-              <PortalLink
-                href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
-                className="teacher-card teacher-class"
-                data-class-track={learningPathColor(c.track)}
-                key={c.id}
-              >
-                <div className="teacher-class-pills">
-                  <span className="teacher-pill" data-track={c.track}>
-                    {c.track}
-                  </span>
-                  <span className="teacher-status" data-ended={c.ended}>
-                    {c.ended
-                      ? "Đã kết thúc"
-                      : management
-                        ? "Đang hoạt động"
-                        : "Đang dạy"}
-                  </span>
+          {listView ? (
+            <ClassListTable
+              classes={shown}
+              reports={reports}
+              options={options}
+            />
+          ) : (
+            <div
+              className={`teacher-class-grid ${listView ? "teacher-class-grid--list" : ""}`}
+            >
+              {shown.map((c) => (
+                <div className="class-card-shell" key={c.id}>
+                  <PortalLink
+                    href={`/teacher/classes/${c.id}${assignmentView ? "?tab=assignments" : ""}`}
+                    className="teacher-card teacher-class"
+                    data-class-track={learningPathColor(c.track)}
+                    key={c.id}
+                  >
+                    <div className="teacher-class-pills">
+                      <span className="teacher-pill" data-track={c.track}>
+                        {c.track}
+                      </span>
+                      <span className="teacher-status" data-ended={c.ended}>
+                        {c.ended
+                          ? "Đã kết thúc"
+                          : management
+                            ? "Đang hoạt động"
+                            : "Đang dạy"}
+                      </span>
+                    </div>
+                    <h3>
+                      {c.course} - {c.code}
+                    </h3>
+                    <div className="teacher-class-facts">
+                      <div>
+                        <span>
+                          <MapPin size={15} />
+                          {c.room}
+                        </span>
+                        <span>
+                          <Users size={15} />
+                          {c.students} học viên
+                        </span>
+                      </div>
+                      <div>
+                        <span>
+                          <CalendarDays size={15} />
+                          {c.days}
+                        </span>
+                        <span>
+                          <Clock3 size={15} />
+                          {c.time}
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className="teacher-class-bottom"
+                      data-attention={Boolean(
+                        c.homeworkCount || c.absenceCount,
+                      )}
+                    >
+                      <span>
+                        {Boolean(c.homeworkCount || c.absenceCount) && (
+                          <TriangleAlert size={15} />
+                        )}
+                        {classIssueLabel(c.homeworkCount, c.absenceCount)}
+                      </span>
+                      <ChevronRight size={17} />
+                    </div>
+                  </PortalLink>
+                  {options && options.classes.find((x) => x.id === c.id) && (
+                    <ClassControls
+                      options={options}
+                      item={options.classes.find((x) => x.id === c.id)!}
+                      ended={c.ended}
+                    />
+                  )}
                 </div>
-                <h3>
-                  {c.course} - {c.code}
-                </h3>
-                <div className="teacher-class-facts">
-                  <div>
-                    <span>
-                      <MapPin size={15} />
-                      {c.room}
-                    </span>
-                    <span>
-                      <Users size={15} />
-                      {c.students} học viên
-                    </span>
-                  </div>
-                  <div>
-                    <span>
-                      <CalendarDays size={15} />
-                      {c.days}
-                    </span>
-                    <span>
-                      <Clock3 size={15} />
-                      {c.time}
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className="teacher-class-bottom"
-                  data-attention={Boolean(c.homeworkCount || c.absenceCount)}
-                >
-                  <span>
-                    {Boolean(c.homeworkCount || c.absenceCount) && (
-                      <TriangleAlert size={15} />
-                    )}
-                    {classIssueLabel(c.homeworkCount, c.absenceCount)}
-                  </span>
-                  <ChevronRight size={17} />
-                </div>
-              </PortalLink>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
           {!shown.length && (
             <p className="teacher-card teacher-empty" role="status">
               Không có lớp phù hợp với bộ lọc.
@@ -278,6 +333,29 @@ export function TeacherHome({
         className="teacher-secondary"
         aria-label={management ? "Thông tin quản lý" : "Thông tin giảng dạy"}
       >
+        {management && options && (
+          <section className="teacher-card teacher-panel">
+            <h2>
+              <Zap size={20} />
+              Thao tác nhanh
+            </h2>
+            <div className="teacher-class-shortcuts">
+              <ClassControls options={options} quick />
+              <PortalLink href="/teacher/notifications">
+                <span>
+                  <Bell size={20} />
+                </span>
+                Thông báo
+              </PortalLink>
+              <PortalLink href={assignmentHref}>
+                <span>
+                  <ClipboardList size={20} />
+                </span>
+                Bài tập
+              </PortalLink>
+            </div>
+          </section>
+        )}
         <NoticePanel notices={notices} />
         {!management && (
           <>

@@ -40,6 +40,7 @@ import "@/features/attendance/attendance.css";
 import "@/features/teaching/assignment-preview.css";
 import "@/features/teaching/class-density.css";
 import "./table-system.css";
+import "./sidebar-layout.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 
@@ -94,10 +95,9 @@ export function PortalShell({
           icon: UserRound,
         },
         {
-          href: "/admin/training",
+          href: "/admin/training/assignments",
           label: "Đào tạo",
           icon: BookOpen,
-          disabled: true,
         },
         { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
         {

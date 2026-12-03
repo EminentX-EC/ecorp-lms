@@ -2,6 +2,18 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Lớp học dạng bảng / quản lý lớp / sidebar chung — 03/12/2026
+
+Đã thay dạng danh sách bằng bảng QLCL với hai tầng header: Thông tin lớp / Học viên / Tiến độ / CSHV / Chuyên cần – Bài tập / Phản hồi. Cột Lớp cố định 220/160px, phần còn lại cuộn ngang; giữ bộ lọc và bổ sung Cơ sở. Chỉ số lớp tích lũy, báo cáo tháng vẫn ở Dashboard. Phân loại người chăm sóc và trạng thái xử lý chưa có dữ liệu nên hiện —; Mid/Final giữ trong lớp.
+
+Popup tạo/sửa dùng chung: Cơ sở, Khóa, Mã lớp, Giáo viên, Ca học (14–16, 17:30–19:30, 19:30–21:30), Thứ (T2–T4–T6 hoặc T3–T5), Ngày bắt đầu. Mở từ đầu trang, thao tác nhanh, menu … trên card/hàng bảng/cạnh Thông tin lớp học. Admin quản lý toàn hệ thống, QLCL trong cơ sở; Teacher không có quyền tạo/sửa/xóa. Có kiểm tra phiên bản chỉnh sửa, lịch trùng, ghi audit. Khóa đổi khóa học khi đã có dữ liệu và khóa sửa lớp kết thúc. Sửa lịch chỉ đổi buổi tương lai chưa mở bài/chưa điểm danh. Xóa mềm giữ lịch sử và đóng phiên điểm danh đang mở.
+
+Hai migration 20261203071136 và 20261203075916 đã áp dụng. teaching_staff giữ chức danh Giáo viên khi không còn lớp, không cấp thêm quyền lớp/soạn bài. Lớp mới lấy cấu trúc buổi đã thống nhất của phiên bản khóa và bài tập từ template trung tâm (vẫn khóa), không sao chép bài làm/điểm/điểm danh. Dropdown hiện có hai giáo viên đăng ký.
+
+Sidebar Admin: Thêm lớp / Thông báo / Bài tập, dưới là Thông báo. Đào tạo mở danh mục bài tập chỉ đọc `/admin/training/assignments`, có preview thật; chưa thêm trình soạn bài. `sidebar-layout.css` dùng chung width clamp(280px,30%,420px), gap16, gutter28/14; xếp một cột dưới1110px. Đo ở1920px: Admin Dashboard/List/Detail, QLCL, Teacher, Student đều415px.
+
+Build webpack và50 Node tests qua. SQL lifecycle/phân quyền/template/retry/revision/xóa mềm/đóng điểm danh và regression ClassOverview/AdminReport qua. Browser kiểm tra bốn vai trò, responsive320–1920, popup mở rồi hủy, bảng/catalog/shell/sidebar không tràn trang hay lỗi JavaScript. Không sửa dữ liệu lớp thật để QA. Security advisor không có phát hiện mới. Chi tiết: docs/class-management.md. Chưa xác nhận Netlify deploy.
+
 ## Nguồn thông báo theo tài khoản — 03/12/2026
 
 KhônghardcodeTeachermọitinvàolớp. DBsnapshotnguồnngườigửi: Admin→ECORP,QLCL→AcademicDept,Teacher→Teacher (Adminưu tiên). Migration20261203064114đãápdụng: class_notices.sourcecheck/notnull,triggerInvokergánnguồntừroleDB,khôngcấpINSERT/UPDATEnguồnchoclient. Backfill2tincó1Admin→ECORP/1Teacher;futuregiữnguồnkhiđổichứcdanh.

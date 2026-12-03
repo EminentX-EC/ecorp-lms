@@ -31,7 +31,7 @@ export const displayDate = (value: string) =>
 // Request-local sharing only: never cache authenticated data across users.
 export const portalViewer = cache(async () => {
   const { db, user } = await authenticated();
-  const [profile, admin, teachers, managers] = await Promise.all([
+  const [profile, admin, teachers, managers, staff] = await Promise.all([
     db
       .from("profiles")
       .select("full_name,phone,gender")
@@ -40,6 +40,7 @@ export const portalViewer = cache(async () => {
     db.from("platform_admins").select("user_id").eq("user_id", user.id),
     db.from("class_teachers").select("class_id").eq("teacher_id", user.id),
     db.from("branch_managers").select("branch_id").eq("manager_id", user.id),
+    db.from("teaching_staff").select("user_id").eq("user_id", user.id),
   ]);
   return {
     db,
@@ -48,7 +49,9 @@ export const portalViewer = cache(async () => {
     isAdmin: requireData(admin).length > 0,
     teacherClassIds: requireData(teachers).map((t) => t.class_id),
     managedBranchIds: requireData(managers).map((m) => m.branch_id),
+    isTeachingStaff: requireData(staff).length > 0,
     teacher: Boolean(
+      requireData(staff).length ||
       requireData(admin).length ||
       requireData(teachers).length ||
       requireData(managers).length,

@@ -8,6 +8,7 @@ import { classAttention, type LearningStatus } from "./attention";
 export type TeacherClassSummary = {
   id: string;
   code: string;
+  startsOn?: string | null;
   course: string;
   track: string;
   students: number;
@@ -38,7 +39,10 @@ export const loadTeacherWorkspace = cache(async () => {
   const { db, user, profile, isAdmin, teacherClassIds, managedBranchIds } =
     viewer;
   const allClasses = requireData(
-    await db.from("classes").select("*,course_versions(title,policy_id)"),
+    await db
+      .from("classes")
+      .select("*,course_versions(title,policy_id)")
+      .is("deleted_at", null),
   );
   const classes = allClasses.filter(
     (c) =>
@@ -162,6 +166,7 @@ export const loadTeacherWorkspace = cache(async () => {
     return {
       id: c.id,
       code: c.name,
+      startsOn: c.starts_on,
       course: entry?.course_name ?? c.course_versions.title,
       track: entry?.learning_path ?? "—",
       students: members.length,
@@ -179,7 +184,10 @@ export const loadTeacherWorkspace = cache(async () => {
       teacherName:
         classTeachers
           .filter((t) => t.class_id === c.id)
-          .map((t) => students.find((s) => s.id === t.teacher_id)?.full_name)
+          .map((t) => {
+            const p = students.find((s) => s.id === t.teacher_id);
+            return p ? teacherDisplayName(p.full_name, p.gender) : undefined;
+          })
           .filter(Boolean)
           .join(", ") || "—",
       attention: attention.flagged,

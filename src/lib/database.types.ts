@@ -14,6 +14,7 @@ export type Database = {
   };
   public: {
     Tables: {
+      teaching_staff:{Row:{user_id:string};Insert:{user_id:string};Update:{user_id?:string};Relationships:[]};
       homework_reset_history: {Row:{id:string;request_id:string;enrollment_id:string;session_id:string;class_id:string;assignment_id:string;original_submission_id:string;reset_by:string;reset_at:string;submission_snapshot:Json;answers_snapshot:Json};Insert:never;Update:never;Relationships:[]};
       attendance_records: {Row:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at:string};Insert:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at?:string};Update:{checked_at?:string};Relationships:[]};
       attendance_feedback: {Row:{enrollment_id:string;session_id:string;class_id:string;teacher_rating:number;ecorp_rating:number};Insert:{enrollment_id:string;session_id:string;class_id:string;teacher_rating:number;ecorp_rating:number};Update:{teacher_rating?:number;ecorp_rating?:number};Relationships:[]};
@@ -431,6 +432,8 @@ export type Database = {
       }
       classes: {
         Row: {
+          deleted_at:string|null;
+          metadata_revision:number;
           starts_on: string | null;
           schedule_days: number[];
           start_time: string | null;
@@ -442,6 +445,8 @@ export type Database = {
           name: string;
         };
         Insert: {
+          deleted_at?:string|null;
+          metadata_revision?:number;
           starts_on?: string | null;
           schedule_days?: number[];
           start_time?: string | null;
@@ -453,6 +458,8 @@ export type Database = {
           name: string;
         };
         Update: {
+          deleted_at?:string|null;
+          metadata_revision?:number;
           starts_on?: string | null;
           schedule_days?: number[];
           start_time?: string | null;
@@ -928,6 +935,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      class_management_options:{Args:Record<PropertyKey,never>;Returns:Json};
+      class_list_report:{Args:Record<PropertyKey,never>;Returns:Json};
+      save_managed_class:{Args:{payload:Json};Returns:string};
+      delete_managed_class:{Args:{cid:string;expected_revision:number};Returns:undefined};
       admin_dashboard_report: {Args: {report_month:string};Returns:Json};
       student_class_details: {
         Args: {cid:string};
