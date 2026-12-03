@@ -1,7 +1,7 @@
 "use server";
 import { portalViewer } from "@/lib/data";
 import { revalidatePath } from "next/cache";
-import { createCoursesSchema } from "./model";
+import { createCoursesSchema, deleteLessonsSchema } from "./model";
 export async function createCourses(input: unknown) {
   const parsed = createCoursesSchema.safeParse(input);
   if (!parsed.success)
@@ -23,4 +23,25 @@ export async function createCourses(input: unknown) {
   revalidatePath("/admin/training/assignments");
   revalidatePath("/teacher");
   return { success: true };
+}
+
+export async function deleteLessons(input: unknown) {
+  const parsed = deleteLessonsSchema.safeParse(input);
+  if (!parsed.success) return { error: "Vui lòng chọn bài học cần xóa." };
+  const { db } = await portalViewer();
+  const result = await db.rpc("delete_training_lessons", {
+    vid: parsed.data.version,
+    numbers: parsed.data.numbers,
+  });
+  if (result.error)
+    return {
+      error:
+        result.error.code === "42501"
+          ? "Bạn chưa được cấp quyền biên soạn."
+          : result.error.code === "22023"
+            ? result.error.message
+            : "Không thể xóa bài học. Vui lòng thử lại.",
+    };
+  revalidatePath("/admin/training/assignments");
+  return { success: true, count: result.data };
 }

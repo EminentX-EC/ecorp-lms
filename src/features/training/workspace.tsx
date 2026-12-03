@@ -10,7 +10,7 @@ import {
   Video,
   Layers3,
 } from "lucide-react";
-import { createCourses } from "./actions";
+import { createCourses, deleteLessons } from "./actions";
 import {
   createCoursesSchema,
   vlogNumbers,
@@ -38,9 +38,54 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
   const [pending, start] = useTransition();
   const dialog = useRef<HTMLDialogElement>(null);
   const batch = useRef("");
+  const deletionDialog = useRef<HTMLDialogElement>(null);
+  const [selection, setSelection] = useState<{
+    version: string;
+    numbers: number[];
+  }>({ version: "", numbers: [] });
+  const [deletion, setDeletion] = useState<{
+    version: string;
+    lessons: { number: number; title: string }[];
+  } | null>(null);
   const router = useRouter();
   const courses = catalog.courses.filter((c) => c.path === path);
   const course = courses.find((c) => c.version === selected) ?? courses[0];
+  const checked =
+    selection.version === course?.version
+      ? selection.numbers.filter((n) =>
+          course.lessons.some((l) => l.number === n),
+        )
+      : [];
+  function confirmDelete(numbers: number[]) {
+    if (!course || !numbers.length) return;
+    setError("");
+    setDeletion({
+      version: course.version,
+      lessons: course.lessons.filter((l) => numbers.includes(l.number)),
+    });
+    deletionDialog.current?.showModal();
+  }
+  function remove() {
+    if (!deletion) return;
+    start(async () => {
+      try {
+        const result = await deleteLessons({
+          version: deletion.version,
+          numbers: deletion.lessons.map((l) => l.number),
+        });
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        deletionDialog.current?.close();
+        setSelection({ version: "", numbers: [] });
+        setMessage(`Đã xóa ${deletion.lessons.length} Lesson.`);
+        router.refresh();
+      } catch {
+        setError("Kết nối bị gián đoạn. Vui lòng thử lại.");
+      }
+    });
+  }
   function open() {
     batch.current = crypto.randomUUID();
     setDrafts([empty()]);
@@ -104,6 +149,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
               onClick={() => {
                 setPath(p.id);
                 setSelected("");
+                setSelection({ version: "", numbers: [] });
                 setMessage("");
               }}
             >
@@ -135,7 +181,10 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                 type="button"
                 key={c.version}
                 aria-pressed={course?.version === c.version}
-                onClick={() => setSelected(c.version)}
+                onClick={() => {
+                  setSelected(c.version);
+                  setSelection({ version: "", numbers: [] });
+                }}
               >
                 <BookOpen size={18} />
                 <span>{c.name}</span>
@@ -167,19 +216,81 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                   Thêm bài học
                 </button>
               </header>
+              {course.lessons.length > 0 && (
+                <div className="training-bulk-actions">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checked.length === course.lessons.length}
+                      ref={(node) => {
+                        if (node)
+                          node.indeterminate =
+                            checked.length > 0 &&
+                            checked.length < course.lessons.length;
+                      }}
+                      onChange={(e) =>
+                        setSelection({
+                          version: course.version,
+                          numbers: e.target.checked
+                            ? course.lessons.map((l) => l.number)
+                            : [],
+                        })
+                      }
+                    />
+                    Chọn tất cả
+                  </label>
+                  <span>
+                    {checked.length ? `Đã chọn ${checked.length} Lesson` : ""}
+                  </span>
+                  <button
+                    type="button"
+                    className="training-delete"
+                    disabled={!checked.length || pending}
+                    onClick={() => confirmDelete(checked)}
+                  >
+                    <Trash2 size={15} />
+                    Xóa đã chọn{checked.length ? ` (${checked.length})` : ""}
+                  </button>
+                </div>
+              )}
               <div className="training-lesson-list">
                 {course.lessons.map((l) => (
                   <article className="training-lesson" key={l.number}>
-                    <h3>
-                      <span>{String(l.number).padStart(2, "0")}</span>
-                      {l.title}
-                      {l.vlog && (
-                        <small>
-                          <Video size={13} />
-                          Vlog
-                        </small>
-                      )}
-                    </h3>
+                    <div className="training-lesson-heading">
+                      <input
+                        type="checkbox"
+                        aria-label={`Chọn Lesson ${l.number}`}
+                        checked={checked.includes(l.number)}
+                        onChange={(e) =>
+                          setSelection({
+                            version: course.version,
+                            numbers: e.target.checked
+                              ? [...checked, l.number]
+                              : checked.filter((n) => n !== l.number),
+                          })
+                        }
+                      />
+                      <h3>
+                        <span>{String(l.number).padStart(2, "0")}</span>
+                        {l.title}
+                        {l.vlog && (
+                          <small>
+                            <Video size={13} />
+                            Vlog
+                          </small>
+                        )}
+                      </h3>
+                      <button
+                        type="button"
+                        className="training-delete training-delete-lesson"
+                        title="Xóa Lesson"
+                        aria-label={`Xóa Lesson ${l.number}`}
+                        disabled={pending}
+                        onClick={() => confirmDelete([l.number])}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                     <div className="training-lesson-content">
                       <div>
                         <BookOpen size={21} />
@@ -222,6 +333,67 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
           )}
         </section>
       </div>
+      <dialog
+        ref={deletionDialog}
+        className="training-dialog training-delete-dialog"
+        aria-labelledby="training-delete-title"
+        onCancel={(e) => {
+          if (pending) e.preventDefault();
+        }}
+      >
+        <div className="care-dialog-header">
+          <h2 id="training-delete-title">Xóa bài học</h2>
+          <button
+            type="button"
+            aria-label="Đóng xác nhận"
+            disabled={pending}
+            onClick={() => deletionDialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            remove();
+          }}
+        >
+          <p>
+            Xóa {deletion?.lessons.length ?? 0} Lesson khỏi khóa học? Các lớp đã
+            sử dụng vẫn giữ nguyên bài học và lịch sử.
+          </p>
+          <ul>
+            {deletion?.lessons.map((l) => (
+              <li key={l.number}>
+                L{l.number} · {l.title}
+              </li>
+            ))}
+          </ul>
+          {error && (
+            <p role="alert" className="training-error">
+              {error}
+            </p>
+          )}
+          <footer>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => deletionDialog.current?.close()}
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="training-delete-confirm"
+              disabled={pending}
+            >
+              {pending
+                ? "Đang xóa…"
+                : `Xóa ${deletion?.lessons.length ?? 0} Lesson`}
+            </button>
+          </footer>
+        </form>
+      </dialog>
       <dialog
         ref={dialog}
         className="training-dialog"

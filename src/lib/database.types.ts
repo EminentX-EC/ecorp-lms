@@ -935,6 +935,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      delete_training_lessons: {Args:{vid:string;numbers:number[]};Returns:number};
       training_access: { Args: Record<PropertyKey, never>; Returns: boolean };
       training_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
       create_training_courses: { Args: {payload: Json}; Returns: Json };

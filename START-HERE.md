@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Xóa Lesson và bố cục Đào tạo — 03/12/2026
+
+Đào tạo có xóa từng Lesson, checkbox/chọn tất cả và xóa hàng loạt qua popup xác nhận chung. Desktop hai Lesson mỗi hàng; màn hẹp một hàng. Xóa mềm khỏi danh mục và kế hoạch lớp tạo mới, giữ nguyên số Lesson cùng toàn bộ dữ liệu lớp cũ. Không tự đổi số buổi/Vlog hay điểm của lớp đang chạy. Migration20261203120123 đã áp dụng; có khóa phiên bản khi tạo lớp/xóa, audit, retry an toàn và kiểm tra quyền biên soạn. SQL integration trên PostgreSQL17 tách biệt và database kết nối đều qua, toàn bộ fixture rollback. Chi tiết docs/training-course-builder.md.
+
 ## Bảng Lớp học theo tab như Dashboard — 03/12/2026
 
 Dạng danh sách lớp đổi từ bảng dài hai tầng header sang bốn tab: Tình hình lớp / Chuyên cần & Bài tập / Chăm sóc học viên / Phản hồi. Dùng chung ReportTabs và CSS với báo cáo Cơ sở trên Dashboard, hỗ trợ phím mũi tên/Home/End. Mỗi tab giữ cột Lớp cố định, thao tác … và chỉ số tương ứng, một hàng header; chuyển tab tại client không gọi lại dữ liệu. Không đổi chế độ grid, quyền hay công thức. Quyết định này thay phần mô tả header hai tầng trong mục cũ.

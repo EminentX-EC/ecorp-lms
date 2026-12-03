@@ -63,3 +63,8 @@ export const catalogSchema = z.object({
 });
 export type TrainingCatalog = z.infer<typeof catalogSchema>;
 export type CourseDraft = z.infer<typeof courseDraftSchema>;
+
+export const deleteLessonsSchema = z.object({
+  version: databaseId,
+  numbers: z.array(z.number().int().positive()).min(1).max(200),
+});

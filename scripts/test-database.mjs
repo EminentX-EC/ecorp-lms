@@ -25,6 +25,7 @@ try {
     "notice-sender",
     "class-lifecycle",
     "training-courses",
+    "training-lesson-deletion",
     "student-class-details",
     "admin-dashboard",
   ]) {
