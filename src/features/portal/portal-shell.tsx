@@ -49,12 +49,14 @@ export function PortalShell({
   initialAvatarUrl,
   teacher = false,
   admin = false,
+  training = false,
   children,
 }: {
   name: string;
   initialAvatarUrl: string | null;
   teacher?: boolean;
   admin?: boolean;
+  training?: boolean;
   children: ReactNode;
 }) {
   const path = usePathname();
@@ -110,6 +112,15 @@ export function PortalShell({
     : teacher
       ? [
           { href: "/teacher", label: "Dashboard", icon: House },
+          ...(training
+            ? [
+                {
+                  href: "/admin/training/assignments",
+                  label: "Đào tạo",
+                  icon: BookOpen,
+                },
+              ]
+            : []),
           { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
           { href: "/teacher/information", label: "Thông tin", icon: UserRound },
         ]

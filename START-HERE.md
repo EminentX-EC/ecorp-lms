@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đào tạo / tạo nhiều khóa học — 03/12/2026
+
+Trang `/admin/training/assignments` nay là workspace Lộ trình → Khóa học → Lesson có Bài học/Bài tập riêng. Admin dùng được; QLCL/Teacher chỉ thấy menu và truy cập khi có authoring_grants. Không tự cấp quyền. Các nút soạn/thêm Lesson chưa bật.
+
+Popup tạo1–20 khóa cùng lộ trình: tên, tổng buổi, cứ N buổi có1 Vlog, Vlog tối đa. Nhập0 là không Vlog. Có lịch chip trước khi lưu;25/3/4 sinh L3,L6,L9,L12. Lưu cả batch atomic, kiểm tra tên trùng/giới hạn, retry theo UUID, có audit. Khóa mới dùng standard-v1, không mở cấu hình điểm trong đợt này. Không sửa chính sách điểm hiện có.
+
+Hai migration20261203091740 và20261203095517 đã áp dụng. Khóa mới có course_session_plans + curriculum_lessons; tạo lớp mới đọc kế hoạch trung tâm thay vì cần lớp mẫu trước đó. Lớp cũ không đổi.52 Node tests, SQL rollback và browser Admin/non-delegated Teacher/QLCL320–1440px qua; browser không tạo dữ liệu thật. Chi tiết docs/training-course-builder.md. Chưa xác nhận Netlify deploy.
+
 ## Thu gọn tab Bài tập trong lớp — 03/12/2026
 
 Tab Bài tập dùng chung Teacher/Admin/QLCL bỏ tiêu đề lặp trong content và phần Bài nộp và chấm điểm phía dưới. Khung ngoài padding12px (mobile10px), card16px, bỏ margin đầu grid. Giữ nguyên Unlock/Preview, trạng thái bài và các tab khác. Thay đổi chỉ giao diện, không sửa điểm hay bài nộp.

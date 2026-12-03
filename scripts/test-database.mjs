@@ -24,6 +24,7 @@ try {
     "class-notices",
     "notice-sender",
     "class-lifecycle",
+    "training-courses",
     "student-class-details",
     "admin-dashboard",
   ]) {

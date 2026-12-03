@@ -1,0 +1,385 @@
+"use client";
+import { useState, useRef, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  BookOpen,
+  ClipboardList,
+  Plus,
+  X,
+  Trash2,
+  Video,
+  Layers3,
+} from "lucide-react";
+import { createCourses } from "./actions";
+import {
+  createCoursesSchema,
+  vlogNumbers,
+  type TrainingCatalog,
+  type CourseDraft,
+} from "./model";
+import "./training.css";
+const empty = (): CourseDraft => ({
+  name: "",
+  total: 25,
+  interval: 0,
+  maximum: 0,
+  policy: "standard-v1",
+});
+export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
+  const [path, setPath] = useState(
+    catalog.paths.find((p) => p.id === "ielts")?.id ??
+      catalog.paths[0]?.id ??
+      "",
+  );
+  const [selected, setSelected] = useState("");
+  const [drafts, setDrafts] = useState([empty()]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [pending, start] = useTransition();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const batch = useRef("");
+  const router = useRouter();
+  const courses = catalog.courses.filter((c) => c.path === path);
+  const course = courses.find((c) => c.version === selected) ?? courses[0];
+  function open() {
+    batch.current = crypto.randomUUID();
+    setDrafts([empty()]);
+    setError("");
+    dialog.current?.showModal();
+  }
+  function update(i: number, key: keyof CourseDraft, value: string | number) {
+    setError("");
+    batch.current = crypto.randomUUID();
+    setDrafts((rows) =>
+      rows.map((r, j) => (j === i ? { ...r, [key]: value } : r)),
+    );
+  }
+  function submit() {
+    const input = {
+      id: batch.current,
+      path,
+      courses: drafts.map((d) => (d.interval === 0 ? { ...d, maximum: 0 } : d)),
+    };
+    const check = createCoursesSchema.safeParse(input);
+    if (!check.success) {
+      setError(check.error.issues[0].message);
+      return;
+    }
+    start(async () => {
+      try {
+        const result = await createCourses(input);
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+        dialog.current?.close();
+        setMessage(`Đã tạo ${drafts.length} khóa học.`);
+        router.refresh();
+      } catch {
+        setError("Kết nối bị gián đoạn. Bạn có thể thử lưu lại.");
+      }
+    });
+  }
+  return (
+    <div className="profile-page training-page">
+      <div className="student-page-heading">
+        <span className="student-page-symbol">
+          <BookOpen />
+        </span>
+        <div>
+          <h1>Đào tạo</h1>
+          <p>Quản lý bài học và bài tập</p>
+        </div>
+      </div>
+      <section className="teacher-card training-paths">
+        <strong>Lộ trình</strong>
+        <div role="tablist" aria-label="Lộ trình">
+          {catalog.paths.map((p) => (
+            <button
+              type="button"
+              role="tab"
+              key={p.id}
+              data-track={p.id}
+              aria-selected={path === p.id}
+              onClick={() => {
+                setPath(p.id);
+                setSelected("");
+                setMessage("");
+              }}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="training-add" onClick={open}>
+          <Plus size={17} />
+          Tạo khóa học
+        </button>
+      </section>
+      {message && (
+        <p role="status" className="training-success">
+          {message}
+        </p>
+      )}
+      <div className="training-layout">
+        <aside className="teacher-card training-courses">
+          <header>
+            <h2>Khóa học</h2>
+            <button type="button" onClick={open} aria-label="Tạo khóa học">
+              <Plus size={18} />
+            </button>
+          </header>
+          <div className="training-course-options">
+            {courses.map((c) => (
+              <button
+                type="button"
+                key={c.version}
+                aria-pressed={course?.version === c.version}
+                onClick={() => setSelected(c.version)}
+              >
+                <BookOpen size={18} />
+                <span>{c.name}</span>
+              </button>
+            ))}
+          </div>
+          {!courses.length && <p className="live-empty">Chưa có khóa học.</p>}
+        </aside>
+        <section className="teacher-card training-lessons">
+          <div className="training-trail">
+            <Layers3 size={16} />
+            {catalog.paths.find((p) => p.id === path)?.name}
+            <span>/</span>
+            {course?.name ?? "Khóa học"}
+          </div>
+          {course ? (
+            <>
+              <header>
+                <div>
+                  <h2>{course.name}</h2>
+                  <p>
+                    {course.lessons.length} buổi ·{" "}
+                    {course.lessons.filter((l) => !l.vlog).length} buổi học ·{" "}
+                    {course.lessons.filter((l) => l.vlog).length} Vlog
+                  </p>
+                </div>
+                <button type="button" disabled>
+                  <Plus size={16} />
+                  Thêm bài học
+                </button>
+              </header>
+              <div className="training-lesson-list">
+                {course.lessons.map((l) => (
+                  <article className="training-lesson" key={l.number}>
+                    <h3>
+                      <span>{String(l.number).padStart(2, "0")}</span>
+                      {l.title}
+                      {l.vlog && (
+                        <small>
+                          <Video size={13} />
+                          Vlog
+                        </small>
+                      )}
+                    </h3>
+                    <div className="training-lesson-content">
+                      <div>
+                        <BookOpen size={21} />
+                        <span>
+                          <strong>Bài học</strong>
+                        </span>
+                        <button type="button" disabled>
+                          Biên soạn
+                        </button>
+                      </div>
+                      <div>
+                        <ClipboardList size={21} />
+                        <span>
+                          <strong>Bài tập</strong>
+                          {l.exercises > 0 && (
+                            <small>{l.exercises} bài tập</small>
+                          )}
+                        </span>
+                        <button type="button" disabled>
+                          Biên soạn
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              {!course.lessons.length && (
+                <p className="live-empty">Chưa có buổi học.</p>
+              )}
+            </>
+          ) : (
+            <div className="training-empty">
+              <BookOpen />
+              <p>Chọn hoặc tạo khóa học trong lộ trình.</p>
+              <button type="button" className="training-add" onClick={open}>
+                <Plus size={16} />
+                Tạo khóa học
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+      <dialog
+        ref={dialog}
+        className="training-dialog"
+        onCancel={(e) => {
+          if (pending) e.preventDefault();
+        }}
+      >
+        <div className="care-dialog-header">
+          <div>
+            <h2>Tạo khóa học</h2>
+            <p>{catalog.paths.find((p) => p.id === path)?.name}</p>
+          </div>
+          <button
+            type="button"
+            disabled={pending}
+            aria-label="Đóng"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <fieldset disabled={pending}>
+            <div className="training-drafts">
+              {drafts.map((d, i) => {
+                const vlogs = vlogNumbers(d.total, d.interval, d.maximum);
+                return (
+                  <section className="training-draft" key={i}>
+                    <header>
+                      <h3>Khóa học {i + 1}</h3>
+                      <button
+                        type="button"
+                        disabled={drafts.length === 1}
+                        aria-label={`Xóa khóa học ${i + 1}`}
+                        onClick={() => {
+                          batch.current = crypto.randomUUID();
+                          setDrafts((ds) => ds.filter((_, n) => n !== i));
+                          setError("");
+                        }}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </header>
+                    <div className="training-fields">
+                      <label>
+                        Tên khóa học
+                        <input
+                          required
+                          maxLength={120}
+                          value={d.name}
+                          onChange={(e) => update(i, "name", e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        Tổng số buổi
+                        <input
+                          type="number"
+                          required
+                          min={1}
+                          max={200}
+                          value={d.total}
+                          onChange={(e) =>
+                            update(i, "total", Number(e.target.value))
+                          }
+                        />
+                      </label>
+                      <label>
+                        Cứ mấy buổi có 1 Vlog
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          max={200}
+                          value={d.interval}
+                          onChange={(e) =>
+                            update(i, "interval", Number(e.target.value))
+                          }
+                        />
+                      </label>
+                      <label>
+                        Số Vlog tối đa
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          max={
+                            d.interval ? Math.floor(d.total / d.interval) : 0
+                          }
+                          disabled={!d.interval}
+                          value={d.interval ? d.maximum : 0}
+                          onChange={(e) =>
+                            update(i, "maximum", Number(e.target.value))
+                          }
+                        />
+                      </label>
+                    </div>
+                    <p className="training-plan">
+                      {d.total - vlogs.length} buổi học · {vlogs.length} Vlog
+                      {vlogs.length > 0
+                        ? ` (L${vlogs.join(", L")})`
+                        : " · Nhập 0 nếu không có Vlog"}
+                    </p>
+                    <div
+                      className="training-plan-chips"
+                      aria-label={`Lịch dự kiến khóa học ${i + 1}`}
+                    >
+                      {Array.from(
+                        { length: Math.max(0, Math.min(d.total, 200)) },
+                        (_, n) => (
+                          <span key={n} data-vlog={vlogs.includes(n + 1)}>
+                            L{n + 1}
+                            {vlogs.includes(n + 1) && <Video size={11} />}
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="training-add-row"
+              disabled={drafts.length >= 20}
+              onClick={() => {
+                batch.current = crypto.randomUUID();
+                setDrafts((ds) => [...ds, empty()]);
+                setError("");
+              }}
+            >
+              <Plus size={16} />
+              Thêm khóa học
+            </button>
+          </fieldset>
+          {error && (
+            <p role="alert" className="training-error">
+              {error}
+            </p>
+          )}
+          <footer>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => dialog.current?.close()}
+            >
+              Hủy
+            </button>
+            <button type="submit" className="training-add" disabled={pending}>
+              {pending ? "Đang tạo…" : `Tạo khóa học (${drafts.length})`}
+            </button>
+          </footer>
+        </form>
+      </dialog>
+    </div>
+  );
+}

@@ -935,6 +935,9 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      training_access: { Args: Record<PropertyKey, never>; Returns: boolean };
+      training_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
+      create_training_courses: { Args: {payload: Json}; Returns: Json };
       class_management_options:{Args:Record<PropertyKey,never>;Returns:Json};
       class_list_report:{Args:Record<PropertyKey,never>;Returns:Json};
       save_managed_class:{Args:{payload:Json};Returns:string};
