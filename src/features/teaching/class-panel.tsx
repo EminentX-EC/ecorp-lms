@@ -1,7 +1,7 @@
-import {ClassOverview} from "./class-overview";
-import {StudentImport} from "./student-import";
-import {HomeworkReset} from "./homework-reset";
-import {PortalLink} from "@/features/portal/portal-link";
+import { ClassOverview } from "./class-overview";
+import { StudentImport } from "./student-import";
+import { HomeworkReset } from "./homework-reset";
+import { PortalLink } from "@/features/portal/portal-link";
 import {
   CalendarDays,
   ClipboardList,
@@ -33,11 +33,18 @@ export function ClassPanel({
   tab: ClassTab;
   selectedCareEnrollment?: string;
 }) {
-  if (tab === "overview") return <ClassOverview data={data} classId={id}/>;
-  if (tab === "care") return <CarePanel data={data} classId={id} selected={selectedCareEnrollment}/>;
+  if (tab === "overview") return <ClassOverview data={data} classId={id} />;
+  if (tab === "care")
+    return (
+      <CarePanel data={data} classId={id} selected={selectedCareEnrollment} />
+    );
   const group = data.summaries.find((c) => c.id === id)!;
   const students = data.enrollments.filter((e) => e.class_id === id);
-  const careStudents = students.map(e => ({enrollmentId: e.id, name: data.students.find(s => s.id === e.student_id)?.full_name ?? "Học viên"}));
+  const careStudents = students.map((e) => ({
+    enrollmentId: e.id,
+    name:
+      data.students.find((s) => s.id === e.student_id)?.full_name ?? "Học viên",
+  }));
   const sessions = data.sessions.filter((s) => s.class_id === id);
   const assignments = data.assignments.filter((a) => a.class_id === id);
   const experience = data.policies.find(
@@ -78,11 +85,20 @@ export function ClassPanel({
       published?.overall,
     ];
   };
-  const assessmentCell = (value: number | null | undefined, column: string, name: string) => (
+  const assessmentCell = (
+    value: number | null | undefined,
+    column: string,
+    name: string,
+  ) => (
     <span className="teacher-assessment-cell">
       <span>{displayScore(value)}</span>
-      <button type="button" className="teacher-assessment-entry" disabled
-        aria-label={`Nhập điểm ${column} · ${name}`} title={`Nhập điểm ${column}`}>
+      <button
+        type="button"
+        className="teacher-assessment-entry"
+        disabled
+        aria-label={`Nhập điểm ${column} · ${name}`}
+        title={`Nhập điểm ${column}`}
+      >
         <Pencil size={12} aria-hidden="true" />
       </button>
     </span>
@@ -90,8 +106,8 @@ export function ClassPanel({
   const ownCare = data.care.filter((c) => c.classId === id);
   return (
     <>
-      <section className="teacher-card teacher-gradebook">
-        <div className="teacher-gradebook-heading">
+      <section className="teacher-card teacher-gradebook portal-table-card">
+        <div className="teacher-gradebook-heading portal-table-toolbar">
           <h3>
             {tab === "grades"
               ? "Bảng điểm lớp"
@@ -102,16 +118,17 @@ export function ClassPanel({
                   : "Bài tập"}
           </h3>
           {tab === "grades" && <span>Lesson · 0/1</span>}
+          {tab === "roster" && <StudentImport classId={id} />}
         </div>
         {tab === "grades" ? (
           <>
             <div className="teacher-grade-viewport">
               <div className="teacher-grade-grid" data-view="grades">
                 <div className="teacher-grade-names">
-                  <table aria-label="Học viên cố định">
+                  <table className="portal-table" aria-label="Học viên cố định">
                     <thead>
                       <tr>
-                        <th>Học viên</th>
+                        <th>Họ và tên</th>
                         <th>Nghỉ</th>
                       </tr>
                     </thead>
@@ -122,7 +139,29 @@ export function ClassPanel({
                           data-alert={ownCare.some((c) => c.id === e.id)}
                         >
                           <th scope="row">
-                            <span className="care-student-name"><span className="care-learner-label" title={careStudents.find(s => s.enrollmentId === e.id)?.name}>{careStudents.find(s => s.enrollmentId === e.id)?.name}</span><CareDialog classId={id} className={group.code} students={careStudents} selected={e.id} iconOnly/></span>
+                            <span className="care-student-name">
+                              <span
+                                className="care-learner-label"
+                                title={
+                                  careStudents.find(
+                                    (s) => s.enrollmentId === e.id,
+                                  )?.name
+                                }
+                              >
+                                {
+                                  careStudents.find(
+                                    (s) => s.enrollmentId === e.id,
+                                  )?.name
+                                }
+                              </span>
+                              <CareDialog
+                                classId={id}
+                                className={group.code}
+                                students={careStudents}
+                                selected={e.id}
+                                iconOnly
+                              />
+                            </span>
                           </th>
                           <td
                             data-alert-cell={data.attendance.some(
@@ -149,6 +188,7 @@ export function ClassPanel({
                   aria-label="Điểm các Lesson; cuộn ngang"
                 >
                   <table
+                    className="portal-table"
                     style={{ width: Math.max(1, sessions.length) * 58 }}
                     aria-label="Điểm từng Lesson"
                   >
@@ -184,10 +224,33 @@ export function ClassPanel({
                           {sessions.map((s) => (
                             <td
                               key={s.id}
-                              data-alert-cell={data.lessonCompletions?.some(l=>l.enrollment_id===e.id&&l.session_id===s.id&&l.value===0)}
+                              data-alert-cell={data.lessonCompletions?.some(
+                                (l) =>
+                                  l.enrollment_id === e.id &&
+                                  l.session_id === s.id &&
+                                  l.value === 0,
+                              )}
                             >
-                              <HomeworkReset eid={e.id} sid={s.id} name={data.students.find(p=>p.id===e.student_id)?.full_name??"Học viên"} lesson={`Lesson ${s.number} · ${s.title}`} value={data.lessonCompletions?.find(l=>l.enrollment_id===e.id&&l.session_id===s.id)?.value??null} available={assignments.some(a=>a.session_id===s.id)}/>
-
+                              <HomeworkReset
+                                eid={e.id}
+                                sid={s.id}
+                                name={
+                                  data.students.find(
+                                    (p) => p.id === e.student_id,
+                                  )?.full_name ?? "Học viên"
+                                }
+                                lesson={`Lesson ${s.number} · ${s.title}`}
+                                value={
+                                  data.lessonCompletions?.find(
+                                    (l) =>
+                                      l.enrollment_id === e.id &&
+                                      l.session_id === s.id,
+                                  )?.value ?? null
+                                }
+                                available={assignments.some(
+                                  (a) => a.session_id === s.id,
+                                )}
+                              />
                             </td>
                           ))}
                         </tr>
@@ -197,6 +260,7 @@ export function ClassPanel({
                 </div>
                 <div className="teacher-grade-totals">
                   <table
+                    className="portal-table"
                     style={{ width: scoreColumns.length * 76 }}
                     aria-label="Điểm tổng hợp cố định"
                   >
@@ -226,9 +290,19 @@ export function ClassPanel({
                                 <span className="grade-total-pill">
                                   {displayScore(v)}
                                 </span>
-                              ) : ["Midterm", "Final"].includes(scoreColumns[i]) ? (
-                                assessmentCell(v, scoreColumns[i], careStudents.find(s => s.enrollmentId === e.id)?.name ?? "Học viên")
-                              ) : displayScore(v)}
+                              ) : ["Midterm", "Final"].includes(
+                                  scoreColumns[i],
+                                ) ? (
+                                assessmentCell(
+                                  v,
+                                  scoreColumns[i],
+                                  careStudents.find(
+                                    (s) => s.enrollmentId === e.id,
+                                  )?.name ?? "Học viên",
+                                )
+                              ) : (
+                                displayScore(v)
+                              )}
                             </td>
                           ))}
                         </tr>
@@ -252,7 +326,17 @@ export function ClassPanel({
                     {summaryScores(e.id).map((v, i) => (
                       <div key={i}>
                         <dt>{scoreColumns[i]}</dt>
-                        <dd>{["Midterm", "Final"].includes(scoreColumns[i]) ? assessmentCell(v, scoreColumns[i], careStudents.find(s => s.enrollmentId === e.id)?.name ?? "Học viên") : displayScore(v)}</dd>
+                        <dd>
+                          {["Midterm", "Final"].includes(scoreColumns[i])
+                            ? assessmentCell(
+                                v,
+                                scoreColumns[i],
+                                careStudents.find(
+                                  (s) => s.enrollmentId === e.id,
+                                )?.name ?? "Học viên",
+                              )
+                            : displayScore(v)}
+                        </dd>
                       </div>
                     ))}
                   </dl>
@@ -266,9 +350,13 @@ export function ClassPanel({
           />
         ) : tab === "roster" ? (
           <>
-            <StudentImport classId={id} />
-            <div className="teacher-roster">
-              <table className="teacher-class-table">
+            <div
+              className="teacher-roster portal-table-frame"
+              tabIndex={0}
+              role="region"
+              aria-label="Danh sách học viên; cuộn ngang"
+            >
+              <table className="teacher-class-table portal-table portal-table--named">
                 <thead>
                   <tr>
                     <th>Họ và tên</th>
@@ -364,23 +452,51 @@ export function ClassPanel({
                                 nộp · {questions} câu hỏi
                               </p>
                               <small>
-                                  {a.due_at && (new Date(a.due_at).getTime() <= Date.now()
+                                {a.due_at &&
+                                  (new Date(a.due_at).getTime() <= Date.now()
                                     ? "Đã qua 72 giờ"
                                     : "Hạn nộp")}
-                                  {a.due_at ? `: ${displayDate(a.due_at)}` : " "}
-                                </small>
-                              <div className="teacher-assignment-actions"><AssignmentUnlock
-                                action={openAssignment.bind(null, a.id)}
-                                opened={Boolean(a.opened_at)}
-                                disabled={group.ended}
-                              /><PortalLink href={`/teacher/assignments/${a.id}/preview`} className="teacher-assignment-preview-link" aria-label="Preview" title="Preview"><Eye size={16} aria-hidden="true"/><span className="teacher-assignment-action-label">Preview</span></PortalLink></div>
+                                {a.due_at ? `: ${displayDate(a.due_at)}` : " "}
+                              </small>
+                              <div className="teacher-assignment-actions">
+                                <AssignmentUnlock
+                                  action={openAssignment.bind(null, a.id)}
+                                  opened={Boolean(a.opened_at)}
+                                  disabled={group.ended}
+                                />
+                                <PortalLink
+                                  href={`/teacher/assignments/${a.id}/preview`}
+                                  className="teacher-assignment-preview-link"
+                                  aria-label="Preview"
+                                  title="Preview"
+                                >
+                                  <Eye size={16} aria-hidden="true" />
+                                  <span className="teacher-assignment-action-label">
+                                    Preview
+                                  </span>
+                                </PortalLink>
+                              </div>
                             </div>
                           );
                         })
                       ) : (
                         <div className="teacher-assignment-item">
                           <p>—</p>
-                          <div className="teacher-assignment-actions"><AssignmentUnlock disabled /><button type="button" className="teacher-assignment-preview-link" disabled aria-label="Preview" title="Preview"><Eye size={16} aria-hidden="true"/><span className="teacher-assignment-action-label">Preview</span></button></div>
+                          <div className="teacher-assignment-actions">
+                            <AssignmentUnlock disabled />
+                            <button
+                              type="button"
+                              className="teacher-assignment-preview-link"
+                              disabled
+                              aria-label="Preview"
+                              title="Preview"
+                            >
+                              <Eye size={16} aria-hidden="true" />
+                              <span className="teacher-assignment-action-label">
+                                Preview
+                              </span>
+                            </button>
+                          </div>
                         </div>
                       )}
                     </section>
@@ -424,7 +540,14 @@ export function ClassPanel({
             {ownCare.length ? (
               ownCare.map((c) => (
                 <p className="teacher-disabled-value" key={c.id}>
-                  {c.name} · {c.note} <CareDialog classId={id} className={group.code} students={careStudents} selected={c.id} iconOnly/>
+                  {c.name} · {c.note}{" "}
+                  <CareDialog
+                    classId={id}
+                    className={group.code}
+                    students={careStudents}
+                    selected={c.id}
+                    iconOnly
+                  />
                 </p>
               ))
             ) : (
@@ -436,7 +559,10 @@ export function ClassPanel({
               <Users size={18} />
               Tình hình bài tập
             </h3>
-            <p>{data.assignmentCounts?.submitted ?? "—"} / {data.assignmentCounts?.total ?? "—"} lượt bài đã nộp</p>
+            <p>
+              {data.assignmentCounts?.submitted ?? "—"} /{" "}
+              {data.assignmentCounts?.total ?? "—"} lượt bài đã nộp
+            </p>
             <p>{data.assignmentCounts?.pending ?? "—"} bài chờ chấm</p>
             <ClassTabLink tab="assignments">Xem bài tập →</ClassTabLink>
           </section>

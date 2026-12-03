@@ -1,4 +1,4 @@
-import {lessonCompletion} from "@/features/learning/lesson-completion";
+import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   LockKeyhole,
@@ -20,7 +20,7 @@ import {
 import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
-import type {NoticeItem} from "@/features/notices/feed";
+import type { NoticeItem } from "@/features/notices/feed";
 import { NoticeSource } from "@/features/portal/notice-source";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
@@ -53,7 +53,9 @@ function Arrow({ href, label }: { href: string; label: string }) {
 }
 const score = (n: number | null | undefined) =>
   n == null ? "—" : n.toFixed(1);
-export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
+export function StudentDashboard(
+  data: DashboardData & { notices: NoticeItem[] },
+) {
   const { name, teacher, courses, tasks, scores, completed } = data;
   const course = courses[0];
   const result = scores.find((s) => s.classId === course?.id);
@@ -120,7 +122,9 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
               <div className="reference-course-body">
                 <div>
                   <h3>
-                    <PortalLink href={course ? `/courses/${course.id}` : "/courses"}>
+                    <PortalLink
+                      href={course ? `/courses/${course.id}` : "/courses"}
+                    >
                       {course?.title ?? "Chưa có khóa đang học"}
                     </PortalLink>
                   </h3>
@@ -174,14 +178,17 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
               aria-label="Bảng điểm; chỉ các cột Lesson cuộn ngang"
             >
               <div className="home-grade-fixed home-grade-left">
-                <table aria-label="Loại điểm và số buổi nghỉ">
+                <table
+                  className="portal-table"
+                  aria-label="Loại điểm và số buổi nghỉ"
+                >
                   <colgroup>
                     <col className="home-label-col" />
                     <col />
                   </colgroup>
                   <thead>
                     <tr>
-                      <th aria-label="Loại điểm" />
+                      <th scope="col">Kết quả</th>
                       <th>Nghỉ</th>
                     </tr>
                   </thead>
@@ -203,7 +210,7 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
                 role="region"
                 aria-label="Cuộn ngang các Lesson"
               >
-                <table aria-label="Điểm từng Lesson">
+                <table className="portal-table" aria-label="Điểm từng Lesson">
                   <thead>
                     <tr>
                       {course?.sessions.map((s) => (
@@ -215,7 +222,15 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
                     <tr>
                       {course?.sessions.map((s) => (
                         <td key={s.id}>
-                          {lessonCompletion(tasks.filter(t=>t.sessionId===s.id&&t.classId===course?.id).map(t=>t.status))??"—"}
+                          {lessonCompletion(
+                            tasks
+                              .filter(
+                                (t) =>
+                                  t.sessionId === s.id &&
+                                  t.classId === course?.id,
+                              )
+                              .map((t) => t.status),
+                          ) ?? "—"}
                         </td>
                       ))}
                     </tr>
@@ -228,7 +243,10 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
                 </table>
               </div>
               <div className="home-grade-fixed home-grade-summary">
-                <table aria-label="Điểm tổng hợp cố định">
+                <table
+                  className="portal-table"
+                  aria-label="Điểm tổng hợp cố định"
+                >
                   <colgroup>
                     <col className="home-summary-lesson" />
                     <col className="home-summary-mid" />
@@ -283,7 +301,25 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
                 </table>
               </div>
             </div>
-            {result && <p className="live-data-note">Điểm đã được giáo viên công bố.</p>}
+            <details className="student-grade-totals-mobile">
+              <summary>Điểm tổng hợp</summary>
+              <dl>
+                {[
+                  ["Lesson", result?.lesson_average],
+                  ["Midterm", result?.mid],
+                  ["Final", result?.final],
+                  ["Tổng kết", result?.overall],
+                ].map(([label, value]) => (
+                  <div key={String(label)}>
+                    <dt>{label}</dt>
+                    <dd>{score(value as number | null | undefined)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+            {result && (
+              <p className="live-data-note">Điểm đã được giáo viên công bố.</p>
+            )}
           </section>
           <section className="card reference-history">
             <Heading
@@ -382,10 +418,7 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
             <Heading
               icon={Megaphone}
               action={
-                <Arrow
-                  href="/notifications"
-                  label="Xem tất cả thông báo"
-                />
+                <Arrow href="/notifications" label="Xem tất cả thông báo" />
               }
             >
               Thông báo
@@ -395,7 +428,11 @@ export function StudentDashboard(data: DashboardData & {notices:NoticeItem[]}) {
               const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink
-                  href={n.source==="Teacher"?"/notifications?source=Teacher":"/notifications"}
+                  href={
+                    n.source === "Teacher"
+                      ? "/notifications?source=Teacher"
+                      : "/notifications"
+                  }
                   key={n.id ?? n.title}
                   className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
                 >

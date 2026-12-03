@@ -156,64 +156,10 @@ body.lms-theme .live-portal .admin-report-tabs {
   gap: 5px;
 }
 .admin-table-scroll {
-  width: 100%;
   max-height: 520px;
-  overflow: auto;
-  border: 1px solid #dce6f7;
-  border-radius: 12px;
-  isolation: isolate;
 }
 .admin-table {
-  width: 100%;
-  min-width: 640px;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 13px;
-  line-height: 1.45;
-}
-body.lms-theme .live-portal .admin-table :is(th, td) {
-  padding: 13px 12px;
-  text-align: center;
-  border-bottom: 1px solid #e0e8f5;
-  white-space: nowrap;
-}
-body.lms-theme .live-portal .admin-table thead th {
-  position: sticky;
-  top: 0;
-  background: #0c4fb3;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  z-index: 2;
-}
-body.lms-theme .live-portal .admin-table tbody tr:nth-child(odd) > * {
-  background: #edf4ff;
-  color: #173357;
-}
-body.lms-theme .live-portal .admin-table tbody tr:nth-child(even) > * {
-  background: #f7f8fa;
-  color: #173357;
-}
-body.lms-theme .live-portal .admin-table :is(tbody, tfoot) :is(th, td) {
-  font-size: 13px;
-}
-body.lms-theme .live-portal .admin-table tr > :first-child {
-  position: sticky;
-  left: 0;
-  text-align: left;
-  min-width: 140px;
-  font-weight: 700;
-  z-index: 1;
-  border-right: 1px solid #dce6f7;
-}
-body.lms-theme .live-portal .admin-table thead tr > :first-child {
-  z-index: 3;
-}
-body.lms-theme .live-portal .admin-table tfoot :is(th, td) {
-  background: #dce9ff;
-  color: #173b70;
-  font-weight: 700;
-  border-bottom: 0;
+  min-width: 800px;
 }
 body.lms-theme .live-portal .admin-empty {
   font-size: 13px;

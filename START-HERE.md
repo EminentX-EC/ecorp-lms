@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Đồng bộ bảng toàn portal — 03/12/2026
+
+Bộchuẩn `src/features/portal/table-system.css` dùngtokenchung +opt-in `portal-table`/`portal-table--named`/frame/card/toolbar. Áp dụngTeacher/QLCL/Admin Bảngđiểm/Danhsách/Chuyêncần/CSHV/importpreview,4tabreportAdmin,vàbảngđiểmDashboardHV. Headerxanh#0c4fb3/chữtrắng13w600;body13w400;tênHV/cơsở700;hàngxanh#edf4ff/xám#f7f8fa;header52,rowmin44,border12,scrollbarchung. Khôngđổibàilàm/worksheet.
+
+Cộttên/cơsở220desktop/160narrow; BảngđiểmtáchNghỉ64/52nêncộtHọtênthậtkhớpChuyêncần/Danhsách/CSHV. Tabletoolbar40+gap12,padding16/14;đưaThêm/NhậpHVlêncùngheading,lọcCSHVcùngtoolbar. Header4tabthẳngx/yởdesktop;mobilewraptựnhiên. Tênsticky;grade/attendancecellheightđồngbộ;totalscollapsibletheocontainerwidthkhiítchỗ. HVcộtloạiđiểmcũng220/160;ởcontainerhẹptotalssangĐiểmtổnghợpcóthểmởgiốngTeacherđểkhôngchồngheader. Giữbadgerating12px,cellwarningđỏ,khôngsửađiểm/quyềndữliệu. Chitiết docs/table-ui.md.
+
+Kiểmtra: buildwebpack+45Node qua. Browser4tabTeacher tại1920 đo cùngx406/y241.375,cột220,header52,font13/w600,tên700; hàngsplitgrade/attendancekhớp. SweepTeacher6viewport1920→320,Admin4tab+mobile390,HV4viewport+expandtotals qua,khôngtràn/pageerror,giữshell. Chưa xácnhậndeployNetlify.
+
 ## Banner Admin / Hồ sơ / chức danh — 03/12/2026
 
 User sửa: sidebarDashboard thứtựChăm sóc→Phản hồi→Thông báo. Admin dùngHomeBanner lớn/backgroundchung, maincáchbanner12px; bỏtitleBáocáotìnhhìnhcơsở vàheadingphụđểgọn. STATDashboard25→28px,paddingdọc16→12; Student/Teacherkhôngđổicỡstat.

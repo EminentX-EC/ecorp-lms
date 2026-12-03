@@ -263,8 +263,13 @@ export function StudentImport({ classId }: { classId: string }) {
                   ? "Kết quả nhập danh sách"
                   : `Kiểm tra ${rows.length} học viên`}
               </div>
-              <div className="student-import-preview portal-table-scroll">
-                <table className="teacher-class-table">
+              <div
+                className="student-import-preview portal-table-scroll portal-table-frame"
+                tabIndex={0}
+                role="region"
+                aria-label="Kiểm tra danh sách học viên; cuộn ngang"
+              >
+                <table className="teacher-class-table portal-table portal-table--named">
                   <thead>
                     <tr>
                       <th>Họ và tên</th>

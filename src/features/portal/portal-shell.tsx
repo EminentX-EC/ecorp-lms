@@ -39,6 +39,7 @@ import "./track-colors.css";
 import "@/features/attendance/attendance.css";
 import "@/features/teaching/assignment-preview.css";
 import "@/features/teaching/class-density.css";
+import "./table-system.css";
 const StableHomeBanner = memo(HomeBanner);
 const StableCompactHeader = memo(CompactHeader);
 

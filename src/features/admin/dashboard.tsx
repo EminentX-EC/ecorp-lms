@@ -256,12 +256,12 @@ export function AdminDashboard({
                   </span>
                 </div>
                 <div
-                  className="portal-table-scroll admin-table-scroll"
+                  className="portal-table-scroll admin-table-scroll portal-table-frame"
                   tabIndex={0}
                   role="region"
                   aria-label="Bảng tổng hợp theo cơ sở; cuộn ngang"
                 >
-                  <table className="teacher-class-table admin-table">
+                  <table className="teacher-class-table admin-table portal-table portal-table--named">
                     <thead>
                       <tr>
                         <th scope="col">Cơ sở</th>
