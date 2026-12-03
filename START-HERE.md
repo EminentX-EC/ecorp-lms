@@ -2,6 +2,16 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Banner Admin / Hồ sơ / chức danh — 03/12/2026
+
+User sửa: sidebarDashboard thứtựChăm sóc→Phản hồi→Thông báo. Admin dùngHomeBanner lớn/backgroundchung, maincáchbanner12px; bỏtitleBáocáotìnhhìnhcơsở vàheadingphụđểgọn. STATDashboard25→28px,paddingdọc16→12; Student/Teacherkhôngđổicỡstat.
+
+BậtHồsơAdmin `/admin/information` (chỉplatformadmin); linkAdmincũ `/teacher/information` chuyểnvềđây. SharedStaffProfile dùngcùngform/profileảnh/mậtkhẩu; QLCLvẫn `/teacher/information`. ManagementstatLớpđangchạy/HVđanghọc từlớpunarchived vàdistinctactiveHVtrongphạmvicóquyền; thayLớpđangdạybằngChămsóc&Điểmdanh cólink2tabtheotừnglớp,3lớp/trang. TeacherlifetimeTotalsvàStudentAttendancegiữnguyên.
+
+ToànprofiledùngchungProfileIdentity/Personal; chức danh Admin/QLCL/Teacher/Họcviên lấyroleDBhiệncó(theothứtựưu tiên),hiệnởidentityvàdòngChứcdanh. Khôngtựnhậphaycấpthêmquyền/role. Responsiveprofile dùngcontainerwidth≤680px đểstackbottomcards, tránhtrànkhisidebarmởtrêntablet. Chi tiết docs/shared-profiles.md. KhôngSQLmigration/khôngđổidữliệuquyền.
+
+Đã kiểmtra: buildwebpack +45Node qua; browserAdminDashboard6viewport1920→320, profile4role×5viewport1920/1024/768/390/320 qua, 50/50heighttopgridởdesktop, chức danh/mậtkhẩupopup/navigationgiữshell/sourceactualstats/khôngoverflow/pageerror. Chưa xácnhậndeployNetlify.
+
 ## Cân lại Admin / sidebar quản lý — 03/12/2026
 
 User thay quyết định: bỏ hoàn toàn click cơ sở mở chi tiết. Dashboard chia2cột: trái heading/filter/stat/bảng; phải Thông báo/Chăm sóc/Phản hồi (chuyển2grid dưới lênsidebar). Bảng headerxanh#0c4fb3, rowsxanh/xám, tên cơ sở đậm/sticky, scrollbar chung; không giả nútclick ởrow. Giữ4tab + lọctháng/cơ sở, số25/title15.5/main13/phụ12; mobile sidebarxuống dưới, bảngcuộntrongkhung. Dùng UI UX Pro Max cài tại ~/.agents/skills/ui-ux-pro-max: targeted UX tablehandling/reflow/spacing + Next.js typography/layout guidance. Giữ Inter/palette/shadows chung.

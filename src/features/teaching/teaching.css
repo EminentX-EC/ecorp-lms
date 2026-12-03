@@ -913,3 +913,7 @@ body.lms-theme .live-portal button.teacher-assessment-entry {
   background:linear-gradient(145deg,#fff,#deebff);color:#0c4fb3;
   box-shadow:0 2px 5px #174a9315;opacity:.65;cursor:not-allowed;
 }
+/* Shared profile actions keep adequate spacing without stretching a class row. */
+.profile-class-actions {display:flex;align-items:center;gap:8px;flex:none;}
+body.lms-theme .live-portal .profile-class-actions a {width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;}
+body.lms-theme .live-portal .profile-class-actions a svg {width:17px;height:17px;}

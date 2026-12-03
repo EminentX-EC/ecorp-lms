@@ -1,14 +1,14 @@
-import {StudentAttendance} from "@/features/attendance/student-attendance";
-import { AccountAvatar } from "@/features/account/account-context";
-import { AccountControls } from "@/features/account/account-controls";
+import {
+  ProfileIdentity,
+  ProfilePersonal,
+} from "@/features/account/profile-sections";
+import { profileRole } from "@/features/account/profile-role";
+import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { PortalLink } from "@/features/portal/portal-link";
 import { redirect } from "next/navigation";
 import { portalViewer } from "@/lib/data";
 import {
   UserRound,
-  Mail,
-  Phone,
-  CalendarDays,
   BookOpen,
   GraduationCap,
   CheckCircle2,
@@ -20,7 +20,10 @@ import { loadStudentDashboard } from "@/features/portal/dashboard-data";
 import { learningPathColor } from "@/features/portal/presentation";
 export const dynamic = "force-dynamic";
 export default async function InformationPage() {
-  if ((await portalViewer()).teacher) redirect("/teacher/information");
+  const viewer = await portalViewer();
+  if (viewer.isAdmin) redirect("/admin/information");
+  if (viewer.teacher) redirect("/teacher/information");
+  const role = profileRole(viewer);
   const data = await loadStudentDashboard("profile");
   const info = { phone: data.phone, classes: data.studentClasses };
   const total = data.courses.reduce((a, c) => a + c.sessions.length, 0);
@@ -44,31 +47,15 @@ export default async function InformationPage() {
         </div>
       </div>
       <div className="profile-top-grid">
-        <section className="student-card profile-identity">
-          <div className="profile-person">
-            <AccountAvatar className="profile-avatar" name={data.name} />
-            <div>
-              <h2>{data.name}</h2>
-              <p>
-                Học viên ECORP{" "}
-                <span className="student-chip">
-                  {data.courses.length ? "Đang học" : "Học viên"}
-                </span>
-              </p>
-              <p>
-                <Mail size={18} />
-                {data.email || "—"}
-              </p>
-              <p>
-                <Phone size={18} />
-                {info.phone || "—"}
-              </p>
-            </div>
-          </div>
-          <AccountControls>
-            <StudentAttendance/>
-          </AccountControls>
-        </section>
+        <ProfileIdentity
+          name={data.name}
+          email={data.email}
+          phone={info.phone}
+          role={role}
+          status={data.courses.length ? "Đang học" : undefined}
+        >
+          <StudentAttendance />
+        </ProfileIdentity>
         <section className="student-card profile-progress">
           <h2>
             <span className="reference-heading-icon">
@@ -124,28 +111,13 @@ export default async function InformationPage() {
         </section>
       </div>
       <div className="profile-bottom-grid">
-        <section className="student-card">
-          <h2>
-            <span className="reference-heading-icon">
-              <UserRound />
-            </span>
-            Thông tin cá nhân
-          </h2>
-          <dl className="profile-personal">
-            {[
-              ["Họ và tên", data.name],
-              ["Email", data.email || "—"],
-              ["Số điện thoại", info.phone || "—"],
-              ["Ngày sinh", "—"],
-              ["Giới tính", "—"],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <ProfilePersonal
+          name={data.name}
+          email={data.email}
+          phone={info.phone}
+          role={role}
+          gender={viewer.profile.gender}
+        />
         <section className="student-card profile-my-courses">
           <div className="reference-card-heading">
             <h2>
@@ -158,58 +130,63 @@ export default async function InformationPage() {
               <ChevronRight />
             </PortalLink>
           </div>
-          {[...info.classes].sort((a,b)=>Number(b.status==="active")-Number(a.status==="active")).map((c) => {
-            const current = data.courses.find((x) => x.id === c.classId);
-            const rate =
-              c.status === "completed"
-                ? 100
-                : current?.sessions.length
-                  ? Math.round(
-                      (current.completedLessons / current.sessions.length) *
-                        100,
-                    )
-                  : 0;
-            return (
-              <div
-                key={c.id}
-                className="profile-course"
-                data-track={learningPathColor(c.learning_path)}
-              >
-                <span className="profile-course-symbol">
-                  <BookOpen />
-                </span>
-                <div>
-                  <strong>{c.name}</strong>
-                  <p>
-                    {c.learning_path} | {c.course}
-                  </p>
-                  {c.status !== "active" && c.status !== "completed" && (
-                    <small>{statuses[c.status] ?? c.status}</small>
-                  )}
-                  {(c.status === "active" || c.status === "completed") && (
-                    <div className="profile-course-progress">
-                      <progress
-                        max={100}
-                        value={rate}
-                        aria-label={`Tiến độ ${c.name}`}
-                      />
-                      <b>{rate}%</b>
-                    </div>
-                  )}
+          {[...info.classes]
+            .sort(
+              (a, b) =>
+                Number(b.status === "active") - Number(a.status === "active"),
+            )
+            .map((c) => {
+              const current = data.courses.find((x) => x.id === c.classId);
+              const rate =
+                c.status === "completed"
+                  ? 100
+                  : current?.sessions.length
+                    ? Math.round(
+                        (current.completedLessons / current.sessions.length) *
+                          100,
+                      )
+                    : 0;
+              return (
+                <div
+                  key={c.id}
+                  className="profile-course"
+                  data-track={learningPathColor(c.learning_path)}
+                >
+                  <span className="profile-course-symbol">
+                    <BookOpen />
+                  </span>
+                  <div>
+                    <strong>{c.name}</strong>
+                    <p>
+                      {c.learning_path} | {c.course}
+                    </p>
+                    {c.status !== "active" && c.status !== "completed" && (
+                      <small>{statuses[c.status] ?? c.status}</small>
+                    )}
+                    {(c.status === "active" || c.status === "completed") && (
+                      <div className="profile-course-progress">
+                        <progress
+                          max={100}
+                          value={rate}
+                          aria-label={`Tiến độ ${c.name}`}
+                        />
+                        <b>{rate}%</b>
+                      </div>
+                    )}
+                  </div>
+                  {current && c.status === "active" ? (
+                    <PortalLink
+                      href={`/courses/${current.id}`}
+                      aria-label={`Vào lớp ${c.name}`}
+                    >
+                      <ChevronRight />
+                    </PortalLink>
+                  ) : c.status === "completed" ? (
+                    <CheckCircle2 aria-label="Đã học" />
+                  ) : null}
                 </div>
-                {current && c.status === "active" ? (
-                  <PortalLink
-                    href={`/courses/${current.id}`}
-                    aria-label={`Vào lớp ${c.name}`}
-                  >
-                    <ChevronRight />
-                  </PortalLink>
-                ) : c.status === "completed" ? (
-                  <CheckCircle2 aria-label="Đã học" />
-                ) : null}
-              </div>
-            );
-          })}
+              );
+            })}
           {!info.classes.length && (
             <p className="live-empty">Chưa có lớp học.</p>
           )}

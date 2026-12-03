@@ -9,7 +9,6 @@ import {
   HeartHandshake,
   MessageSquare,
   Info,
-  LoaderCircle,
   CalendarDays,
 } from "lucide-react";
 import { NoticePanel } from "@/features/notices/notice-panel";
@@ -129,20 +128,14 @@ export function AdminDashboard({
   ];
   return (
     <div className="admin-dashboard" aria-busy={pending}>
+      {pending && (
+        <span className="sr-only" role="status">
+          Đang cập nhật báo cáo
+        </span>
+      )}
       <div className="admin-workspace">
         <div className="admin-primary">
-          <header className="admin-heading">
-            <div>
-              <h1>Tổng quan chất lượng</h1>
-              <p>Quản trị toàn hệ thống</p>
-            </div>
-            {pending && (
-              <span role="status">
-                <LoaderCircle size={16} className="animate-spin" />
-                Đang cập nhật
-              </span>
-            )}
-          </header>
+          <h1 className="sr-only">Tổng quan chất lượng</h1>
           <section
             className="teacher-card admin-filters"
             aria-label="Bộ lọc báo cáo"
@@ -204,15 +197,7 @@ export function AdminDashboard({
             ))}
           </div>
           <section className="teacher-card admin-report">
-            <header className="admin-section-heading">
-              <h2>
-                <span className="admin-icon">
-                  <Building2 size={20} />
-                </span>
-                Báo cáo tình hình cơ sở
-              </h2>
-              <span className="admin-period">{period}</span>
-            </header>
+            <h2 className="sr-only">Báo cáo cơ sở</h2>
             <div
               className="teacher-class-tabs admin-report-tabs"
               role="tablist"
@@ -342,8 +327,6 @@ export function AdminDashboard({
           className="teacher-secondary admin-sidebar"
           aria-label="Thông tin quản lý"
         >
-          <NoticePanel notices={notices} />
-
           <section className="teacher-card teacher-panel admin-summary">
             <h2>
               <span className="admin-icon">
@@ -406,6 +389,7 @@ export function AdminDashboard({
               </div>
             </dl>
           </section>
+          <NoticePanel notices={notices} />
         </aside>
       </div>
     </div>

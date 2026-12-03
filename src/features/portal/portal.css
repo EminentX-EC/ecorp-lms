@@ -1431,3 +1431,10 @@ summary:focus-visible {
   --sender-border: #c9b1e8;
   --sender-ink: #65418b;
 }
+/* Profile cards respond to the available content width, including an expanded rail. */
+.profile-page {container-type:inline-size;min-width:0;}
+.profile-bottom-grid > * {min-width:0;}
+.profile-page .reference-card-heading h2 {min-width:0;white-space:normal;}
+@container (max-width:680px) {
+  .profile-bottom-grid {grid-template-columns:minmax(0,1fr);}
+}

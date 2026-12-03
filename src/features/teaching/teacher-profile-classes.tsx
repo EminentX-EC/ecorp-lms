@@ -2,14 +2,24 @@
 import { PortalLink } from "@/features/portal/portal-link";
 
 import { useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Layers, Users } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  Users,
+  HeartHandshake,
+  CalendarCheck,
+} from "lucide-react";
 import type { TeacherClassSummary } from "./teacher-data";
 import { pageItems } from "./attention";
 import { learningPathColor } from "@/features/portal/presentation";
 export function TeacherProfileClasses({
   classes,
+  management = false,
 }: {
   classes: TeacherClassSummary[];
+  management?: boolean;
 }) {
   const [page, setPage] = useState(1);
   const current = pageItems(
@@ -22,9 +32,9 @@ export function TeacherProfileClasses({
       <div className="reference-card-heading">
         <h2>
           <span className="reference-heading-icon">
-            <BookOpen />
+            {management ? <HeartHandshake /> : <BookOpen />}
           </span>
-          Lớp đang dạy
+          {management ? "Chăm sóc & Điểm danh" : "Lớp đang dạy"}
         </h2>
         <PortalLink href="/teacher" aria-label="Xem tất cả lớp học">
           <ChevronRight />
@@ -42,15 +52,47 @@ export function TeacherProfileClasses({
           </span>
           <div className="teacher-profile-course-details">
             <strong>{c.code}</strong>
-            <p><Layers size={14} aria-hidden="true"/><span>{c.track} | {c.course}</span></p>
-            <small><Users size={14} aria-hidden="true"/><span>{c.students} học viên</span></small>
+            <p>
+              <Layers size={14} aria-hidden="true" />
+              <span>
+                {c.track} | {c.course}
+              </span>
+            </p>
+            <small>
+              <Users size={14} aria-hidden="true" />
+              <span>{c.students} học viên</span>
+            </small>
           </div>
-          <PortalLink
-            href={`/teacher/classes/${c.id}`}
-            aria-label={`Vào lớp ${c.code}`}
-          >
-            <ChevronRight />
-          </PortalLink>
+          {management ? (
+            <div className="profile-class-actions">
+              <PortalLink
+                className="portal-round-arrow"
+                href={`/teacher/classes/${c.id}?tab=care`}
+                aria-label={`Chăm sóc lớp ${c.code}`}
+                title="Chăm sóc học viên"
+              >
+                <HeartHandshake size={17} />
+              </PortalLink>
+              <PortalLink
+                className="portal-round-arrow"
+                href={`/teacher/classes/${c.id}?tab=attendance`}
+                aria-label={`Chuyên cần lớp ${c.code}`}
+                title="Xem điểm danh"
+              >
+                <CalendarCheck size={17} />
+              </PortalLink>
+            </div>
+          ) : (
+            <>
+              {" "}
+              <PortalLink
+                href={`/teacher/classes/${c.id}`}
+                aria-label={`Vào lớp ${c.code}`}
+              >
+                <ChevronRight />
+              </PortalLink>
+            </>
+          )}
         </div>
       ))}
       {!current.items.length && (
@@ -59,7 +101,9 @@ export function TeacherProfileClasses({
       {current.pages > 1 && (
         <nav
           className="teacher-pagination"
-          aria-label="Phân trang lớp đang dạy"
+          aria-label={
+            management ? "Phân trang lớp phụ trách" : "Phân trang lớp đang dạy"
+          }
         >
           <button
             disabled={current.page === 1}

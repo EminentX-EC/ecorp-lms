@@ -88,10 +88,9 @@ export function PortalShell({
         { href: "/admin", label: "Dashboard", icon: House },
         { href: "/teacher", label: "Lớp học", icon: GraduationCap },
         {
-          href: "/admin/people",
+          href: "/admin/information",
           label: "Hồ sơ",
           icon: UserRound,
-          disabled: true,
         },
         {
           href: "/admin/training",
@@ -123,10 +122,10 @@ export function PortalShell({
         ];
   const isTeacherClass = teacher && path.startsWith("/teacher/classes/");
   const banner =
-    !admin &&
     !isExercise &&
     !isTeacherClass &&
     (path === "/" ||
+      path === "/admin" ||
       (teacher &&
         path.startsWith("/teacher") &&
         path !== "/teacher/information"));
@@ -144,7 +143,7 @@ export function PortalShell({
   return (
     <AccountProvider initialUrl={initialAvatarUrl}>
       <div
-        className={`reference-demo live-portal ${admin ? "reference-inner reference-supporting teacher-demo live-teacher live-admin" : teacher ? (path === "/teacher/information" || isExercise || isTeacherClass ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${isTeacherClass ? "teacher-class-workspace" : ""}`}
+        className={`reference-demo live-portal ${admin ? `${banner ? "reference-home" : "reference-inner reference-supporting"} teacher-demo live-teacher live-admin` : teacher ? (path === "/teacher/information" || isExercise || isTeacherClass ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${isTeacherClass ? "teacher-class-workspace" : ""}`}
       >
         <div className="app-shell">
           <PortalSidebar
@@ -161,7 +160,13 @@ export function PortalShell({
             ) : (
               <StableCompactHeader
                 name={name}
-                profileHref={teacher ? "/teacher/information" : "/information"}
+                profileHref={
+                  admin
+                    ? "/admin/information"
+                    : teacher
+                      ? "/teacher/information"
+                      : "/information"
+                }
               />
             )}
             <div className="live-mobile-account">
