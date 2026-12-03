@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Bảng Lớp học theo tab như Dashboard — 03/12/2026
+
+Dạng danh sách lớp đổi từ bảng dài hai tầng header sang bốn tab: Tình hình lớp / Chuyên cần & Bài tập / Chăm sóc học viên / Phản hồi. Dùng chung ReportTabs và CSS với báo cáo Cơ sở trên Dashboard, hỗ trợ phím mũi tên/Home/End. Mỗi tab giữ cột Lớp cố định, thao tác … và chỉ số tương ứng, một hàng header; chuyển tab tại client không gọi lại dữ liệu. Không đổi chế độ grid, quyền hay công thức. Quyết định này thay phần mô tả header hai tầng trong mục cũ.
+
 ## Đào tạo / tạo nhiều khóa học — 03/12/2026
 
 Trang `/admin/training/assignments` nay là workspace Lộ trình → Khóa học → Lesson có Bài học/Bài tập riêng. Admin dùng được; QLCL/Teacher chỉ thấy menu và truy cập khi có authoring_grants. Không tự cấp quyền. Các nút soạn/thêm Lesson chưa bật.

@@ -16,6 +16,7 @@ import type { NoticeItem } from "@/features/notices/feed";
 import { readAdminReport } from "./actions";
 import { summarize, type AdminReport } from "./model";
 import "./dashboard.css";
+import { ReportTabs } from "@/features/portal/report-tabs";
 type Tab = "overview" | "learning" | "care" | "feedback";
 type Metric =
   | "new_classes"
@@ -198,46 +199,13 @@ export function AdminDashboard({
           </div>
           <section className="teacher-card admin-report">
             <h2 className="sr-only">Báo cáo cơ sở</h2>
-            <div
-              className="teacher-class-tabs admin-report-tabs"
-              role="tablist"
-              aria-label="Báo cáo cơ sở"
-              onKeyDown={(e) => {
-                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
-                  return;
-                const index = tabs.findIndex((t) => t.key === tab);
-                const next =
-                  e.key === "Home"
-                    ? 0
-                    : e.key === "End"
-                      ? tabs.length - 1
-                      : (index +
-                          (e.key === "ArrowRight" ? 1 : -1) +
-                          tabs.length) %
-                        tabs.length;
-                e.preventDefault();
-                setTab(tabs[next].key);
-                e.currentTarget
-                  .querySelectorAll<HTMLButtonElement>('[role="tab"]')
-                  [next]?.focus();
-              }}
-            >
-              {tabs.map(({ key, label, icon: Icon }) => (
-                <button
-                  id={`${tabId}-${key}`}
-                  aria-controls={`${tabId}-panel`}
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === key}
-                  tabIndex={tab === key ? 0 : -1}
-                  onClick={() => setTab(key)}
-                >
-                  <Icon size={16} />
-                  {label}
-                </button>
-              ))}
-            </div>
+            <ReportTabs
+              id={tabId}
+              label="Báo cáo cơ sở"
+              tabs={tabs}
+              value={tab}
+              onChange={setTab}
+            />
             <div
               id={`${tabId}-panel`}
               role="tabpanel"

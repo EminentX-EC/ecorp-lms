@@ -98,22 +98,7 @@ body.lms-theme .live-portal button.lms-button.class-delete-action {
   background: linear-gradient(140deg, #dc526b, #b52640);
   color: #fff;
 }
-.class-index-table {
-  min-width: 2700px;
-}
-.class-index-table .class-index-group th {
-  height: 36px;
-}
-.class-index-table .class-index-group th:first-child {
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  position: static;
-  text-align: center;
-}
-body.lms-theme .live-portal .class-index-table thead th {
-  position: static;
-}
+
 body.lms-theme .live-portal .class-index-table td[data-warning="true"] {
   background: #ffe7eb;
   color: #a52a40;
@@ -162,34 +147,6 @@ body.lms-theme .live-portal .class-index-table td[data-warning="true"] {
   font-weight: 400;
   color: #587096;
 }
-body.lms-theme .live-portal .class-index-table .class-index-group th {
-  height: 36px;
-}
-body.lms-theme
-  .live-portal
-  .class-index-table
-  thead
-  tr:nth-child(2)
-  > th:first-child {
-  position: static;
-  width: auto;
-  min-width: 0;
-  max-width: none;
-  text-align: center;
-  font-weight: 600;
-}
-body.lms-theme
-  .live-portal
-  .class-index-table
-  .class-index-group
-  th:first-child {
-  width: var(--portal-table-name-width);
-  min-width: var(--portal-table-name-width);
-  max-width: var(--portal-table-name-width);
-  position: sticky;
-  left: 0;
-  text-align: left;
-}
 
 .class-menu-popup {
   z-index: 60;
@@ -221,29 +178,17 @@ body.lms-theme .live-portal .class-menu-popup > .class-delete-action {
 .class-index-frame {
   max-height: min(65vh, 640px);
 }
-body.lms-theme .live-portal .class-index-table .class-index-group th {
+
+.class-report-body {
+  padding-top: 14px;
+  min-width: 0;
+}
+body.lms-theme .live-portal .class-index-table thead th {
   position: sticky;
   top: 0;
-  z-index: 3;
-}
-body.lms-theme .live-portal .class-index-table thead tr:nth-child(2) > th {
-  position: sticky;
-  top: 36px;
   z-index: 2;
 }
-body.lms-theme
-  .live-portal
-  .class-index-table
-  thead
-  tr:nth-child(2)
-  > th:first-child {
-  left: auto;
-}
-body.lms-theme
-  .live-portal
-  .class-index-table
-  .class-index-group
-  th:first-child {
+body.lms-theme .live-portal .class-index-table thead th:first-child {
   left: 0;
-  z-index: 4;
+  z-index: 3;
 }

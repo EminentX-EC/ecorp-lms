@@ -1,0 +1,8 @@
+/* Shared report navigation for branch and class tables. */
+body.lms-theme .live-portal .portal-report-tabs {
+  margin: 0;
+  padding: 0 0 14px;
+  gap: 8px;
+  border-bottom: 1px solid #dce7f7;
+  flex-wrap: wrap;
+}

@@ -2,7 +2,7 @@
 
 ## Delivered UI
 
-The existing Lưới/Danh sách toggle now switches between class cards and a true class-management table. Rows preserve current path/course/status/branch filters and use the shared table system. Two header levels group information, enrollment movement, teaching/Vlog progress, care, attendance/homework and check-in feedback. Class code/course stays pinned at the left; the rest scrolls horizontally. Midterm/Final details remain inside each class.
+The existing Lưới/Danh sách toggle now switches between class cards and a true class-management table. Rows preserve current path/course/status/branch filters and use the shared table system. Four report tabs group class information/enrollment/progress, attendance/homework, care and check-in feedback. The tabs share the ReportTabs component and CSS with the Admin branch dashboard. Each table has one header row; tab changes only select existing client-side columns. Class code/course stays pinned at the left; the rest scrolls horizontally. Midterm/Final details remain inside each class.
 
 The class list is cumulative operational data, unlike the Admin dashboard's selected reporting month. Formula names and meaning are preserved: active roster, occurrence-based absences/missing homework, valid denominator active×recorded teaching sessions. Chênh lệch means total enrollment seats minus active seats, not an initial-cohort snapshot. Missing=overdue unsubmitted or fully graded failed work; pending/open/locked do not count. The existing class overview helper supplies class-authorized counts through one report RPC, without answer keys. Care actor-role split and feedback resolved/noted remain — because historical source fields/workflows are unavailable. No substitutes or fabricated zeros.
 
@@ -32,4 +32,10 @@ sidebar-layout.css defines one clamp(280px,30%,420px) column and shared16px gap 
 
 Webpack build and50 Node tests passed. SQL lifecycle suite passed before/after migration, including scope, template/session instantiation, retry, stale edits, no course swap after data, soft-delete history and live-window cleanup. Existing class-overview and Admin reporting SQL suites passed after the can_teach guard change. Security advisor has no new findings (existing private-answer-key no-policy info and leaked-password-protection warning remain).
 
-Browser Admin/QLCL/Teacher/Student: list headers, real rows, metadata defaults, edit course lock, delete confirmation, top/sidebar create forms, table edit/delete forms and the shared sidebar menu, assignment catalog, shell continuity and six viewport sizes1920→320 checked without page errors or document overflow. UI forms were cancelled; actual business records were not mutated for QA. No Netlify deployment result is assumed from local checks.
+Browser Admin/QLCL/Teacher/Student: report tabs/list headers, real rows, metadata defaults, edit course lock, delete confirmation, top/sidebar create forms, table edit/delete forms and the shared sidebar menu, assignment catalog, shell continuity and six viewport sizes1920→320 checked without page errors or document overflow. UI forms were cancelled; actual business records were not mutated for QA. No Netlify deployment result is assumed from local checks.
+
+## Report tabs correction — 3 December 2026
+
+Replaced the wide two-tier grouped table with four tabs matching the branch dashboard: Tình hình lớp, Chuyên cần & Bài tập, Chăm sóc học viên, Phản hồi. Class identity and row actions remain in every view. All prior columns retain their values/semantics, distributed among those tabs. Shared ReportTabs supplies styling, selected state, arrow/Home/End keys and accessible panel associations for both pages. This is a client-only display change; no schema, permission, report query or formula changed. Grid mode is unchanged.
+
+Correction verification: production webpack build passed. Browser checked Dashboard/Class shared tab styles, all four class views and column/row alignment, fixed220px identity column, equal table position, keyboard navigation, responsive320–1440px and zero requests on report-tab changes. No page errors or document overflow.
