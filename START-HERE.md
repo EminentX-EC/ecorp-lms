@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Cân lại Admin / sidebar quản lý — 03/12/2026
+
+User thay quyết định: bỏ hoàn toàn click cơ sở mở chi tiết. Dashboard chia2cột: trái heading/filter/stat/bảng; phải Thông báo/Chăm sóc/Phản hồi (chuyển2grid dưới lênsidebar). Bảng headerxanh#0c4fb3, rowsxanh/xám, tên cơ sở đậm/sticky, scrollbar chung; không giả nútclick ởrow. Giữ4tab + lọctháng/cơ sở, số25/title15.5/main13/phụ12; mobile sidebarxuống dưới, bảngcuộntrongkhung. Dùng UI UX Pro Max cài tại ~/.agents/skills/ui-ux-pro-max: targeted UX tablehandling/reflow/spacing + Next.js typography/layout guidance. Giữ Inter/palette/shadows chung.
+
+NoticePanel dùng chung giữa DashboardAdmin và sidebarTeacherHome, feed cóquyền/sourcechip/tốiđa4 nhưcũ. Admin/QLCL ở trangLớp học chỉ cóThông báo, bỏLịchgiảngdạy/HVcầnchămsóc; giáo viên giữ2grid đó. Label quảnlý làLớpđanghoạtđộng, khôngMs/MrchoQLCL/Admin. Không đổi quyền/thốngkêSQL/dữliệu. Buildwebpack,44Node qua; browserAdmin/QLCL/GV,7viewport320–1920, tableheader/tabkeyboard/tháng/live-shell qua; khôngtràn/pageerror. Đây là quyết định thay đoạn drilldown ởghi chúAdmin bên dưới.
+
 ## Dashboard Admin — 03/12/2026
 
 Đã build `/admin`, dùng PortalShell/topbar/sidebar/tab/grid/scrollbar chung. Admin đăng nhập qua `/` chuyển vào dashboard riêng; sidebar6mục, Hồ sơ/Đào tạo/Quản trị chưa build nên disabled. Lớp học và Thông báo dùng luồng hiện có. Không có chart số lớp theo cơ sở, xuất báo cáo hay link báo cáo chăm sóc/phản hồi. Click cơ sở mở chi tiết và vào lớp thật; đổi tab/cơ sở tại client, đổi tháng1server action giữ shell.

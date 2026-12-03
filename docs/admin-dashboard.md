@@ -2,7 +2,7 @@
 
 Route `/admin`; login through `/` redirects platform admins here. Access is checked in both the server loader/action and guarded aggregate RPC. Teacher and learner requests are rejected, including direct calls to the private helper. No service key is used in this page.
 
-The dashboard shares PortalShell, CompactHeader, PortalSidebar, pill tabs, card surfaces and scrollbar tokens with the existing portal. The canonical sidebar background resets all background properties for every role. Branch and tab changes use loaded data locally; month changes call a single server action without replacing the shell. Selecting a branch opens details and actual class links. No branch-count chart, export button or care/feedback report shortcuts.
+The dashboard shares PortalShell, CompactHeader, PortalSidebar, pill tabs, card surfaces and scrollbar tokens with the existing portal. The primary column contains heading, filters, four equal statistic cards and the report table; a right sidebar contains shared NoticePanel, care totals and attendance feedback. Sidebar stacks below reports on tablet/mobile. Tables match the class gradebook: blue header, blue/grey alternating rows, fixed first column and thin blue horizontal scrollbar. The canonical sidebar background resets all background properties for every role. Branch and tab changes use loaded data locally; month changes call a single server action without replacing the shell. Branch filtering narrows the existing report; branch rows are read-only and do not open detail panels. No branch-count chart, export button or care/feedback report shortcuts.
 
 Menus: Dashboard, Lớp học (existing authorized class view), Hồ sơ, Đào tạo, Thông báo, Quản trị. The three unimplemented destinations are disabled. Existing teacher account information remains available through the compact-header avatar. This does not implement authoring, fine-grained permission management or broadcast notifications.
 
@@ -21,3 +21,10 @@ Menus: Dashboard, Lớp học (existing authorized class view), Hồ sơ, Đào 
 Migration: `20261203040131_admin_dashboard_report.sql`, applied to development project. Rollback SQL test covers counts, no fanout, periods, empty branches, sheet ratios, unknown values, privacy and Admin/Teacher/Student/anon boundaries. Node tests cover company averages, null handling, month validation and Vietnam month boundary.
 
 Verification: production webpack build and44 Node tests passed; SQL rollback suite passed before and after migration. Security advisor has no new findings (existing private answer-key no-policy info and leaked-password-protection warning remain). Browser results are recorded in START-HERE.md after final QA; Netlify deployment is not assumed from local checks.
+
+
+## Layout revision — 3 December 2026
+
+Applied installed UI UX Pro Max guidance for fluid/reflow layout, table-contained scrolling, touch spacing and inherited typography. All branch drilldown buttons/panels and obsolete styles are removed. Report tabs support arrow keys/Home/End and preserve the portal shell. Existing unknown metrics stay null, with no database or formula changes.
+
+TeacherHome receives a server-derived management flag for platform admins and branch quality managers. Its sidebar displays only the shared NoticePanel in management mode; teacher schedules/care lists remain visible to teachers. Management class labels say Đang hoạt động rather than Đang dạy; personal teaching titles are not applied to manager/admin greetings. NoticePanel reuses the existing authorized feed, source chips and maximum-four newest policy; system authoring remains unchanged.

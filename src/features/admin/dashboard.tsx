@@ -1,5 +1,5 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import {
   Building2,
   Layers,
@@ -8,13 +8,12 @@ import {
   TriangleAlert,
   HeartHandshake,
   MessageSquare,
-  ChevronRight,
-  X,
   Info,
   LoaderCircle,
   CalendarDays,
 } from "lucide-react";
-import { PortalLink } from "@/features/portal/portal-link";
+import { NoticePanel } from "@/features/notices/notice-panel";
+import type { NoticeItem } from "@/features/notices/feed";
 import { readAdminReport } from "./actions";
 import { summarize, type AdminReport } from "./model";
 import "./dashboard.css";
@@ -85,22 +84,25 @@ function metric(value: number | null, key: Metric) {
     : number(value);
 }
 const unknown = "Chưa có dữ liệu cho chỉ số này.";
-export function AdminDashboard({ initial }: { initial: AdminReport }) {
+export function AdminDashboard({
+  initial,
+  notices,
+}: {
+  initial: AdminReport;
+  notices: NoticeItem[];
+}) {
   const [report, setReport] = useState(initial),
     [branch, setBranch] = useState("all"),
-    [tab, setTab] = useState<Tab>("overview"),
-    [selected, setSelected] = useState<string | null>(null);
+    [tab, setTab] = useState<Tab>("overview");
   const [pending, setPending] = useState(false),
     [error, setError] = useState("");
-  const tabId = useId(),
-    detailRef = useRef<HTMLElement>(null);
+  const tabId = useId();
   const scope =
       branch === "all"
         ? report.branches
         : report.branches.filter((b) => b.id === branch),
     total = summarize(scope);
-  const details = scope.find((b) => b.id === selected),
-    period = report.month.split("-").reverse().join("/");
+  const period = report.month.split("-").reverse().join("/");
   async function monthChanged(value: string) {
     if (!value || pending) return;
     setPending(true);
@@ -115,12 +117,6 @@ export function AdminDashboard({ initial }: { initial: AdminReport }) {
       setPending(false);
     }
   }
-  function openBranch(id: string) {
-    setSelected(id);
-    requestAnimationFrame(() =>
-      detailRef.current?.focus({ preventScroll: true }),
-    );
-  }
   const stats = [
     { label: "Số lớp", key: "classes" as const, icon: Layers },
     {
@@ -133,345 +129,284 @@ export function AdminDashboard({ initial }: { initial: AdminReport }) {
   ];
   return (
     <div className="admin-dashboard" aria-busy={pending}>
-      <header className="admin-heading">
-        <div>
-          <h1>Tổng quan chất lượng</h1>
-          <p>Quản trị toàn hệ thống</p>
-        </div>
-        {pending && (
-          <span role="status">
-            <LoaderCircle size={16} className="animate-spin" />
-            Đang cập nhật
-          </span>
-        )}
-      </header>
-      <section
-        className="teacher-card admin-filters"
-        aria-label="Bộ lọc báo cáo"
-      >
-        <label>
-          <Building2 size={18} />
-          Cơ sở
-          <select
-            value={branch}
-            disabled={pending}
-            onChange={(e) => {
-              setBranch(e.target.value);
-              setSelected(null);
-            }}
-          >
-            <option value="all">Tất cả cơ sở</option>
-            {report.branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <CalendarDays size={18} />
-          Kỳ báo cáo
-          <input
-            type="month"
-            min="2000-01"
-            max="2100-12"
-            value={report.month}
-            disabled={pending}
-            onChange={(e) => void monthChanged(e.target.value)}
-          />
-        </label>
-      </section>
-      {error && (
-        <p role="alert" className="notice error">
-          {error}
-        </p>
-      )}
-      <div className="admin-stats">
-        {stats.map(({ label, key, icon: Icon }, i) => (
-          <section
-            className={`teacher-card admin-stat ${i === 0 ? "admin-stat-primary" : ""}`}
-            key={key}
-          >
-            <span className="admin-icon">
-              <Icon size={24} />
-            </span>
+      <div className="admin-workspace">
+        <div className="admin-primary">
+          <header className="admin-heading">
             <div>
-              <h2>{label}</h2>
-              <strong data-attention={key === "attention" && !!total.attention}>
-                {number(total[key])}
-              </strong>
+              <h1>Tổng quan chất lượng</h1>
+              <p>Quản trị toàn hệ thống</p>
             </div>
+            {pending && (
+              <span role="status">
+                <LoaderCircle size={16} className="animate-spin" />
+                Đang cập nhật
+              </span>
+            )}
+          </header>
+          <section
+            className="teacher-card admin-filters"
+            aria-label="Bộ lọc báo cáo"
+          >
+            <label>
+              <Building2 size={18} />
+              Cơ sở
+              <select
+                value={branch}
+                disabled={pending}
+                onChange={(e) => {
+                  setBranch(e.target.value);
+                }}
+              >
+                <option value="all">Tất cả cơ sở</option>
+                {report.branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <CalendarDays size={18} />
+              Kỳ báo cáo
+              <input
+                type="month"
+                min="2000-01"
+                max="2100-12"
+                value={report.month}
+                disabled={pending}
+                onChange={(e) => void monthChanged(e.target.value)}
+              />
+            </label>
           </section>
-        ))}
-      </div>
-      <section className="teacher-card admin-report">
-        <header className="admin-section-heading">
-          <h2>
-            <span className="admin-icon">
-              <Building2 size={20} />
-            </span>
-            Báo cáo tình hình cơ sở
-          </h2>
-          <span className="admin-period">{period}</span>
-        </header>
-        <div
-          className="teacher-class-tabs admin-report-tabs"
-          role="tablist"
-          aria-label="Báo cáo cơ sở"
-        >
-          {tabs.map(({ key, label, icon: Icon }) => (
-            <button
-              id={`${tabId}-${key}`}
-              aria-controls={`${tabId}-panel`}
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => setTab(key)}
+          {error && (
+            <p role="alert" className="notice error">
+              {error}
+            </p>
+          )}
+          <div className="admin-stats">
+            {stats.map(({ label, key, icon: Icon }, i) => (
+              <section
+                className={`teacher-card admin-stat ${i === 0 ? "admin-stat-primary" : ""}`}
+                key={key}
+              >
+                <span className="admin-icon">
+                  <Icon size={24} />
+                </span>
+                <div>
+                  <h2>{label}</h2>
+                  <strong
+                    data-attention={key === "attention" && !!total.attention}
+                  >
+                    {number(total[key])}
+                  </strong>
+                </div>
+              </section>
+            ))}
+          </div>
+          <section className="teacher-card admin-report">
+            <header className="admin-section-heading">
+              <h2>
+                <span className="admin-icon">
+                  <Building2 size={20} />
+                </span>
+                Báo cáo tình hình cơ sở
+              </h2>
+              <span className="admin-period">{period}</span>
+            </header>
+            <div
+              className="teacher-class-tabs admin-report-tabs"
+              role="tablist"
+              aria-label="Báo cáo cơ sở"
+              onKeyDown={(e) => {
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
+                  return;
+                const index = tabs.findIndex((t) => t.key === tab);
+                const next =
+                  e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? tabs.length - 1
+                      : (index +
+                          (e.key === "ArrowRight" ? 1 : -1) +
+                          tabs.length) %
+                        tabs.length;
+                e.preventDefault();
+                setTab(tabs[next].key);
+                e.currentTarget
+                  .querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                  [next]?.focus();
+              }}
             >
-              <Icon size={16} />
-              {label}
-            </button>
-          ))}
-        </div>
-        <div
-          id={`${tabId}-panel`}
-          role="tabpanel"
-          aria-labelledby={`${tabId}-${tab}`}
-          className={`admin-report-body ${details ? "has-detail" : ""}`}
-        >
-          <div className="admin-report-main">
-            <div className="admin-report-context">
-              <span>
-                {branch === "all" ? "Toàn công ty" : scope[0]?.name} · {period}
-              </span>
-              <span title="Sĩ số là tổng ghi danh hiện tại của các lớp hoạt động trong kỳ. HV nghỉ và Thiếu BT là lượt; % theo mẫu số HV hiện tại × buổi dạy, trung bình theo sheet MBO. Buổi dạy chỉ ghi nhận từ phiên điểm danh đã kết thúc.">
-                <Info size={14} />
-                Theo dữ liệu hiện có
-              </span>
+              {tabs.map(({ key, label, icon: Icon }) => (
+                <button
+                  id={`${tabId}-${key}`}
+                  aria-controls={`${tabId}-panel`}
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === key}
+                  tabIndex={tab === key ? 0 : -1}
+                  onClick={() => setTab(key)}
+                >
+                  <Icon size={16} />
+                  {label}
+                </button>
+              ))}
             </div>
             <div
-              className="portal-table-scroll admin-table-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Bảng tổng hợp theo cơ sở; cuộn ngang"
+              id={`${tabId}-panel`}
+              role="tabpanel"
+              aria-labelledby={`${tabId}-${tab}`}
+              className="admin-report-body"
             >
-              <table className="teacher-class-table admin-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Cơ sở</th>
-                    {columns[tab].map((c) => (
-                      <th key={c.key} scope="col">
-                        {c.label}
-                      </th>
-                    ))}
-                    <th scope="col">
-                      <span className="sr-only">Chi tiết</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scope.map((b) => (
-                    <tr
-                      key={b.id}
-                      data-selected={selected === b.id}
-                      onClick={() => openBranch(b.id)}
-                    >
-                      <th scope="row">
-                        <button
-                          type="button"
-                          className="admin-branch-link"
-                          onClick={() => openBranch(b.id)}
-                        >
-                          {b.name}
-                        </button>
-                      </th>
-                      {columns[tab].map((c) => (
-                        <td
-                          key={c.key}
-                          title={b[c.key] === null ? unknown : undefined}
-                        >
-                          {metric(
-                            c.key === "on_hold"
-                              ? b.on_hold + b.withdrawn
-                              : b[c.key],
-                            c.key,
-                          )}
-                        </td>
-                      ))}
-                      <td>
-                        <button
-                          type="button"
-                          className="portal-round-arrow"
-                          aria-label={`Chi tiết cơ sở ${b.name}`}
-                          aria-expanded={selected === b.id}
-                          onClick={() => openBranch(b.id)}
-                        >
-                          <ChevronRight size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <th scope="row">
-                      {branch === "all" ? "Toàn công ty" : "Tổng"}
-                    </th>
-                    {columns[tab].map((c) => (
-                      <td
-                        key={c.key}
-                        title={total[c.key] === null ? unknown : undefined}
-                      >
-                        {metric(
-                          c.key === "on_hold"
-                            ? (total.on_hold ?? 0) + (total.withdrawn ?? 0)
-                            : total[c.key],
-                          c.key,
-                        )}
-                      </td>
-                    ))}
-                    <td />
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-            {!scope.length && (
-              <p className="admin-empty">
-                Chưa có cơ sở trong phạm vi báo cáo.
-              </p>
-            )}
-          </div>
-          {details && (
-            <aside
-              className="admin-branch-detail"
-              ref={detailRef}
-              tabIndex={-1}
-              aria-label={`Chi tiết ${details.name}`}
-            >
-              <header>
-                <h3>Chi tiết cơ sở</h3>
-                <button
-                  type="button"
-                  className="portal-round-arrow"
-                  aria-label="Đóng chi tiết cơ sở"
-                  onClick={() => setSelected(null)}
+              <div className="admin-report-main">
+                <div className="admin-report-context">
+                  <span>
+                    {branch === "all" ? "Toàn công ty" : scope[0]?.name} ·{" "}
+                    {period}
+                  </span>
+                  <span title="Sĩ số là tổng ghi danh hiện tại của các lớp hoạt động trong kỳ. HV nghỉ và Thiếu BT là lượt; % theo mẫu số HV hiện tại × buổi dạy, trung bình theo sheet MBO. Buổi dạy chỉ ghi nhận từ phiên điểm danh đã kết thúc.">
+                    <Info size={14} />
+                    Theo dữ liệu hiện có
+                  </span>
+                </div>
+                <div
+                  className="portal-table-scroll admin-table-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Bảng tổng hợp theo cơ sở; cuộn ngang"
                 >
-                  <X size={16} />
-                </button>
-              </header>
-              <strong className="admin-detail-name">{details.name}</strong>
-              <dl>
-                {[
-                  ...columns.overview,
-                  ...columns.learning,
-                  ...columns.care.filter((c) => c.key === "care_visits"),
-                  ...columns.feedback.filter(
-                    (c) =>
-                      c.key === "feedback_teacher" ||
-                      c.key === "feedback_ecorp",
-                  ),
-                ].map((c) => (
+                  <table className="teacher-class-table admin-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Cơ sở</th>
+                        {columns[tab].map((c) => (
+                          <th key={c.key} scope="col">
+                            {c.label}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {scope.map((b) => (
+                        <tr key={b.id}>
+                          <th scope="row">{b.name}</th>
+                          {columns[tab].map((c) => (
+                            <td
+                              key={c.key}
+                              title={b[c.key] === null ? unknown : undefined}
+                            >
+                              {metric(
+                                c.key === "on_hold"
+                                  ? b.on_hold + b.withdrawn
+                                  : b[c.key],
+                                c.key,
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <th scope="row">
+                          {branch === "all" ? "Toàn công ty" : "Tổng"}
+                        </th>
+                        {columns[tab].map((c) => (
+                          <td
+                            key={c.key}
+                            title={total[c.key] === null ? unknown : undefined}
+                          >
+                            {metric(
+                              c.key === "on_hold"
+                                ? (total.on_hold ?? 0) + (total.withdrawn ?? 0)
+                                : total[c.key],
+                              c.key,
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                {!scope.length && (
+                  <p className="admin-empty">
+                    Chưa có cơ sở trong phạm vi báo cáo.
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside
+          className="teacher-secondary admin-sidebar"
+          aria-label="Thông tin quản lý"
+        >
+          <NoticePanel notices={notices} />
+
+          <section className="teacher-card teacher-panel admin-summary">
+            <h2>
+              <span className="admin-icon">
+                <HeartHandshake size={20} />
+              </span>
+              Chăm sóc học viên
+            </h2>
+            <p>{branch === "all" ? "Toàn công ty trong kỳ" : scope[0]?.name}</p>
+            <div className="admin-care-total">
+              <strong>{number(total.care_visits)}</strong>
+              <span>Phiếu ghi nhận</span>
+            </div>
+            <dl className="admin-summary-metrics">
+              {columns.care
+                .filter((c) => c.key !== "care_visits")
+                .map((c) => (
                   <div key={c.key}>
                     <dt>{c.label}</dt>
-                    <dd>
+                    <dd title={total[c.key] === null ? unknown : undefined}>
                       {metric(
                         c.key === "on_hold"
-                          ? details.on_hold + details.withdrawn
-                          : details[c.key],
+                          ? (total.on_hold ?? 0) + (total.withdrawn ?? 0)
+                          : total[c.key],
                         c.key,
                       )}
                     </dd>
                   </div>
                 ))}
-              </dl>
-              <h3 className="admin-detail-classes-title">
-                Lớp học ({details.classes})
-              </h3>
-              <ul>
-                {details.class_details.map((c) => (
-                  <li key={c.id}>
-                    <PortalLink href={`/teacher/classes/${c.id}`}>
-                      <span>
-                        <strong>{c.code}</strong>
-                        <small>
-                          {c.ended ? "Đã kết thúc" : "Đang hoạt động"} ·{" "}
-                          {number(c.enrolled)} ghi danh
-                        </small>
-                      </span>
-                      <ChevronRight size={16} />
-                    </PortalLink>
-                  </li>
-                ))}
-              </ul>
-              {!details.classes && (
-                <p className="admin-empty">Chưa có lớp trong kỳ.</p>
-              )}
-            </aside>
-          )}
-        </div>
-      </section>
-      <div className="admin-bottom-grids">
-        <section className="teacher-card admin-summary">
-          <h2>
-            <span className="admin-icon">
-              <HeartHandshake size={20} />
-            </span>
-            Chăm sóc - hỗ trợ học viên
-          </h2>
-          <p>
-            {branch === "all" ? "Tổng toàn công ty trong kỳ" : scope[0]?.name} ·{" "}
-            {number(total.care_visits)} phiếu ghi nhận
-          </p>
-          <dl className="admin-summary-metrics">
-            {columns.care
-              .filter((c) => c.key !== "care_visits")
-              .map((c) => (
-                <div key={c.key}>
-                  <dt>{c.label}</dt>
-                  <dd title={total[c.key] === null ? unknown : undefined}>
-                    {metric(
-                      c.key === "on_hold"
-                        ? (total.on_hold ?? 0) + (total.withdrawn ?? 0)
-                        : total[c.key],
-                      c.key,
-                    )}
-                  </dd>
-                </div>
-              ))}
-          </dl>
-        </section>
-        <section className="teacher-card admin-summary">
-          <h2>
-            <span className="admin-icon">
-              <MessageSquare size={20} />
-            </span>
-            Phản hồi điểm danh không hài lòng
-          </h2>
-          <p>
-            {branch === "all" ? "Tổng toàn công ty trong kỳ" : scope[0]?.name}
-          </p>
-          <dl className="admin-feedback-metrics">
-            <div>
-              <dt>GV</dt>
-              <dd>{number(total.feedback_teacher)}</dd>
-            </div>
-            <div>
-              <dt>ECorp</dt>
-              <dd>{number(total.feedback_ecorp)}</dd>
-            </div>
-          </dl>
-          <dl className="admin-feedback-status">
-            <div>
-              <dt>Đã xử lý</dt>
-              <dd title={unknown}>{number(total.feedback_resolved)}</dd>
-            </div>
-            <div>
-              <dt>Đã ghi chú</dt>
-              <dd title={unknown}>{number(total.feedback_noted)}</dd>
-            </div>
-          </dl>
-        </section>
+            </dl>
+          </section>
+          <section className="teacher-card teacher-panel admin-summary">
+            <h2>
+              <span className="admin-icon">
+                <MessageSquare size={20} />
+              </span>
+              Phản hồi điểm danh
+            </h2>
+            <p>
+              Không hài lòng ·{" "}
+              {branch === "all" ? "Toàn công ty trong kỳ" : scope[0]?.name}
+            </p>
+            <dl className="admin-feedback-metrics">
+              <div>
+                <dt>Về giáo viên</dt>
+                <dd>{number(total.feedback_teacher)}</dd>
+              </div>
+              <div>
+                <dt>Về ECORP</dt>
+                <dd>{number(total.feedback_ecorp)}</dd>
+              </div>
+            </dl>
+            <dl className="admin-feedback-status">
+              <div>
+                <dt>Đã xử lý</dt>
+                <dd title={unknown}>{number(total.feedback_resolved)}</dd>
+              </div>
+              <div>
+                <dt>Đã ghi chú</dt>
+                <dd title={unknown}>{number(total.feedback_noted)}</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
       </div>
     </div>
   );

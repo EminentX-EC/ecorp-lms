@@ -1,8 +1,17 @@
 .live-teacher .main-shell > main {
   padding: 0 28px 28px;
 }
-.live-teacher .main-shell .teacher-layout {
-  max-width: none;
+/* Shared class-list geometry for compact Admin and banner Teacher layouts. */
+.live-portal.live-teacher .main-shell .teacher-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(260px,.37fr);
+  gap:16px;
+  align-items:start;
+  max-width:none;
+}
+@media(max-width:1110px){.live-portal.live-teacher .main-shell .teacher-layout {grid-template-columns:minmax(0,1fr);}}
+.live-teacher .teacher-management .teacher-class-grid:not(.teacher-class-grid--list) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
 }
 .live-teacher a {
   color: inherit;

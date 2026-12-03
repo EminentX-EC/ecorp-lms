@@ -3,7 +3,6 @@ import { PortalLink } from "@/features/portal/portal-link";
 
 import { useState } from "react";
 import {
-  Bell,
   BookOpen,
   CalendarDays,
   ChevronRight,
@@ -12,29 +11,33 @@ import {
   Layers,
   LayoutGrid,
   List,
-  Megaphone,
   TriangleAlert,
   Users,
   MapPin,
   X,
 } from "lucide-react";
 import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
-import { learningPathColor, avatarInitials } from "@/features/portal/presentation";
+import {
+  learningPathColor,
+  avatarInitials,
+} from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
-import type {NoticeItem} from "@/features/notices/feed";
-import { NoticeSource } from "@/features/portal/notice-source";
+import type { NoticeItem } from "@/features/notices/feed";
+import { NoticePanel } from "@/features/notices/notice-panel";
 export function TeacherHome({
   classes,
   care,
   upcoming,
   assignmentView = false,
+  management = false,
   notices,
 }: {
   classes: TeacherClassSummary[];
   care: TeacherWorkspace["care"];
   upcoming: TeacherWorkspace["upcoming"];
   assignmentView?: boolean;
-  notices:NoticeItem[];
+  management?: boolean;
+  notices: NoticeItem[];
 }) {
   const [track, setTrack] = useState("Tất cả"),
     [course, setCourse] = useState(""),
@@ -57,9 +60,12 @@ export function TeacherHome({
     setAttention(false);
   }
   return (
-    <div className="teacher-layout">
+    <div className={`teacher-layout ${management ? "teacher-management" : ""}`}>
       <div className="teacher-primary">
-        <section className="teacher-stats" aria-label="Tổng quan giảng dạy">
+        <section
+          className="teacher-stats"
+          aria-label={management ? "Tổng quan lớp học" : "Tổng quan giảng dạy"}
+        >
           <button
             className="teacher-card teacher-stat"
             onClick={() => {
@@ -71,7 +77,9 @@ export function TeacherHome({
               <Layers size={19} />
             </span>
             <span>
-              <small>Lớp đang dạy</small>
+              <small>
+                {management ? "Lớp đang hoạt động" : "Lớp đang dạy"}
+              </small>
               <strong>{current.length}</strong>
             </span>
           </button>
@@ -160,7 +168,8 @@ export function TeacherHome({
             >
               <button aria-pressed={!ended} onClick={() => chooseStatus(false)}>
                 <BookOpen size={16} />
-                Lớp đang dạy ({current.length})
+                {management ? "Lớp đang hoạt động" : "Lớp đang dạy"} (
+                {current.length})
               </button>
               <button aria-pressed={ended} onClick={() => chooseStatus(true)}>
                 <CircleCheck size={16} />
@@ -211,7 +220,11 @@ export function TeacherHome({
                     {c.track}
                   </span>
                   <span className="teacher-status" data-ended={c.ended}>
-                    {c.ended ? "Đã kết thúc" : "Đang dạy"}
+                    {c.ended
+                      ? "Đã kết thúc"
+                      : management
+                        ? "Đang hoạt động"
+                        : "Đang dạy"}
                   </span>
                 </div>
                 <h3>
@@ -261,76 +274,68 @@ export function TeacherHome({
           )}
         </section>
       </div>
-      <aside className="teacher-secondary" aria-label="Thông tin giảng dạy">
-        <section className="teacher-card teacher-panel">
-          <h2>
-            <Megaphone size={20} />
-            Thông báo
-          </h2>
-          {notices.slice(0, 4).map((n) => (
-            <PortalLink
-              href="/teacher/notifications"
-              className="teacher-panel-row"
-              key={n.title}
-            >
-              <span className="teacher-icon">
-                <Bell size={17} />
-              </span>
-              <span>
-                <strong>{n.title}</strong>
-                <NoticeSource source={n.source} />
-              </span>
-              <ChevronRight size={15} />
-            </PortalLink>
-          ))}
-        </section>
-        <section className="teacher-card teacher-panel teacher-schedule">
-          <h2>
-            <CalendarDays size={20} />
-            Lịch giảng dạy
-          </h2>
-          {current.slice(0, 3).map((c) => (
-            <PortalLink
-              className="teacher-panel-row"
-              href={`/teacher/classes/${c.id}`}
-              key={c.id}
-              aria-label={`Lịch lớp ${c.code}`}
-            >
-              <span className="teacher-icon">
-                <Clock3 size={17} />
-              </span>
-              <span className="teacher-schedule-copy">
-                <strong>{c.code} - {c.course}</strong>
-                <small>{c.days} | {c.time}</small>
-              </span>
-              <span className="portal-round-arrow" aria-hidden="true">
-                <ChevronRight size={15} />
-              </span>
-            </PortalLink>
-          ))}
-          {!current.length && <p className="teacher-empty">—</p>}
-        </section>
-        <section className="teacher-card teacher-panel">
-          <h2>
-            <Users size={20} />
-            Học viên cần chăm sóc
-          </h2>
-          {care.map((c) => (
-            <PortalLink
-              key={c.id}
-              className="teacher-panel-row teacher-care-row"
-              href={`/teacher/classes/${c.classId}?tab=care&student=${c.id}`}
-            >
-              <span className="teacher-initials">{avatarInitials(c.name)}</span>
-              <span>
-                <strong>{c.name}</strong>
-                <small>{c.note}</small>
-              </span>
-              <ChevronRight size={15} />
-            </PortalLink>
-          ))}
-          {!care.length && <p className="teacher-empty">—</p>}
-        </section>
+      <aside
+        className="teacher-secondary"
+        aria-label={management ? "Thông tin quản lý" : "Thông tin giảng dạy"}
+      >
+        <NoticePanel notices={notices} />
+        {!management && (
+          <>
+            <section className="teacher-card teacher-panel teacher-schedule">
+              <h2>
+                <CalendarDays size={20} />
+                Lịch giảng dạy
+              </h2>
+              {current.slice(0, 3).map((c) => (
+                <PortalLink
+                  className="teacher-panel-row"
+                  href={`/teacher/classes/${c.id}`}
+                  key={c.id}
+                  aria-label={`Lịch lớp ${c.code}`}
+                >
+                  <span className="teacher-icon">
+                    <Clock3 size={17} />
+                  </span>
+                  <span className="teacher-schedule-copy">
+                    <strong>
+                      {c.code} - {c.course}
+                    </strong>
+                    <small>
+                      {c.days} | {c.time}
+                    </small>
+                  </span>
+                  <span className="portal-round-arrow" aria-hidden="true">
+                    <ChevronRight size={15} />
+                  </span>
+                </PortalLink>
+              ))}
+              {!current.length && <p className="teacher-empty">—</p>}
+            </section>
+            <section className="teacher-card teacher-panel">
+              <h2>
+                <Users size={20} />
+                Học viên cần chăm sóc
+              </h2>
+              {care.map((c) => (
+                <PortalLink
+                  key={c.id}
+                  className="teacher-panel-row teacher-care-row"
+                  href={`/teacher/classes/${c.classId}?tab=care&student=${c.id}`}
+                >
+                  <span className="teacher-initials">
+                    {avatarInitials(c.name)}
+                  </span>
+                  <span>
+                    <strong>{c.name}</strong>
+                    <small>{c.note}</small>
+                  </span>
+                  <ChevronRight size={15} />
+                </PortalLink>
+              ))}
+              {!care.length && <p className="teacher-empty">—</p>}
+            </section>
+          </>
+        )}
       </aside>
     </div>
   );
