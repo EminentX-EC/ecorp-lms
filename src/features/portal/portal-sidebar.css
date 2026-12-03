@@ -29,8 +29,9 @@ body.lms-theme .live-portal .ecorp-rail.is-wide .reference-logo { width:90%;marg
    Background layers keep the blue accents inside its box. */
 body.lms-theme .live-portal .ecorp-rail::before,
 body.lms-theme .live-portal .ecorp-rail::after { content:none; }
-body.lms-theme .live-portal .ecorp-rail { background-image:linear-gradient(150deg,transparent 58%,#1975ed36 58%,#1975ed36 70%,transparent 70%),linear-gradient(155deg,#0040a9 0%,#004dc7 65%,#0052cf 100%); }
+body.lms-theme .live-portal .ecorp-rail { background:linear-gradient(150deg,transparent 58%,#1975ed36 58%,#1975ed36 70%,transparent 70%),linear-gradient(155deg,#0040a9 0%,#004dc7 65%,#0052cf 100%); }
 @media (max-height:650px) {
   body.lms-theme .live-portal .ecorp-rail.is-wide .brand { margin-top:30px; }
   body.lms-theme .live-portal .ecorp-rail nav { margin-top:14px; }
 }
+body.lms-theme .live-portal .ecorp-rail button.demo-nav:disabled {width:100%;text-align:left;color:#fff;opacity:.55;cursor:default;background:none;box-shadow:none;}

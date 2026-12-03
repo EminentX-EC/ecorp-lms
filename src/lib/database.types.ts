@@ -925,6 +925,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_dashboard_report: {Args: {report_month:string};Returns:Json};
       student_class_details: {
         Args: {cid:string};
         Returns: {schedule_days:number[];start_time:string|null;end_time:string|null;starts_on:string|null;teachers:Json}[];

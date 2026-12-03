@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Dashboard Admin — 03/12/2026
+
+Đã build `/admin`, dùng PortalShell/topbar/sidebar/tab/grid/scrollbar chung. Admin đăng nhập qua `/` chuyển vào dashboard riêng; sidebar6mục, Hồ sơ/Đào tạo/Quản trị chưa build nên disabled. Lớp học và Thông báo dùng luồng hiện có. Không có chart số lớp theo cơ sở, xuất báo cáo hay link báo cáo chăm sóc/phản hồi. Click cơ sở mở chi tiết và vào lớp thật; đổi tab/cơ sở tại client, đổi tháng1server action giữ shell.
+
+Dữ liệu thật qua admin_dashboard_report, kiểm Admin trong loader/action và private SQL helper, không lộ chi tiết HV/đáp án. % theo đúng công thức Excel và trung bình lớp→cơ sở→công ty. Sĩ số là lượt ghi danh hiện tại, chưa có snapshot roster theo tháng. `<4`/phân vai chăm sóc/đã xử lý/ghi chú chưa có nguồn thì—; không tự thay nghĩa. Chi tiết docs/admin-dashboard.md. Hai tài khoản platform_admins đã có: admin.ecorp.demo@example.com và tuannm.ecorp@gmail.com; không tạo/reset mật khẩu.
+
+Migration20261203040131 đã áp dụng; SQLrollback trước/sau qua;44Node và buildwebpack qua. Không thay dữ liệu học viên/lớp thật để QA. Browser Admin đăng nhập đúngroute; đổi4tab/tháng11–12/chi tiết cơ sở/link lớp giữ sidebar;6viewport320–1920 khôngtràn, background3role giốngnhau; Teacher/HV vàoadmin404. Khôngpageerror. Chưa xác nhận deployNetlify.
+
 ## Trang khóa đang học — 03/12/2026
 
 Banner khóa chỉgiữtên khóa, bỏLesson/giáo viên—/status ởbanner. SidebarThông tinlớp nối giáo viên phân công (teacherDisplayName chung Ms/Mr), bổsungNgàyhọc/Cahọc/Ngàybắtđầu theo classes.schedule_days/start_time/end_time/starts_on. Không suy từ bài học hayhardcodegiáo viên. Trang tải details vàcurriculum song song.
