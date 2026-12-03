@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Thu gọn tab Bài tập trong lớp — 03/12/2026
+
+Tab Bài tập dùng chung Teacher/Admin/QLCL bỏ tiêu đề lặp trong content và phần Bài nộp và chấm điểm phía dưới. Khung ngoài padding12px (mobile10px), card16px, bỏ margin đầu grid. Giữ nguyên Unlock/Preview, trạng thái bài và các tab khác. Thay đổi chỉ giao diện, không sửa điểm hay bài nộp.
+
 ## Lớp học dạng bảng / quản lý lớp / sidebar chung — 03/12/2026
 
 Đã thay dạng danh sách bằng bảng QLCL với hai tầng header: Thông tin lớp / Học viên / Tiến độ / CSHV / Chuyên cần – Bài tập / Phản hồi. Cột Lớp cố định 220/160px, phần còn lại cuộn ngang; giữ bộ lọc và bổ sung Cơ sở. Chỉ số lớp tích lũy, báo cáo tháng vẫn ở Dashboard. Phân loại người chăm sóc và trạng thái xử lý chưa có dữ liệu nên hiện —; Mid/Final giữ trong lớp.

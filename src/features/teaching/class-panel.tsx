@@ -13,7 +13,6 @@ import {
 import { CarePanel } from "./care-panel";
 import { CareDialog } from "./care-dialog";
 import { ClassTabLink } from "./class-tabs";
-import { StudentGradePanels } from "./grade-panels";
 import { RosterEditor } from "./roster-editor";
 import { AttendanceTable } from "./attendance-table";
 import { ActionForm } from "@/components/action-form";
@@ -106,20 +105,25 @@ export function ClassPanel({
   const ownCare = data.care.filter((c) => c.classId === id);
   return (
     <>
-      <section className="teacher-card teacher-gradebook portal-table-card">
-        <div className="teacher-gradebook-heading portal-table-toolbar">
-          <h3>
-            {tab === "grades"
-              ? "Bảng điểm lớp"
-              : tab === "roster"
-                ? "Danh sách học viên"
-                : tab === "attendance"
-                  ? "Chuyên cần"
-                  : "Bài tập"}
-          </h3>
-          {tab === "grades" && <span>Lesson · 0/1</span>}
-          {tab === "roster" && <StudentImport classId={id} />}
-        </div>
+      <section
+        className="teacher-card teacher-gradebook portal-table-card"
+        data-tab={tab}
+      >
+        {tab !== "assignments" && (
+          <div className="teacher-gradebook-heading portal-table-toolbar">
+            <h3>
+              {tab === "grades"
+                ? "Bảng điểm lớp"
+                : tab === "roster"
+                  ? "Danh sách học viên"
+                  : tab === "attendance"
+                    ? "Chuyên cần"
+                    : "Bài tập"}
+            </h3>
+            {tab === "grades" && <span>Lesson · 0/1</span>}
+            {tab === "roster" && <StudentImport classId={id} />}
+          </div>
+        )}
         {tab === "grades" ? (
           <>
             <div className="teacher-grade-viewport">
@@ -504,13 +508,6 @@ export function ClassPanel({
                 })}
               </div>
             </div>
-            <h3 className="mt-5">Bài nộp và chấm điểm</h3>
-            <StudentGradePanels
-              data={data}
-              classId={id}
-              mode="assignments"
-              lazyReview
-            />
           </>
         )}
       </section>

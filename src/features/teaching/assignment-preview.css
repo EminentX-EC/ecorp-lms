@@ -25,6 +25,12 @@ body.lms-theme .live-portal .teacher-assignment-preview-link:disabled { opacity:
 }
 
 /* Reserve identical title/metadata rows; paired actions align at the bottom. */
+body.lms-theme .live-portal .teacher-gradebook[data-tab="assignments"] {padding:12px;}
+.teacher-gradebook[data-tab="assignments"] .teacher-assignment-grid {margin-top:0;}
+.teacher-gradebook[data-tab="assignments"] .teacher-assignment-tile {padding:16px;}
+@media(max-width:750px) {
+  body.lms-theme .live-portal .teacher-gradebook[data-tab="assignments"] {padding:10px;}
+}
 .teacher-assignment-grid {grid-auto-rows:1fr;}
 .teacher-assignment-tile h4 {
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
