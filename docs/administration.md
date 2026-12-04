@@ -6,7 +6,7 @@ Người dùng đã xác nhận triển khai ngày04/12/2026. Migration `adminis
 
 SQL Administration trên database thật qua, toàn bộ fixture rollback; xác nhận không còn fixture và vẫn2Admin/5lớp. Security advisor không có phát hiện mới. Browser build production kết nối Supabase thật: Admin đọc9tài khoản, chuyển5vai trò/2tab, popup kiểm email nhận đúng tài khoản giáo viên cũ (không tạo/reset), Teacher Dashboard hoạt động và bị chặn Quản trị, Student Dashboard hoạt động; responsive320–1920 không tràn, không pageerror. Không đổi quyền hay tạo nhân sự thật để QA.
 
-Mã nguồn frontend đã sẵn sàng push nhánh develop. Chưa xác nhận Netlify build/deploy: request tới develop--lms-ecorp.netlify.app đang bị outbound proxy trả403 CONNECT, khác với lỗi HTTP của chính ứng dụng. Không khẳng định đã kiểm tra browser trên Netlify.
+Mã nguồn frontend đã push thành công nhánh develop, xác nhận bằng git ls-remote (mốc ea3a8ed gồm f495530). Chưa xác nhận Netlify build/deploy: request tới develop--lms-ecorp.netlify.app đang bị outbound proxy trả403 CONNECT, khác với lỗi HTTP của chính ứng dụng. Không khẳng định đã kiểm tra browser trên Netlify.
 
 ## UI và hành vi
 

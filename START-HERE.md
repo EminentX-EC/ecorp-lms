@@ -8,7 +8,7 @@ Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quy�
 
 Người dùng xác nhận triển khai. Migration remote20261204090019 administration_permissions đã áp dụng; Edge manage-staff v1 ACTIVE. SQL rollback Administration trên database thật qua, không còn fixture,2Admin/5lớp giữ nguyên; advisor chỉ có findings cũ. Browser production build kết nốiSupabase thật: Admin2tab/5role/9accounts/kiểmemailcũ, TeacherDashboard/Admin-denied, StudentDashboard và responsive320–1920 qua, khôngpageerror. Không đổi quyền hoặc tạo nhân sự thật để QA.
 
-Mã nguồn sẵn sàng push develop; chưa xác nhận Netlify deploy vì outbound proxy chặn CONNECT403 tới URL develop. Chi tiết: docs/administration.md. Trước đó buildwebpack57Node và21SQLsuites tách biệt đã qua. Lần chặn auto-review trước đã được user xác nhận, không còn chờ xác nhận triển khai Supabase.
+Mã nguồn đã push develop và xác nhận remote ở mốc ea3a8ed (chứa f495530); chưa xác nhận Netlify deploy vì outbound proxy chặn CONNECT403 tới URL develop. Chi tiết: docs/administration.md. Trước đó buildwebpack57Node và21SQLsuites tách biệt đã qua. Lần chặn auto-review trước đã được user xác nhận, không còn chờ xác nhận triển khai Supabase.
 
 ## Chuyên cần / hướng thiết kế Phân quyền — 04/12/2026
 
