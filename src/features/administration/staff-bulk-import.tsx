@@ -53,7 +53,7 @@ export function StaffBulkImport({
     try {
       const { readStudentFile } =
         await import("@/features/teaching/student-import-files");
-      const parsed = await readStudentFile(file);
+      const parsed = await readStudentFile(file, false);
       if (parsed.errors.length) {
         setErrors(
           parsed.errors.map((s) => s.replaceAll("học viên", "nhân sự")),

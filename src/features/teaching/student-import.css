@@ -159,3 +159,14 @@
   min-width: 0;
   max-width: 100%;
 }
+
+body.lms-theme .live-portal .student-import-fields label {
+  grid-template-rows: auto 40px;
+  margin: 0;
+}
+body.lms-theme .live-portal .student-import-fields :is(input, select) {
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding-block: 0;
+}

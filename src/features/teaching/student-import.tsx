@@ -67,6 +67,8 @@ export function StudentImport({ classId }: { classId: string }) {
         full_name: String(form.get("full_name")),
         email: String(form.get("email")).trim().toLowerCase(),
         phone: String(form.get("phone") ?? ""),
+        parent_name: String(form.get("parent_name") ?? ""),
+        parent_phone: String(form.get("parent_phone") ?? ""),
         gender: String(form.get("gender") ?? "") as StudentInput["gender"],
         birth_year: year ? Number(year) : null,
       },
@@ -216,6 +218,14 @@ export function StudentImport({ classId }: { classId: string }) {
                       maxLength={254}
                       autoComplete="email"
                     />
+                  </label>
+                  <label>
+                    Tên phụ huynh
+                    <input name="parent_name" maxLength={150} />
+                  </label>
+                  <label>
+                    Số điện thoại phụ huynh
+                    <input name="parent_phone" type="tel" maxLength={30} />
                   </label>
                 </fieldset>
               </form>

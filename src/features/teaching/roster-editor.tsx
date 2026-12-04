@@ -13,6 +13,8 @@ export function RosterEditor({
     id: string;
     full_name: string;
     phone: string | null;
+    parent_name?: string | null;
+    parent_phone?: string | null;
     gender: string | null;
     birth_year: number | null;
   };
@@ -67,6 +69,25 @@ export function RosterEditor({
               maxLength={30}
             />
           </label>
+          <div className="form-grid">
+            <label>
+              Tên phụ huynh
+              <input
+                name="parentName"
+                defaultValue={student.parent_name ?? ""}
+                maxLength={150}
+              />
+            </label>
+            <label>
+              Số điện thoại phụ huynh
+              <input
+                name="parentPhone"
+                type="tel"
+                defaultValue={student.parent_phone ?? ""}
+                maxLength={30}
+              />
+            </label>
+          </div>
           <div className="form-grid">
             <label>
               Giới tính

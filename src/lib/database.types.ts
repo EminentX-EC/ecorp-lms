@@ -987,6 +987,13 @@ export type Database = {
         Returns: undefined;
       };
 
+      update_student_details_with_parent: {
+        Args: Database["public"]["Functions"]["update_student_details"]["Args"] & {
+          new_parent_name: string;
+          new_parent_phone: string;
+        };
+        Returns: undefined;
+      };
       teacher_class_panel: {
         Args: { cid: string; view_name: string; target_enrollment?: string };
         Returns: Json;

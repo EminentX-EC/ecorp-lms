@@ -25,6 +25,8 @@ export type TeacherClassData = Pick<
   overview?: ClassOverviewData;
   students: (TeacherWorkspace["students"][number] & {
     email?: string | null;
+    parent_name?: string | null;
+    parent_phone?: string | null;
   })[];
   lessonCompletions?: {
     enrollment_id: string;

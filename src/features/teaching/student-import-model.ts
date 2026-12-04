@@ -9,6 +9,8 @@ export const studentInput = z.object({
     .nullable(),
   gender: z.enum(["male", "female", "other", ""]),
   phone: z.string().trim().max(30),
+  parent_name: z.string().trim().max(150).optional(),
+  parent_phone: z.string().trim().max(30).optional(),
   email: z.email("Email không hợp lệ").trim().toLowerCase().max(254),
 });
 export type StudentInput = z.infer<typeof studentInput>;
@@ -43,6 +45,11 @@ export const importHeaders = [
   "Số điện thoại",
   "Email",
 ];
+export const studentImportHeaders = [
+  ...importHeaders,
+  "Tên phụ huynh",
+  "Số điện thoại phụ huynh",
+];
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [],
@@ -75,12 +82,21 @@ export function parseCsv(text: string): string[][] {
   }
   return rows;
 }
-export function normalizeImportRows(raw: unknown[][]) {
+export function normalizeImportRows(
+  raw: unknown[][],
+  allowParentContacts = true,
+) {
   const nonempty = raw.filter((row) => row.some((v) => String(v ?? "").trim()));
   if (nonempty.length < 2) throw Error("File chưa có học viên.");
   if (nonempty.length > 101) throw Error("Mỗi lần nhập tối đa 100 học viên.");
   const header = nonempty[0].map((v) => String(v ?? "").trim());
-  if (importHeaders.some((h, i) => header[i] !== h) || header.length !== 5)
+  const hasParents =
+    allowParentContacts && header.length === studentImportHeaders.length;
+  const expectedHeaders = hasParents ? studentImportHeaders : importHeaders;
+  if (
+    expectedHeaders.some((h, i) => header[i] !== h) ||
+    header.length !== expectedHeaders.length
+  )
     throw Error("Các cột không đúng mẫu. Vui lòng tải file mẫu.");
   const rows: StudentInput[] = [],
     errors: string[] = [];
@@ -105,11 +121,15 @@ export function normalizeImportRows(raw: unknown[][]) {
           } as Record<string, string>
         )[gender] ?? gender,
       phone: String(r[3] ?? "").trim(),
+      ...(hasParents && {
+        parent_name: String(r[5] ?? ""),
+        parent_phone: String(r[6] ?? ""),
+      }),
       email: String(r[4] ?? "")
         .trim()
         .toLowerCase(),
     });
-    if (!parsed.success || r.length > 5)
+    if (!parsed.success || r.length > expectedHeaders.length)
       errors.push(
         `Dòng ${i + 2}: ${parsed.success ? "Thừa cột" : parsed.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`,
       );

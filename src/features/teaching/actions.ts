@@ -63,6 +63,8 @@ export async function saveStudentDetails(
     .object({
       fullName: z.string().trim().min(2).max(150),
       phone: z.string().trim().max(30),
+      parentName: z.string().trim().max(150),
+      parentPhone: z.string().trim().max(30),
       gender: z.enum(["", "male", "female", "other"]),
       birthYear: z.union([
         z.literal(""),
@@ -79,7 +81,7 @@ export async function saveStudentDetails(
     return { error: "Kiểm tra lại thông tin học viên." };
   const { db } = await authenticated();
   const v = value.data;
-  const { error } = await db.rpc("update_student_details", {
+  const { error } = await db.rpc("update_student_details_with_parent", {
     cid: classId,
     pid: studentId,
     new_name: v.fullName,
@@ -87,6 +89,8 @@ export async function saveStudentDetails(
     new_gender: v.gender || null,
     new_birth_year: v.birthYear === "" ? null : v.birthYear,
     next_status: v.status,
+    new_parent_name: v.parentName,
+    new_parent_phone: v.parentPhone,
   });
   if (error) return { error: "Không thể cập nhật học viên này." };
   revalidatePath("/", "layout");
