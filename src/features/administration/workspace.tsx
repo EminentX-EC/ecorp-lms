@@ -30,6 +30,13 @@ import {
 import { StaffScopePicker } from "./scope-picker";
 import { StaffBulkImport } from "./staff-bulk-import";
 import "./administration.css";
+
+const supplementalPermissionCodes = [
+  "course.view",
+  "course.create",
+  "course.delete",
+];
+
 const rows = [
   {
     group: "LỚP HỌC",
@@ -566,13 +573,17 @@ export function Administration({
                 }}
               >
                 <option value="">+ Thêm quyền bổ sung</option>
-                {data.catalog
-                  .filter((c) => c.available)
-                  .map((c) => (
-                    <option value={c.code} key={c.code}>
-                      {c.label}
+                {supplementalPermissionCodes.map((code) => {
+                  const permission = data.catalog.find(
+                    (item) => item.code === code,
+                  );
+                  if (!permission?.available) return null;
+                  return (
+                    <option value={code} key={code}>
+                      {permission.label}
                     </option>
-                  ))}
+                  );
+                })}
               </select>
               {["course.view", "course.delete"].includes(addCap) && (
                 <select
@@ -587,6 +598,11 @@ export function Administration({
                     </option>
                   ))}
                 </select>
+              )}
+              {(addCap === "course.create" || addCap === "course.delete") && (
+                <p className="administration-note">
+                  Tài khoản cần có quyền Truy cập Đào tạo để dùng chức năng này.
+                </p>
               )}
               <button
                 type="button"
@@ -609,6 +625,7 @@ export function Administration({
                       : [...gs, grant],
                   );
                   setAddCap("");
+                  setGrantCourse("");
                 }}
               >
                 Thêm quyền
