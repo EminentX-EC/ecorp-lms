@@ -11,16 +11,13 @@ export const staffImportSettings = z
     scopes: z.array(scopeSchema).max(200),
   })
   .superRefine((p, ctx) => {
-    if (p.role === "teacher" && p.scopes.length)
+    if (p.scopes.some((scope) => !scope.branch_id))
       ctx.addIssue({
         code: "custom",
         path: ["scopes"],
-        message: "Phân công lớp cho giáo viên sau khi nhập.",
+        message: "Chỉ chọn cơ sở trong thông tin nhân sự.",
       });
-    if (
-      p.role === "qlcl" &&
-      (!p.scopes.length || p.scopes.some((s) => !s.branch_id))
-    )
+    if (p.role === "qlcl" && !p.scopes.length)
       ctx.addIssue({
         code: "custom",
         path: ["scopes"],

@@ -219,6 +219,20 @@ export function Administration({
       }
     });
   }
+  function searchAccounts(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    setError("");
+    start(async () => {
+      try {
+        const matches = await readAccounts(accountQuery.trim(), 0);
+        setPage(0);
+        setAccounts(matches);
+      } catch {
+        setError("Không thể tìm tài khoản. Vui lòng thử lại.");
+      }
+    });
+  }
   function open(a?: StaffAccount) {
     setError("");
     setPrepared(false);
@@ -238,7 +252,7 @@ export function Administration({
             birth_year: a.birth_year ?? "",
             role: a.role,
             enabled: a.enabled,
-            scopes: scopesOf(a),
+            scopes: scopesOf(a).filter((scope) => scope.branch_id),
           }
         : blank(),
     );
@@ -334,30 +348,38 @@ export function Administration({
             Tài khoản
           </button>
         </div>
-        <label className="administration-search">
-          <Search size={16} />
-          <input
-            aria-label={
-              tab === "permissions" ? "Tìm chức năng" : "Tìm tài khoản"
-            }
-            placeholder={
-              tab === "permissions" ? "Tìm chức năng" : "Tên hoặc email"
-            }
-            value={tab === "permissions" ? query : accountQuery}
-            onChange={(e) =>
-              tab === "permissions"
-                ? setQuery(e.target.value)
-                : setAccountQuery(e.target.value)
-            }
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && tab === "accounts")
-                start(async () => {
-                  setPage(0);
-                  setAccounts(await readAccounts(accountQuery, 0));
-                });
-            }}
-          />
-        </label>
+        {tab === "accounts" ? (
+          <form
+            className="administration-search"
+            onSubmit={searchAccounts}
+            role="search"
+          >
+            <input
+              aria-label="Tìm tài khoản"
+              placeholder="Tên hoặc email"
+              value={accountQuery}
+              maxLength={150}
+              onChange={(event) => setAccountQuery(event.target.value)}
+            />
+            <button
+              type="submit"
+              aria-label="Tìm kiếm tài khoản"
+              disabled={pending}
+            >
+              <Search size={16} />
+            </button>
+          </form>
+        ) : (
+          <label className="administration-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              aria-label="Tìm chức năng"
+              placeholder="Tìm chức năng"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+        )}
         {tab === "accounts" ? (
           <div className="administration-account-actions">
             <StaffBulkImport data={data} onChanged={reload} />
@@ -497,27 +519,26 @@ export function Administration({
                 <Users size={19} />
                 Quyền bổ sung
               </h2>
-              <div className="administration-user-search">
+              <form
+                className="administration-search administration-user-search"
+                role="search"
+                onSubmit={searchAccounts}
+              >
                 <input
                   placeholder="Tìm tên hoặc email"
                   aria-label="Tìm người để cấp quyền"
                   value={accountQuery}
-                  onChange={(e) => setAccountQuery(e.target.value)}
+                  maxLength={150}
+                  onChange={(event) => setAccountQuery(event.target.value)}
                 />
                 <button
-                  type="button"
+                  type="submit"
                   aria-label="Tìm nhân sự"
                   disabled={pending}
-                  onClick={() =>
-                    start(async () => {
-                      setPage(0);
-                      setAccounts(await readAccounts(accountQuery, 0));
-                    })
-                  }
                 >
                   <Search size={16} />
                 </button>
-              </div>
+              </form>
               <select
                 aria-label="Tài khoản được cấp quyền"
                 value={selectedId}
@@ -690,19 +711,6 @@ export function Administration({
         <section className="teacher-card portal-table-card">
           <div className="administration-account-toolbar">
             <h2>Tài khoản ({accounts.total})</h2>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  setPage(0);
-                  setAccounts(await readAccounts(accountQuery, 0));
-                })
-              }
-            >
-              <Search size={16} />
-              Tìm kiếm
-            </button>
           </div>
           <div className="portal-table-frame">
             <table className="portal-table portal-table--named administration-accounts">
@@ -718,9 +726,14 @@ export function Administration({
                 </tr>
               </thead>
               <tbody>
+                {accounts.items.length === 0 && (
+                  <tr>
+                    <td colSpan={7}>Không tìm thấy tài khoản.</td>
+                  </tr>
+                )}
                 {accounts.items.map((a) => (
                   <tr key={a.id}>
-                    <th>{a.full_name}</th>
+                    <th scope="row">{a.full_name}</th>
                     <td>{a.email}</td>
                     <td>{a.phone ?? "—"}</td>
                     <td>{roleLabels[a.role]}</td>
@@ -899,7 +912,6 @@ export function Administration({
               role={draft.role}
               scopes={draft.scopes}
               branches={data.branches}
-              classes={data.classes}
               onChange={(scopes) => field("scopes", scopes)}
             />
             <label className="administration-enabled">

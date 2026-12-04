@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Biểu mẫu nhân sự và cơ sở — 04/12/2026
+
+Trong Quản trị, thêm/sửa và nhập hàng loạt chọn cơ sở có sẵn. Giáo viên được phân lớp trong Chỉnh sửa lớp học. Cơ sở của giáo viên là thông tin nhân sự và không cấp quyền truy cập lớp. Đã áp dụng migration `staff_branch_assignment` và Edge `manage-staff` v3.
+
+Theo yêu cầu của người dùng, dùng UI UX Pro Max khi chỉnh giao diện và kiểm tra độ thẳng hàng của nhãn, ô nhập, bộ lọc, tiêu đề cột và dữ liệu trên desktop và mobile. Màn Quản trị dùng chung chiều cao input/select, gom ô tìm kiếm và nút tìm vào một cụm, cho email dài xuống dòng trong cột.
+
 ## Quản trị căn ô quyền / nhập nhân sự hàng loạt — 04/12/2026
 
 User đổi mật khẩu nhân sự mới về mặc định123456 (không nhập/hiện trong popup), Supabase Edge gán ở server; tài khoản cũ không đổi password. Thay quyết định password≥8 trước đó. Căn checkbox giữa ô cả2chiều, đo≤0.5px; hàng tác vụ gap8.

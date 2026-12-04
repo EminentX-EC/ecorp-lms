@@ -55,7 +55,6 @@ async function validateScopes(
   admin: Client,
   role: string,
   raw: unknown,
-  pid?: string,
 ): Promise<Scope[]> {
   if (
     !Array.isArray(raw) ||
@@ -66,48 +65,26 @@ async function validateScopes(
   const guid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const scopes: Scope[] = raw.map((s) => {
     if (!s || typeof s !== "object") throw Error("Phạm vi không hợp lệ.");
-    const b = s.branch_id ?? null,
-      c = s.class_id ?? null;
+    const branchId = s.branch_id;
     if (
-      Boolean(b) === Boolean(c) ||
-      (b && !guid.test(b)) ||
-      (c && !guid.test(c)) ||
-      (role === "teacher" && b) ||
-      (role === "qlcl" && c) ||
+      typeof branchId !== "string" ||
+      !guid.test(branchId) ||
+      s.class_id ||
       role === "admin"
     )
-      throw Error("Phạm vi không phù hợp chức danh.");
-    return { branch_id: b, class_id: c };
+      throw Error("Chỉ chọn cơ sở trong thông tin nhân sự.");
+    return { branch_id: branchId, class_id: null };
   });
   if (role === "qlcl" && !scopes.length)
     throw Error("Chọn cơ sở phụ trách cho QLCL.");
-  const bids = [
-      ...new Set(scopes.flatMap((s) => (s.branch_id ? [s.branch_id] : []))),
-    ],
-    cids = [
-      ...new Set(scopes.flatMap((s) => (s.class_id ? [s.class_id] : []))),
-    ];
-  if (bids.length) {
-    const r = await admin.from("branches").select("id").in("id", bids);
-    if (r.error || r.data.length !== bids.length)
-      throw Error("Cơ sở không khả dụng.");
-  }
-  if (cids.length) {
-    const r = await admin
-      .from("classes")
+  const branchIds = [...new Set(scopes.map((scope) => scope.branch_id))];
+  if (branchIds.length) {
+    const result = await admin
+      .from("branches")
       .select("id")
-      .in("id", cids)
-      .is("deleted_at", null);
-    if (r.error || r.data.length !== cids.length)
-      throw Error("Lớp không khả dụng.");
-  }
-  if (role === "teacher" && cids.length) {
-    const r = await admin
-      .from("class_teachers")
-      .select("teacher_id")
-      .in("class_id", cids);
-    if (r.error || r.data.some((t) => t.teacher_id !== pid))
-      throw Error("Lớp đã có giáo viên. Đổi phân công tại thông tin lớp học.");
+      .in("id", branchIds);
+    if (result.error || result.data.length !== branchIds.length)
+      throw Error("Cơ sở không khả dụng.");
   }
   return scopes;
 }
@@ -199,11 +176,6 @@ Deno.serve(async (req: Request) => {
       if (guard.error)
         return reply({ error: "Không có quyền nhập nhân sự." }, 403);
       const scopes = await validateScopes(admin, body.role, body.scopes);
-      if (body.role === "teacher" && scopes.length)
-        return reply(
-          { error: "Phân công lớp cho giáo viên sau khi nhập." },
-          400,
-        );
       const results: ImportResult[] = await Promise.all(
         people.map(async (p) => {
           try {
@@ -258,12 +230,7 @@ Deno.serve(async (req: Request) => {
     if (lookup.error)
       return reply({ error: "Không có quyền thêm nhân sự." }, 403);
     const existing = lookup.data as Existing | null,
-      scopes = await validateScopes(
-        admin,
-        body.role,
-        body.scopes,
-        existing?.id,
-      );
+      scopes = await validateScopes(admin, body.role, body.scopes);
     if (body.preview)
       return reply(existing ? { existing } : { newAccount: true });
     if (existing && !body.reuse_existing) return reply({ existing });

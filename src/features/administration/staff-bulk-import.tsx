@@ -266,8 +266,6 @@ export function StaffBulkImport({
               role={role}
               scopes={scopes}
               branches={data.branches}
-              classes={data.classes}
-              batch
               onChange={(next) => {
                 setScopes(next);
                 resetPreview();

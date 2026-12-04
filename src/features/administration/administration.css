@@ -527,3 +527,74 @@ body.lms-theme .live-portal .administration-specials input {
   margin: 0;
   min-height: 38px;
 }
+
+body.lms-theme .live-portal .administration-search {
+  box-sizing: border-box;
+  height: 40px;
+  gap: 8px;
+}
+body.lms-theme .live-portal form.administration-search {
+  padding: 0 3px 0 12px;
+}
+body.lms-theme .live-portal .administration-user-search {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+body.lms-theme .live-portal .administration-search input {
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+}
+.administration-search > svg {
+  flex-shrink: 0;
+}
+.administration-search button {
+  flex: 0 0 36px;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+body.lms-theme .live-portal .administration-fields > label {
+  margin: 0;
+  line-height: 1.4;
+}
+body.lms-theme
+  .live-portal
+  .administration-fields
+  > label
+  > :is(input, select) {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  margin: 0;
+  line-height: 1.35;
+}
+body.lms-theme .live-portal fieldset.administration-scope-picker {
+  padding: 10px 14px;
+  margin: 14px 0 0;
+  border: 1px solid #d6e5fa;
+}
+.administration-scope-picker legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+body.lms-theme .live-portal .administration-scope-picker label input {
+  margin: 0;
+}
+body.lms-theme .live-portal table.administration-accounts tr > :nth-child(2) {
+  width: 27%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+body.lms-theme .live-portal table.administration-accounts tr > :nth-child(5) {
+  overflow-wrap: anywhere;
+}
+body.lms-theme
+  .live-portal
+  table.administration-accounts
+  tr
+  > :last-child:not([colspan]) {
+  width: 86px;
+}

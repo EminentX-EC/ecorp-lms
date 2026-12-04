@@ -65,12 +65,27 @@ insert into auth.users(id,email)values('00000000-0000-4000-8000-000000000006','n
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
 do $$declare p jsonb;begin
- p:='{"id":"00000000-0000-4000-8000-000000000006","mode":"create","revision":0,"email":"new-person@example.test","full_name":"New Teacher","phone":"0901234567","gender":"female","birth_year":1998,"role":"teacher","enabled":true,"scopes":[]}';
+ p:='{"id":"00000000-0000-4000-8000-000000000006","mode":"create","revision":0,"email":"new-person@example.test","full_name":"New Teacher","phone":"0901234567","gender":"female","birth_year":1998,"role":"teacher","enabled":true,"scopes":[{"branch_id":"10000000-0000-4000-8000-000000000001","class_id":null}]}';
  assert public.save_staff_account(p)='00000000-0000-4000-8000-000000000006';
  begin perform public.save_staff_account(p);raise exception 'reuse without confirmation accepted';exception when invalid_parameter_value then null;end;
- p:=p||'{"reuse_existing":true,"scopes":[{"branch_id":null,"class_id":"30000000-0000-4000-8000-000000000002"}]}';
+ assert not private.actor_scope('00000000-0000-4000-8000-000000000006','30000000-0000-4000-8000-000000000002');
+ begin
+  perform public.save_staff_account(p||'{"mode":"edit","scopes":[{"branch_id":null,"class_id":"30000000-0000-4000-8000-000000000002"}]}');
+  raise exception 'staff form accepted a class assignment';
+ exception when invalid_parameter_value then null; end;
+ perform public.save_staff_account(p||'{"reuse_existing":true}');
+end$$;
+reset role;
+-- Simulate the assignment written by class management.
+insert into public.class_teachers values('30000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000006');
+set local role authenticated;
+do $$declare p jsonb;begin
+ p:='{"id":"00000000-0000-4000-8000-000000000006","mode":"edit","revision":1,"email":"new-person@example.test","full_name":"New Teacher","role":"teacher","enabled":true,"scopes":[{"branch_id":"10000000-0000-4000-8000-000000000002","class_id":null}]}';
  perform public.save_staff_account(p);
- begin perform public.save_staff_account(p||'{"mode":"edit","revision":1,"role":"cskh","scopes":[]}');raise exception 'active teacher reassigned without handoff';exception when invalid_parameter_value then null;end;
+ assert exists(select 1 from public.staff_scopes where user_id=(p->>'id')::uuid and branch_id='10000000-0000-4000-8000-000000000002');
+ assert not exists(select 1 from public.staff_scopes where user_id=(p->>'id')::uuid and branch_id='10000000-0000-4000-8000-000000000001');
+ assert private.actor_scope((p->>'id')::uuid,'30000000-0000-4000-8000-000000000002');
+ begin perform public.save_staff_account(p||'{"revision":2,"role":"cskh","scopes":[]}');raise exception 'active teacher reassigned without handoff';exception when invalid_parameter_value then null;end;
  begin perform public.save_staff_account(p||'{"id":"00000000-0000-4000-8000-000000000003"}');raise exception 'self edit accepted';exception when invalid_parameter_value then null;end;
  begin perform public.save_user_permissions('{"user_id":"00000000-0000-4000-8000-000000000004","revision":0,"grants":[{"code":"assignment.unlock","scope_type":"assigned","course_version_id":null}]}');raise exception 'CSKH grant override accepted';exception when invalid_parameter_value then null;end;
  assert not has_function_privilege('authenticated','public.commit_staff_account(uuid,uuid,jsonb)','EXECUTE');
