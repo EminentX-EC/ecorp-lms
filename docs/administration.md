@@ -1,5 +1,17 @@
 # Quản trị — 04/12/2026
 
+## Căn ô quyền / nhập hàng loạt / mật khẩu — cập nhật04/12/2026
+
+Checkbox nằm trong flex cell căn giữa cả hai chiều, không phụ thuộc display/margin của input dùng chung; hàng thao tác đặc thù có gap8px. Không đổi quyền hoặc hình học cột. Đo20checkbox thực tế lệch tâm≤0.5px.
+
+Tài khoản có Nhập hàng loạt: file mẫu XLSX/CSV5cột Họ và tên, Năm sinh, Giới tính, Số điện thoại, Email; dùng chung bộ đọc/chuẩn hóa file với nhập học viên. Tối đa100người/1MB; validate email trùng, năm sinh, giới tính, họ tên. Chọn chung Teacher/QLCL/CSKH, QLCL bắt buộc cơ sở, CSKH có lớp/cơ sở. Teacher phân công lớp riêng sau khi nhập, tránh gán nhiều giáo viên vào cùng lớp. Admin vẫn thêm riêng ở popup thông thường.
+
+Preview không ghi dữ liệu; nhập từng nhóm5 có tiến trình/kết quả từng dòng. Existing profile báo đã có và **không sửa profile/chức danh/phạm vi/password**. Nhập một người vẫn có xác nhận cập nhật tài khoản cũ như trước. Retry dựa vào email, không tạo lại hoặc reset mật khẩu; Auth-only identity sau SQL lỗi có thể hoàn tất hồ sơ ở lần thử lại. Khóa/phân quyền được kiểm lại tại server cho mỗi chunk và mỗi commit.
+
+User chốt **mật khẩu mặc định123456** cho nhân sự mới ở cả nhập riêng và hàng loạt, thay quyết định nhập password≥8 trước đó. Password gán trong Edge, không từ client, không hiện field/popup hoặc ghi audit. Không đổi password người đã có.
+
+Edge manage-staff v2 ACTIVE, SHA256 d9be5d3e22816dad1a340b5271dd43ac04356bb2c09b298fe0702d301b62f529; không thêm migration. Build/TypeScript và62Node tests qua (gồm bulk Auth/permission/role rejection, preview, duplicate, default password, skip existing và Auth-only retry). Browser production build nối Supabase thật: căncheckbox, template Excel/phone format, CSV mới+cũ preview, popup riêng khôngpassword, responsive320–1920, dialog320–1440 và khôngpageerror. Không tạo nhân sự thật khi QA. Netlify chưa được xác nhận do outbound domain vẫn bị chặn.
+
 ## Trạng thái triển khai
 
 Người dùng đã xác nhận triển khai ngày04/12/2026. Migration `administration_permissions` đã áp dụng trên Supabase, phiên bản remote `20261204090019` (file local `20261204035040_administration_permissions.sql`). Edge `manage-staff` phiên bản1 ACTIVE, SHA256 c5a4a0ab79088b7ad3f0487071fb8bbfeed77c49b9e4f2e278abba0c14157d46. Handler tự xác minh Bearer bằng Auth getUser, SQL kiểm tra lại Admin đang hoạt động; verify_jwt=false có chủ đích.
@@ -17,7 +29,7 @@ Mã nguồn frontend đã push thành công nhánh develop, xác nhận bằng g
 - Bảng gộp lớp, ghi danh, bảng điểm/chuyên cần, bài tập, thống kê, phiếu CSHV, phản hồi và nội dung/thông báo. Mở/đóng điểm danh, Unlock, Reset Homework, chấm/nhập điểm và công bố điểm có checkbox riêng. Không sửa điểm Lesson tính tự động; không sửa/xóa phiếu CSHV/phản hồi đã lưu.
 - Sidebar cấp thêm quyền từng QLCL/Teacher, theo lớp/cơ sở đã phân công. Quyền thư viện có thể giới hạn một phiên bản khóa học. Đây là quyền cộng thêm, không phủ định quyền kế thừa. Để thu hồi quyền kế thừa phải đổi bộ quyền vai trò.
 - Tài khoản: tìm tên/email, 30 dòng/trang, tạo/sửa thông tin, chức danh, phân công và trạng thái hoạt động. Teacher phân công lớp; QLCL phân công cơ sở; CSKH lớp hoặc cơ sở. Đổi Teacher sang chức danh khác phải bàn giao lớp đang dạy trước. Không tự đổi quyền/khóa chính tài khoản Admin đang thao tác.
-- Tạo nhân sự hai bước: kiểm tra email, sau đó tạo hoặc xác nhận dùng tài khoản cũ. Mật khẩu nhân sự mới do Admin nhập, tối thiểu8 ký tự; không dùng mật khẩu mặc định học viên. Email cũ giữ mật khẩu, có kiểm tra phiên bản khi dùng lại. Không gửi email, không cung cấp reset mật khẩu người khác trong đợt này.
+- Tạo nhân sự hai bước: kiểm tra email, sau đó tạo hoặc xác nhận dùng tài khoản cũ. Mật khẩu nhân sự mới mặc định123456 theo quyết định mới nhất; không có field password trong popup. Email cũ giữ mật khẩu, có kiểm tra phiên bản khi dùng lại. Không gửi email, không cung cấp reset mật khẩu người khác trong đợt này.
 - Đổi phân công lớp dùng `class_teachers` làm nguồn của Teacher, `branch_managers` cho QLCL; không giữ bản sao cấp quyền lớp khiến giáo viên cũ vẫn truy cập được sau bàn giao. `staff_scopes` dùng cho CSKH.
 - Khóa tài khoản chặn lần đọc/ghi tiếp theo ở app, RLS, RPC và Storage, kể cả JWT còn hạn. Auth vẫn có thể xác thực danh tính; app hiển thị tài khoản bị khóa. Không khẳng định thu hồi được dữ liệu đã tải xuống hoặc hủy toàn bộ JWT ở Auth.
 

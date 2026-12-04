@@ -20,7 +20,7 @@ export const accountContextSchema = z.object({
   permissions: z.array(z.string()),
   classIds: z.array(databaseId),
 });
-const scopeSchema = z
+export const scopeSchema = z
   .object({ branch_id: databaseId.nullable(), class_id: databaseId.nullable() })
   .refine((x) => Boolean(x.branch_id) !== Boolean(x.class_id));
 const grantSchema = z

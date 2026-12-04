@@ -2,9 +2,17 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Quản trị căn ô quyền / nhập nhân sự hàng loạt — 04/12/2026
+
+User đổi mật khẩu nhân sự mới về mặc định123456 (không nhập/hiện trong popup), Supabase Edge gán ở server; tài khoản cũ không đổi password. Thay quyết định password≥8 trước đó. Căn checkbox giữa ô cả2chiều, đo≤0.5px; hàng tác vụ gap8.
+
+Tab Tài khoản thêm Nhập hàng loạt XLSX/CSV có file mẫu5cột dùng chung parser học viên,100người/1MB, xem trước và nhập nhóm5 có kết quả từng dòng. Chọn chung Teacher/QLCL/CSKH và phạm vi; Teacher phân công lớp sau, Admin thêm riêng. Email đã có bỏ qua nguyên tài khoản; retry không tạo/reset trùng, có hồi phục Auth-only sau SQL lỗi. Popup một người vẫn cho xác nhận cập nhật email cũ như trước. Shared ScopePicker và CSS giữ UI đồng bộ.
+
+Edge manage-staff v2 đã deploy, khôngmigration; build62Node/TypeScript qua, browser nối Supabase thật kiểm preview mới/cũ, Exceltemplate/phoneformat, CSV, ô căn giữa, responsive320–1920 và khôngpageerror; không tạo nhân sự thật để QA. Chi tiết docs/administration.md. Chưa xác nhận Netlify build.
+
 ## Quản trị / CSKH — 04/12/2026 — Supabase đã triển khai
 
-Đã implement `/admin/settings`: hai tab Phân quyền/Tài khoản, 5 vai trò Admin/QLCL/Teacher/CSKH/Student; bảng3nhóm + quyền thao tác riêng và sidebar quyền bổ sung. Quản lý nhân sự/tài khoản/phạm vi/khóa có audit, revision và server enforcement. CSKH **chỉ** DSHV và xem/tạo phiếu CSHV trong lớp/cơ sở được phân công, dùng chung Teacher components, không kế thừa quyền giảng dạy. Nhân sự mới nhập mật khẩu ban đầu≥8; email cũ xác nhận dùng lại, giữ password. Quyền cá nhân mặc định không đưa vào bảng. Editor chưa có thì disabled.
+Đã implement `/admin/settings`: hai tab Phân quyền/Tài khoản, 5 vai trò Admin/QLCL/Teacher/CSKH/Student; bảng3nhóm + quyền thao tác riêng và sidebar quyền bổ sung. Quản lý nhân sự/tài khoản/phạm vi/khóa có audit, revision và server enforcement. CSKH **chỉ** DSHV và xem/tạo phiếu CSHV trong lớp/cơ sở được phân công, dùng chung Teacher components, không kế thừa quyền giảng dạy. Nhân sự mới dùng mặc định123456 theo cập nhật mới nhất; email cũ xác nhận dùng lại, giữ password. Quyền cá nhân mặc định không đưa vào bảng. Editor chưa có thì disabled.
 
 Người dùng xác nhận triển khai. Migration remote20261204090019 administration_permissions đã áp dụng; Edge manage-staff v1 ACTIVE. SQL rollback Administration trên database thật qua, không còn fixture,2Admin/5lớp giữ nguyên; advisor chỉ có findings cũ. Browser production build kết nốiSupabase thật: Admin2tab/5role/9accounts/kiểmemailcũ, TeacherDashboard/Admin-denied, StudentDashboard và responsive320–1920 qua, khôngpageerror. Không đổi quyền hoặc tạo nhân sự thật để QA.
 

@@ -455,3 +455,75 @@ body.lms-theme .live-portal .administration-search input {
 .administration-table td {
   text-align: center !important;
 }
+/* Table cells keep checkbox geometry independent of global form input rules. */
+body.lms-theme .live-portal .administration-table .administration-check {
+  display: flex;
+  width: 100%;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+body.lms-theme .live-portal .administration-table .administration-check input {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+}
+body.lms-theme .live-portal .administration-specials label {
+  min-height: 28px;
+  gap: 8px;
+}
+body.lms-theme .live-portal .administration-specials input {
+  margin: 0;
+}
+.administration-account-actions,
+.administration-import-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.administration-import-toolbar {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.administration-bulk-dialog {
+  width: min(920px, calc(100vw - 28px));
+}
+.administration-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.administration-import-preview {
+  max-height: 340px;
+  margin-top: 14px;
+}
+.administration-import-preview table {
+  min-width: 660px;
+}
+.administration-import-preview thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.administration-import-preview small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.administration-import-status[data-status="created"] {
+  color: #14734f;
+}
+.administration-import-status[data-status="error"] {
+  color: #b43142;
+}
+.administration-dialog > header h2 svg {
+  color: inherit;
+}
+.administration-dialog .administration-fields input[type="file"] {
+  margin: 0;
+  min-height: 38px;
+}

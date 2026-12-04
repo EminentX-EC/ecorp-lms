@@ -44,7 +44,7 @@ async function request({
       admin: {
         createUser: async (input) => {
           created++;
-          assert.equal(input.password, password);
+          assert.equal(input.password, "123456");
           return { data: { user: { id: "new-person" } } };
         },
       },
@@ -115,14 +115,14 @@ test("staff preview and unauthorized calls never create Auth identities", async 
     if (!options.preview) assert(r.status >= 400);
   }
 });
-test("new staff uses the entered password; SQL payload excludes it", async () => {
+test("new staff always uses default 123456; SQL payload excludes it", async () => {
   const r = await request();
   assert.equal(r.body.success, true);
   assert.equal(r.created, 1);
   assert.equal(r.committed, 1);
   const short = await request({ password: "123" });
-  assert.equal(short.status, 400);
-  assert.equal(short.created, 0);
+  assert.equal(short.status, 200);
+  assert.equal(short.created, 1);
 });
 test("existing staff requires explicit reuse and never resets password", async () => {
   let r = await request({ existing: true });

@@ -27,6 +27,8 @@ import {
   createStaff,
   readAdministration,
 } from "./actions";
+import { StaffScopePicker } from "./scope-picker";
+import { StaffBulkImport } from "./staff-bulk-import";
 import "./administration.css";
 const rows = [
   {
@@ -136,7 +138,6 @@ export function Administration({
     [error, setError] = useState(""),
     [pending, start] = useTransition(),
     [draft, setDraft] = useState<StaffInput>(blank()),
-    [password, setPassword] = useState(""),
     [prepared, setPrepared] = useState(false),
     [reuse, setReuse] = useState(false),
     [existing, setExisting] = useState<{
@@ -213,7 +214,6 @@ export function Administration({
   }
   function open(a?: StaffAccount) {
     setError("");
-    setPassword("");
     setPrepared(false);
     setReuse(false);
     setExisting(null);
@@ -249,25 +249,12 @@ export function Administration({
       setReuse(false);
     }
   }
-  function scope(id: string, isBranch: boolean, checked: boolean) {
-    setDraft((d) => ({
-      ...d,
-      scopes: checked
-        ? [
-            ...d.scopes,
-            { branch_id: isBranch ? id : null, class_id: isBranch ? null : id },
-          ]
-        : d.scopes.filter((s) =>
-            isBranch ? s.branch_id !== id : s.class_id !== id,
-          ),
-    }));
-  }
   function submit() {
     setError("");
     start(async () => {
       try {
         if (draft.mode === "create" && !prepared) {
-          const r = await createStaff(draft, "", true);
+          const r = await createStaff(draft, true);
           if (r.error) {
             setError(r.error);
             return;
@@ -291,14 +278,10 @@ export function Administration({
           setError("Xác nhận sử dụng tài khoản đã tồn tại.");
           return;
         }
-        if (draft.mode === "create" && !existing && password.length < 8) {
-          setError("Nhập mật khẩu ban đầu ít nhất 8 ký tự.");
-          return;
-        }
         const r =
           draft.mode === "edit"
             ? await saveStaff(draft)
-            : await createStaff({ ...draft, reuse_existing: reuse }, password);
+            : await createStaff({ ...draft, reuse_existing: reuse });
         if (r.error) {
           setError(r.error);
           return;
@@ -369,14 +352,17 @@ export function Administration({
           />
         </label>
         {tab === "accounts" ? (
-          <button
-            type="button"
-            className="administration-primary"
-            onClick={() => open()}
-          >
-            <Plus size={16} />
-            Thêm nhân sự
-          </button>
+          <div className="administration-account-actions">
+            <StaffBulkImport data={data} onChanged={reload} />
+            <button
+              type="button"
+              className="administration-primary"
+              onClick={() => open()}
+            >
+              <Plus size={16} />
+              Thêm nhân sự
+            </button>
+          </div>
         ) : (
           <button
             type="button"
@@ -892,45 +878,13 @@ export function Administration({
                 </select>
               </label>
             </div>
-            {draft.role !== "admin" && draft.role !== "student" && (
-              <section className="administration-scope-picker">
-                <h3>Phạm vi phụ trách</h3>
-                {draft.role !== "teacher" && (
-                  <div>
-                    <strong>Cơ sở</strong>
-                    {data.branches.map((b) => (
-                      <label key={b.id}>
-                        <input
-                          type="checkbox"
-                          checked={draft.scopes.some(
-                            (s) => s.branch_id === b.id,
-                          )}
-                          onChange={(e) => scope(b.id, true, e.target.checked)}
-                        />
-                        {b.name}
-                      </label>
-                    ))}
-                  </div>
-                )}
-                {draft.role !== "qlcl" && (
-                  <div>
-                    <strong>Lớp học</strong>
-                    {data.classes.map((c) => (
-                      <label key={c.id}>
-                        <input
-                          type="checkbox"
-                          checked={draft.scopes.some(
-                            (s) => s.class_id === c.id,
-                          )}
-                          onChange={(e) => scope(c.id, false, e.target.checked)}
-                        />
-                        {c.name}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
+            <StaffScopePicker
+              role={draft.role}
+              scopes={draft.scopes}
+              branches={data.branches}
+              classes={data.classes}
+              onChange={(scopes) => field("scopes", scopes)}
+            />
             <label className="administration-enabled">
               <input
                 type="checkbox"
@@ -939,20 +893,6 @@ export function Administration({
               />
               Tài khoản hoạt động
             </label>
-            {draft.mode === "create" && prepared && !existing && (
-              <label className="administration-password">
-                Mật khẩu ban đầu
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={1024}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-            )}
             {existing && (
               <div className="administration-existing">
                 <p>
@@ -1038,18 +978,20 @@ function GroupRows({
             return (
               <td key={i}>
                 {actions.length ? (
-                  <input
-                    type="checkbox"
-                    aria-label={`${row[0]} · ${["Xem", "Tạo", "Sửa", "Xóa"][i]}`}
-                    checked={actions.every((c) => allowed.includes(c))}
-                    disabled={
-                      disabled ||
-                      actions.some(
-                        (c) => !catalog.find((p) => p.code === c)?.available,
-                      )
-                    }
-                    onChange={(e) => toggle(actions, e.target.checked)}
-                  />
+                  <span className="administration-check">
+                    <input
+                      type="checkbox"
+                      aria-label={`${row[0]} · ${["Xem", "Tạo", "Sửa", "Xóa"][i]}`}
+                      checked={actions.every((c) => allowed.includes(c))}
+                      disabled={
+                        disabled ||
+                        actions.some(
+                          (c) => !catalog.find((p) => p.code === c)?.available,
+                        )
+                      }
+                      onChange={(e) => toggle(actions, e.target.checked)}
+                    />
+                  </span>
                 ) : (
                   <span aria-label="Không áp dụng">—</span>
                 )}

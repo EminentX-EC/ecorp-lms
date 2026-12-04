@@ -1,5 +1,6 @@
 "use server";
 import { portalViewer, requireData } from "@/lib/data";
+import { staffImportRequest, staffImportResult } from "./import-model";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
@@ -67,18 +68,12 @@ export async function saveStaff(input: unknown) {
   refresh();
   return { success: true };
 }
-export async function createStaff(
-  input: unknown,
-  password: string,
-  preview = false,
-) {
+export async function createStaff(input: unknown, preview = false) {
   const p = staffInputSchema.safeParse(input);
   if (!p.success) return { error: "Kiểm tra thông tin nhân sự." };
-  if (typeof password !== "string" || password.length > 1024)
-    return { error: "Mật khẩu không hợp lệ." };
   const db = await admin();
   const r = await db.functions.invoke("manage-staff", {
-    body: { ...p.data, password, preview },
+    body: { ...p.data, preview },
   });
   if (r.error)
     return { error: "Không thể tạo nhân sự. Kiểm tra quyền hoặc thử lại." };
@@ -97,4 +92,35 @@ export async function createStaff(
     };
     newAccount?: boolean;
   };
+}
+
+export async function importStaff(
+  input: unknown,
+): Promise<{
+  error?: string;
+  results?: import("./import-model").StaffImportResult[];
+}> {
+  const p = staffImportRequest.safeParse(input);
+  if (!p.success)
+    return {
+      error: p.error.issues[0]?.message ?? "Kiểm tra danh sách nhân sự.",
+    };
+  const db = await admin();
+  const r = await db.functions.invoke("manage-staff", {
+    body: {
+      bulk: true,
+      ...p.data.settings,
+      people: p.data.people,
+      preview: p.data.preview,
+    },
+  });
+  if (r.error)
+    return { error: "Không thể xử lý danh sách. Kiểm tra kết nối và thử lại." };
+  const result = z
+    .object({ results: z.array(staffImportResult) })
+    .safeParse(r.data);
+  if (!result.success)
+    return { error: r.data?.error ?? "Chưa đọc được kết quả nhập." };
+  if (result.data.results.some((r) => r.status === "created")) refresh();
+  return result.data;
 }
