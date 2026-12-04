@@ -2,9 +2,11 @@
 
 ## Trạng thái triển khai
 
-Mã nguồn và kiểm tra cục bộ hoàn tất. **Chưa áp dụng migration trên Supabase thật, chưa deploy Edge Function và chưa push bản frontend vào develop.** Bộ duyệt tự động đã từ chối lần áp dụng migration vì thay đổi phân quyền/RLS/nhân sự cần xác nhận triển khai riêng. Không chạy SQL qua đường khác để vượt chặn. Remote vẫn ở phiên bản trước; không được khẳng định chức năng đã dùng được trên Netlify.
+Người dùng đã xác nhận triển khai ngày04/12/2026. Migration `administration_permissions` đã áp dụng trên Supabase, phiên bản remote `20261204090019` (file local `20261204035040_administration_permissions.sql`). Edge `manage-staff` phiên bản1 ACTIVE, SHA256 c5a4a0ab79088b7ad3f0487071fb8bbfeed77c49b9e4f2e278abba0c14157d46. Handler tự xác minh Bearer bằng Auth getUser, SQL kiểm tra lại Admin đang hoạt động; verify_jwt=false có chủ đích.
 
-Sau khi người dùng xác nhận: áp dụng `20261204035040_administration_permissions.sql` qua migration, deploy `manage-staff` với `verify_jwt=false` (handler tự xác minh Bearer bằng Auth getUser; SQL xác minh lại Admin đang hoạt động), chạy smoke test đọc và fixture rollback, kiểm security advisor, rồi push/deploy frontend cùng thay đổi schema. Không deploy frontend trước migration: loader dùng `account_context`. Không tạo tài khoản nhân sự thật để QA hoặc đổi quyền demo tùy tiện.
+SQL Administration trên database thật qua, toàn bộ fixture rollback; xác nhận không còn fixture và vẫn2Admin/5lớp. Security advisor không có phát hiện mới. Browser build production kết nối Supabase thật: Admin đọc9tài khoản, chuyển5vai trò/2tab, popup kiểm email nhận đúng tài khoản giáo viên cũ (không tạo/reset), Teacher Dashboard hoạt động và bị chặn Quản trị, Student Dashboard hoạt động; responsive320–1920 không tràn, không pageerror. Không đổi quyền hay tạo nhân sự thật để QA.
+
+Mã nguồn frontend đã sẵn sàng push nhánh develop. Chưa xác nhận Netlify build/deploy: request tới develop--lms-ecorp.netlify.app đang bị outbound proxy trả403 CONNECT, khác với lỗi HTTP của chính ứng dụng. Không khẳng định đã kiểm tra browser trên Netlify.
 
 ## UI và hành vi
 
@@ -38,4 +40,4 @@ Chức năng chưa có editor (course.edit, lesson.write, exercise.write, conten
 - Next webpack production build/TypeScript qua.
 - Browser trên build production với Auth/API fixture cục bộ và SQL thật của DB tách biệt: Admin xem hai tab/5role, lưu và khôi phục quyền Teacher qua guarded RPC, popup thêm nhân sự kiểm email rồi hiện password; Teacher bị chặn `/admin/settings`; CSKH vào roster và dùng popup CSHV chung. Không tạo tài khoản Auth hoặc phiếu thật. Không có pageerror; giữ PortalShell khi đổi tab.
 - Responsive320/390/768/1024/1440/1920 không tràn document; sidebar ở1920 rộng415px, dùng token portal. Bảng tự cuộn trong khung trên mobile.
-- Trước triển khai, security advisor chỉ có phát hiện cũ: private.answer_keys/training_batches RLS không policy (deny by design) và leaked-password protection disabled. Chưa có post-migration advisor trên remote vì triển khai đang bị chặn.
+- Trước triển khai, security advisor chỉ có phát hiện cũ: private.answer_keys/training_batches RLS không policy (deny by design) và leaked-password protection disabled. Post-migration advisor trên remote cũng chỉ có ba phát hiện cũ này.
