@@ -96,7 +96,7 @@ body.lms-theme .live-portal table.portal-table :is(th, td) {
 }
 body.lms-theme .live-portal table.portal-table thead th {
   height: var(--portal-table-head-height);
-  background: var(--portal-table-header);
+  background: var(--portal-table-header, #0c4fb3);
   color: white;
   font-size: 13px;
   font-weight: 600;
@@ -442,3 +442,7 @@ body.lms-theme
   background: #a3bfe9;
   border-radius: 999px;
 }
+
+/* Attendance labels inherit the common header foreground, across every staff role. */
+body.lms-theme .live-portal .teacher-attendance-grid thead {background:var(--portal-table-header, #0c4fb3);color:#fff;}
+body.lms-theme .live-portal .teacher-attendance-grid thead :is(.teacher-grade-lesson-label,.teacher-grade-lesson-date) {color:inherit;}

@@ -662,8 +662,8 @@
 }
 .teacher-attendance-grid thead th {
   height: 56px;
-  background: #e5efff;
-  color: #153a70;
+  background: var(--portal-table-header, #0c4fb3);
+  color: #fff;
 }
 .teacher-attendance-grid .teacher-grade-names th {
   text-align: left;
@@ -859,13 +859,13 @@
 }
 .teacher-attendance-grid .teacher-grade-lesson-label {
   display: block;
-  color: #173b70;
+  color: inherit;
   font-size: 12px;
   font-weight: 600;
 }
 .teacher-attendance-grid .teacher-grade-lesson-date {
   display: block;
-  color: #526c8f;
+  color: inherit;
   font-size: 10px;
   font-weight: 400;
   line-height: 1.35;

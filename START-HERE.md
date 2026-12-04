@@ -2,6 +2,12 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Chuyên cần / hướng thiết kế Phân quyền — 04/12/2026
+
+Chuẩn hóa header Chuyên cần theo bảng chung: nền xanh #0c4fb3, chữ trắng kể cả nhãn Lesson/ngày; bỏ màu cũ trên component Chuyên cần. Dùng cùng CSS cho Admin/QLCL/Teacher.
+
+User chọn hướng phân quyền gọn theo ảnh đầu: chỉ hai tab Phân quyền/Tài khoản, chọn vai trò Admin/QLCL/Teacher/Student; các nhóm nghiệp vụ nằm chung một bảng, ưu tiên gộp chức năng: Lớp học (lớp/học viên/bảng điểm/chuyên cần), CSHV, Nội dung & Thông báo. Quyền bổ sung từng tài khoản nằm ở sidebar. Title và filter cùng hàng khi đủ rộng. Các thao tác đặc thù vẫn cần thể hiện rõ, không cấp quyền sửa điểm Lesson hay sửa/xóa phiếu CSHV/phản hồi đã lưu. Đây là quyết định thiết kế, chưa triển khai màn phân quyền hoặc thay quyền thật.
+
 ## Bài học / Bài tập cùng hàng — 03/12/2026
 
 Trong mỗi card Lesson, Bài học và Bài tập là hai nút cùng một hàng ở mọi breakpoint; bỏ chữ Biên soạn lặp trong card. Giữ icon, nhãn, số bài tập và trạng thái chưa bật editor; không đổi chức năng xóa hay số cột Lesson.
