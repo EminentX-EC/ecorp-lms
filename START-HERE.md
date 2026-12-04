@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Quản trị / CSKH — 04/12/2026 — chờ xác nhận triển khai
+
+Đã implement `/admin/settings`: hai tab Phân quyền/Tài khoản, 5 vai trò Admin/QLCL/Teacher/CSKH/Student; bảng3nhóm + quyền thao tác riêng và sidebar quyền bổ sung. Quản lý nhân sự/tài khoản/phạm vi/khóa có audit, revision và server enforcement. CSKH **chỉ** DSHV và xem/tạo phiếu CSHV trong lớp/cơ sở được phân công, dùng chung Teacher components, không kế thừa quyền giảng dạy. Nhân sự mới nhập mật khẩu ban đầu≥8; email cũ xác nhận dùng lại, giữ password. Quyền cá nhân mặc định không đưa vào bảng. Editor chưa có thì disabled.
+
+**Chưa cập nhật Supabase thật hoặc Edge, chưa push/deploy frontend.** Auto-review từ chối remote migration vì thay đổi security/RLS cần user xác nhận riêng. Không vượt chặn bằng CLI/SQL khác. Phải xin xác nhận triển khai migration + Edge rồi mới push frontend (app mới cần account_context). Remote giữ baseline314e2e6; không nói đã sử dụng được trên Netlify. Chi tiết và trình tự: docs/administration.md.
+
+Build webpack,57Node tests,21SQLsuites trên PostgreSQL17 tách biệt qua. Browser production build với local Auth/API fixture + SQL thật: Admin2tab/5role/lưu quyền/popup kiểm email, Teacher admin-denied, CSKH roster/care dùng chung, responsive320–1920 không tràn/pageerror, shell giữ nguyên. Đây không phải QA live Supabase/Netlify. Không tạo nhân sự hay sửa dữ liệu lớp thật.
+
 ## Chuyên cần / hướng thiết kế Phân quyền — 04/12/2026
 
 Chuẩn hóa header Chuyên cần theo bảng chung: nền xanh #0c4fb3, chữ trắng kể cả nhãn Lesson/ngày; bỏ màu cũ trên component Chuyên cần. Dùng cùng CSS cho Admin/QLCL/Teacher.

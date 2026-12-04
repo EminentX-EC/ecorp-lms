@@ -15,6 +15,9 @@ export const classMetaSchema = z.object({
   teacher_id: databaseId.nullable(),
 });
 export const optionsSchema = z.object({
+  canCreate: z.boolean().optional(),
+  canEdit: z.boolean().optional(),
+  canDelete: z.boolean().optional(),
   branches: z.array(z.object({ id: databaseId, name: z.string() })),
   versions: z.array(
     z.object({ id: databaseId, name: z.string(), track: z.string() }),

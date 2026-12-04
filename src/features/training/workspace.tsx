@@ -157,7 +157,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
             </button>
           ))}
         </div>
-        <button type="button" className="training-add" onClick={open}>
+        <button type="button" className="training-add" onClick={open} disabled={!catalog.canCreate}>
           <Plus size={17} />
           Tạo khóa học
         </button>
@@ -171,7 +171,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
         <aside className="teacher-card training-courses">
           <header>
             <h2>Khóa học</h2>
-            <button type="button" onClick={open} aria-label="Tạo khóa học">
+            <button type="button" onClick={open} disabled={!catalog.canCreate} aria-label="Tạo khóa học">
               <Plus size={18} />
             </button>
           </header>
@@ -221,6 +221,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                   <label>
                     <input
                       type="checkbox"
+                      disabled={!course.canDelete}
                       checked={checked.length === course.lessons.length}
                       ref={(node) => {
                         if (node)
@@ -245,7 +246,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                   <button
                     type="button"
                     className="training-delete"
-                    disabled={!checked.length || pending}
+                    disabled={!checked.length || pending || !course.canDelete}
                     onClick={() => confirmDelete(checked)}
                   >
                     <Trash2 size={15} />
@@ -259,6 +260,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                     <div className="training-lesson-heading">
                       <input
                         type="checkbox"
+                        disabled={!course.canDelete}
                         aria-label={`Chọn Lesson ${l.number}`}
                         checked={checked.includes(l.number)}
                         onChange={(e) =>
@@ -285,7 +287,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                         className="training-delete training-delete-lesson"
                         title="Xóa Lesson"
                         aria-label={`Xóa Lesson ${l.number}`}
-                        disabled={pending}
+                        disabled={pending || !course.canDelete}
                         onClick={() => confirmDelete([l.number])}
                       >
                         <Trash2 size={16} />
@@ -329,7 +331,7 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
             <div className="training-empty">
               <BookOpen />
               <p>Chọn hoặc tạo khóa học trong lộ trình.</p>
-              <button type="button" className="training-add" onClick={open}>
+              <button type="button" className="training-add" onClick={open} disabled={!catalog.canCreate}>
                 <Plus size={16} />
                 Tạo khóa học
               </button>

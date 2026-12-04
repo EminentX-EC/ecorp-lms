@@ -1,3 +1,5 @@
+import {portalViewer} from "@/lib/data";
+import {redirect} from "next/navigation";
 import {loadNoticeFeed} from "@/features/notices/data";
 import {
   NotificationsPage,
@@ -9,6 +11,7 @@ export async function SupportingPage({
 }: {
   kind: "notifications" | "resources" | "support";
 }) {
+  if((await portalViewer()).isCareStaff)redirect("/care");
   return (
     <>
       {kind === "notifications" ? (

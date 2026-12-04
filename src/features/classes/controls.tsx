@@ -139,7 +139,7 @@ export function ClassControls({
             <MoreHorizontal size={19} />
           </summary>
         </details>
-      ) : quick ? (
+      ) : options.canCreate === false ? null : quick ? (
         <button type="button" onClick={() => open("save")}>
           <span>
             <School size={20} />
@@ -163,7 +163,7 @@ export function ClassControls({
             <button
               type="button"
               role="menuitem"
-              disabled={ended}
+              disabled={ended || options.canEdit === false}
               title={ended ? "Lớp đã kết thúc" : undefined}
               onClick={() => open("save")}
             >
@@ -173,6 +173,7 @@ export function ClassControls({
             <button
               type="button"
               role="menuitem"
+              disabled={options.canDelete === false}
               className="class-delete-action"
               onClick={() => open("delete")}
             >

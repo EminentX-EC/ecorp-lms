@@ -26,7 +26,7 @@ select public.submit_assignment('60000000-0000-4000-8000-000000000001','{"700000
 select public.submit_assignment('60000000-0000-4000-8000-000000000002','{"70000000-0000-4000-8000-000000000003":"1"}');
 do $$begin
  begin perform public.submit_assignment('60000000-0000-4000-8000-000000000002','{"70000000-0000-4000-8000-000000000003":"0"}'); raise exception 'FAIL: repeated submission accepted'; exception when raise_exception then if sqlerrm like 'FAIL:%' then raise; end if; end;
- begin perform public.save_assessments('40000000-0000-4000-8000-000000000001','{"mid":10}'); raise exception 'FAIL: student may save score'; exception when raise_exception then if sqlerrm like 'FAIL:%' then raise; end if; end;
+ begin perform public.save_assessments('40000000-0000-4000-8000-000000000001','{"mid":10}'); raise exception 'FAIL: student may save score'; exception when raise_exception or insufficient_privilege then if sqlerrm like 'FAIL:%' then raise; end if; end;
 end $$;
 reset role;
 do $$begin
@@ -36,7 +36,7 @@ end $$;
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$begin
- begin perform public.save_assessments('40000000-0000-4000-8000-000000000002','{"mid":10}'); raise exception 'FAIL: teacher crossed class'; exception when raise_exception then if sqlerrm like 'FAIL:%' then raise; end if; end;
+ begin perform public.save_assessments('40000000-0000-4000-8000-000000000002','{"mid":10}'); raise exception 'FAIL: teacher crossed class'; exception when raise_exception or insufficient_privilege then if sqlerrm like 'FAIL:%' then raise; end if; end;
  begin perform public.publish_scores('40000000-0000-4000-8000-000000000001'); raise exception 'FAIL: missing inputs published'; exception when raise_exception then if sqlerrm like 'FAIL:%' then raise; end if; end;
  begin perform public.save_assessments('40000000-0000-4000-8000-000000000001','{"lesson":10}'); raise exception 'FAIL: lesson override'; exception when raise_exception then if sqlerrm like 'FAIL:%' then raise; end if; end;
 end $$;

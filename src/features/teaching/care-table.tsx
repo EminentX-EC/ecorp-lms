@@ -20,12 +20,14 @@ export function CareTable({
   students,
   initial,
   initialStudent,
+  canCreate = false,
 }: {
   classId: string;
   className: string;
   students: CareStudent[];
   initial: CarePage;
   initialStudent?: string;
+  canCreate?: boolean;
 }) {
   const [filter, setFilter] = useState(initialStudent ?? ""),
     [page, setPage] = useState(0),
@@ -99,13 +101,15 @@ export function CareTable({
           >
             <RefreshCw size={17} />
           </button>
-          <CareDialog
-            classId={classId}
-            className={className}
-            students={students}
-            selected={initialStudent}
-            autoOpen={!!initialStudent}
-          />
+          {canCreate && (
+            <CareDialog
+              classId={classId}
+              className={className}
+              students={students}
+              selected={initialStudent}
+              autoOpen={!!initialStudent}
+            />
+          )}
         </div>
       </div>
 

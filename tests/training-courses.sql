@@ -1,4 +1,22 @@
 begin;
+
+insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002'),('00000000-0000-4000-8000-000000000003');
+insert into public.profiles(id,full_name) values ('00000000-0000-4000-8000-000000000001','Test teacher'),('00000000-0000-4000-8000-000000000002','Test student'),('00000000-0000-4000-8000-000000000003','Other student');
+insert into public.branches(id,name) values ('10000000-0000-4000-8000-000000000001','Test branch');
+insert into public.course_versions(id,title,policy_id) values ('20000000-0000-4000-8000-000000000001','Standard test','standard-v1'),('20000000-0000-4000-8000-000000000002','Elementary test','elementary-v1');
+insert into public.classes(id,branch_id,course_version_id,name) values ('30000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Test class'),('30000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','Other class');
+insert into public.class_teachers values ('30000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001');
+insert into public.enrollments(id,class_id,student_id) values ('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002'),('40000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003');
+
+insert into public.teaching_staff(user_id)values('00000000-0000-4000-8000-000000000001');
+insert into public.platform_admins(user_id)values('00000000-0000-4000-8000-000000000003');
+insert into public.branches(id,name)values('10000000-0000-4000-8000-000000000002','Other branch');
+insert into public.class_sessions(id,class_id,number,title,starts_at,is_vlog)values('50000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,'L1','2020-01-01',false),('50000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001',2,'L2','2030-01-01',true);
+insert into public.lesson_templates(id,course_version_id,template_key,title,content)values('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','lifecycle-fixture','Fixture','{}');
+insert into public.class_assignments(id,class_id,session_id,title,template_id)values('61000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001','Fixture','60000000-0000-4000-8000-000000000001');
+insert into public.assignment_questions(id,assignment_id,position,kind,prompt,max_points,options,ui_key)values('70000000-0000-4000-8000-000000000001','61000000-0000-4000-8000-000000000001',1,'quiz','Question',1,'["A","B"]','q1');
+insert into private.answer_keys values('70000000-0000-4000-8000-000000000001',0);
+
 do $$
 declare actor uuid; teacher uuid; learner uuid; payload jsonb; result jsonb; version_id uuid; cid uuid; bid uuid; tid uuid; duplicate_name text; invalid jsonb; before_n bigint;
 begin

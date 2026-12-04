@@ -21,7 +21,7 @@ export async function saveClass(input: unknown) {
   if (!x.success)
     return { error: "Vui lòng nhập đầy đủ thông tin lớp hợp lệ." };
   const v = await portalViewer();
-  if (!v.isAdmin && !v.managedBranchIds.length)
+  if (!v.permissions.includes(x.data.is_new ? "class.create" : "class.edit"))
     return { error: "Không có quyền quản lý lớp." };
   const r = await v.db.rpc("save_managed_class", { payload: x.data });
   if (r.error)
@@ -44,7 +44,7 @@ export async function deleteClass(id: string, revision: number) {
   )
     return { error: "Thông tin lớp không hợp lệ." };
   const v = await portalViewer();
-  if (!v.isAdmin && !v.managedBranchIds.length)
+  if (!v.permissions.includes("class.delete"))
     return { error: "Không có quyền quản lý lớp." };
   const r = await v.db.rpc("delete_managed_class", {
     cid: id,

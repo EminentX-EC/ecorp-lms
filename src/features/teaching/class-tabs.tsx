@@ -25,6 +25,7 @@ type TabContext = {
   panels: Panels;
   error: string | null;
   retry: () => void;
+  allowedTabs: ClassTab[];
 };
 const Context = createContext<TabContext | null>(null);
 function useClassTabs() {
@@ -39,6 +40,14 @@ export function ClassTabs({
   loadPanel,
   children,
   attendanceUntil,
+  allowedTabs = [
+    "overview",
+    "grades",
+    "roster",
+    "attendance",
+    "assignments",
+    "care",
+  ],
 }: {
   classId: string;
   initialTab: ClassTab;
@@ -46,6 +55,7 @@ export function ClassTabs({
   loadPanel: (tab: ClassTab) => Promise<ReactNode>;
   children: ReactNode;
   attendanceUntil?: string;
+  allowedTabs?: ClassTab[];
 }) {
   const [tab, setTab] = useState(initialTab);
   const [panels, setPanels] = useState<Panels>({
@@ -67,8 +77,12 @@ export function ClassTabs({
     }
   }, [initialContent, initialTab]);
   useEffect(() => {
-    const restore = () =>
-      setTab(classTab(new URLSearchParams(window.location.search).get("tab")));
+    const restore = () => {
+      const requested = classTab(
+        new URLSearchParams(window.location.search).get("tab"),
+      );
+      setTab(allowedTabs.includes(requested) ? requested : initialTab);
+    };
     restore();
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -120,8 +134,8 @@ export function ClassTabs({
         });
     }
     const run = () => {
-      warm("roster");
-      warm("assignments");
+      if (allowedTabs.includes("roster")) warm("roster");
+      if (allowedTabs.includes("assignments")) warm("assignments");
     };
     if ("requestIdleCallback" in window) {
       const idle = window.requestIdleCallback(run, { timeout: 1500 });
@@ -131,10 +145,15 @@ export function ClassTabs({
     return () => clearTimeout(timer);
   }, [panels, loadPanel]);
   useEffect(() => {
-    if (!attendanceUntil || !["overview", "grades", "attendance"].includes(tab)) return;
+    if (!attendanceUntil || !["overview", "grades", "attendance"].includes(tab))
+      return;
     const version = generation.current;
     const refresh = () => {
-      if (document.visibilityState !== "visible" || requests.current.has(tab) || document.querySelector("dialog[open]"))
+      if (
+        document.visibilityState !== "visible" ||
+        requests.current.has(tab) ||
+        document.querySelector("dialog[open]")
+      )
         return;
       const request = loadPanel(tab);
       requests.current.set(tab, request);
@@ -163,11 +182,48 @@ export function ClassTabs({
       document.removeEventListener("visibilitychange", visible);
     };
   }, [attendanceUntil, tab, loadPanel, retry]);
-  useEffect(()=>{const reset=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.grades;delete next.assignments;delete next.overview;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-homework-reset",reset);return()=>window.removeEventListener("ecorp-homework-reset",reset);},[]);
-  useEffect(()=>{const changed=()=>{generation.current++;requests.current.clear();setPanels({});setRetry(n=>n+1);};window.addEventListener("ecorp-roster-changed",changed);return()=>window.removeEventListener("ecorp-roster-changed",changed);},[]);
-  useEffect(()=>{const changed=()=>{generation.current++;requests.current.clear();setPanels(previous=>{const next={...previous};delete next.overview;return next;});setRetry(n=>n+1);};window.addEventListener("ecorp-care-saved",changed);return()=>window.removeEventListener("ecorp-care-saved",changed);},[]);
+  useEffect(() => {
+    const reset = () => {
+      generation.current++;
+      requests.current.clear();
+      setPanels((previous) => {
+        const next = { ...previous };
+        delete next.grades;
+        delete next.assignments;
+        delete next.overview;
+        return next;
+      });
+      setRetry((n) => n + 1);
+    };
+    window.addEventListener("ecorp-homework-reset", reset);
+    return () => window.removeEventListener("ecorp-homework-reset", reset);
+  }, []);
+  useEffect(() => {
+    const changed = () => {
+      generation.current++;
+      requests.current.clear();
+      setPanels({});
+      setRetry((n) => n + 1);
+    };
+    window.addEventListener("ecorp-roster-changed", changed);
+    return () => window.removeEventListener("ecorp-roster-changed", changed);
+  }, []);
+  useEffect(() => {
+    const changed = () => {
+      generation.current++;
+      requests.current.clear();
+      setPanels((previous) => {
+        const next = { ...previous };
+        delete next.overview;
+        return next;
+      });
+      setRetry((n) => n + 1);
+    };
+    window.addEventListener("ecorp-care-saved", changed);
+    return () => window.removeEventListener("ecorp-care-saved", changed);
+  }, []);
   function select(next: ClassTab) {
-    if (next === tab) return;
+    if (next === tab || !allowedTabs.includes(next)) return;
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.pushState(null, "", url);
@@ -178,6 +234,7 @@ export function ClassTabs({
     <Context.Provider
       value={{
         classId,
+        allowedTabs,
         tab,
         select,
         panels,
@@ -220,7 +277,7 @@ export function ClassTabLink({
   );
 }
 export function ClassTabContent() {
-  const { tab, select, panels, error, retry } = useClassTabs();
+  const { tab, select, panels, error, retry, allowedTabs } = useClassTabs();
   return (
     <>
       <div
@@ -235,23 +292,32 @@ export function ClassTabContent() {
           { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
           { key: "assignments", label: "Bài tập", icon: ClipboardList },
           { key: "care", label: "CSHV", icon: HeartHandshake },
-        ].map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            id={`class-tab-${key}`}
-            role="tab"
-            type="button"
-            aria-selected={tab === key}
-            aria-controls={`class-panel-${key}`}
-            onClick={() => select(classTab(key))}
-          >
-            <Icon size={17} />
-            {label}
-          </button>
-        ))}
+        ]
+          .filter((item) => allowedTabs.includes(item.key as ClassTab))
+          .map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              id={`class-tab-${key}`}
+              role="tab"
+              type="button"
+              aria-selected={tab === key}
+              aria-controls={`class-panel-${key}`}
+              onClick={() => select(classTab(key))}
+            >
+              <Icon size={17} />
+              {label}
+            </button>
+          ))}
       </div>
       {(
-        ["overview", "grades", "roster", "attendance", "assignments", "care"] as const
+        [
+          "overview",
+          "grades",
+          "roster",
+          "attendance",
+          "assignments",
+          "care",
+        ] as const
       ).map((key) => (
         <div
           key={key}

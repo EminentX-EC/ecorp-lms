@@ -13,7 +13,7 @@ import {
 import { CarePanel } from "./care-panel";
 import { CareDialog } from "./care-dialog";
 import { ClassTabLink } from "./class-tabs";
-import { RosterEditor } from "./roster-editor";
+import { RosterTable } from "./roster-table";
 import { AttendanceTable } from "./attendance-table";
 import { ActionForm } from "@/components/action-form";
 import { openAssignment } from "@/app/actions";
@@ -32,6 +32,7 @@ export function ClassPanel({
   tab: ClassTab;
   selectedCareEnrollment?: string;
 }) {
+  const has = (cap: string) => data.permissions?.includes(cap) ?? false;
   if (tab === "overview") return <ClassOverview data={data} classId={id} />;
   if (tab === "care")
     return (
@@ -121,7 +122,9 @@ export function ClassPanel({
                     : "Bài tập"}
             </h3>
             {tab === "grades" && <span>Lesson · 0/1</span>}
-            {tab === "roster" && <StudentImport classId={id} />}
+            {tab === "roster" && has("roster.manage") && (
+              <StudentImport classId={id} />
+            )}
           </div>
         )}
         {tab === "grades" ? (
@@ -159,6 +162,7 @@ export function ClassPanel({
                                 }
                               </span>
                               <CareDialog
+                                disabled={!has("care.create")}
                                 classId={id}
                                 className={group.code}
                                 students={careStudents}
@@ -251,9 +255,10 @@ export function ClassPanel({
                                       l.session_id === s.id,
                                   )?.value ?? null
                                 }
-                                available={assignments.some(
-                                  (a) => a.session_id === s.id,
-                                )}
+                                available={
+                                  has("assignment.reset") &&
+                                  assignments.some((a) => a.session_id === s.id)
+                                }
                               />
                             </td>
                           ))}
@@ -354,68 +359,11 @@ export function ClassPanel({
           />
         ) : tab === "roster" ? (
           <>
-            <div
-              className="teacher-roster portal-table-frame"
-              tabIndex={0}
-              role="region"
-              aria-label="Danh sách học viên; cuộn ngang"
-            >
-              <table className="teacher-class-table portal-table portal-table--named">
-                <thead>
-                  <tr>
-                    <th>Họ và tên</th>
-                    <th>Số điện thoại</th>
-                    <th>Email</th>
-                    <th>Giới tính</th>
-                    <th>Năm sinh</th>
-                    <th>Trạng thái</th>
-                    <th>
-                      <span className="sr-only">Chỉnh sửa</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {students.map((e) => {
-                    const student = data.students.find(
-                      (s) => s.id === e.student_id,
-                    );
-                    if (!student) return null;
-                    return (
-                      <tr key={e.id}>
-                        <td className="learner-name">{student.full_name}</td>
-                        <td>{student.phone || "—"}</td>
-                        <td>{student.email || "—"}</td>
-                        <td>
-                          {student.gender === "male"
-                            ? "Nam"
-                            : student.gender === "female"
-                              ? "Nữ"
-                              : student.gender === "other"
-                                ? "Khác"
-                                : "—"}
-                        </td>
-                        <td>{student.birth_year ?? "—"}</td>
-                        <td>
-                          {{
-                            active: "Đang học",
-                            on_hold: "Bảo lưu",
-                            completed: "Đã học",
-                            withdrawn: "Đã rời lớp",
-                          }[e.status] ?? e.status}
-                        </td>
-                        <td>
-                          <RosterEditor
-                            classId={id}
-                            student={student}
-                            status={e.status}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <RosterTable
+              data={data}
+              classId={id}
+              canManage={has("roster.manage")}
+            />
           </>
         ) : (
           <>
@@ -466,7 +414,9 @@ export function ClassPanel({
                                 <AssignmentUnlock
                                   action={openAssignment.bind(null, a.id)}
                                   opened={Boolean(a.opened_at)}
-                                  disabled={group.ended}
+                                  disabled={
+                                    group.ended || !has("assignment.unlock")
+                                  }
                                 />
                                 <PortalLink
                                   href={`/teacher/assignments/${a.id}/preview`}
@@ -539,6 +489,7 @@ export function ClassPanel({
                 <p className="teacher-disabled-value" key={c.id}>
                   {c.name} · {c.note}{" "}
                   <CareDialog
+                    disabled={!has("care.create")}
                     classId={id}
                     className={group.code}
                     students={careStudents}

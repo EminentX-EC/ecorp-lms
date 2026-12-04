@@ -4,3 +4,7 @@ project_id = "ecorp-lms"
 # Modern publishable keys: the handler verifies the user token with Auth.getUser
 # before any operation, then SQL rechecks the actor's actual class permissions.
 verify_jwt = false
+
+[functions.manage-staff]
+# The handler validates getUser and rechecks the Admin role through guarded service-only RPCs.
+verify_jwt = false

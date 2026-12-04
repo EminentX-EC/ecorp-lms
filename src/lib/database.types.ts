@@ -935,6 +935,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      account_context: {Args:Record<PropertyKey,never>;Returns:Json};
+      administration_snapshot: {Args:Record<PropertyKey,never>;Returns:Json};
+      admin_accounts: {Args:{q?:string;page?:number};Returns:Json};
+      save_role_permissions: {Args:{payload:Json};Returns:undefined};
+      save_user_permissions: {Args:{payload:Json};Returns:undefined};
+      save_staff_account: {Args:{payload:Json};Returns:string};
+      care_class_list: {Args:Record<PropertyKey,never>;Returns:Json};
+      care_class_panel: {Args:{cid:string};Returns:Json};
       delete_training_lessons: {Args:{vid:string;numbers:number[]};Returns:number};
       training_access: { Args: Record<PropertyKey, never>; Returns: boolean };
       training_catalog: { Args: Record<PropertyKey, never>; Returns: Json };

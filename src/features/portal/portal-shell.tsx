@@ -50,6 +50,7 @@ export function PortalShell({
   teacher = false,
   admin = false,
   training = false,
+  care = false,
   children,
 }: {
   name: string;
@@ -57,6 +58,7 @@ export function PortalShell({
   teacher?: boolean;
   admin?: boolean;
   training?: boolean;
+  care?: boolean;
   children: ReactNode;
 }) {
   const path = usePathname();
@@ -106,32 +108,40 @@ export function PortalShell({
           href: "/admin/settings",
           label: "Quản trị",
           icon: Settings,
-          disabled: true,
         },
       ]
-    : teacher
+    : care
       ? [
-          { href: "/teacher", label: "Dashboard", icon: House },
-          ...(training
-            ? [
-                {
-                  href: "/admin/training/assignments",
-                  label: "Đào tạo",
-                  icon: BookOpen,
-                },
-              ]
-            : []),
-          { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
-          { href: "/teacher/information", label: "Thông tin", icon: UserRound },
+          { href: "/care", label: "Danh sách & CSHV", icon: GraduationCap },
+          { href: "/care/information", label: "Thông tin", icon: UserRound },
         ]
-      : [
-          { href: "/", label: "Dashboard", icon: House },
-          { href: "/courses", label: "Bài học", icon: BookOpen },
-          { href: "/notifications", label: "Thông báo", icon: Bell },
-          { href: "/resources", label: "Tài liệu", icon: FolderOpen },
-          { href: "/information", label: "Thông tin", icon: UserRound },
-          { href: "/support", label: "Hỗ trợ", icon: Headphones },
-        ];
+      : teacher
+        ? [
+            { href: "/teacher", label: "Dashboard", icon: House },
+            ...(training
+              ? [
+                  {
+                    href: "/admin/training/assignments",
+                    label: "Đào tạo",
+                    icon: BookOpen,
+                  },
+                ]
+              : []),
+            { href: "/teacher/notifications", label: "Thông báo", icon: Bell },
+            {
+              href: "/teacher/information",
+              label: "Thông tin",
+              icon: UserRound,
+            },
+          ]
+        : [
+            { href: "/", label: "Dashboard", icon: House },
+            { href: "/courses", label: "Bài học", icon: BookOpen },
+            { href: "/notifications", label: "Thông báo", icon: Bell },
+            { href: "/resources", label: "Tài liệu", icon: FolderOpen },
+            { href: "/information", label: "Thông tin", icon: UserRound },
+            { href: "/support", label: "Hỗ trợ", icon: Headphones },
+          ];
   const isTeacherClass = teacher && path.startsWith("/teacher/classes/");
   const banner =
     !isExercise &&

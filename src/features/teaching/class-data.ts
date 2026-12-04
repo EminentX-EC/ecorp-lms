@@ -1,9 +1,9 @@
-import {overviewSchema,type ClassOverviewData} from "./overview-model";
+import { overviewSchema, type ClassOverviewData } from "./overview-model";
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { authenticated, requireData } from "@/lib/data";
+import { authenticated, requireData, portalViewer } from "@/lib/data";
 import type { TeacherWorkspace } from "./teacher-data";
 import type { ClassTab } from "./class-tab-state";
 export type TeacherClassData = Pick<
@@ -21,11 +21,23 @@ export type TeacherClassData = Pick<
   | "submissions"
   | "care"
 > & {
-  overview?:ClassOverviewData;
-  students: (TeacherWorkspace["students"][number] & {email?:string|null})[];
-  lessonCompletions?: {enrollment_id:string;session_id:string;value:0|1|null}[];
-  attendanceFeedback?: {enrollment_id:string;session_id:string;teacher_rating:number;ecorp_rating:number}[];
-  assignmentCounts?: {total: number; submitted: number; pending: number};
+  permissions?: string[];
+  overview?: ClassOverviewData;
+  students: (TeacherWorkspace["students"][number] & {
+    email?: string | null;
+  })[];
+  lessonCompletions?: {
+    enrollment_id: string;
+    session_id: string;
+    value: 0 | 1 | null;
+  }[];
+  attendanceFeedback?: {
+    enrollment_id: string;
+    session_id: string;
+    teacher_rating: number;
+    ecorp_rating: number;
+  }[];
+  assignmentCounts?: { total: number; submitted: number; pending: number };
   attendance: {
     enrollment_id: string;
     session_id: string;
@@ -43,10 +55,13 @@ export type TeacherClassData = Pick<
 };
 const array = z.array(z.unknown());
 const snapshotSchema = z.object({
+  permissions: z.array(z.string()).optional(),
   overview: overviewSchema.optional(),
   lessonCompletions: array.optional(),
   attendanceFeedback: array.optional(),
-  assignmentCounts: z.object({total: z.number(), submitted: z.number(), pending: z.number()}).optional(),
+  assignmentCounts: z
+    .object({ total: z.number(), submitted: z.number(), pending: z.number() })
+    .optional(),
   classes: array,
   summaries: array,
   enrollments: array,
@@ -69,14 +84,17 @@ export const loadTeacherClassTab = cache(
     tab: ClassTab | "grading",
     enrollmentId?: string,
   ): Promise<TeacherClassData> => {
-    const { db } = await authenticated();
-    // The database validates teaching/branch/admin scope on every request.
+    const v = await portalViewer();
+    if (v.isCareStaff && tab !== "roster" && tab !== "care") notFound();
+    const { db } = v;
     const snapshot = requireData(
-      await db.rpc("teacher_class_panel", {
-        cid: classId,
-        view_name: tab === "care" ? "roster" : tab,
-        ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
-      }),
+      v.isCareStaff
+        ? await db.rpc("care_class_panel", { cid: classId })
+        : await db.rpc("teacher_class_panel", {
+            cid: classId,
+            view_name: tab,
+            ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
+          }),
     );
     // The RPC is a versioned internal contract; validate its envelope before rendering.
     const data = snapshotSchema.parse(snapshot) as unknown as TeacherClassData;

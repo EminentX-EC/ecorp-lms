@@ -12,7 +12,11 @@ import {
 import { login } from "@/app/actions";
 import type { ActionState } from "@/components/action-form";
 
-export function LoginForm() {
+export function LoginForm({
+  disabledAccount = false,
+}: {
+  disabledAccount?: boolean;
+}) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
     login,
     {},
@@ -60,9 +64,10 @@ export function LoginForm() {
           </button>
         </div>
       </div>
-      {state.error && (
+      {(state.error || disabledAccount) && (
         <p className="ecorp-signin-error" role="alert">
-          {state.error}
+          {state.error ||
+            "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."}
         </p>
       )}
       <button type="submit" className="ecorp-signin-submit" disabled={pending}>

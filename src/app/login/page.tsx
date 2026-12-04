@@ -12,7 +12,12 @@ import "@/features/demo/home-layout.css";
 import "@/features/portal/login.css";
 import { LoginForm } from "@/features/portal/login-form";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ disabled?: string }>;
+}) {
+  const { disabled } = await searchParams;
   await connection();
   const configured = Boolean(getSupabaseConfig());
   return (
@@ -78,7 +83,7 @@ export default async function LoginPage() {
               Đăng nhập để tiếp tục hành trình của bạn.
             </p>
             {configured ? (
-              <LoginForm />
+              <LoginForm disabledAccount={disabled === "1"} />
             ) : (
               <p className="ecorp-signin-setup" role="status">
                 Website đang chờ cấu hình kết nối Supabase. Quản trị viên cần

@@ -36,12 +36,26 @@ export default async function TeacherClass({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string; student?: string }>;
 }) {
-  const sender = noticeSender(await portalViewer());
+  const viewer = await portalViewer();
+  const sender = noticeSender(viewer);
   if (!sender) notFound();
   const { id } = await params;
   const query = await searchParams;
   if (query.tab === "notices") redirect(`/teacher/notifications?class=${id}`);
-  const tab = classTab(query.tab);
+  const map = {
+    overview: "report.view",
+    grades: "grades.view",
+    roster: "roster.view",
+    attendance: "attendance.view",
+    assignments: "assignment.view",
+    care: "care.view",
+  };
+  const allowedTabs = (Object.keys(map) as (keyof typeof map)[]).filter((t) =>
+    viewer.permissions.includes(map[t]),
+  );
+  const wanted = classTab(query.tab);
+  const tab = allowedTabs.includes(wanted) ? wanted : allowedTabs[0];
+  if (!tab) notFound();
   const [data, options] = await Promise.all([
     loadTeacherClassTab(id, tab),
     loadClassOptions(),
@@ -53,6 +67,7 @@ export default async function TeacherClass({
   return (
     <ClassTabs
       classId={id}
+      allowedTabs={allowedTabs}
       initialTab={tab}
       initialContent={
         <ClassPanel
@@ -147,23 +162,27 @@ export default async function TeacherClass({
                 Thao tác nhanh
               </h3>
               <div className="teacher-class-shortcuts">
-                <AttendanceControl
-                  classId={id}
-                  sessions={sessions}
-                  windows={data.attendanceWindows}
-                  ended={group.ended}
-                />
+                {data.permissions?.includes("attendance.manage") && (
+                  <AttendanceControl
+                    classId={id}
+                    sessions={sessions}
+                    windows={data.attendanceWindows}
+                    ended={group.ended}
+                  />
+                )}
                 <ClassTabLink tab="assignments">
                   <span>
                     <ClipboardList size={20} />
                   </span>
                   Bài tập
                 </ClassTabLink>
-                <ComposeClassNotice
-                  classId={id}
-                  className={group.code}
-                  sender={sender}
-                />
+                {data.permissions?.includes("notice.create") && (
+                  <ComposeClassNotice
+                    classId={id}
+                    className={group.code}
+                    sender={sender}
+                  />
+                )}
               </div>
             </section>
             <section className="teacher-card teacher-panel teacher-class-announcements">

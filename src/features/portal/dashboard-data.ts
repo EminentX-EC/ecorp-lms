@@ -7,6 +7,7 @@ export async function loadStudentDashboard(
 ) {
   const { db, user, profile, teacher } = await portalViewer();
   if (teacher && view !== "profile") redirect("/teacher");
+  if ((await portalViewer()).isCareStaff) redirect("/care/information");
   // Course detail/review only needs the requested class. Keep RLS and membership
   // checks in place, and never fetch response bodies/answer scores for navigation.
   const classesQuery = db

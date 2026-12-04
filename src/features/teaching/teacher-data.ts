@@ -105,7 +105,7 @@ export const loadTeacherWorkspace = cache(async () => {
   ]);
   const outcomeSchema = z.object({ status: z.string() });
   const outcomes: LearningStatus[] = [];
-  const jobs = assignments
+  const jobs = (viewer.permissions.includes("grades.view") ? assignments : [])
     .filter((a) => a.opened_at)
     .flatMap((a) =>
       enrollments

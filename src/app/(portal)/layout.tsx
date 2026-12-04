@@ -7,7 +7,7 @@ export default async function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { profile, teacher, isAdmin, managedBranchIds, user, db } =
+  const { profile, teacher, isAdmin, managedBranchIds, user, db, isCareStaff } =
     await portalViewer();
   const training = (await db.rpc("training_access")).data === true;
   const path = ownAvatarPath(user.id, user.user_metadata.avatar_path);
@@ -25,6 +25,7 @@ export default async function PortalLayout({
       teacher={teacher}
       admin={isAdmin}
       training={training}
+      care={isCareStaff}
     >
       {children}
     </PortalShell>

@@ -39,6 +39,7 @@ export function vlogNumbers(total: number, interval: number, maximum: number) {
   );
 }
 export const catalogSchema = z.object({
+  canCreate:z.boolean().optional(),
   paths: z.array(z.object({ id: z.string(), name: z.string() })),
   policies: z.array(
     z.object({ id: z.string(), experience: z.boolean(), version: z.number() }),
@@ -49,6 +50,7 @@ export const catalogSchema = z.object({
       name: z.string(),
       path: z.string(),
       version: databaseId,
+      canDelete:z.boolean().optional(),
       policy: z.string(),
       lessons: z.array(
         z.object({
