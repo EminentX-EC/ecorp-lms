@@ -23,8 +23,8 @@ export function RosterTable({
             <th>Họ và tên</th>
             <th>Số điện thoại</th>
             <th>Email</th>
-            <th>Tên phụ huynh</th>
-            <th>Số điện thoại phụ huynh</th>
+            <th>Phụ huynh</th>
+            <th>SĐT Phụ huynh</th>
             <th>Giới tính</th>
             <th>Năm sinh</th>
             <th>Trạng thái</th>
@@ -43,7 +43,7 @@ export function RosterTable({
               <tr key={e.id}>
                 <td className="learner-name">{student.full_name}</td>
                 <td>{student.phone || "—"}</td>
-                <td>{student.email || "—"}</td>
+                <td className="roster-email">{student.email || "—"}</td>
                 <td>{student.parent_name || "—"}</td>
                 <td>{student.parent_phone || "—"}</td>
                 <td>

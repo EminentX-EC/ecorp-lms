@@ -4,13 +4,11 @@ import {
   TriangleAlert,
   ChevronLeft,
   ChevronRight,
-  ArrowRight,
   CheckCircle2,
 } from "lucide-react";
 import type { ClassOverviewData } from "./overview-model";
 import type { CareStudent } from "./care-model";
 import { CareDialog } from "./care-dialog";
-import { ClassTabLink } from "./class-tabs";
 import { avatarInitials } from "@/features/portal/presentation";
 export function OverviewFollowUp({
   records,
@@ -89,12 +87,6 @@ export function OverviewFollowUp({
                     selected={r.id}
                     buttonLabel="Chăm sóc"
                   />
-                  {r.missing > 0 && (
-                    <ClassTabLink tab="assignments">
-                      Xem bài tập
-                      <ArrowRight size={14} />
-                    </ClassTabLink>
-                  )}
                 </div>
               </article>
             ))}

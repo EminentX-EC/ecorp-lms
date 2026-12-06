@@ -150,13 +150,15 @@ body.lms-theme .live-portal table.portal-table--named thead th:first-child {
 }
 body.lms-theme .live-portal .teacher-roster table {
   min-width: 1320px;
+  table-layout: auto;
 }
 body.lms-theme .live-portal .teacher-roster td {
   overflow-wrap: anywhere;
   white-space: normal;
 }
-body.lms-theme .live-portal .teacher-roster td {
-  overflow-wrap: anywhere;
+body.lms-theme .live-portal .teacher-roster td.roster-email {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 body.lms-theme .live-portal .teacher-roster tbody .learner-name {
   font-weight: 700;
