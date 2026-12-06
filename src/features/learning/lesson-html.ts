@@ -1,8 +1,9 @@
 import "server-only";
 import sanitizeHtml from "sanitize-html";
+import { audioPathPattern } from "./rich-media";
 
 // RPC clients can submit HTML directly, so sanitize every render as well as saves.
-export function cleanLessonHtml(html: string) {
+export function cleanLessonHtml(html: string, { audio = false } = {}) {
   return sanitizeHtml(html, {
     allowedTags: [
       "p",
@@ -17,9 +18,12 @@ export function cleanLessonHtml(html: string) {
       "a",
       "img",
       "span",
+      "u",
+      "div",
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
+      div: audio ? ["data-drive-video", "data-exercise-audio"] : ["data-drive-video"],
       img: ["src", "alt", "title"],
       span: ["style"],
     },
@@ -35,6 +39,12 @@ export function cleanLessonHtml(html: string) {
     allowedSchemes: ["https", "http", "mailto"],
     allowedSchemesByTag: { img: ["https"] },
     allowProtocolRelative: false,
+    exclusiveFilter(frame) {
+      if (frame.tag !== "div") return false;
+      const video = /^[A-Za-z0-9_-]{10,150}$/.test(frame.attribs["data-drive-video"] ?? "");
+      const sound = audio && audioPathPattern.test(frame.attribs["data-exercise-audio"] ?? "");
+      return video || sound ? false : "excludeTag";
+    },
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", {
         target: "_blank",

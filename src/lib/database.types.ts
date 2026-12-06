@@ -994,6 +994,8 @@ export type Database = {
         };
         Returns: undefined;
       };
+      training_exercise_document: { Args: { vid: string; lesson: number }; Returns: Json };
+      save_training_exercise_document: { Args: { vid: string; lesson: number; draft: Json; expected_revision: number }; Returns: number };
       training_lesson_document: { Args: { vid: string; lesson_number: number }; Returns: Json };
       save_training_lesson_document: { Args: { vid: string; lesson_number: number; body_html: string; expected_revision: number }; Returns: number };
       student_lesson_document: { Args: { cid: string; sid: string }; Returns: string | null };

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { cleanLessonHtml } from "@/features/learning/lesson-html";
-import { portalViewer } from "@/lib/data";
+import { authenticated, portalViewer } from "@/lib/data";
 import { databaseId } from "@/lib/identifiers";
 
 const lessonSave = z.object({
@@ -34,4 +34,11 @@ export async function saveLessonContent(input: unknown) {
   }
   revalidatePath("/courses/[id]/lessons/[sessionId]", "page");
   return { revision: result.data };
+}
+
+export async function previewLessonContent(html: unknown) {
+  await authenticated();
+  if (typeof html !== "string" || html.length > 150000)
+    return { error: "Nội dung không hợp lệ hoặc quá dài." };
+  return { html: cleanLessonHtml(html) };
 }

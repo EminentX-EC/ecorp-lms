@@ -307,20 +307,19 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                           <BookOpen size={18} /><strong>Bài học</strong>
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="training-content-button"
-                        disabled
-                        aria-label="Biên soạn bài tập"
-                      >
-                        <ClipboardList size={18} />
-                        <span>
-                          <strong>Bài tập</strong>
-                          {l.exercises > 0 && (
-                            <small>{l.exercises} bài tập</small>
-                          )}
-                        </span>
-                      </button>
+                      {course.canWriteExercise ? (
+                        <PortalLink
+                          className="training-content-button"
+                          href={`/admin/training/assignments/${course.version}/${l.number}`}
+                          aria-label={`Biên soạn bài tập Lesson ${l.number}`}
+                        >
+                          <ClipboardList size={18} /><strong>Bài tập</strong>
+                        </PortalLink>
+                      ) : (
+                        <button type="button" className="training-content-button" disabled>
+                          <ClipboardList size={18} /><strong>Bài tập</strong>
+                        </button>
+                      )}
                     </div>
                   </article>
                 ))}

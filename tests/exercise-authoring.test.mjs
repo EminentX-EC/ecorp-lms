@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buildSync } from "esbuild";
+import { createRequire } from "node:module";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import JSZip from "jszip";
+
+const temp = mkdtempSync(join(tmpdir(), "ecorp-exercise-test-"));
+const require = createRequire(import.meta.url);
+let model, word, media, html;
+try {
+  buildSync({
+    entryPoints: {
+      model: "src/features/training/exercises/model.ts",
+      word: "src/features/training/exercises/word-import.ts",
+      media: "src/features/learning/rich-media.ts",
+      html: "src/features/learning/lesson-html.ts",
+    },
+    bundle: true, platform: "node", format: "cjs", outExtension: { ".js": ".cjs" },
+    outdir: temp, conditions: ["react-server"],
+  });
+  [model, word, media, html] = ["model", "word", "media", "html"].map((name) => require(join(temp, name + ".cjs")));
+} finally {
+  rmSync(temp, { recursive: true, force: true });
+}
+
+test("gap scoring accepts only declared variants after whitespace, case and apostrophe normalization", () => {
+  const task = model.newTask();
+  const question = { ...model.newQuestion("gap"), accepted: ["can't do", "cannot do"], maxWords: 2 };
+  for (const answer of ["  CAN’T   do ", "cannot do", "cannot\n\tdo"])
+    assert.equal(model.checkAnswer(task, question, answer), true);
+  for (const answer of ["can do", "can't do.", "cannot do that", ""])
+    assert.equal(model.checkAnswer(task, question, answer), false);
+  assert.equal(model.countWords("A well-known idea can't work."), 5);
+  assert.equal(model.checkAnswer(task, model.newQuestion("writing"), ["Some words"]), null);
+});
+
+test("reordering retains slot IDs while invalid references and missing answers are flagged", () => {
+  const first = { ...model.newQuestion("gap"), accepted: ["one"] };
+  const second = { ...model.newQuestion("gap"), accepted: ["two"] };
+  const task = { ...model.newTask(), layout: "passage", body: `Word [[${first.id}]] and [[${second.id}]].`, questions: [second, first] };
+  const part = { ...model.newPart(), title: "Reading", tasks: [task] };
+  assert.deepEqual(model.validateDraft({ parts: [part] }), []);
+  assert.deepEqual(model.slotIds(task.body), [first.id, second.id]);
+  task.questions = [second];
+  assert.equal(model.validateDraft({ parts: [part] })[0].kind, "review");
+  second.accepted = [" "];
+  assert(model.validateDraft({ parts: [part] }).some((issue) => issue.kind === "answer"));
+  assert.equal(model.exerciseSchema.safeParse({ parts: [part, part] }).success, false);
+});
+
+test("Drive embeds and audio blocks accept only known providers and sanitized markup", () => {
+  const id = "1jS2IBW6WYvstXEjtduSK0H8zZ7K5LmrP";
+  assert.equal(media.driveVideoId(`https://drive.google.com/file/d/${id}/view?t=1.267`), id);
+  assert.equal(media.driveVideoId(`https://drive.google.com.bad.test/file/d/${id}/preview`), null);
+  assert.equal(media.driveVideoId(`http://drive.google.com/file/d/${id}/preview`), null);
+  assert.equal(html.cleanLessonHtml(`<div><p>Text</p></div><div data-drive-video="${id}" onclick="bad()"></div><iframe src="https://bad.test"></iframe>`),
+    `<p>Text</p><div data-drive-video="${id}"></div>`);
+  const path = "fa000000-0000-4000-8000-000000000001/1/fa000000-0000-4000-8000-000000000002.mp3";
+  assert.equal(html.cleanLessonHtml(`<div data-exercise-audio="${path}"></div>`), "");
+  assert.equal(html.cleanLessonHtml(`<div data-exercise-audio="${path}"></div>`, { audio: true }), `<div data-exercise-audio="${path}"></div>`);
+});
+
+test("Word extraction uses heading styles to split Lessons and preserves table cells and underline markers", async () => {
+  const zip = new JSZip();
+  zip.file("word/document.xml", `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Lesson 13 - Fashion</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Lesson 5: unstyled text</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Lesson 14 - City</w:t></w:r></w:p>
+    <w:tbl><w:tr><w:tc><w:p><w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t>traffic</w:t></w:r></w:p></w:tc>
+    <w:tc><w:p><w:r><w:t>jam</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+    </w:body></w:document>`);
+  const file = await zip.generateAsync({ type: "arraybuffer", compression: "DEFLATE" });
+  const parsed = await word.readWord(file, 14);
+  assert.match(parsed.text, /^Lesson 14 - City/);
+  assert.match(parsed.text, /\[GẠCH CHÂN: traffic\]\n \| jam/);
+  assert.doesNotMatch(parsed.text, /Fashion|unstyled/);
+  await assert.rejects(() => word.readWord(file, 15), /Không tìm thấy Lesson/);
+  await assert.rejects(() => word.readWord(new ArrayBuffer(40)), /không hợp lệ/);
+});
+
+test("AI import maps answer keys and inline slots onto generated IDs and keeps review flags", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(String(url), "https://ai.example.test/chat/completions");
+    assert.equal(JSON.parse(options.body).model, "fixture");
+    assert.match(JSON.parse(options.body).messages[1].content, /City life/);
+    return Response.json({ choices: [{ message: { content: JSON.stringify({
+      parts: [{ title: "Reading", source: "<script>source</script>", tasks: [
+        { title: "Gap", layout: "passage", body: "Try {{1}}.", questions: [{ kind: "gap", prompt: "", accepted: ["again", "once more"] }] },
+        { title: "Bank", bank: ["one", "two"], questions: [{ kind: "bank", prompt: "Pick one", correct: [1], review: "Check Word key" }] },
+      ] }],
+    }) } }] });
+  });
+  const names = ["ECORP_AI_ENDPOINT", "ECORP_AI_MODEL", "ECORP_AI_KEY"];
+  const previous = names.map((name) => process.env[name]);
+  [process.env.ECORP_AI_ENDPOINT, process.env.ECORP_AI_MODEL, process.env.ECORP_AI_KEY] = [
+    "https://ai.example.test/chat/completions", "fixture", "test-only",
+  ];
+  try {
+    const draft = await word.generateWordDraft("Lesson 14 - City life", 14);
+    const part = draft.parts[0];
+    assert.match(part.html, /&lt;script&gt;/);
+    assert.match(part.tasks[0].body, new RegExp(part.tasks[0].questions[0].id));
+    assert.deepEqual(part.tasks[0].questions[0].accepted, ["again", "once more"]);
+    assert.deepEqual(part.tasks[1].questions[0].correct, [part.tasks[1].bank[1].id]);
+    assert.equal(model.validateDraft(draft)[0].message, "Check Word key");
+  } finally {
+    names.forEach((name, index) => {
+      if (previous[index] === undefined) delete process.env[name];
+      else process.env[name] = previous[index];
+    });
+  }
+});

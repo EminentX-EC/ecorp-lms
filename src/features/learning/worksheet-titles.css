@@ -1,6 +1,6 @@
 /* Keep title roles consistent across the worksheet, its navigator and preview. */
 body
-  :is(.exercise-types-demo, .assignment-workspace)
+  :is(.exercise-types-demo, .assignment-workspace, .exercise-preview)
   .worksheet-title[data-worksheet-title] {
   font-family: var(--lms-font-heading, Inter, Arial, sans-serif);
   line-height: var(--worksheet-title-leading);

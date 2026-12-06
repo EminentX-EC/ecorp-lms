@@ -52,6 +52,7 @@ export const catalogSchema = z.object({
       version: databaseId,
       canDelete:z.boolean().optional(),
       canWrite: z.boolean().optional(),
+      canWriteExercise: z.boolean().optional(),
       policy: z.string(),
       lessons: z.array(
         z.object({

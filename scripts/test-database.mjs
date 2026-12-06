@@ -26,6 +26,7 @@ try {
     "class-lifecycle",
     "training-courses",
     "training-lesson-deletion",
+    "training-exercise-drafts",
     "administration",
     "student-class-details",
     "admin-dashboard",

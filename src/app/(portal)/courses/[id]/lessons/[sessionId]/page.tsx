@@ -1,4 +1,5 @@
 import { PortalLink } from "@/features/portal/portal-link";
+import { RichContent } from "@/features/learning/embedded-media";
 import { notFound } from "next/navigation";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
 import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
@@ -48,10 +49,7 @@ export default async function LessonContent({
       />
       <article className="lesson-editor-card lesson-reading">
         {html ? (
-          <div
-            className="lesson-rich-text"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <RichContent html={html} />
         ) : (
           <p>Chưa có nội dung bài học.</p>
         )}
