@@ -1,0 +1,54 @@
+/* Keep title roles consistent across the worksheet, its navigator and preview. */
+body
+  :is(.exercise-types-demo, .assignment-workspace)
+  .worksheet-title[data-worksheet-title] {
+  font-family: var(--lms-font-heading, Inter, Arial, sans-serif);
+  line-height: var(--worksheet-title-leading);
+  font-size: var(--worksheet-title-size);
+  font-weight: var(--worksheet-title-weight);
+  letter-spacing: normal;
+  min-width: 0;
+}
+.worksheet-title[data-worksheet-title="part"] {
+  --worksheet-title-size: 14px;
+  --worksheet-title-leading: 1.35;
+  --worksheet-title-weight: 700;
+}
+.worksheet-title[data-worksheet-title="task"] {
+  --worksheet-title-size: 14px;
+  --worksheet-title-leading: 1.4;
+  --worksheet-title-weight: 650;
+}
+.worksheet-title[data-worksheet-title="question"] {
+  --worksheet-title-size: 13px;
+  --worksheet-title-leading: 1.5;
+  --worksheet-title-weight: 600;
+}
+.worksheet-question-label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  text-align: start;
+}
+.worksheet-question-number {
+  min-inline-size: 1.7em;
+  flex: none;
+  text-align: center;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: #eef4fc;
+  color: #173b70;
+  font-variant-numeric: tabular-nums;
+}
+.worksheet-question-text {
+  overflow-wrap: anywhere;
+}
+body .exercise-types-demo .ed-question-intro .worksheet-title {
+  margin: 0;
+}
+body .exercise-types-demo .ed-quiz-heading {
+  align-items: baseline;
+}
+body .exercise-types-demo .ed-task-drawer-question.worksheet-title {
+  text-align: start;
+}

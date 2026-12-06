@@ -1,3 +1,4 @@
+import { WorksheetQuestionLabel } from "./worksheet-question-label";
 import type { PersistedQuestion } from "./lesson-one";
 export function QuestionFields({
   questions,
@@ -10,14 +11,13 @@ export function QuestionFields({
     <>
       {questions.map((q) => (
         <fieldset key={q.id} className="question">
-          <div className="question-meta">
-            <span className="eyebrow">
-              CÂU {q.position} · {q.kind === "quiz" ? "TRẮC NGHIỆM" : "TỰ LUẬN"}
-            </span>
-            {showPoints && <span className="status">{q.max_points} điểm</span>}
-          </div>
-          <legend className="float-left w-full">{q.prompt}</legend>
+          <legend className="float-left w-full">
+            <WorksheetQuestionLabel number={q.position}>
+              {q.prompt}
+            </WorksheetQuestionLabel>
+          </legend>
           <div className="clear-both" />
+          {showPoints && <span className="status">{q.max_points} điểm</span>}
           {q.kind === "quiz" && Array.isArray(q.options) ? (
             q.options.map((option, i) => (
               <label className="option" key={i}>

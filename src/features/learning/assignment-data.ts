@@ -13,18 +13,14 @@ export const loadAssignmentHeader = cache(async (id: string) => {
   const assignment = requireData(
     await db
       .from("class_assignments")
-      .select("*,class_sessions(number,title),lesson_templates(template_key)")
+      .select(
+        "class_id,session_id,opened_at,class_sessions(number,title,classes(id,name,branch_id,archived_at)),lesson_templates(template_key)",
+      )
       .eq("id", id)
       .maybeSingle(),
   );
   if (!assignment) notFound();
-  const group = requireData(
-    await db
-      .from("classes")
-      .select("id,name,branch_id,archived_at")
-      .eq("id", assignment.class_id)
-      .maybeSingle(),
-  );
+  const group = assignment.class_sessions?.classes;
   if (!group) notFound();
   return { assignment, group };
 });
@@ -36,7 +32,7 @@ export const loadAssignmentMaterial = cache(async (id: string) => {
     await Promise.all([
       db
         .from("assignment_questions")
-        .select("*")
+        .select("id,ui_key,kind,options,position,prompt,max_points")
         .eq("assignment_id", id)
         .order("position"),
       db
@@ -44,7 +40,10 @@ export const loadAssignmentMaterial = cache(async (id: string) => {
         .select("id,number,title")
         .eq("class_id", assignment.class_id)
         .order("number"),
-      db.rpc("class_course_catalog"),
+      db
+        .rpc("class_course_catalog")
+        .eq("class_id", assignment.class_id)
+        .maybeSingle(),
       db
         .from("class_assignments")
         .select("id,session_id")
@@ -52,20 +51,20 @@ export const loadAssignmentMaterial = cache(async (id: string) => {
         .order("id"),
     ]);
   const questions = requireData(questionResult);
-  const assignments = requireData(assignmentResult);
+  const assignmentsBySession = new Map<string, string>();
+  for (const item of requireData(assignmentResult)) {
+    if (!assignmentsBySession.has(item.session_id))
+      assignmentsBySession.set(item.session_id, item.id);
+  }
   const lessons = requireData(sessionResult).map((s) => ({
     ...s,
     assignmentId:
-      s.id === assignment.session_id
-        ? id
-        : assignments.find((a) => a.session_id === s.id)?.id,
+      s.id === assignment.session_id ? id : assignmentsBySession.get(s.id),
   }));
   return {
     questions,
     lessons,
-    courseTitle:
-      requireData(catalogResult).find((c) => c.class_id === assignment.class_id)
-        ?.course_name ?? "Khóa học",
+    courseTitle: requireData(catalogResult)?.course_name ?? "Khóa học",
     fullLesson:
       assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
       questions.length === 31 &&

@@ -204,16 +204,6 @@
   margin: 0 0 15px;
   font: inherit;
 }
-.exercise-types-demo .ed-quiz-heading .ed-quiz-prompt { flex: 1; min-width: 0; }
-.exercise-types-demo .ed-quiz-number {
-  flex-shrink: 0;
-  padding: 4px 6px;
-  color: #6c8fbc;
-  background: #eef4fc;
-  border-radius: 5px;
-  font-size: 9px;
-  font-weight: 650;
-}
 .exercise-types-demo .ed-quiz--number-only { padding-inline-start: 26px; }
 .exercise-types-demo .ed-quiz--number-only .ed-quiz-heading {
   position: absolute;
@@ -336,16 +326,6 @@
 .exercise-types-demo .ed-column-resizer:is(:hover, :focus-visible)::before {
   background: #e1cfa8;
   border-color: #76613b;
-}
-.exercise-types-demo .ed-quiz-number {
-  min-width: 23px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 650;
-  color: #234777;
-  background: #e6edfa;
-  padding: 2px 4px;
-  line-height: 1.5;
 }
 .exercise-types-demo .ed-gap-wrap > span,
 .exercise-types-demo .ed-drop-gap > small {
@@ -538,7 +518,6 @@
   .exercise-types-demo :is(.ed-quiz-heading, .ed-question-intro, .ed-task-drawer-header h2) {
     font-size: var(--ed-font-size);
   }
-  .exercise-types-demo .ed-quiz-number { font-size: var(--ed-font-size); }
 }
 
 @media (width: 1280px) and (height: 640px) {

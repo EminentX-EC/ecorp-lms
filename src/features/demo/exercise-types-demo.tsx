@@ -32,6 +32,7 @@ import {
 } from "./lesson-two-exercises";
 import { PartNavigator } from "./part-navigator";
 import "./exercise-types-demo.css";
+import { WorksheetQuestionLabel } from "@/features/learning/worksheet-question-label";
 
 type ChoiceLayout = "short" | "long";
 type Answer = string | string[];
@@ -187,8 +188,8 @@ function MatchingBoard({
                 .join(", ")}
               onClick={() => setSelected(selected === p.id ? null : p.id)}
             >
-              <span className="ed-pair-number">{i + firstNumber}.</span>
-              <span>{p.text}</span>
+              <span className="ed-pair-number worksheet-title" data-worksheet-title="question">{i + firstNumber}.</span>
+              <span className="worksheet-title" data-worksheet-title="question">{p.text}</span>
               <i className="ed-port" />
             </button>
           ))}
@@ -292,9 +293,7 @@ export function ExerciseTypesDemo({
   const partView = exercises[index];
   const exercise = partView;
   const sourceKey = partView.partId;
-  const heading = [partView.partTitle, partView.questionRange]
-    .filter(Boolean)
-    .join(": ");
+  const heading = partView.partTitle;
   const scoredGroups = exercises.flatMap((part) => part.questionGroups);
   const total = scoredGroups.length;
   const done = scoredGroups.filter((group) =>
@@ -410,7 +409,7 @@ export function ExerciseTypesDemo({
   function gap(id: string, n: number) {
     return (
       <label className="ed-gap-wrap" data-quiz-id={id} tabIndex={-1}>
-        <span>{n}</span>
+        <span className="worksheet-title" data-worksheet-title="question">{n}</span>
         <input
           aria-label={"Question " + n}
           value={typeof answers[id] === "string" ? answers[id] : ""}
@@ -443,10 +442,7 @@ export function ExerciseTypesDemo({
         }
       >
         <legend className="ed-quiz-heading">
-          <span className="ed-quiz-number" aria-label={"Question " + n}>
-            {n}
-          </span>
-          {prompt && <strong className="ed-quiz-prompt">{prompt}</strong>}
+          <WorksheetQuestionLabel number={n}>{prompt}</WorksheetQuestionLabel>
         </legend>
         <div className="ed-choice-options">
           {options.map((text, i) => {
@@ -517,7 +513,7 @@ export function ExerciseTypesDemo({
         data-quiz-id={id}
         tabIndex={-1}
       >
-        <strong className="ed-quiz-prompt">{title}</strong>
+        <strong className="ed-quiz-prompt worksheet-title" data-worksheet-title="question">{title}</strong>
         {guide && (
           <span className="ed-quiz-help ed-writing-guide" lang="vi">
             {guide.map(({ text, underlined }, index) => (
@@ -616,7 +612,7 @@ export function ExerciseTypesDemo({
           >
             <header className="ed-header">
               <div className="ed-header-title">
-                <h2 id={exerciseTitleId} title={heading}>
+                <h2 id={exerciseTitleId} title={heading} className="worksheet-title" data-worksheet-title="part">
                   {heading}
                 </h2>
                 <div
@@ -663,6 +659,7 @@ export function ExerciseTypesDemo({
                 {partView.source === "writing" && (
                   <img
                     className="ed-writing-chart"
+                    decoding="async"
                     src="/images/lesson-two-food-chart.png"
                     alt="Line graph of annual fast-food consumption by Australian teenagers, 1975 to 2000, with separate series for hamburgers, pizza, and fish and chips."
                   />
@@ -718,15 +715,10 @@ export function ExerciseTypesDemo({
                   disabled={submitted || sending}
                   className="ed-answer-fields"
                 >
-                  {partView.questionRange && (
-                    <div className="ed-question-intro">
-                      <h3>
-                        {partView.questionRange}
-                        {partView.taskTitle && " · " + partView.taskTitle}
-                      </h3>
-                      <p>{partView.question}</p>
-                    </div>
-                  )}
+                  <div className="ed-question-intro">
+                    <h3 className="worksheet-title" data-worksheet-title="task">{partView.taskTitle}</h3>
+                    {partView.source !== "writing" && <p>{partView.question}</p>}
+                  </div>
                   {exercise.id === "vocab" &&
                     vocabulary.map(([before, word, after, options], i) =>
                       choice(
@@ -765,7 +757,7 @@ export function ExerciseTypesDemo({
                   )}
                   {exercise.id === "listening-tour" && (
                     <table className="ed-quiz-table ed-form-table ed-listening-table">
-                      <caption className="ed-quiz-prompt">
+                      <caption className="sr-only">
                         Tour information
                       </caption>
                       <tbody>
@@ -803,7 +795,7 @@ export function ExerciseTypesDemo({
                   )}
                   {exercise.id === "listening-tickets" && (
                     <table className="ed-quiz-table ed-form-table ed-listening-table ed-tickets">
-                      <caption className="ed-quiz-prompt">Ticket types</caption>
+                      <caption className="sr-only">Ticket types</caption>
                       <tbody>
                         <tr>
                           <th scope="row">minimal</th>

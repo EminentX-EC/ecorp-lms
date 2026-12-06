@@ -89,11 +89,7 @@ export const lessonTwoViews = lessonTwoParts.flatMap((part) =>
     partId: part.id,
     partTitle: part.title,
     source: part.source,
-    questionRange: part.source === "writing" ? null : task.title,
-    taskTitle:
-      task.id === "listening-tour" || part.source === "writing"
-        ? null
-        : task.type,
+    taskTitle: part.source === "writing" ? task.title : `${task.title} · ${task.type}`,
     questionGroups:
       part.source === "writing"
         ? [task.quizzes]

@@ -42,7 +42,7 @@ export function ListeningSource() {
       <audio
         ref={audio}
         controls
-        preload="metadata"
+        preload="none"
         aria-label="Tour recording"
         src="https://ielts-up.com/listening/l1.mp3"
         onError={() => setFailed(true)}
