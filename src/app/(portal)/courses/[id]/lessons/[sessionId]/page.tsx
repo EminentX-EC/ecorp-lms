@@ -1,75 +1,78 @@
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
-import { BookOpen, ClipboardList, LockKeyhole } from "lucide-react";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
+import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
+import {
+  cleanLessonHtml,
+  legacyLessonHtml,
+} from "@/features/learning/lesson-html";
+import { authenticated, requireData } from "@/lib/data";
+import { databaseId } from "@/lib/identifiers";
+
 export default async function LessonContent({
   params,
 }: {
   params: Promise<{ id: string; sessionId: string }>;
 }) {
   const { id, sessionId } = await params;
-  const data = await loadStudentDashboard("courses", id);
-  const c = data.courses.find((c) => c.id === id);
-  const s = c?.sessions.find((s) => s.id === sessionId);
-  if (!c || !s || s.number !== 1) notFound();
-  const tasks = data.tasks.filter((t) => t.sessionId === s.id);
+  if (
+    !databaseId.safeParse(id).success ||
+    !databaseId.safeParse(sessionId).success
+  )
+    notFound();
+  const { db } = await authenticated();
+  const [data, content] = await Promise.all([
+    loadStudentDashboard("courses", id),
+    db.rpc("student_lesson_document", { cid: id, sid: sessionId }),
+  ]);
+  const course = data.courses.find((item) => item.id === id);
+  const session = course?.sessions.find((item) => item.id === sessionId);
+  if (!course || !session) notFound();
+  const html = cleanLessonHtml(
+    requireData(content) ?? legacyLessonHtml(course.title, session.number),
+  );
+  const tasks = data.tasks.filter((task) => task.sessionId === session.id);
+  const firstTask = tasks.find((task) => task.status !== "locked") ?? tasks[0];
   return (
-    <div className="course-page portal-review">
-      <nav className="course-breadcrumb">
-        <PortalLink href={`/courses/${c.id}`}>← {c.title}</PortalLink>
-        <span>Lesson {s.number}</span>
-      </nav>
-      <div className="student-page-heading">
-        <span className="student-page-symbol">
-          <BookOpen />
-        </span>
-        <div>
-          <h1>{s.title}</h1>
-          <p>Nội dung bài học · Ôn luyện tự chọn</p>
-        </div>
-      </div>
-      <div className="student-card">
-        <h2>Reading, Listening &amp; Writing</h2>
-
-        <h3>Reading: Global Warming</h3>
-        <p>
-          Read for the main idea before looking for specific details. Use
-          surrounding words to understand unfamiliar vocabulary, and check each
-          answer against the passage.
-        </p>
-        <h3>Listening: A guided tour</h3>
-        <p>
-          Read the questions before listening. Pay attention to names, numbers
-          and directions; check the spelling of the words you write.
-        </p>
-        <h3>Writing: Describe a chart</h3>
-        <p>
-          Introduce the chart, give an overview of the main trends, then compare
-          key details in two body paragraphs. Use clear comparisons and support
-          them with figures.
-        </p>
-      </div>
-      <section className="student-card">
-        <h2>
-          <ClipboardList size={20} /> Bài tập Lesson 1
-        </h2>
-        {tasks.map((t) =>
-          t.status === "locked" ? (
-            <span key={t.id} className="portal-locked">
-              <LockKeyhole size={16} />
-              Locked
-            </span>
-          ) : (
-            <PortalLink
-              key={t.id}
-              className="portal-lesson-button"
-              href={`/assignments/${t.id}`}
-            >
-              {t.submitted ? "Xem bài làm" : "Làm bài"}
-            </PortalLink>
-          ),
+    <div className="assignment-page assignment-player lesson-content-page">
+      <AssignmentNavigation
+        courseId={course.id}
+        courseTitle={course.title}
+        className={course.name}
+        sessionId={session.id}
+        number={session.number}
+        title={session.title}
+        lessons={course.sessions}
+        active="content"
+        assignmentId={firstTask?.id}
+      />
+      <article className="lesson-editor-card lesson-reading">
+        {html ? (
+          <div
+            className="lesson-rich-text"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        ) : (
+          <p>Chưa có nội dung bài học.</p>
         )}
-      </section>
+        {tasks.length > 0 && (
+          <div className="lesson-content-footer">
+            {tasks.map((task) => (
+              <PortalLink
+                key={task.id}
+                className="portal-lesson-button"
+                href={`/assignments/${task.id}`}
+              >
+                {task.status === "locked"
+                  ? "Xem trạng thái bài tập"
+                  : task.submitted
+                    ? "Xem bài làm"
+                    : "Làm bài tập"}
+              </PortalLink>
+            ))}
+          </div>
+        )}
+      </article>
     </div>
   );
 }

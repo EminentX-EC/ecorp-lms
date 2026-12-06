@@ -73,11 +73,15 @@ export function PortalShell({
   const isExercise =
     path.startsWith("/assignments/") ||
     /^\/teacher\/assignments\/[^/]+\/preview$/.test(path);
+  const isLessonContent = /^\/courses\/[^/]+\/lessons\/[^/]+$/.test(path);
+  const inLesson = isExercise || isLessonContent;
+  const wasInLesson = useRef(inLesson);
   const [expanded, setExpanded] = useState(!isExercise);
   useEffect(() => {
-    // Each destination starts expanded, except the exercise workspace.
-    setExpanded(!isExercise);
-  }, [path, isExercise]);
+    // Keep the rail width steady as learners switch between the two Lesson views.
+    if (!wasInLesson.current || !inLesson) setExpanded(!isExercise);
+    wasInLesson.current = inLesson;
+  }, [path, inLesson, isExercise]);
   function toggle() {
     setSidebarMotion(true);
     if (motionTimer.current) clearTimeout(motionTimer.current);

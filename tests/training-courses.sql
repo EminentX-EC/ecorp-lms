@@ -18,7 +18,7 @@ insert into public.assignment_questions(id,assignment_id,position,kind,prompt,ma
 insert into private.answer_keys values('70000000-0000-4000-8000-000000000001',0);
 
 do $$
-declare actor uuid; teacher uuid; learner uuid; payload jsonb; result jsonb; version_id uuid; cid uuid; bid uuid; tid uuid; duplicate_name text; invalid jsonb; before_n bigint;
+declare actor uuid; teacher uuid; learner uuid; payload jsonb; result jsonb; version_id uuid; cid uuid; bid uuid; tid uuid; duplicate_name text; invalid jsonb; before_n bigint; sid uuid;
 begin
  select user_id into actor from public.platform_admins limit 1;
  select user_id into teacher from public.teaching_staff limit 1;
@@ -51,6 +51,25 @@ begin
  cid:=public.save_managed_class(jsonb_build_object('id',gen_random_uuid(),'is_new',true,'revision',0,'branch_id',bid,'course_version_id',version_id,'teacher_id',tid,'name','QA planned class '||gen_random_uuid(),'starts_on','2026-12-07','schedule_days',jsonb_build_array(1,3,5),'start_time','14:00','end_time','16:00'));
  assert (select count(*)=25 from public.class_sessions where class_id=cid);
  assert (select count(*)=4 from public.class_sessions where class_id=cid and is_vlog);
+ -- Content is shared by version and lesson, while reading is scoped by enrollment.
+ select id into sid from public.class_sessions where class_id=cid and number=1;
+ assert public.training_lesson_document(version_id,1)->>'title'='Lesson 1';
+ assert public.save_training_lesson_document(version_id,1,'<p>Shared lesson</p>',0)=1;
+ assert public.training_lesson_document(version_id,1)->>'html'='<p>Shared lesson</p>';
+ begin
+   perform public.save_training_lesson_document(version_id,1,'outdated',0);
+   raise exception 'stale content save accepted';
+ exception when serialization_failure then null; end;
+ insert into public.enrollments(class_id,student_id,status) values(cid,learner,'active');
+ perform set_config('request.jwt.claim.sub',learner::text,true);
+ assert public.student_lesson_document(cid,sid)='<p>Shared lesson</p>';
+ assert public.student_lesson_document('30000000-0000-4000-8000-000000000001',sid) is null;
+ perform set_config('request.jwt.claim.sub',teacher::text,true);
+ begin
+   perform public.save_training_lesson_document(version_id,1,'unauthorized',1);
+   raise exception 'teacher without lesson permission wrote content';
+ exception when insufficient_privilege then null; end;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
  -- Role membership alone never grants authoring.
  delete from public.authoring_grants where user_id=teacher;
  perform set_config('request.jwt.claim.sub',teacher::text,true);

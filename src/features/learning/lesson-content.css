@@ -1,0 +1,143 @@
+body.lms-theme .live-portal .assignment-breadcrumb .lesson-breadcrumb-title {
+  margin: 0;
+  color: #103a79;
+  font: inherit;
+  font-weight: 750;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lesson-editor-card {
+  min-width: 0;
+  border: 1px solid #d7e3f6;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.lesson-editor-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d7e3f6;
+  background: #f3f7ff;
+}
+
+.lesson-editor-toolbar :is(select, button, .lesson-text-color) {
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0;
+  border: 1px solid #cfddf3;
+  border-radius: 8px;
+  background: #fff;
+  color: #17365f;
+}
+.lesson-editor-toolbar select {
+  padding: 0 8px;
+  font: inherit;
+}
+.lesson-editor-toolbar :is(button, .lesson-text-color) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+}
+.lesson-editor-toolbar button[aria-pressed="true"] {
+  background: #dceaff;
+}
+.lesson-text-color {
+  position: relative;
+  border-bottom: 2px solid #0c4fb3;
+}
+.lesson-text-color input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.lesson-editor-toolbar :is(button, select):focus-visible,
+.lesson-text-color:focus-within {
+  outline: 2px solid #0c4fb3;
+  outline-offset: 2px;
+}
+
+.lesson-reading,
+.lesson-editor-card .tiptap {
+  padding: clamp(14px, 2vw, 26px);
+}
+.lesson-editor-card .lesson-reading .tiptap {
+  padding: 0;
+  min-height: 0;
+}
+.lesson-editor-card .tiptap {
+  min-height: 320px;
+}
+.lesson-editor-card .tiptap:focus-visible {
+  outline: 2px solid #0c4fb3;
+  outline-offset: -2px;
+}
+.lesson-rich-text {
+  color: #132646;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.lesson-rich-text :is(h2, h3) {
+  font-weight: 700;
+  margin: 1.05em 0 0.45em;
+}
+.lesson-rich-text h2 {
+  font-size: 1.45em;
+}
+.lesson-rich-text h3 {
+  font-size: 1.16em;
+}
+.lesson-rich-text > :first-child {
+  margin-top: 0;
+}
+.lesson-rich-text p {
+  margin: 0 0 0.7em;
+}
+.lesson-rich-text :is(ul, ol) {
+  padding-inline-start: 1.6em;
+}
+.lesson-rich-text ul {
+  list-style: disc;
+}
+.lesson-rich-text ol {
+  list-style: decimal;
+}
+.lesson-rich-text a {
+  color: #0c4fb3;
+  text-decoration: underline;
+}
+.lesson-rich-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px 0;
+}
+.lesson-content-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+body.lms-theme .live-portal .lesson-editor-actions .lesson-save {
+  background: #0c4fb3;
+  color: white;
+}
+.lesson-editor-status,
+.lesson-editor-error {
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+.lesson-editor-error {
+  color: #9c2435;
+}

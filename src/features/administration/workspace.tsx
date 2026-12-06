@@ -83,13 +83,8 @@ const rows = [
         ["course.edit"],
         ["course.delete"],
       ],
-      [
-        "Bài học & Bài tập",
-        [],
-        ["lesson.write", "exercise.write"],
-        ["lesson.write", "exercise.write"],
-        [],
-      ],
+      ["Nội dung bài học", [], ["lesson.write"], ["lesson.write"], []],
+      ["Bài tập", [], ["exercise.write"], ["exercise.write"], []],
       ["Thông báo lớp", [], ["notice.create"], [], []],
     ],
   },
@@ -179,7 +174,7 @@ export function Administration({
       for (const c of codes) on ? next.add(c) : next.delete(c);
       if (
         on &&
-        codes.some((c) => !c.startsWith("course.") && !c.startsWith("notice."))
+        codes.some((code) => data.catalog.some((item) => item.code === code && (item.area === "classes" || item.area === "care")))
       )
         next.add("class.view");
       if (on && codes.some((c) => c.startsWith("course.")))

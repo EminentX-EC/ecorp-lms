@@ -86,7 +86,6 @@ export default async function CoursePage({
                     <div>
                       <BookOpen size={17} />
                       <span>Nội dung bài học</span>
-                      {s.number === 1 ? (
                         <PortalLink
                           className="portal-lesson-button"
                           href={`/courses/${course.id}/lessons/${s.id}`}
@@ -94,9 +93,6 @@ export default async function CoursePage({
                           Vào học
                           <ChevronRight size={16} />
                         </PortalLink>
-                      ) : (
-                        <small>—</small>
-                      )}
                     </div>
                     {tasks.length ? (
                       tasks.map((t) => (

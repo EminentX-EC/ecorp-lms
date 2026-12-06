@@ -1,6 +1,8 @@
 "use client";
 import { useRef } from "react";
 import { BookOpen, ClipboardList, List, X, ChevronRight } from "lucide-react";
+import "./persisted-lesson.css";
+import "./lesson-content.css";
 import { PortalLink } from "@/features/portal/portal-link";
 export function AssignmentNavigation({
   courseId,
@@ -11,6 +13,8 @@ export function AssignmentNavigation({
   title,
   lessons,
   mode = "student",
+  active = "exercise",
+  assignmentId,
 }: {
   courseId: string;
   courseTitle: string;
@@ -25,6 +29,8 @@ export function AssignmentNavigation({
     assignmentId?: string;
   }[];
   mode?: "student" | "teacher";
+  active?: "content" | "exercise";
+  assignmentId?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const teacher = mode === "teacher";
@@ -42,27 +48,44 @@ export function AssignmentNavigation({
           <ChevronRight size={12} />
           <PortalLink href={classHref}>{className}</PortalLink>
           <ChevronRight size={12} />
-          <strong>
-            Lesson {String(number).padStart(2, "0")}: {title}
-          </strong>
+          <h1 className="lesson-breadcrumb-title" aria-current="page">
+            Lesson {number}: {title}
+          </h1>
         </nav>
         <div className="assignment-controls">
           <div className="assignment-tabs">
-            {!teacher && number === 1 ? (
+            {active === "content" ? (
+              <span className="selected" aria-current="page">
+                <BookOpen size={17} />
+                Nội dung
+              </span>
+            ) : teacher ? (
+              <button disabled>
+                <BookOpen size={17} />
+                Nội dung
+              </button>
+            ) : (
               <PortalLink href={content}>
                 <BookOpen size={17} />
-                Nội dung bài học
+                Nội dung
+              </PortalLink>
+            )}
+            {active === "exercise" ? (
+              <span className="selected" aria-current="page">
+                <ClipboardList size={17} />
+                Bài tập
+              </span>
+            ) : assignmentId ? (
+              <PortalLink href={`/assignments/${assignmentId}`}>
+                <ClipboardList size={17} />
+                Bài tập
               </PortalLink>
             ) : (
               <button disabled>
-                <BookOpen size={17} />
-                Nội dung bài học
+                <ClipboardList size={17} />
+                Bài tập
               </button>
             )}
-            <span className="selected" aria-current="page">
-              <ClipboardList size={17} />
-              Exercises
-            </span>
           </div>
           <button
             className="assignment-lesson-list"
@@ -109,9 +132,9 @@ export function AssignmentNavigation({
                 href={
                   teacher
                     ? `/teacher/assignments/${s.assignmentId}/preview`
-                    : s.number === 1
-                      ? `/courses/${courseId}/lessons/${s.id}`
-                      : `/courses/${courseId}#lesson-${s.number}`
+                    : active === "exercise" && s.assignmentId
+                      ? `/assignments/${s.assignmentId}`
+                      : `/courses/${courseId}/lessons/${s.id}`
                 }
                 aria-current={s.id === sessionId ? "page" : undefined}
                 onClick={() => ref.current?.close()}

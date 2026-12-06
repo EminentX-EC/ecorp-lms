@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { PortalLink } from "@/features/portal/portal-link";
 import {
   BookOpen,
   ClipboardList,
@@ -25,13 +26,14 @@ const empty = (): CourseDraft => ({
   maximum: 0,
   policy: "standard-v1",
 });
-export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
+export function TrainingWorkspace({ catalog, initialCourse }: { catalog: TrainingCatalog; initialCourse?: string }) {
+  const initialPath = catalog.courses.find((course) => course.version === initialCourse)?.path;
   const [path, setPath] = useState(
-    catalog.paths.find((p) => p.id === "ielts")?.id ??
+    initialPath ?? catalog.paths.find((p) => p.id === "ielts")?.id ??
       catalog.paths[0]?.id ??
       "",
   );
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialCourse ?? "");
   const [drafts, setDrafts] = useState([empty()]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -294,17 +296,17 @@ export function TrainingWorkspace({ catalog }: { catalog: TrainingCatalog }) {
                       </button>
                     </div>
                     <div className="training-lesson-content">
-                      <button
-                        type="button"
-                        className="training-content-button"
-                        disabled
-                        aria-label="Biên soạn bài học"
-                      >
-                        <BookOpen size={18} />
-                        <span>
-                          <strong>Bài học</strong>
-                        </span>
-                      </button>
+                      {course.canWrite ? (
+                        <PortalLink
+                          className="training-content-button"
+                          href={`/admin/training/lessons/${course.version}/${l.number}`}
+                          aria-label={`Biên soạn bài học Lesson ${l.number}`}
+                        ><BookOpen size={18} /><strong>Bài học</strong></PortalLink>
+                      ) : (
+                        <button type="button" className="training-content-button" disabled aria-label="Biên soạn bài học">
+                          <BookOpen size={18} /><strong>Bài học</strong>
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="training-content-button"
