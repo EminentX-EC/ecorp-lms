@@ -94,7 +94,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
     if (kind === "video") {
       const video = driveVideoId(value);
       if (!video) { setStatus("Dùng đường dẫn chia sẻ của một tệp video Google Drive."); return; }
-      editor.chain().focus().insertContent({ type: "inlineMedia", attrs: { video } }).run();
+      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: "inlineMedia", attrs: { video } }).run();
       return;
     }
     try {
@@ -124,7 +124,9 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
       });
       const { error } = await db.storage.from("exercise-audio").uploadToSignedUrl(prepared.path, prepared.token, file, { contentType: "audio/mpeg" });
       if (error) throw Error("Chưa tải được audio.");
-      if (!editor.isDestroyed) editor.chain().focus().insertContent({ type: "inlineMedia", attrs: { audio: prepared.path } }).run();
+      if (!editor.isDestroyed) editor.chain().focus().insertContentAt(
+        editor.state.selection.to, { type: "inlineMedia", attrs: { audio: prepared.path } },
+      ).run();
     } catch (error) { setStatus(error instanceof Error ? error.message : "Chưa tải được audio."); }
     finally { setUploading(false); }
   }
