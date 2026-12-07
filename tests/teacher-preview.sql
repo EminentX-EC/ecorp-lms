@@ -19,6 +19,14 @@ insert into auth.users(id) values('00000000-0000-4000-8000-000000000005'),('0000
 insert into public.profiles(id,full_name) values('00000000-0000-4000-8000-000000000005','Preview manager'),('00000000-0000-4000-8000-000000000006','Preview admin');
 insert into public.branch_managers values('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005');
 insert into public.platform_admins values('00000000-0000-4000-8000-000000000006');
+insert into public.lesson_templates(id,course_version_id,template_key,title,content)
+values('61000000-0000-4000-8000-000000000010','20000000-0000-4000-8000-000000000001','preview-key-fixture','Fixture','{}');
+update public.class_assignments set template_id='61000000-0000-4000-8000-000000000010'
+where id='60000000-0000-4000-8000-000000000001';
+update public.assignment_questions set ui_key='gap'
+where id='70000000-0000-4000-8000-000000000002';
+insert into private.lesson_template_text_keys values
+('61000000-0000-4000-8000-000000000010','gap',array['2','two']);
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 do $$declare r jsonb; payload jsonb := '{"70000000-0000-4000-8000-000000000001":"0","70000000-0000-4000-8000-000000000002":"Practice"}';begin
@@ -32,9 +40,24 @@ do $$declare r jsonb; payload jsonb := '{"70000000-0000-4000-8000-000000000001":
  begin perform public.check_teacher_preview('60000000-0000-4000-8000-000000000001',jsonb_set(payload,'{70000000-0000-4000-8000-000000000001}','"99"'));raise exception 'Invalid option allowed';exception when invalid_parameter_value then null;end;
  begin perform public.check_teacher_preview('60000000-0000-4000-8000-000000000001',payload||'{"70000000-0000-4000-8000-000000000004":"Practice"}');raise exception 'Foreign question allowed';exception when invalid_parameter_value then null;end;
 end $$;
+do $$declare key jsonb;begin
+ key := public.teacher_assignment_answer_key('60000000-0000-4000-8000-000000000001');
+ assert key#>>'{0,response}'='0';
+ assert key#>>'{1,response}'='2';
+ assert key#>>'{1,variants,1}'='two';
+ begin
+   perform public.teacher_assignment_answer_key('60000000-0000-4000-8000-000000000003');
+   raise exception 'Cross-class key allowed';
+ exception when insufficient_privilege then null; end;
+ assert not has_table_privilege('authenticated','private.lesson_template_text_keys','SELECT');
+end$$;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
 do $$begin
  begin perform public.check_teacher_preview('60000000-0000-4000-8000-000000000002','{"70000000-0000-4000-8000-000000000003":"0"}');raise exception 'Student preview allowed';exception when insufficient_privilege then null;end;
+ begin
+   perform public.teacher_assignment_answer_key('60000000-0000-4000-8000-000000000001');
+   raise exception 'Student key allowed';
+ exception when insufficient_privilege then null; end;
 end $$;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000005","role":"authenticated"}',true);
 select public.check_teacher_preview('60000000-0000-4000-8000-000000000003','{"70000000-0000-4000-8000-000000000004":"Practice"}');

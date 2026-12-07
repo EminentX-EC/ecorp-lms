@@ -8,7 +8,7 @@ import {
   Info,
   Users,
   Pencil,
-  Eye,
+  KeyRound,
 } from "lucide-react";
 import { CarePanel } from "./care-panel";
 import { CareDialog } from "./care-dialog";
@@ -419,14 +419,15 @@ export function ClassPanel({
                                   }
                                 />
                                 <PortalLink
-                                  href={`/teacher/assignments/${a.id}/preview`}
+                                  href={`/teacher/assignments/${a.id}/preview?key=1`}
+                                  prefetch={false}
                                   className="teacher-assignment-preview-link"
-                                  aria-label="Preview"
-                                  title="Preview"
+                                  aria-label="Key Answers"
+                                  title="Key Answers"
                                 >
-                                  <Eye size={16} aria-hidden="true" />
+                                  <KeyRound size={16} aria-hidden="true" />
                                   <span className="teacher-assignment-action-label">
-                                    Preview
+                                    Key Answers
                                   </span>
                                 </PortalLink>
                               </div>
@@ -442,12 +443,12 @@ export function ClassPanel({
                               type="button"
                               className="teacher-assignment-preview-link"
                               disabled
-                              aria-label="Preview"
-                              title="Preview"
+                              aria-label="Key Answers"
+                              title="Key Answers"
                             >
-                              <Eye size={16} aria-hidden="true" />
+                              <KeyRound size={16} aria-hidden="true" />
                               <span className="teacher-assignment-action-label">
-                                Preview
+                                Key Answers
                               </span>
                             </button>
                           </div>

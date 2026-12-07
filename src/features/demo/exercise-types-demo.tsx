@@ -243,6 +243,7 @@ function MatchingBoard({
 
 export type PersistedExerciseMode = {
   preview?: boolean;
+  answerKey?: boolean;
   previewResult?: ReactNode;
   storageKey: string;
   initialAnswers: Answers;
@@ -718,6 +719,9 @@ export function ExerciseTypesDemo({
                   <div className="ed-question-intro">
                     <h3 className="worksheet-title" data-worksheet-title="task">{partView.taskTitle}</h3>
                     {partView.source !== "writing" && <p>{partView.question}</p>}
+                    {live?.answerKey && partView.source === "writing" && !partView.quizzes.some((id) => complete(answers[id])) && (
+                      <p>Chưa có bài mẫu Writing.</p>
+                    )}
                   </div>
                   {exercise.id === "vocab" &&
                     vocabulary.map(([before, word, after, options], i) =>
@@ -847,19 +851,19 @@ export function ExerciseTypesDemo({
               </button>
               <span role="status">
                 <Save size={14} />
-                {submitted
+                {live?.answerKey ? "Key Answers" : submitted
                   ? (live?.preview ? "Preview · Read only" : "Submitted · Read only")
                   : live?.preview ? "Teacher preview" : saved
                     ? "Draft saved on this device"
                     : "Draft could not be saved"}
-                {live && <small className="ed-completion-summary"> · Đã trả lời {done} câu</small>}
+                {live && !live.answerKey && <small className="ed-completion-summary"> · Đã trả lời {done} câu</small>}
               </span>
               {index < exercises.length - 1 ? (
                 <Button className="lms-exercise-navigation" onClick={() => move(index + 1)}>
                   Next
                   <ArrowRight size={15} />
                 </Button>
-              ) : (
+              ) : !live?.answerKey && (
                 <Button
                   onClick={() =>
                     submitted ? setReviewing(false) : setConfirm(true)
@@ -871,7 +875,7 @@ export function ExerciseTypesDemo({
               )}
             </footer>
           </section>
-          <div className="lp-bottom-summary">
+          {!live?.answerKey && <div className="lp-bottom-summary">
             <span>
               <ShieldCheck size={15} />
               With ECORP, be your better version.
@@ -886,7 +890,7 @@ export function ExerciseTypesDemo({
               <Send size={15} />
               {submitted ? "Back to result" : live?.preview ? "Check answers" : "Submit assignment"}
             </button>
-          </div>
+          </div>}
         </>
       )}
       {confirm && (

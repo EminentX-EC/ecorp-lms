@@ -961,6 +961,7 @@ export type Database = {
       lesson_homework_state: {Args:{eid:string;sid:string};Returns:Json};
       check_in_with_feedback: {Args:{wid:string;teacher_rating:number;ecorp_rating:number};Returns:Json};
       student_attendance_options: {Args:never;Returns:Json};
+      teacher_assignment_answer_key: { Args: { aid: string }; Returns: Json };
       check_teacher_preview: { Args: {aid:string; answers: Json}; Returns: Json };
       record_student_care: { Args: {cid: string; eid: string; nonce: string; answers: number[]; comment_text?: string}; Returns: string };
       open_attendance: { Args: { cid: string; sid: string }; Returns: Json };

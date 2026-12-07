@@ -15,6 +15,7 @@ export function AssignmentNavigation({
   mode = "student",
   active = "exercise",
   assignmentId,
+  answerKey = false,
 }: {
   courseId: string;
   courseTitle: string;
@@ -27,10 +28,12 @@ export function AssignmentNavigation({
     number: number;
     title: string;
     assignmentId?: string;
+  answerKey?: boolean;
   }[];
   mode?: "student" | "teacher";
   active?: "content" | "exercise";
   assignmentId?: string;
+  answerKey?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const teacher = mode === "teacher";
@@ -131,11 +134,12 @@ export function AssignmentNavigation({
                 key={s.id}
                 href={
                   teacher
-                    ? `/teacher/assignments/${s.assignmentId}/preview`
+                    ? `/teacher/assignments/${s.assignmentId}/preview${answerKey ? "?key=1" : ""}`
                     : active === "exercise" && s.assignmentId
                       ? `/assignments/${s.assignmentId}`
                       : `/courses/${courseId}/lessons/${s.id}`
                 }
+                prefetch={answerKey ? false : undefined}
                 aria-current={s.id === sessionId ? "page" : undefined}
                 onClick={() => ref.current?.close()}
               >

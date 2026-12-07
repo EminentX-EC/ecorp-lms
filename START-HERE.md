@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Việc để sau — Tài liệu và Hỗ trợ
+
+Theo yêu cầu người dùng, tạm hoãn tạo kho Tài liệu và luồng gửi yêu cầu Hỗ trợ. Nhắc lại hai mục này khi rà việc tồn hoặc chuẩn bị triển khai chính thức.
+
 ## Biểu mẫu nhân sự và cơ sở — 04/12/2026
 
 Trong Quản trị, thêm/sửa và nhập hàng loạt chọn cơ sở có sẵn. Giáo viên được phân lớp trong Chỉnh sửa lớp học. Cơ sở của giáo viên là thông tin nhân sự và không cấp quyền truy cập lớp. Đã áp dụng migration `staff_branch_assignment` và Edge `manage-staff` v3.
