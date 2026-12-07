@@ -2,9 +2,9 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
-## Việc để sau — Tài liệu và Hỗ trợ
+## Việc để sau — Tài liệu, Hỗ trợ và Midterm/Final
 
-Theo yêu cầu người dùng, tạm hoãn tạo kho Tài liệu và luồng gửi yêu cầu Hỗ trợ. Nhắc lại hai mục này khi rà việc tồn hoặc chuẩn bị triển khai chính thức.
+Theo yêu cầu người dùng, tạm hoãn tạo kho Tài liệu, luồng gửi yêu cầu Hỗ trợ và chức năng nhập điểm Midterm/Final. Nhắc lại các mục này khi rà việc tồn hoặc chuẩn bị triển khai chính thức.
 
 ## Biểu mẫu nhân sự và cơ sở — 04/12/2026
 
