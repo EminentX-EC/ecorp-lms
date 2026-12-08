@@ -1,7 +1,7 @@
 "use client";
 import { PortalLink } from "@/features/portal/portal-link";
 
-import { useState, useEffect, useRef, memo, type ReactNode } from "react";
+import { useState, memo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Bell,
@@ -16,13 +16,12 @@ import {
 } from "lucide-react";
 import { PortalSidebar } from "./portal-sidebar";
 import { logout } from "@/app/actions";
-import { HomeBanner } from "@/features/demo/reference-dashboard";
 import "@/features/demo/reference-dashboard.css";
 import "@/features/demo/home-layout.css";
 import "@/features/demo/navigation-refresh.css";
 import "@/features/demo/compact-lesson-header.css";
 import "@/features/demo/student-pages.css";
-import { CompactHeader } from "./compact-header";
+import { PortalHeader } from "./portal-header";
 import "@/features/demo/course-pages.css";
 import "@/features/demo/blue-refinement.css";
 import "@/features/demo/teacher-dashboard.css";
@@ -36,13 +35,11 @@ import "@/features/teaching/care.css";
 import { AccountProvider } from "@/features/account/account-context";
 import "@/features/account/account.css";
 import "./track-colors.css";
-import "@/features/attendance/attendance.css";
-import "@/features/teaching/assignment-preview.css";
-import "@/features/teaching/class-density.css";
 import "./table-system.css";
 import "./sidebar-layout.css";
-const StableHomeBanner = memo(HomeBanner);
-const StableCompactHeader = memo(CompactHeader);
+import "./portal-motion.css";
+
+const StablePortalHeader = memo(PortalHeader);
 
 export function PortalShell({
   name,
@@ -62,32 +59,23 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const path = usePathname();
-  const [sidebarMotion, setSidebarMotion] = useState(false);
-  const motionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (motionTimer.current) clearTimeout(motionTimer.current);
-    },
-    [],
-  );
   const isExercise =
     path.startsWith("/assignments/") ||
     /^\/teacher\/assignments\/[^/]+\/preview$/.test(path);
-  const isLessonContent = /^\/courses\/[^/]+\/lessons\/[^/]+$/.test(path);
-  const inLesson = isExercise || isLessonContent;
-  const wasInLesson = useRef(inLesson);
-  const [expanded, setExpanded] = useState(!isExercise);
-  useEffect(() => {
-    // Keep the rail width steady as learners switch between the two Lesson views.
-    if (!wasInLesson.current || !inLesson) setExpanded(!isExercise);
-    wasInLesson.current = inLesson;
-  }, [path, inLesson, isExercise]);
-  function toggle() {
-    setSidebarMotion(true);
-    if (motionTimer.current) clearTimeout(motionTimer.current);
-    motionTimer.current = setTimeout(() => setSidebarMotion(false), 650);
-    setExpanded((value) => !value);
+  const [manualExpanded, setManualExpanded] = useState(true);
+  const [exerciseExpanded, setExerciseExpanded] = useState(false);
+  const [wasExercise, setWasExercise] = useState(isExercise);
+  if (isExercise !== wasExercise) {
+    setWasExercise(isExercise);
+    setExerciseExpanded(false);
   }
+  const expanded = isExercise ? exerciseExpanded : manualExpanded;
+  const toggle = () =>
+    isExercise
+      ? setExerciseExpanded((value) => !value)
+      : setManualExpanded((value) => !value);
+  const home = admin ? "/admin" : care ? "/care" : teacher ? "/teacher" : "/";
+  const profileHref = home === "/" ? "/information" : `${home}/information`;
   const items: {
     href: string;
     label: string;
@@ -146,55 +134,61 @@ export function PortalShell({
             { href: "/information", label: "Thông tin", icon: UserRound },
             { href: "/support", label: "Hỗ trợ", icon: Headphones },
           ];
-  const isTeacherClass = teacher && path.startsWith("/teacher/classes/");
-  const banner =
-    !isExercise &&
-    !isTeacherClass &&
-    (path === "/" ||
-      path === "/admin" ||
-      (teacher &&
-        path.startsWith("/teacher") &&
-        path !== "/teacher/information"));
+  const isTeacherClass = path.startsWith("/teacher/classes/");
+  const banner = path === "/" || path === "/admin" || path === "/teacher";
+  const shellClassName = [
+    "reference-demo live-portal",
+    banner ? "reference-home" : "reference-inner reference-supporting",
+    teacher ? "teacher-demo live-teacher" : "blue-refinement",
+    admin && "live-admin",
+    expanded ? "sidebar-expanded" : "sidebar-collapsed",
+    isTeacherClass && "teacher-class-workspace",
+  ]
+    .filter(Boolean)
+    .join(" ");
   function active(href: string) {
-    return (
-      path === href ||
-      (href === "/teacher" &&
-        (path.startsWith("/teacher/classes") ||
-          path.startsWith("/teacher/assignments/"))) ||
-      (href === "/teacher/classes" && path.startsWith("/teacher/classes/")) ||
-      (href === "/courses" &&
-        (path.startsWith("/assignments/") || path.startsWith("/courses/")))
-    );
+    if (path === href) return true;
+    switch (href) {
+      case "/teacher":
+        return (
+          path === "/teacher/classes" ||
+          isTeacherClass ||
+          path.startsWith("/teacher/assignments/")
+        );
+      case "/courses":
+        return path.startsWith("/courses/") || path.startsWith("/assignments/");
+      case "/care":
+        return path.startsWith("/care/classes/");
+      case "/admin/training/assignments":
+        return path.startsWith("/admin/training/");
+      default:
+        return false;
+    }
   }
   return (
     <AccountProvider initialUrl={initialAvatarUrl}>
-      <div
-        className={`reference-demo live-portal ${admin ? `${banner ? "reference-home" : "reference-inner reference-supporting"} teacher-demo live-teacher live-admin` : teacher ? (path === "/teacher/information" || isExercise || isTeacherClass ? "reference-inner reference-supporting teacher-demo live-teacher" : "reference-home teacher-demo live-teacher") : path === "/" ? "reference-home" : "reference-inner reference-supporting blue-refinement"} ${expanded ? "sidebar-expanded" : "sidebar-collapsed"} ${sidebarMotion ? "sidebar-motion" : ""} ${isTeacherClass ? "teacher-class-workspace" : ""}`}
-      >
+      <div className={shellClassName}>
+        <a
+          href="#portal-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[110] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-[#0c4fb3]"
+        >
+          Đến nội dung chính
+        </a>
         <div className="app-shell">
           <PortalSidebar
             items={items}
             expanded={expanded}
             toggle={toggle}
             active={active}
-            home={admin ? "/admin" : teacher ? "/teacher" : "/"}
+            home={home}
             path={path}
           />
           <div className="main-shell">
-            {banner ? (
-              <StableHomeBanner name={name} teacher={teacher} />
-            ) : (
-              <StableCompactHeader
-                name={name}
-                profileHref={
-                  admin
-                    ? "/admin/information"
-                    : teacher
-                      ? "/teacher/information"
-                      : "/information"
-                }
-              />
-            )}
+            <StablePortalHeader
+              name={name}
+              profileHref={profileHref}
+              banner={banner}
+            />
             <div className="live-mobile-account">
               <span>{name}</span>
               <form action={logout}>
@@ -204,7 +198,9 @@ export function PortalShell({
                 </button>
               </form>
             </div>
-            <main id="portal-content">{children}</main>
+            <main id="portal-content" tabIndex={-1}>
+              {children}
+            </main>
             <footer>ECORP English · With ECORP, be your better version.</footer>
           </div>
           <nav className="mobile-bottom-nav" aria-label="Menu điện thoại">
@@ -215,6 +211,7 @@ export function PortalShell({
                   key={href}
                   href={href}
                   className={active(href) ? "selected" : ""}
+                  aria-current={active(href) ? "page" : undefined}
                 >
                   <Icon size={21} />
                   <span>{label}</span>

@@ -1,34 +1,6 @@
-@font-face {
-  font-family: "SVN-Poppins";
-  src: url("/fonts/SVNPoppinsRegular.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SVN-Poppins";
-  src: url("/fonts/SVNPoppinsMedium.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SVN-Poppins";
-  src: url("/fonts/SVN-Poppins-SemiBold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "SVN-Poppins";
-  src: url("/fonts/SVNPoppinsBold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 700 900;
-  font-display: swap;
-}
 /* Home-only layout: intrinsic card grids, one coordinated set of breakpoints. */
 .reference-home {
-  font-family: "SVN-Poppins", Arial, sans-serif;
+  font-family: var(--lms-font-body);
   font-size: 13px;
   color: #080941;
   background: #f1f6ff;

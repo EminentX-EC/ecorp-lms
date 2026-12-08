@@ -3,27 +3,33 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { authenticated, requireData, portalViewer } from "@/lib/data";
-import type { TeacherWorkspace } from "./teacher-data";
+import { requireData, portalViewer } from "@/lib/data";
+import type { Tables } from "@/lib/database.types";
+import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
 import type { ClassTab } from "./class-tab-state";
-export type TeacherClassData = Pick<
-  TeacherWorkspace,
-  | "classes"
-  | "summaries"
-  | "enrollments"
-  | "sessions"
-  | "assignments"
-  | "lessons"
-  | "assessments"
-  | "published"
-  | "policies"
-  | "questions"
-  | "submissions"
-  | "care"
-> & {
+export type TeacherClassData = {
+  classes: (Tables<"classes"> & {
+    course_versions: Pick<Tables<"course_versions">, "title" | "policy_id">;
+  })[];
+  summaries: TeacherClassSummary[];
+  enrollments: Tables<"enrollments">[];
+  sessions: Tables<"class_sessions">[];
+  assignments: Tables<"class_assignments">[];
+  lessons: Tables<"lesson_results">[];
+  assessments: Tables<"assessment_scores">[];
+  published: Tables<"published_results">[];
+  policies: Tables<"grading_policies">[];
+  questions: Tables<"assignment_questions">[];
+  submissions: (Tables<"submissions"> & {
+    submission_answers: Tables<"submission_answers">[];
+  })[];
+  care: TeacherWorkspace["care"];
   permissions?: string[];
   overview?: ClassOverviewData;
-  students: (TeacherWorkspace["students"][number] & {
+  students: (Pick<
+    Tables<"profiles">,
+    "id" | "full_name" | "phone" | "gender" | "birth_year"
+  > & {
     email?: string | null;
     parent_name?: string | null;
     parent_phone?: string | null;

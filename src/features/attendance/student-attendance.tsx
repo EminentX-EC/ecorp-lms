@@ -1,4 +1,5 @@
 "use client";
+import "./attendance.css";
 import { useRef, useState, type FormEvent } from "react";
 import { CalendarDays, X } from "lucide-react";
 import { Button } from "@/components/ui/button";

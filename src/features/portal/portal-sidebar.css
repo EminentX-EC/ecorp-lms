@@ -1,37 +1,122 @@
-/* ECORP colors, original #040 motion; preview never resizes the worksheet. */
+/* ECORP desktop rail. Hover expands the fixed rail over the current content. */
 body.lms-theme .live-portal .ecorp-rail {
-  --rail-spring: cubic-bezier(.34,1.45,.64,1);
-  --rail-ease: cubic-bezier(.2,.8,.2,1);
+  background: var(--portal-menu-background);
   overflow-x: hidden;
-  transition: width .6s var(--rail-spring);
+  transition: width var(--portal-motion-duration) var(--portal-motion-ease);
 }
-body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide { width: 240px; box-shadow: 8px 0 24px #063b7b30; }
-body.lms-theme .live-portal .ecorp-rail nav { position: relative; overflow: visible; }
-body.lms-theme .live-portal .ecorp-rail .demo-nav { position: relative; z-index: 1; }
-body.lms-theme .live-portal .ecorp-rail .demo-nav.active { background: transparent; box-shadow: none; }
-.ecorp-rail-highlight { position: absolute; inset: 0 0 auto; height: 50px; border-radius: 999px; background: var(--lms-control-blue); box-shadow: var(--lms-control-shadow); transition: transform .5s var(--rail-spring); pointer-events: none; }
-body.lms-theme .live-portal .ecorp-rail .demo-nav span,
-body.lms-theme .live-portal .ecorp-rail .live-sidebar-toggle span { white-space: nowrap; transition: opacity .2s, transform .35s var(--rail-ease); }
-body.lms-theme .live-portal .ecorp-rail:not(.is-wide) :is(.demo-nav,.live-sidebar-toggle) span { display: block; position: absolute; left: 58px; opacity: 0; transform: translateX(-8px); pointer-events: none; }
-body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide :is(.demo-nav,.live-sidebar-toggle) { width: 100%; padding: 12px 18px; justify-content: flex-start; gap: 16px; }
-body.lms-theme .live-portal .ecorp-rail.is-wide :is(.demo-nav,.live-sidebar-toggle) span { display: block; position: static; opacity: 1; transform: none; transition: opacity .3s var(--rail-ease), transform .5s var(--rail-spring); transition-delay: calc(.12s + var(--rail-index, 0) * 35ms); }
-body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .brand { width: 190px; }
-body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .reference-logo { display: block; }
-body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .compact-ecorp-logo { display: none; }
-@media (prefers-reduced-motion: reduce) { body.lms-theme .live-portal .ecorp-rail, .ecorp-rail *, .ecorp-rail *::before { transition: none !important; animation: none !important; } }
-body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: margin-left .6s cubic-bezier(.34,1.45,.64,1), width .6s cubic-bezier(.34,1.45,.64,1); }
-@media(prefers-reduced-motion:reduce) { body.lms-theme .live-portal.sidebar-motion:has(.ecorp-rail) .main-shell { transition: none; } }
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide {
+  width: 240px;
+  box-shadow: 8px 0 24px #063b7b30;
+}
+body.lms-theme .live-portal .ecorp-rail nav {
+  position: relative;
+  overflow: visible;
+}
+body.lms-theme .live-portal .ecorp-rail .demo-nav {
+  position: relative;
+  z-index: 1;
+}
+body.lms-theme .live-portal .ecorp-rail .demo-nav.active {
+  background: transparent;
+  box-shadow: none;
+}
+.ecorp-rail-highlight {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--portal-menu-height);
+  border-radius: var(--lms-control-radius);
+  background: var(--lms-control-blue);
+  box-shadow: var(--lms-control-shadow);
+  transform: translateY(
+    calc(
+      var(--rail-index) * (var(--portal-menu-height) + var(--portal-menu-gap))
+    )
+  );
+  transition: transform var(--portal-motion-duration) var(--portal-motion-ease);
+  pointer-events: none;
+}
+body.lms-theme
+  .live-portal
+  .ecorp-rail
+  :is(.demo-nav, .live-sidebar-toggle)
+  span {
+  white-space: nowrap;
+  transition: opacity var(--portal-motion-duration) var(--portal-motion-ease);
+}
+body.lms-theme
+  .live-portal
+  .ecorp-rail:not(.is-wide)
+  :is(.demo-nav, .live-sidebar-toggle)
+  span {
+  display: block;
+  position: absolute;
+  left: 58px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.lms-theme
+  .live-portal.sidebar-collapsed
+  .ecorp-rail.is-wide
+  :is(.demo-nav, .live-sidebar-toggle) {
+  width: 100%;
+  padding: 12px 18px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+body.lms-theme
+  .live-portal
+  .ecorp-rail.is-wide
+  :is(.demo-nav, .live-sidebar-toggle)
+  span {
+  display: block;
+  position: static;
+  opacity: 1;
+}
+body.lms-theme .live-portal.sidebar-collapsed .ecorp-rail.is-wide .brand {
+  width: 190px;
+}
+body.lms-theme
+  .live-portal.sidebar-collapsed
+  .ecorp-rail.is-wide
+  .reference-logo {
+  display: block;
+}
+body.lms-theme
+  .live-portal.sidebar-collapsed
+  .ecorp-rail.is-wide
+  .compact-ecorp-logo {
+  display: none;
+}
 
 /* Logo spacing and decoration share one rule across portal roles. */
-body.lms-theme .live-portal .ecorp-rail.is-wide .brand { margin-top:34px; }
-body.lms-theme .live-portal .ecorp-rail.is-wide .reference-logo { width:90%;margin-inline:auto; }
+body.lms-theme .live-portal .ecorp-rail.is-wide .brand {
+  margin-top: 34px;
+}
+body.lms-theme .live-portal .ecorp-rail.is-wide .reference-logo {
+  width: 90%;
+  margin-inline: auto;
+}
 /* Rotated pseudo-elements extended the student's scroll area past the rail.
    Background layers keep the blue accents inside its box. */
 body.lms-theme .live-portal .ecorp-rail::before,
-body.lms-theme .live-portal .ecorp-rail::after { content:none; }
-body.lms-theme .live-portal .ecorp-rail { background:linear-gradient(150deg,transparent 58%,#1975ed36 58%,#1975ed36 70%,transparent 70%),linear-gradient(155deg,#0040a9 0%,#004dc7 65%,#0052cf 100%); }
-@media (max-height:650px) {
-  body.lms-theme .live-portal .ecorp-rail.is-wide .brand { margin-top:30px; }
-  body.lms-theme .live-portal .ecorp-rail nav { margin-top:14px; }
+body.lms-theme .live-portal .ecorp-rail::after {
+  content: none;
 }
-body.lms-theme .live-portal .ecorp-rail button.demo-nav:disabled {width:100%;text-align:left;color:#fff;opacity:.55;cursor:default;background:none;box-shadow:none;}
+@media (max-height: 650px) {
+  body.lms-theme .live-portal .ecorp-rail.is-wide .brand {
+    margin-top: 30px;
+  }
+  body.lms-theme .live-portal .ecorp-rail nav {
+    margin-top: 14px;
+  }
+}
+body.lms-theme .live-portal .ecorp-rail button.demo-nav:disabled {
+  width: 100%;
+  text-align: left;
+  color: #fff;
+  opacity: 0.55;
+  cursor: default;
+  background: none;
+  box-shadow: none;
+}

@@ -34,8 +34,8 @@ export function PortalSidebar({
     [focus, setFocus] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    if (timer.current) clearTimeout(timer.current);
     setHover(false);
-    setFocus(false);
   }, [path]);
   useEffect(
     () => () => {
@@ -102,10 +102,10 @@ export function PortalSidebar({
           <i
             className="ecorp-rail-highlight"
             aria-hidden="true"
-            style={{ transform: `translateY(${selected * 60}px)` }}
+            style={{ "--rail-index": selected } as CSSProperties}
           />
         )}
-        {items.map(({ href, label, icon: Icon, disabled }, i) =>
+        {items.map(({ href, label, icon: Icon, disabled }) =>
           disabled ? (
             <button
               key={href}
@@ -121,7 +121,6 @@ export function PortalSidebar({
             <PortalLink
               key={href}
               href={href}
-              style={{ "--rail-index": i } as CSSProperties}
               className={`demo-nav ${active(href) ? "active" : ""}`}
               aria-current={active(href) ? "page" : undefined}
               title={label}

@@ -1,5 +1,5 @@
 .live-portal {
-  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
+  font-family: var(--lms-font-body, Inter, Arial, sans-serif);
   color: #101449;
   background: #f1f6ff;
   min-height: 100dvh;
@@ -191,20 +191,6 @@
   border: 2px solid white;
   box-shadow: 0 5px 14px #16468020;
 }
-.live-compact-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 22px 28px;
-  background: linear-gradient(100deg, #deebff, #f1f6ff);
-  font-size: 15px;
-  gap: 12px;
-}
-.live-compact-header a {
-  color: #0c4fb3;
-  font-weight: 600;
-  text-decoration: none;
-}
 .live-mobile-account {
   display: none;
 }
@@ -281,12 +267,6 @@
   }
   .live-portal .reference-card-heading h2 {
     font-size: 17px;
-  }
-  .live-compact-header {
-    padding: 18px 15px;
-  }
-  .live-compact-header strong {
-    font-size: 12px;
   }
 }
 /* One shared control placement for Dashboard and all authenticated pages. */
@@ -554,13 +534,17 @@ summary:focus-visible {
     flex-direction: column;
     gap: 18px;
   }
-  .live-portal .mobile-bottom-nav {
-    overflow-x: auto;
-    justify-content: flex-start;
-  }
   .live-portal .mobile-bottom-nav > a {
-    min-width: 65px;
-    flex: 1 0 65px;
+    flex: 1 1 0;
+    min-width: 44px;
+    min-height: 44px;
+    gap: 4px;
+    padding: 4px 1px;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .live-portal .mobile-bottom-nav > a svg {
+    flex-shrink: 0;
   }
   .live-curriculum-body {
     padding: 14px;
@@ -602,33 +586,6 @@ summary:focus-visible {
   .live-portal .reference-grid > .reference-left,
   .live-portal .reference-grid > .reference-right {
     width: 100%;
-  }
-}
-/* Shared chrome stays mounted while page content streams. */
-.portal-loading {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 22px;
-}
-.portal-loading > div {
-  min-height: 200px;
-  border-radius: 22px;
-  background: linear-gradient(100deg, #e5edfa, #f8fbff, #e5edfa);
-  background-size: 200% 100%;
-  animation: portal-shimmer 1.4s ease-in-out infinite;
-}
-.portal-loading > div:first-of-type {
-  grid-column: 1/-1;
-  min-height: 120px;
-}
-@keyframes portal-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .portal-loading > div {
-    animation: none;
   }
 }
 .portal-avatar {
@@ -1083,9 +1040,6 @@ summary:focus-visible {
   }
   .profile-actions button {
     font-size: 11px;
-  }
-  .portal-loading {
-    grid-template-columns: 1fr;
   }
   .compact-welcome strong {
     overflow-wrap: anywhere;

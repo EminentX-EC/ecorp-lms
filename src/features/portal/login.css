@@ -10,7 +10,7 @@
   background: #f2f6fc url("/images/login-background.png") center / cover
     no-repeat;
   color: #122447;
-  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
+  font-family: var(--lms-font-body, Inter, Arial, sans-serif);
   line-height: 1.6;
 }
 .ecorp-login button,

@@ -114,37 +114,6 @@ export function ClassTabs({
     };
   }, [tab, panels, retry, loadPanel]);
   useEffect(() => {
-    // Warm only the two lightweight panels after the page is interactive.
-    // Full submission answers stay lazy, and in-flight requests are shared with clicks.
-    function warm(target: ClassTab) {
-      if (Object.hasOwn(panels, target) || requests.current.has(target)) return;
-      const version = generation.current;
-      const request = loadPanel(target);
-      requests.current.set(target, request);
-      request
-        .then((content) => {
-          if (generation.current === version)
-            setPanels((previous) => ({ ...previous, [target]: content }));
-        })
-        .catch(() => {
-          /* A real visit offers the normal retry UI. */
-        })
-        .finally(() => {
-          if (generation.current === version) requests.current.delete(target);
-        });
-    }
-    const run = () => {
-      if (allowedTabs.includes("roster")) warm("roster");
-      if (allowedTabs.includes("assignments")) warm("assignments");
-    };
-    if ("requestIdleCallback" in window) {
-      const idle = window.requestIdleCallback(run, { timeout: 1500 });
-      return () => window.cancelIdleCallback(idle);
-    }
-    const timer = setTimeout(run, 500);
-    return () => clearTimeout(timer);
-  }, [panels, loadPanel]);
-  useEffect(() => {
     if (!attendanceUntil || !["overview", "grades", "attendance"].includes(tab))
       return;
     const version = generation.current;
@@ -163,7 +132,9 @@ export function ClassTabs({
             setPanels((previous) => ({ ...previous, [tab]: content }));
         })
         .catch(() => {})
-        .finally(() => requests.current.delete(tab));
+        .finally(() => {
+          if (generation.current === version) requests.current.delete(tab);
+        });
     };
     const remaining = new Date(attendanceUntil).getTime() - Date.now();
     if (remaining <= 0) return;
@@ -278,51 +249,73 @@ export function ClassTabLink({
 }
 export function ClassTabContent() {
   const { tab, select, panels, error, retry, allowedTabs } = useClassTabs();
+  const tabs = (
+    [
+      { key: "overview", label: "Tổng quan", icon: LayoutDashboard },
+      { key: "grades", label: "Bảng điểm", icon: BarChart3 },
+      { key: "roster", label: "Danh sách", icon: Users },
+      { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
+      { key: "assignments", label: "Bài tập", icon: ClipboardList },
+      { key: "care", label: "CSHV", icon: HeartHandshake },
+    ] as const
+  ).filter(({ key }) => allowedTabs.includes(key));
   return (
     <>
       <div
         className="teacher-card teacher-class-tabs"
         role="tablist"
         aria-label="Nội dung lớp"
+        onKeyDown={(event) => {
+          const buttons = Array.from(
+            event.currentTarget.querySelectorAll("button"),
+          );
+          const current = buttons.indexOf(
+            document.activeElement as HTMLButtonElement,
+          );
+          if (current < 0) return;
+          let next: number;
+          switch (event.key) {
+            case "ArrowLeft":
+              next = (current - 1 + buttons.length) % buttons.length;
+              break;
+            case "ArrowRight":
+              next = (current + 1) % buttons.length;
+              break;
+            case "Home":
+              next = 0;
+              break;
+            case "End":
+              next = buttons.length - 1;
+              break;
+            default:
+              return;
+          }
+          event.preventDefault();
+          buttons[next]?.focus();
+        }}
       >
-        {[
-          { key: "overview", label: "Tổng quan", icon: LayoutDashboard },
-          { key: "grades", label: "Bảng điểm", icon: BarChart3 },
-          { key: "roster", label: "Danh sách", icon: Users },
-          { key: "attendance", label: "Chuyên cần", icon: CalendarDays },
-          { key: "assignments", label: "Bài tập", icon: ClipboardList },
-          { key: "care", label: "CSHV", icon: HeartHandshake },
-        ]
-          .filter((item) => allowedTabs.includes(item.key as ClassTab))
-          .map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              id={`class-tab-${key}`}
-              role="tab"
-              type="button"
-              aria-selected={tab === key}
-              aria-controls={`class-panel-${key}`}
-              onClick={() => select(classTab(key))}
-            >
-              <Icon size={17} />
-              {label}
-            </button>
-          ))}
+        {tabs.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            id={`class-tab-${key}`}
+            role="tab"
+            type="button"
+            tabIndex={tab === key ? 0 : -1}
+            aria-selected={tab === key}
+            aria-controls={`class-panel-${key}`}
+            onClick={() => select(key)}
+          >
+            <Icon size={17} />
+            {label}
+          </button>
+        ))}
       </div>
-      {(
-        [
-          "overview",
-          "grades",
-          "roster",
-          "attendance",
-          "assignments",
-          "care",
-        ] as const
-      ).map((key) => (
+      {tabs.map(({ key }) => (
         <div
           key={key}
           id={`class-panel-${key}`}
           role="tabpanel"
+          tabIndex={0}
           aria-labelledby={`class-tab-${key}`}
           hidden={tab !== key}
         >

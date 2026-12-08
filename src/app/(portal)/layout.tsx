@@ -7,9 +7,17 @@ export default async function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { profile, teacher, isAdmin, managedBranchIds, user, db, isCareStaff } =
-    await portalViewer();
-  const training = (await db.rpc("training_access")).data === true;
+  const {
+    profile,
+    teacher,
+    isAdmin,
+    user,
+    db,
+    isCareStaff,
+    permissions,
+    isTeachingStaff,
+  } = await portalViewer();
+  const training = permissions.includes("course.view");
   const path = ownAvatarPath(user.id, user.user_metadata.avatar_path);
   const avatar = path
     ? await db.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600)
@@ -18,7 +26,7 @@ export default async function PortalLayout({
     <PortalShell
       initialAvatarUrl={avatar?.data?.signedUrl ?? null}
       name={
-        teacher && !isAdmin && !managedBranchIds.length
+        isTeachingStaff
           ? teacherDisplayName(profile.full_name, profile.gender)
           : profile.full_name
       }

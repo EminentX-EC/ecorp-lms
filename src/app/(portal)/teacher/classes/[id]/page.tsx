@@ -1,3 +1,4 @@
+import "@/features/teaching/class-density.css";
 import { loadClassOptions } from "@/features/classes/data";
 import { ClassControls } from "@/features/classes/controls";
 import { portalViewer } from "@/lib/data";
@@ -56,13 +57,14 @@ export default async function TeacherClass({
   const wanted = classTab(query.tab);
   const tab = allowedTabs.includes(wanted) ? wanted : allowedTabs[0];
   if (!tab) notFound();
-  const [data, options] = await Promise.all([
+  const [data, options, feed] = await Promise.all([
     loadTeacherClassTab(id, tab),
     loadClassOptions(),
+    loadNoticeFeed("teacher", id),
   ]);
   const group = data.summaries.find((c) => c.id === id);
   if (!group) notFound();
-  const notices = (await loadNoticeFeed("teacher", id)).slice(0, 4);
+  const notices = feed.slice(0, 4);
   const sessions = data.sessions.filter((s) => s.class_id === id);
   return (
     <ClassTabs

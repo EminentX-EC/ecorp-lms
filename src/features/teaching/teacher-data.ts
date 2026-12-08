@@ -33,7 +33,11 @@ const time = (value: string) =>
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
-export const loadTeacherWorkspace = cache(async () => {
+export const loadTeacherWorkspace = cache(readTeacherWorkspace);
+
+async function readTeacherWorkspace(
+  view: "dashboard" | "profile" = "dashboard",
+) {
   const viewer = await portalViewer();
   if (!viewer.teacher) redirect("/");
   const { db, user, profile, isAdmin, teacherClassIds, managedBranchIds } =
@@ -41,7 +45,9 @@ export const loadTeacherWorkspace = cache(async () => {
   const allClasses = requireData(
     await db
       .from("classes")
-      .select("*,course_versions(title,policy_id)")
+      .select(
+        "id,name,branch_id,starts_on,schedule_days,start_time,end_time,archived_at,course_versions(title)",
+      )
       .is("deleted_at", null),
   );
   const classes = allClasses.filter(
@@ -51,67 +57,63 @@ export const loadTeacherWorkspace = cache(async () => {
       managedBranchIds.includes(c.branch_id),
   );
   const ids = classes.map((c) => c.id);
+  const showActivity = view === "dashboard" && ids.length > 0;
   const [
     enrollments,
     students,
     assignments,
-    submissions,
-    questions,
-    lessons,
-    assessments,
-    published,
     sessions,
-    policies,
     branches,
     catalog,
     classTeachers,
     attendanceSummary,
   ] = await Promise.all([
-    db.from("enrollments").select("*").in("class_id", ids).then(requireData),
-    db
-      .from("profiles")
-      .select("id,full_name,phone,gender,birth_year")
-      .then(requireData),
-    db
-      .from("class_assignments")
-      .select("*")
-      .in("class_id", ids)
-      .order("id")
-      .then(requireData),
-    db
-      .from("submissions")
-      .select("*,submission_answers(*)")
-      .in("class_id", ids)
-      .then(requireData),
-    db.from("assignment_questions").select("*").then(requireData),
-    db.from("lesson_results").select("*").in("class_id", ids).then(requireData),
-    db.from("assessment_scores").select("*").then(requireData),
-    db.from("published_results").select("*").then(requireData),
-    db
-      .from("class_sessions")
-      .select("*")
-      .in("class_id", ids)
-      .order("number")
-      .then(requireData),
-    db.from("grading_policies").select("*").then(requireData),
-    db.from("branches").select("*").then(requireData),
-    db.rpc("class_course_catalog").then(requireData),
-    db
-      .from("class_teachers")
-      .select("class_id,teacher_id")
-      .in("class_id", ids)
-      .then(requireData),
-    db.rpc("teacher_attendance_summary").then(requireData),
+    ids.length
+      ? db
+          .from("enrollments")
+          .select("id,class_id,student_id,status")
+          .in("class_id", ids)
+          .then(requireData)
+      : [],
+    showActivity
+      ? db.from("profiles").select("id,full_name,gender").then(requireData)
+      : [],
+    showActivity
+      ? db
+          .from("class_assignments")
+          .select("id,class_id,opened_at")
+          .in("class_id", ids)
+          .not("opened_at", "is", null)
+          .then(requireData)
+      : [],
+    showActivity
+      ? db
+          .from("class_sessions")
+          .select("id,class_id,starts_at,title")
+          .in("class_id", ids)
+          .order("number")
+          .then(requireData)
+      : [],
+    showActivity ? db.from("branches").select("id,name").then(requireData) : [],
+    ids.length ? db.rpc("class_course_catalog").then(requireData) : [],
+    showActivity
+      ? db
+          .from("class_teachers")
+          .select("class_id,teacher_id")
+          .in("class_id", ids)
+          .then(requireData)
+      : [],
+    showActivity ? db.rpc("teacher_attendance_summary").then(requireData) : [],
   ]);
   const outcomeSchema = z.object({ status: z.string() });
   const outcomes: LearningStatus[] = [];
-  const jobs = (viewer.permissions.includes("grades.view") ? assignments : [])
-    .filter((a) => a.opened_at)
-    .flatMap((a) =>
-      enrollments
-        .filter((e) => e.class_id === a.class_id && e.status === "active")
-        .map((e) => ({ a, e })),
-    );
+  const jobs = (
+    viewer.permissions.includes("grades.view") ? assignments : []
+  ).flatMap((a) =>
+    enrollments
+      .filter((e) => e.class_id === a.class_id && e.status === "active")
+      .map((e) => ({ a, e })),
+  );
   // Keep recalculation requests bounded. Closed assignments never produce warnings.
   for (let i = 0; i < jobs.length; i += 8) {
     const batch = await Promise.all(
@@ -127,17 +129,6 @@ export const loadTeacherWorkspace = cache(async () => {
     );
     outcomes.push(...batch);
   }
-  // Read derived scores/publication after progress refresh, which may recalculate expired work.
-  const refreshed = jobs.length
-    ? await Promise.all([
-        db
-          .from("lesson_results")
-          .select("*")
-          .in("class_id", ids)
-          .then(requireData),
-        db.from("published_results").select("*").then(requireData),
-      ])
-    : ([lessons, published] as const);
   const summaries: TeacherClassSummary[] = classes.map((c) => {
     const members = enrollments.filter(
       (e) => e.class_id === c.id && e.status === "active",
@@ -232,35 +223,15 @@ export const loadTeacherWorkspace = cache(async () => {
       className: summaries.find((c) => c.id === s.class_id)!.code,
       startsAt: s.starts_at,
     }));
-  const activeIds = new Set(
-    enrollments.filter((e) => e.status === "active").map((e) => e.id),
-  );
-  const pending = submissions.filter(
-    (s) =>
-      activeIds.has(s.enrollment_id) &&
-      s.submission_answers.some((a) => a.earned_points === null),
-  ).length;
   return {
     name: teacherDisplayName(profile.full_name, profile.gender),
     phone: profile.phone,
     email: user.email ?? "",
-    classes,
     summaries,
     teachingClassIds: teacherClassIds,
     enrollments,
-    students,
-    assignments,
-    submissions,
-    questions,
-    lessons: refreshed[0],
-    assessments,
-    published: refreshed[1],
-    sessions,
-    policies,
     care,
     upcoming,
-    pending,
-    outcomes,
   };
-});
+}
 export type TeacherWorkspace = Awaited<ReturnType<typeof loadTeacherWorkspace>>;

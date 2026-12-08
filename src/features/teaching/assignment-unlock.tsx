@@ -1,4 +1,5 @@
 "use client";
+import "./assignment-preview.css";
 import { useActionState } from "react";
 import { LockKeyhole, LockKeyholeOpen, LoaderCircle } from "lucide-react";
 import type { ActionState } from "@/components/action-form";

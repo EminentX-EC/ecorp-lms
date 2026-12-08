@@ -5,9 +5,9 @@ export async function loadStudentDashboard(
   view: "dashboard" | "courses" | "profile" = "dashboard",
   classId?: string,
 ) {
-  const { db, user, profile, teacher } = await portalViewer();
+  const { db, user, profile, teacher, isCareStaff } = await portalViewer();
   if (teacher && view !== "profile") redirect("/teacher");
-  if ((await portalViewer()).isCareStaff) redirect("/care/information");
+  if (isCareStaff) redirect("/care/information");
   // Course detail/review only needs the requested class. Keep RLS and membership
   // checks in place, and never fetch response bodies/answer scores for navigation.
   const classesQuery = db
@@ -20,7 +20,11 @@ export async function loadStudentDashboard(
     .eq("student_id", user.id);
   const assignmentsQuery = db
     .from("class_assignments")
-    .select("id,class_id,session_id,title,due_at");
+    .select("id,class_id,session_id,title,due_at,opened_at");
+  const submissionsQuery = db
+    .from("submissions")
+    .select("id,assignment_id,enrollment_id");
+  const needsTasks = view !== "courses" || Boolean(classId);
   const sessionsQuery = db
     .from("class_sessions")
     .select("id,class_id,number,title")
@@ -29,6 +33,7 @@ export async function loadStudentDashboard(
     classesQuery.eq("id", classId);
     enrollmentsQuery.eq("class_id", classId);
     assignmentsQuery.eq("class_id", classId);
+    submissionsQuery.eq("class_id", classId);
     sessionsQuery.eq("class_id", classId);
   }
   const [
@@ -43,8 +48,8 @@ export async function loadStudentDashboard(
   ] = await Promise.all([
     classesQuery,
     enrollmentsQuery,
-    assignmentsQuery,
-    db.from("submissions").select("id,assignment_id,enrollment_id"),
+    needsTasks ? assignmentsQuery : { data: [], error: null },
+    needsTasks ? submissionsQuery : { data: [], error: null },
     view === "dashboard"
       ? db.from("published_results").select("*")
       : Promise.resolve({ data: [], error: null }),
@@ -118,20 +123,26 @@ export async function loadStudentDashboard(
   const taskProgress = await Promise.all(
     assignments.map(async (a) => {
       const enrollment = enrollments.find((e) => e.class_id === a.class_id)!;
-      const progress = z.object({ status: z.string() }).parse(
-        requireData(
-          await db.rpc("assignment_progress", {
-            aid: a.id,
-            eid: enrollment.id,
-          }),
-        ),
-      );
+      // The course and reading pages only use the open/locked state.
+      const status =
+        view === "courses"
+          ? a.opened_at
+            ? "open"
+            : "locked"
+          : z.object({ status: z.string() }).parse(
+              requireData(
+                await db.rpc("assignment_progress", {
+                  aid: a.id,
+                  eid: enrollment.id,
+                }),
+              ),
+            ).status;
       return {
         id: a.id,
         classId: a.class_id,
         sessionId: a.session_id,
         title: a.title,
-        status: progress.status,
+        status,
         dueAt: a.due_at,
         submitted: submissions.some((s) => s.assignment_id === a.id),
       };

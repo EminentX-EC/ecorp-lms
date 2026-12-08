@@ -32,7 +32,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser();
+  // The session result is deliberately unused. Downstream getUser and the
+  // account/RLS checks still authorize every protected read and mutation.
+  await supabase.auth.getSession();
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }

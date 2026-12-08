@@ -21,7 +21,7 @@ export async function StaffProfile() {
   const viewer = await portalViewer();
   const role = profileRole(viewer);
   const management = viewer.isAdmin || viewer.managedBranchIds.length > 0;
-  const data = await loadTeacherWorkspace();
+  const data = await loadTeacherWorkspace("profile");
   const ownClasses = data.summaries.filter((c) =>
     data.teachingClassIds.includes(c.id),
   );
@@ -152,11 +152,11 @@ export async function StaffProfile() {
           >
             {management ? <Bell /> : <ClipboardList />}
             <span>
-              <strong>{management ? "Thông báo" : "Chấm bài"}</strong>
+              <strong>{management ? "Thông báo" : "Bài tập"}</strong>
               <small>
                 {management
                   ? "Thông tin từ ECORP và QLCL"
-                  : `${data.pending} bài đang chờ chấm`}
+                  : "Xem bài tập theo lớp"}
               </small>
             </span>
             <ChevronRight />

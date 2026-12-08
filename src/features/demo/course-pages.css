@@ -637,7 +637,7 @@
   padding: 0;
   box-shadow: -12px 0 60px #183b6b20;
   overflow-y: auto;
-  font-family: var(--lms-font-body, "SVN-Poppins"), Arial, sans-serif;
+  font-family: var(--lms-font-body, Inter, Arial, sans-serif);
 }
 .course-lesson-dialog::backdrop {
   background: #0e244655;

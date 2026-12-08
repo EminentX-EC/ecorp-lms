@@ -102,7 +102,7 @@ Clicking a Lesson cell offers Reset Homework with confirmation. Authorized class
 
 ## Continuous portal navigation — 2 December 2026
 
-Keep the shared PortalShell mounted. The global portal loading.tsx was removed deliberately: client navigation retains the current page until the next server page is ready, rather than replacing it with a skeleton. PortalLink prefetches a full destination only after mouse hover, keyboard focus or touch intent; do not enable eager prefetch for every class/card. Explicit prefetch props and caller event handlers remain respected. next.config.ts bounds fully prefetched browser snapshots to30seconds with ordinary dynamic staleTime0; no cross-user server data cache is introduced. Server authorization and mutation revalidation remain authoritative. Progress appears only after180ms to avoid flashing on fast transitions. Preserve these behaviors across Student and Teacher routes.
+Keep the shared PortalShell and PortalHeader mounted. The portal retains the current page until the next server page is ready. PortalLink prefetches only after sustained mouse hover or keyboard focus, and a pending line appears after 180ms. Explicit prefetch props and native link behavior remain respected. next.config.ts bounds fully prefetched browser snapshots to 30 seconds, with ordinary dynamic staleTime 0. Class panels read on demand and cache visited tabs locally until invalidated. Server authorization and mutation revalidation remain authoritative. See docs/portal-navigation.md for shared design tokens and verification.
 
 ## Student enrollment — confirmed 2 December 2026
 

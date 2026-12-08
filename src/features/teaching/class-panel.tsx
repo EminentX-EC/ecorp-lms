@@ -1,3 +1,4 @@
+import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
 import { StudentImport } from "./student-import";
 import { HomeworkReset } from "./homework-reset";

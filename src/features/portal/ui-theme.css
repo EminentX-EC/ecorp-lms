@@ -1,7 +1,7 @@
-/* Opt-in shared theme. Original SVN-Poppins sources remain available for rollback. */
+/* Shared ECORP control and typography tokens. */
 body.lms-theme {
-  --lms-font-heading: "Inter", "SVN-Poppins", Arial, sans-serif;
-  --lms-font-body: "Inter", "SVN-Poppins", Arial, sans-serif;
+  --lms-font-heading: "Inter", Arial, sans-serif;
+  --lms-font-body: "Inter", Arial, sans-serif;
   --lms-control-radius: 999px;
   --lms-control-padding-inline: 14px;
   --lms-control-blue: linear-gradient(160deg, #2999ff 0%, #0869e8 48%, #0648ad 100%);

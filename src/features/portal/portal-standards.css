@@ -5,6 +5,7 @@
   --portal-row-detail-size: 12px;
   --portal-menu-height: 50px;
   --portal-menu-gap: 10px;
+  --portal-menu-background: linear-gradient(155deg, #0c4fb3, #074399);
 }
 body.lms-theme .live-portal :is(.card, .student-card, .teacher-card) > :is(h2, h3),
 body.lms-theme .live-portal :is(.reference-card-heading, .student-card-heading) > h2 {
@@ -15,15 +16,15 @@ body.lms-theme .live-portal :is(.teacher-pill, .teacher-status) { font-size: 10.
 body.lms-theme .live-portal :is(.teacher-stat, .reference-stat) strong { font-size: 25px; }
 
 /* Right-hand information grids share exactly one title/content/detail scale. */
-body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(h2, h3) {
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration, .admin-sidebar) :is(h2, h3) {
   font-size: var(--portal-grid-title-size);
   font-weight: 700;
 }
-body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(.teacher-panel-row strong, .reference-notice-copy strong, .live-task-copy strong, .teacher-class-notice h4) {
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration, .admin-sidebar) :is(.teacher-panel-row strong, .reference-notice-copy strong, .live-task-copy strong, .teacher-class-notice h4) {
   font-size: var(--portal-row-title-size);
   font-weight: 600;
 }
-body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration) :is(.teacher-panel-row small, .live-task-copy small, .notice-source, .reference-notice-copy small) {
+body.lms-theme .live-portal :is(.teacher-secondary, .course-detail-aside, .reference-right, .profile-inspiration, .admin-sidebar) :is(.teacher-panel-row small, .live-task-copy small, .notice-source, .reference-notice-copy small) {
   font-size: var(--portal-row-detail-size);
   font-weight: 400;
 }
@@ -91,16 +92,6 @@ body.lms-theme .live-portal .sidebar :is(.demo-nav, .live-sidebar-toggle) svg { 
 body.lms-theme .live-portal .course-class-card dt,
 body.lms-theme .live-portal .course-detail-aside p { font-size: 12px; font-weight: 400; }
 body.lms-theme .live-portal .course-class-card dd { font-size: 13px; font-weight: 600; }
-/* Immediate feedback while a server route loads; never displaces shell content. */
-.portal-navigation-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  height: 3px;
-  background: #1579f2;
-  box-shadow: 0 1px 5px #1579f255;
-  z-index: 100;
-  pointer-events: none;
-}
 /* Match the fade height to the banner image, avoiding a blue seam below it. */
 @media (min-width: 901px) {
   body.lms-theme .live-portal.reference-home .main-shell {
@@ -110,10 +101,6 @@ body.lms-theme .live-portal .course-class-card dd { font-size: 13px; font-weight
     background-size: 100% calc((100vw - 76px) / 3), 100% auto;
   }
 }
-/* Fast cached transitions need no flashing progress line. */
-.portal-navigation-progress { animation:portal-navigation-reveal 120ms 180ms both; }
-@keyframes portal-navigation-reveal { from {opacity:0;} to {opacity:1;} }
-@media(prefers-reduced-motion:reduce){.portal-navigation-progress {animation:none;}}
 /* One native scrollbar treatment for every class table and import preview. */
 body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll) {scrollbar-width:thin;scrollbar-color:#a3bfe9 #eef3fc;}
 body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar {height:6px;width:6px;}
