@@ -137,7 +137,7 @@ export async function StaffProfile() {
               aria-hidden="true"
             />
           </div>
-          <PortalLink href="/teacher">
+          <PortalLink href="/teacher/classes">
             <BookOpen />
             <span>
               <strong>Xem lớp học</strong>
@@ -147,7 +147,7 @@ export async function StaffProfile() {
           </PortalLink>
           <PortalLink
             href={
-              management ? "/teacher/notifications" : "/teacher?tab=assignments"
+              management ? "/teacher/notifications" : "/teacher/classes?tab=assignments"
             }
           >
             {management ? <Bell /> : <ClipboardList />}

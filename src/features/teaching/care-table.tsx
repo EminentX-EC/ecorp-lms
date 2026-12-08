@@ -20,6 +20,7 @@ export function CareTable({
   students,
   initial,
   initialStudent,
+  session,
   canCreate = false,
 }: {
   classId: string;
@@ -27,6 +28,7 @@ export function CareTable({
   students: CareStudent[];
   initial: CarePage;
   initialStudent?: string;
+  session?: { id: string; label: string };
   canCreate?: boolean;
 }) {
   const [filter, setFilter] = useState(initialStudent ?? ""),
@@ -107,7 +109,8 @@ export function CareTable({
               className={className}
               students={students}
               selected={initialStudent}
-              autoOpen={!!initialStudent}
+              session={session}
+              autoOpen={Boolean(initialStudent || (session && students.length))}
             />
           )}
         </div>

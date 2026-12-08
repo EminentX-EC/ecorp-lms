@@ -31,6 +31,7 @@ export default async function PortalLayout({
           : profile.full_name
       }
       teacher={teacher}
+      teachingStaff={isTeachingStaff}
       admin={isAdmin}
       training={training}
       care={isCareStaff}

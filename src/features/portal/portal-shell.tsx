@@ -45,6 +45,7 @@ export function PortalShell({
   name,
   initialAvatarUrl,
   teacher = false,
+  teachingStaff = false,
   admin = false,
   training = false,
   care = false,
@@ -53,6 +54,7 @@ export function PortalShell({
   name: string;
   initialAvatarUrl: string | null;
   teacher?: boolean;
+  teachingStaff?: boolean;
   admin?: boolean;
   training?: boolean;
   care?: boolean;
@@ -74,8 +76,21 @@ export function PortalShell({
     isExercise
       ? setExerciseExpanded((value) => !value)
       : setManualExpanded((value) => !value);
-  const home = admin ? "/admin" : care ? "/care" : teacher ? "/teacher" : "/";
-  const profileHref = home === "/" ? "/information" : `${home}/information`;
+  const home = admin
+    ? "/admin"
+    : care
+      ? "/care"
+      : teacher
+        ? teachingStaff
+          ? "/teacher"
+          : "/teacher/classes"
+        : "/";
+  const profileHref =
+    teacher && !admin
+      ? "/teacher/information"
+      : home === "/"
+        ? "/information"
+        : `${home}/information`;
   const items: {
     href: string;
     label: string;
@@ -84,7 +99,7 @@ export function PortalShell({
   }[] = admin
     ? [
         { href: "/admin", label: "Dashboard", icon: House },
-        { href: "/teacher", label: "Lớp học", icon: GraduationCap },
+        { href: "/teacher/classes", label: "Lớp học", icon: GraduationCap },
         {
           href: "/admin/information",
           label: "Hồ sơ",
@@ -109,7 +124,14 @@ export function PortalShell({
         ]
       : teacher
         ? [
-            { href: "/teacher", label: "Dashboard", icon: House },
+            ...(teachingStaff
+              ? [{ href: "/teacher", label: "Dashboard", icon: House }]
+              : []),
+            {
+              href: "/teacher/classes",
+              label: teachingStaff ? "Lớp học" : "Dashboard",
+              icon: teachingStaff ? GraduationCap : House,
+            },
             ...(training
               ? [
                   {
@@ -135,7 +157,8 @@ export function PortalShell({
             { href: "/support", label: "Hỗ trợ", icon: Headphones },
           ];
   const isTeacherClass = path.startsWith("/teacher/classes/");
-  const banner = path === "/" || path === "/admin" || path === "/teacher";
+  const banner =
+    path === "/" || path === "/admin" || path === "/teacher/classes";
   const shellClassName = [
     "reference-demo live-portal",
     banner ? "reference-home" : "reference-inner reference-supporting",
@@ -149,12 +172,8 @@ export function PortalShell({
   function active(href: string) {
     if (path === href) return true;
     switch (href) {
-      case "/teacher":
-        return (
-          path === "/teacher/classes" ||
-          isTeacherClass ||
-          path.startsWith("/teacher/assignments/")
-        );
+      case "/teacher/classes":
+        return isTeacherClass || path.startsWith("/teacher/assignments/");
       case "/courses":
         return path.startsWith("/courses/") || path.startsWith("/assignments/");
       case "/care":

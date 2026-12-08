@@ -1,14 +1,18 @@
 import type { TeacherClassData } from "./class-data";
 import { loadCareRecords } from "./care-actions";
 import { CareTable } from "./care-table";
+import { displayDate, portalViewer } from "@/lib/data";
+import { notFound } from "next/navigation";
 export async function CarePanel({
   data,
   classId,
   selected,
+  sessionId,
 }: {
   data: TeacherClassData;
   classId: string;
   selected?: string;
+  sessionId?: string;
 }) {
   const students = data.enrollments
     .filter((e) => e.class_id === classId)
@@ -22,6 +26,27 @@ export async function CarePanel({
     ? selected
     : undefined;
   const initial = await loadCareRecords(classId, validStudent);
+  const session = sessionId
+    ? data.sessions.find(
+        (s) =>
+          s.id === sessionId &&
+          s.class_id === classId &&
+          !s.is_vlog &&
+          data.attendanceWindows.some(
+            (w) =>
+              w.session_id === s.id &&
+              !w.cancelled &&
+              Date.parse(w.closes_at) <= Date.now(),
+          ),
+      )
+    : undefined;
+  if (
+    sessionId &&
+    (!session ||
+      !(await portalViewer()).isTeachingStaff ||
+      !data.permissions?.includes("care.create"))
+  )
+    notFound();
   return (
     <CareTable
       classId={classId}
@@ -30,6 +55,14 @@ export async function CarePanel({
       canCreate={data.permissions?.includes("care.create") ?? false}
       initial={initial}
       initialStudent={validStudent}
+      session={
+        session
+          ? {
+              id: session.id,
+              label: `Buổi ${session.number} · ${displayDate(session.starts_at)}`,
+            }
+          : undefined
+      }
     />
   );
 }

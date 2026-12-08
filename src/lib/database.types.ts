@@ -1000,6 +1000,11 @@ export type Database = {
       training_lesson_document: { Args: { vid: string; lesson_number: number }; Returns: Json };
       save_training_lesson_document: { Args: { vid: string; lesson_number: number; body_html: string; expected_revision: number }; Returns: number };
       student_lesson_document: { Args: { cid: string; sid: string }; Returns: string | null };
+      teacher_dashboard_report: { Args: never; Returns: Json };
+      record_teacher_session_care: {
+        Args: { cid: string; sid: string; eid: string; nonce: string; answers: number[]; comment_text: string };
+        Returns: string;
+      };
       teacher_class_panel: {
         Args: { cid: string; view_name: string; target_enrollment?: string };
         Returns: Json;

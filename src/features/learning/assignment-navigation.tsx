@@ -45,7 +45,7 @@ export function AssignmentNavigation({
     <>
       <div className="assignment-navigation">
         <nav className="assignment-breadcrumb" aria-label="Đường dẫn bài học">
-          <PortalLink href={teacher ? "/teacher" : "/courses"}>
+          <PortalLink href={teacher ? "/teacher/classes" : "/courses"}>
             {courseTitle}
           </PortalLink>
           <ChevronRight size={12} />

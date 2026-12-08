@@ -2,6 +2,14 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Dashboard và Lớp học giáo viên — 08/12/2026
+
+`/teacher` là Dashboard của giáo viên, với việc cần xử lý, ba kỳ báo cáo theo cùng mẫu bảng, tổng quan tháng và thông báo. Chi tiết buổi mở tại chỗ. `/teacher/classes` là danh sách lớp đang dạy / đã kết thúc, giữ thao tác nhanh, lịch, học viên cần chú ý và thông báo. Tổng quan từng lớp có chỉ số tuần của chính lớp đó. Giữ toàn bộ tab nghiệp vụ và sidebar thông tin lớp, lộ trình, thao tác nhanh, thông báo.
+
+Kỳ tuần bắt đầu thứ Hai và kết thúc trước thứ Hai tiếp theo theo giờ Việt Nam. Buổi đã dạy dựa trên cửa sổ điểm danh đã kết thúc và hợp lệ, bỏ Vlog. Chuyên cần ở hàng lớp là trung bình số có mặt trên sĩ số theo từng buổi có dữ liệu. BTVN hiện tỷ lệ lượt đã nộp và điểm thang 10 trung bình của bài đã chấm. Ô trống hoặc chưa có kết quả dùng dấu gạch. KPI chăm sóc là 2 học viên khác nhau mỗi buổi đã dạy và ghi số lượt phiếu đã gắn vào buổi. Phiếu cũ ghi cùng ngày chỉ được đưa vào KPI khi xác định được duy nhất một buổi đã dạy của lớp trong ngày đó. Khung tháng và chỉ số tuần ở đầu trang đếm số phiếu giáo viên ghi theo ngày ghi nhận. Thưởng là 50.000 ₫ cho mỗi buổi đạt chuyên cần từ 80% và tỷ lệ câu đúng BTVN toàn lớp trên 80%; sử dụng dữ liệu hiện hành, chờ đủ dữ liệu bài trước khi xét. Không ghi giao dịch chi thưởng.
+
+Migrations Supabase `20261208102952_teacher_dashboard` và `20261208103501_teacher_dashboard_feedback_scope` đã áp dụng. Kiểm tra `npm run build:netlify`, `node --test tests/*.test.mjs` (68 test) và SQL rollback `tests/teacher-dashboard.sql` đã qua. Chromium kiểm tra bản production với Giáo viên và Admin, từ 320 đến 1.920px, mở chi tiết buổi và phiếu chăm sóc, đủ tab và sidebar lớp, điều hướng không tải lại toàn trang. Chưa xác minh deploy trên Netlify.
+
 ## Việc để sau — Tài liệu, Hỗ trợ và Midterm/Final
 
 Theo yêu cầu người dùng, tạm hoãn tạo kho Tài liệu, luồng gửi yêu cầu Hỗ trợ và chức năng nhập điểm Midterm/Final. Nhắc lại các mục này khi rà việc tồn hoặc chuẩn bị triển khai chính thức.

@@ -1,0 +1,396 @@
+.workboard-heading,
+.workboard-period-heading,
+.workboard-period-date,
+.workboard-issue,
+.workboard-class-link,
+.workboard-all-classes {
+  display: flex;
+  align-items: center;
+}
+.workboard-heading {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.workboard-heading h1 {
+  margin: 0;
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.workboard-all-classes {
+  min-height: 44px;
+  gap: 4px;
+  color: var(--ref-blue);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.workboard-content,
+.workboard-reports {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.workboard-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.workboard-stats .teacher-stat {
+  min-width: 0;
+  padding: 12px;
+}
+.workboard-period {
+  padding: 13px;
+  min-width: 0;
+}
+.workboard-period-heading {
+  margin-bottom: 10px;
+  justify-content: space-between;
+  gap: 8px;
+}
+.workboard-period-heading h2 {
+  margin: 0;
+  font-size: var(--portal-grid-title-size);
+  font-weight: 700;
+}
+.workboard-period-date {
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #e9f1fd;
+  color: #0c4fb3;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.workboard-table-scroll {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid #d8e6fa;
+  border-radius: 12px;
+}
+.workboard-table {
+  min-width: 646px;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.workboard-table .workboard-col-class {
+  width: 14%;
+}
+.workboard-table .workboard-col-compact {
+  width: 11.5%;
+}
+body.lms-theme .live-portal table.portal-table.workboard-table :is(th, td) {
+  padding: 11px 8px;
+  font-size: 13px;
+  text-align: center;
+  border-right: 0;
+}
+body.lms-theme .live-portal table.portal-table.workboard-table thead th {
+  height: auto;
+  padding-block: 8px;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  thead
+  tr
+  + tr
+  th {
+  padding-block: 0 8px;
+  font-size: 11px;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  thead
+  th[colspan] {
+  padding-bottom: 2px;
+}
+body.lms-theme .live-portal .workboard-table :is(th, td):last-child {
+  white-space: normal;
+}
+.workboard-table thead th[scope="col"]:last-child[rowspan],
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  tbody
+  td:last-child {
+  text-align: left;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  .workboard-class-summary
+  :is(th, td) {
+  font-weight: 700;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  .workboard-class-summary
+  td:last-child {
+  font-weight: 400;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  > tbody.workboard-class-summary[data-alternate="true"]
+  :is(th, td) {
+  background: var(--portal-table-row-grey);
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  > tbody.workboard-class-summary[data-open="true"]
+  :is(th, td),
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  > tbody.workboard-session-details
+  :is(th, td) {
+  background: #e8f1ff;
+}
+body.lms-theme
+  .live-portal
+  table.portal-table.workboard-table
+  .workboard-session-details
+  :is(th, td) {
+  padding-block: 9px;
+  font-weight: 400;
+  border: 0;
+}
+.workboard-session-details td a {
+  color: var(--ref-blue);
+}
+.workboard-class-link {
+  min-height: 24px;
+  justify-content: center;
+  gap: 6px;
+}
+.workboard-class-link:hover {
+  color: var(--ref-blue);
+}
+.workboard-track-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--track-accent, #84a4d2);
+}
+.workboard-issue {
+  justify-content: space-between;
+  gap: 4px;
+}
+.workboard-table .portal-round-arrow {
+  width: 27px;
+  height: 27px;
+}
+.workboard-care-warning {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid #c74451;
+  border-radius: 7px;
+  color: #9f2635;
+  background: #fff3f5;
+  line-height: 1.35;
+}
+.workboard-reward {
+  margin-inline-start: 6px;
+  white-space: nowrap;
+  color: #167353;
+}
+.workboard-actions ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+.workboard-actions li {
+  list-style: none;
+}
+.workboard-actions li > a {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 15px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px;
+  min-height: 44px;
+  border: 1px solid #dbe8fc;
+  border-radius: 10px;
+  color: #153862;
+  background: #f5f9ff;
+}
+.workboard-actions li > a:hover {
+  background: #e6efff;
+}
+.workboard-actions strong,
+.workboard-actions small {
+  display: block;
+}
+.workboard-actions strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.workboard-actions small,
+.workboard-month p {
+  font-size: 12px;
+  color: #415c7f;
+}
+.workboard-month p {
+  margin: 0 0 10px;
+}
+.workboard-month dl {
+  margin: 0;
+  font-size: 13px;
+}
+.workboard-month dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #dae6f8;
+}
+.workboard-month dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 1110px) {
+  body.lms-theme .live-portal .main-shell .teacher-layout.teacher-workboard {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  body.lms-theme
+    .live-portal
+    .teacher-workboard
+    :is(.workboard-content, .workboard-aside) {
+    display: contents;
+  }
+  .workboard-stats {
+    order: 0;
+  }
+  .workboard-actions {
+    order: 1;
+  }
+  .workboard-reports {
+    order: 2;
+  }
+  .workboard-month {
+    order: 3;
+  }
+  .workboard-aside .portal-notice-panel {
+    order: 4;
+  }
+}
+@media (max-width: 560px) {
+  .workboard-stats .teacher-stat {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px;
+  }
+  .workboard-stats .teacher-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .workboard-period {
+    padding: 9px;
+  }
+  .workboard-table .portal-round-arrow {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.teacher-class-main [role="tabpanel"] > .workboard-period {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 650px) {
+  body.lms-theme .live-portal table.portal-table.workboard-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .workboard-table :is(colgroup, col) {
+    display: none;
+  }
+
+  .workboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .workboard-table tbody {
+    display: block;
+  }
+
+  .workboard-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--portal-table-row-blue);
+    border-bottom: 1px solid var(--portal-table-edge);
+    padding: 8px;
+  }
+
+  .workboard-table tbody[data-alternate="true"] tr {
+    background: var(--portal-table-row-grey);
+  }
+
+  body.lms-theme
+    .live-portal
+    table.portal-table.workboard-table
+    tbody
+    :is(th, td) {
+    position: static;
+    display: block;
+    height: auto;
+    min-width: 0;
+    padding: 5px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    background: transparent;
+  }
+
+  .workboard-table tbody td[data-mobile-label]::before {
+    display: block;
+    content: attr(data-mobile-label);
+    font-size: 11px;
+    font-weight: 400;
+    color: #3e577a;
+  }
+
+  .workboard-table tbody td:last-child,
+  .workboard-table .workboard-class-summary th {
+    grid-column: 1 / -1;
+  }
+
+  .workboard-class-link {
+    width: fit-content;
+    min-height: 34px;
+  }
+
+  .workboard-table .portal-round-arrow {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+  }
+
+  .workboard-table .workboard-session-details tr {
+    background: #e8f1ff;
+  }
+  .workboard-session-details .workboard-session-date {
+    grid-column: 2 / -1;
+  }
+}

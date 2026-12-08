@@ -96,7 +96,7 @@ export function ClassControls({
       if (r.error) setError(r.error);
       else {
         ref.current?.close();
-        if (mode === "delete") router.push("/teacher");
+        if (mode === "delete") router.push("/teacher/classes");
         else if (!item && "id" in r && r.id) {
           router.push(`/teacher/classes/${r.id}`);
           return;

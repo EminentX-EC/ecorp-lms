@@ -14,6 +14,7 @@ try {
     "course-catalog",
     "teacher-workspace",
     "teacher-tab-snapshot",
+    "teacher-dashboard",
     "teacher-attendance",
     "student-care",
     "teacher-preview",

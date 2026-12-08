@@ -13,6 +13,7 @@ export function CareDialog({
   className,
   students,
   selected,
+  session,
   iconOnly = false,
   autoOpen = false,
   buttonLabel = "Thêm ghi nhận",
@@ -22,6 +23,7 @@ export function CareDialog({
   className: string;
   students: CareStudent[];
   selected?: string;
+  session?: { id: string; label: string };
   iconOnly?: boolean;
   autoOpen?: boolean;
   buttonLabel?: string;
@@ -49,7 +51,7 @@ export function CareDialog({
       setNonce(crypto.randomUUID());
       if (!ref.current?.open) ref.current?.showModal();
     }
-  }, [autoOpen, selected]);
+  }, [autoOpen, selected, session?.id]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -115,7 +117,10 @@ export function CareDialog({
           <HeartHandshake size={24} />
           <div>
             <h2 id={titleId}>Ghi nhận chăm sóc học viên</h2>
-            <p>{className}</p>
+            <p>
+              {className}
+              {session ? ` · ${session.label}` : ""}
+            </p>
           </div>
           <button
             type="button"
@@ -128,6 +133,9 @@ export function CareDialog({
         </header>
         <form ref={formRef} method="post" onSubmit={submit}>
           <input type="hidden" name="nonce" value={nonce} />
+          {session && (
+            <input type="hidden" name="sessionId" value={session.id} />
+          )}
           <fieldset disabled={pending} className="care-form-fields">
             <label className="care-student-field">
               Học viên

@@ -78,12 +78,10 @@ export function TeacherHome({
   return (
     <div className={`teacher-layout ${management ? "teacher-management" : ""}`}>
       <div className="teacher-primary">
-        {management && (
-          <div className="class-index-heading">
-            <h1>Lớp học</h1>
-            {options && <ClassControls options={options} />}
-          </div>
-        )}
+        <div className="class-index-heading">
+          <h1>Lớp học</h1>
+          {management && options && <ClassControls options={options} />}
+        </div>
         <section
           className="teacher-stats"
           aria-label={management ? "Tổng quan lớp học" : "Tổng quan giảng dạy"}

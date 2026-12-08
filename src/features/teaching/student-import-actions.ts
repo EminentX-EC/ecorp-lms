@@ -57,5 +57,6 @@ export async function enrollStudents(
 export async function invalidateStudentViews() {
   await authenticated();
   revalidatePath("/teacher", "page");
+  revalidatePath("/teacher/classes", "page");
   revalidatePath("/teacher/information", "page");
 }

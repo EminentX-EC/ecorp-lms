@@ -1,5 +1,7 @@
 import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
+import { Suspense } from "react";
+import { TeacherClassWeek } from "./teacher-class-week";
 import { StudentImport } from "./student-import";
 import { HomeworkReset } from "./homework-reset";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -27,17 +29,32 @@ export function ClassPanel({
   classId: id,
   tab,
   selectedCareEnrollment,
+  careSessionId,
 }: {
   data: TeacherClassData;
   classId: string;
   tab: ClassTab;
   selectedCareEnrollment?: string;
+  careSessionId?: string;
 }) {
   const has = (cap: string) => data.permissions?.includes(cap) ?? false;
-  if (tab === "overview") return <ClassOverview data={data} classId={id} />;
+  if (tab === "overview")
+    return (
+      <>
+        <Suspense fallback={null}>
+          <TeacherClassWeek classId={id} />
+        </Suspense>
+        <ClassOverview data={data} classId={id} />
+      </>
+    );
   if (tab === "care")
     return (
-      <CarePanel data={data} classId={id} selected={selectedCareEnrollment} />
+      <CarePanel
+        data={data}
+        classId={id}
+        selected={selectedCareEnrollment}
+        sessionId={careSessionId}
+      />
     );
   const group = data.summaries.find((c) => c.id === id)!;
   const students = data.enrollments.filter((e) => e.class_id === id);

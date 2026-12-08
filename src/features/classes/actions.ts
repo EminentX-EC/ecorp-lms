@@ -7,6 +7,7 @@ function refresh(id: string) {
   for (const p of [
     "/",
     "/teacher",
+    "/teacher/classes",
     "/admin",
     "/information",
     "/teacher/information",

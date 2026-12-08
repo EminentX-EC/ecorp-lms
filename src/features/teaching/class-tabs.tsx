@@ -197,6 +197,8 @@ export function ClassTabs({
     if (next === tab || !allowedTabs.includes(next)) return;
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
+    url.searchParams.delete("session");
+    url.searchParams.delete("student");
     window.history.pushState(null, "", url);
     setTab(next);
     setError(null);

@@ -35,7 +35,7 @@ export default async function TeacherClass({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string; student?: string }>;
+  searchParams: Promise<{ tab?: string; student?: string; session?: string }>;
 }) {
   const viewer = await portalViewer();
   const sender = noticeSender(viewer);
@@ -77,6 +77,7 @@ export default async function TeacherClass({
           classId={id}
           tab={tab}
           selectedCareEnrollment={query.student}
+          careSessionId={query.session}
         />
       }
       loadPanel={loadClassPanel.bind(null, id)}
@@ -96,9 +97,9 @@ export default async function TeacherClass({
               className="teacher-class-breadcrumb"
               aria-label="Đường dẫn lớp học"
             >
-              <PortalLink href="/teacher">
+              <PortalLink href="/teacher/classes">
                 <ArrowLeft size={16} />
-                Dashboard
+                Lớp học
               </PortalLink>
               <ChevronRight size={14} />
               <span aria-current="page">{group.code}</span>
@@ -172,12 +173,14 @@ export default async function TeacherClass({
                     ended={group.ended}
                   />
                 )}
-                <ClassTabLink tab="assignments">
-                  <span>
-                    <ClipboardList size={20} />
-                  </span>
-                  Bài tập
-                </ClassTabLink>
+                {allowedTabs.includes("assignments") && (
+                  <ClassTabLink tab="assignments">
+                    <span>
+                      <ClipboardList size={20} />
+                    </span>
+                    Bài tập
+                  </ClassTabLink>
+                )}
                 {data.permissions?.includes("notice.create") && (
                   <ComposeClassNotice
                     classId={id}
