@@ -70,6 +70,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 ## Implemented checks and setup
+- The shared claymorphism surfaces are enabled across the authenticated portal. `npm run build:netlify` and `node --test tests/*.test.mjs` passed. Local Chromium checks with synthetic data covered 26 pages and tabs across five roles at 375, 768, and 1440 px, plus computed styles for four exercise views compared with the prior build.
 - `npm run typecheck` and `npm run build` passed for the first learning slice.
 - `npm test` runs `tests/learning-slice.sql` against a disposable development Supabase database using `DATABASE_URL` (postgres role); fixtures roll back. The SQL suite was also executed successfully through the Supabase connector.
 - `tests/teacher-tab-snapshot.sql` checks the class-scoped read-only tab RPC, deadline/pending scoring and access boundaries; it is included in the disposable database runner.

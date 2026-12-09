@@ -1,12 +1,118 @@
-/* Shared elevation for outer grids only. Keep inner controls/icons unchanged.
-   Imported last by PortalShell so role-specific themes share one surface token.
-   Existing classes remain aliases; new grids can use lms-grid-surface directly. */
+/* Shared outer surfaces for every portal role. Worksheets keep the original elevation. */
 .live-portal {
   --lms-grid-shadow:
-    0 12px 28px -8px rgb(21 61 123 / 22%),
-    0 4px 10px -2px rgb(21 61 123 / 13%);
+    0 12px 28px -8px rgb(21 61 123 / 22%), 0 4px 10px -2px rgb(21 61 123 / 13%);
+  --lms-clay-radius: 22px;
+  --lms-clay-top: #fff;
+  --lms-clay-bottom: #edf4ff;
+  --lms-clay-border: rgb(255 255 255 / 90%);
+  --lms-clay-shadow:
+    inset 2px 3px 6px #fff, inset -3px -5px 10px rgb(70 114 181 / 10%),
+    0 7px 14px -4px rgb(33 74 141 / 24%), 0 2px 4px rgb(33 74 141 / 8%);
+  --lms-clay-tile-shadow:
+    inset 1px 2px 3px rgb(255 255 255 / 85%),
+    inset -1px -2px 4px rgb(62 103 157 / 11%), 0 2px 4px rgb(33 74 141 / 13%);
+  --lms-clay-focus: #0c4fb3;
 }
 
-.live-portal .main-shell :is(.card, .student-card, .teacher-card, .lms-grid-surface) {
+.live-portal
+  .main-shell
+  :is(.card, .student-card, .teacher-card, .lms-grid-surface) {
   box-shadow: var(--lms-grid-shadow);
+}
+
+.live-portal .teacher-class {
+  --lms-clay-card-fill: var(
+    --class-surface,
+    linear-gradient(140deg, #f2f5fb, #e6edf7)
+  );
+}
+
+.live-portal .teacher-class:hover {
+  --lms-clay-border: #adc8ed;
+}
+
+.live-portal [data-stat-tone="blue"] {
+  --lms-clay-top: #f4f9ff;
+  --lms-clay-bottom: #dfeafe;
+  --lms-stat-icon-fill: linear-gradient(130deg, #ecf6ff, #e3edff);
+  --lms-stat-icon-ink: #0c4fb3;
+}
+
+.live-portal [data-stat-tone="green"] {
+  --lms-clay-top: #f2fbf6;
+  --lms-clay-bottom: #dcefe5;
+  --lms-stat-icon-fill: #d7efe2;
+  --lms-stat-icon-ink: #176244;
+}
+
+.live-portal [data-stat-tone="gold"] {
+  --lms-clay-top: #fffaf1;
+  --lms-clay-bottom: #faecd5;
+  --lms-stat-icon-fill: #fbe9c6;
+  --lms-stat-icon-ink: #80500b;
+}
+
+body.lms-theme .live-portal [data-stat-tone] > .portal-stat-icon {
+  background: var(--lms-stat-icon-fill);
+  color: var(--lms-stat-icon-ink);
+  box-shadow: var(--lms-clay-tile-shadow);
+}
+
+body.lms-theme
+  .live-portal
+  .main-shell
+  > main[data-grid-style="clay"]
+  :is(
+    .card,
+    .student-card,
+    .teacher-card,
+    .lesson-editor-card,
+    .lms-grid-surface
+  ):not(
+    :where(
+      .admin-filters,
+      .teacher-filters,
+      .teacher-class-tabs,
+      .teacher-tab-loading,
+      dialog *,
+      [data-grid-style="flat"],
+      [data-grid-style="flat"] *
+    )
+  ) {
+  border: 2px solid var(--lms-clay-border);
+  border-radius: var(--lms-clay-radius);
+  box-shadow: var(--lms-clay-shadow);
+}
+
+/* Keep meaningful track colors and illustrated or tinted profile surfaces. */
+body.lms-theme
+  .live-portal
+  .main-shell
+  > main[data-grid-style="clay"]
+  :is(
+    .card,
+    .student-card,
+    .teacher-card,
+    .lesson-editor-card,
+    .lms-grid-surface
+  ):not(
+    :where(
+      .admin-filters,
+      .teacher-filters,
+      .teacher-class-tabs,
+      .teacher-tab-loading,
+      dialog *,
+      [data-grid-style="flat"],
+      [data-grid-style="flat"] *,
+      .reference-course,
+      .profile-identity,
+      .profile-inspiration,
+      .teacher-impact-card
+    )
+  ) {
+  background: var(
+    --lms-clay-card-fill,
+    linear-gradient(152deg, var(--lms-clay-top), var(--lms-clay-bottom))
+  );
 }

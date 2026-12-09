@@ -64,6 +64,7 @@ export function PortalShell({
   const isExercise =
     path.startsWith("/assignments/") ||
     /^\/teacher\/assignments\/[^/]+\/preview$/.test(path);
+  const isAssignmentEditor = path.startsWith("/admin/training/assignments/");
   const [manualExpanded, setManualExpanded] = useState(true);
   const [exerciseExpanded, setExerciseExpanded] = useState(false);
   const [wasExercise, setWasExercise] = useState(isExercise);
@@ -217,7 +218,13 @@ export function PortalShell({
                 </button>
               </form>
             </div>
-            <main id="portal-content" tabIndex={-1}>
+            <main
+              id="portal-content"
+              tabIndex={-1}
+              data-grid-style={
+                isExercise || isAssignmentEditor ? "flat" : "clay"
+              }
+            >
               {children}
             </main>
             <footer>ECORP English · With ECORP, be your better version.</footer>

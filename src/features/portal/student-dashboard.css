@@ -1,0 +1,131 @@
+body.lms-theme .live-portal .live-dashboard .reference-course {
+  --lms-clay-border: #628bd1;
+  background: linear-gradient(142deg, #1a62c8, #0c4fb3 54%, #0b3987);
+  --lms-clay-shadow:
+    inset 2px 3px 7px rgb(205 228 255 / 31%),
+    inset -4px -6px 12px rgb(6 34 92 / 38%),
+    0 8px 16px -6px rgb(20 66 147 / 44%);
+}
+
+body.lms-theme .live-portal .live-dashboard .reference-course::before {
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 63% 90% at 102% 126%,
+      #347bdd 0 62%,
+      transparent 63%
+    ),
+    radial-gradient(
+      ellipse 64% 125% at 109% 138%,
+      #2266c7 0 74%,
+      transparent 75%
+    );
+  mask-image: linear-gradient(90deg, transparent 32%, #000);
+}
+
+body.lms-theme .live-portal .live-dashboard .reference-course-action {
+  min-height: 38px;
+  padding-inline: 14px;
+  border-radius: 13px;
+  background: linear-gradient(150deg, #fff, #e1edff);
+  box-shadow:
+    var(--lms-clay-tile-shadow),
+    0 3px 8px rgb(6 34 92 / 32%);
+  color: var(--lms-clay-focus);
+}
+
+body.lms-theme
+  .live-portal
+  .live-dashboard
+  .reference-course-action:is(:hover, :active) {
+  background: #dbeaff;
+}
+
+body.lms-theme
+  .live-portal
+  .live-dashboard
+  :is(
+    .reference-heading-icon,
+    .reference-task-icon,
+    .reference-notice-icon,
+    .reference-chevron
+  ) {
+  box-shadow: var(--lms-clay-tile-shadow);
+}
+
+body.lms-theme
+  .live-portal
+  .live-dashboard
+  .reference-course
+  .reference-heading-icon {
+  box-shadow: inset 1px 2px 5px rgb(222 237 255 / 32%);
+}
+
+.live-dashboard .reference-ring {
+  box-shadow:
+    inset 0 2px 5px rgb(43 87 150 / 18%),
+    0 2px 4px rgb(43 87 150 / 12%);
+}
+
+.live-dashboard .reference-ring::before {
+  background: linear-gradient(145deg, #fff, #edf4ff);
+  box-shadow: var(--lms-clay-tile-shadow);
+}
+
+.live-dashboard .reference-ring strong {
+  color: var(--lms-clay-focus);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-dashboard .reference-track {
+  box-shadow: inset 0 2px 4px rgb(43 87 150 / 19%);
+}
+
+body.lms-theme .live-portal .live-dashboard .reference-history-banner {
+  box-shadow: var(--lms-clay-tile-shadow);
+}
+
+.live-dashboard .reference-task-count {
+  background: #b42334;
+}
+
+.live-dashboard .live-task-copy small {
+  margin-inline: 0;
+  padding: 0;
+  white-space: normal;
+}
+
+.live-dashboard :is(a, summary, .home-lessons-scroll):focus-visible {
+  outline: 2px solid var(--lms-clay-focus);
+  outline-offset: 2px;
+}
+
+.live-dashboard .home-lessons-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.live-dashboard .reference-course a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (min-width: 1280px) {
+  /* Keep a long homework list from stretching the main dashboard rows. */
+  body.lms-theme
+    .live-portal
+    .live-dashboard
+    > :is(.reference-left, .reference-right) {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  body.lms-theme
+    .live-portal
+    .live-dashboard
+    :is(.reference-chevron, .reference-course-action, .live-link) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

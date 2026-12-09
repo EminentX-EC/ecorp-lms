@@ -2,6 +2,10 @@
 
 Cập nhật: 11/11/2026, giờ Việt Nam. Đây là tài liệu bàn giao quyết định và trạng thái công việc, không phải bản xuất nguyên văn lịch sử chat.
 
+## Claymorphism cho các grid lớn — 09/12/2026
+
+Dashboard, lớp học, hồ sơ, thông báo, đào tạo và quản trị dùng chung nền sáng, bo 22 px, viền và bóng trong/ngoài từ `src/features/portal/grid-surfaces.css`. Trang làm bài của học viên, trang xem đáp án, trình soạn bài tập và phần nội dung tab Bài tập trong lớp giữ giao diện trước đó. Bảng và màu lộ trình dùng các token hiện hành. Dashboard học viên hiển thị claymorphism mặc định.
+
 ## Dashboard và Lớp học giáo viên — 08/12/2026
 
 `/teacher` là Dashboard của giáo viên, với việc cần xử lý, ba kỳ báo cáo theo cùng mẫu bảng, tổng quan tháng và thông báo. Chi tiết buổi mở tại chỗ. `/teacher/classes` là danh sách lớp đang dạy / đã kết thúc, giữ thao tác nhanh, lịch, học viên cần chú ý và thông báo. Tổng quan từng lớp có chỉ số tuần của chính lớp đó. Giữ toàn bộ tab nghiệp vụ và sidebar thông tin lớp, lộ trình, thao tác nhanh, thông báo.

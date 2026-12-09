@@ -101,20 +101,27 @@ export function TeacherDashboard({
                 title: "Lớp đang dạy",
                 value: current.rows.length,
                 icon: GraduationCap,
+                tone: "blue",
               },
               {
                 title: "Buổi dạy tuần này",
                 value: current.scheduled,
                 icon: CalendarDays,
+                tone: "green",
               },
               {
                 title: "Lượt chăm sóc tuần này",
                 value: current.visits,
                 icon: HeartHandshake,
+                tone: "gold",
               },
-            ].map(({ title, value, icon: Icon }) => (
-              <div className="teacher-card teacher-stat" key={title}>
-                <span className="teacher-icon">
+            ].map(({ title, value, icon: Icon, tone }) => (
+              <div
+                className="teacher-card teacher-stat"
+                key={title}
+                data-stat-tone={tone}
+              >
+                <span className="teacher-icon portal-stat-icon">
                   <Icon size={20} aria-hidden="true" />
                 </span>
                 <span>

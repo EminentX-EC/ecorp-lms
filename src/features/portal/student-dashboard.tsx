@@ -23,6 +23,7 @@ import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
 import type { NoticeItem } from "@/features/notices/feed";
 import { NoticeSource } from "@/features/portal/notice-source";
+import "./student-dashboard.css";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
   icon: Icon,
@@ -76,29 +77,33 @@ export function StudentDashboard(
                 icon: BookOpen,
                 value: courses.length,
                 label: "Khóa đang học",
-                kind: "blue",
+                tone: "blue",
               },
               {
                 icon: Layers,
                 value: completed.length,
                 label: "Khóa đã hoàn thành",
-                kind: "blue",
+                tone: "green",
               },
               {
                 icon: Trophy,
                 value: score(result?.overall),
                 label: "Điểm TB hiện tại",
-                kind: "gold",
+                tone: "gold",
               },
               {
                 icon: CalendarX2,
                 value: "—",
                 label: "Buổi nghỉ khóa này",
-                kind: "blue",
+                tone: "blue",
               },
-            ].map(({ icon: Icon, value, label, kind }) => (
-              <section key={label} className={`card reference-stat ${kind}`}>
-                <span>
+            ].map(({ icon: Icon, value, label, tone }) => (
+              <section
+                key={label}
+                className="card reference-stat"
+                data-stat-tone={tone}
+              >
+                <span className="portal-stat-icon">
                   <Icon />
                 </span>
                 <div>

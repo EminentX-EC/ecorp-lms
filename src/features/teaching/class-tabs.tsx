@@ -318,6 +318,7 @@ export function ClassTabContent() {
           id={`class-panel-${key}`}
           role="tabpanel"
           tabIndex={0}
+          data-grid-style={key === "assignments" ? "flat" : undefined}
           aria-labelledby={`class-tab-${key}`}
           hidden={tab !== key}
         >
