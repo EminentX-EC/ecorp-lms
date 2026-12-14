@@ -2,6 +2,7 @@ import "@/features/demo/home-layout.css";
 import "@/features/portal/portal.css";
 import { ActionForm } from "@/components/action-form";
 import { login } from "../actions";
+import { LoginStars } from "./login-stars";
 export default function LoginPage() {
   const configured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -9,6 +10,7 @@ export default function LoginPage() {
   );
   return (
     <main className="login-layout portal-login">
+      <LoginStars />
       <section className="login-story">
         <div className="brand">
           <img
