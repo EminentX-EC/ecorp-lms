@@ -133,6 +133,10 @@ export function CourseCatalog({
                     <h2>{c.title}</h2>
                     <div className="course-card-bottom">
                       <span>Lớp {c.className}</span>
+                      <b>100%</b>
+                    </div>
+                    <div className="history-completion-track" role="progressbar" aria-label={`Hoàn thành ${c.title}`} aria-valuenow={100}>
+                      <span />
                     </div>
                   </div>
                 </article>

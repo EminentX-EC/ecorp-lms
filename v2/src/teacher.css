@@ -23,7 +23,7 @@
 .workspace.reference-demo.live-portal {
   display: block;
   min-height: 0;
-  width: min(95%, 1580px);
+  width: var(--workspace-width, min(95%, 1580px));
   margin: 20px auto;
   background: none;
   padding: 0;
@@ -64,15 +64,8 @@
 .workspace button:disabled {
   cursor: default;
 }
-@media (min-width: 1100px) {
-  .workspace .teacher-layout,
-  .workspace .teacher-class-layout {
-    grid-template-columns: minmax(0, 3fr) minmax(270px, 1fr);
-  }
-}
 @media (max-width: 820px) {
   .workspace.reference-demo.live-portal {
-    width: 94%;
     margin: 16px auto;
   }
 }
@@ -177,12 +170,4 @@ body.lms-theme .workspace.live-portal .main-shell > main#portal-content {
 }
 .workspace .class-overview {
   margin-top: 16px;
-}
-@media (min-width: 1111px) {
-  body.lms-theme
-    .workspace
-    .main-shell
-    :is(.teacher-class-layout, .teacher-layout) {
-    grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
-  }
 }

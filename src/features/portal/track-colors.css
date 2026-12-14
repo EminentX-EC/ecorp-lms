@@ -40,6 +40,6 @@ body.lms-theme .live-portal .reference-history-banner[data-track] {
   --history-start:var(--track-start); --history-end:var(--track-end);
   --history-icon-start:var(--track-accent); --history-icon-end:var(--track-ink);
 }
-body.lms-theme .live-portal .reference-history-banner[data-track] .history-completion-track { background:var(--track-badge); }
-body.lms-theme .live-portal .reference-history-banner[data-track] .history-completion-track > span { background:linear-gradient(90deg,var(--track-accent),var(--track-ink)); }
+body.lms-theme .live-portal :is(.reference-history-banner,.course-catalog-card)[data-track] .history-completion-track { background:var(--track-badge); }
+body.lms-theme .live-portal :is(.reference-history-banner,.course-catalog-card)[data-track] .history-completion-track > span { background:linear-gradient(90deg,var(--track-accent),var(--track-ink)); }
 body.lms-theme .live-portal .course-catalog-card[data-track] .course-card-labels .student-chip { background:var(--track-badge,#e4eaf2);color:var(--track-ink,#455b76); }

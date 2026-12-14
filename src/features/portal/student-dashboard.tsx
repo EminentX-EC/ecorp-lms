@@ -350,11 +350,6 @@ export function StudentDashboard(
                 </table>
               </div>
             </div>
-            <p className="student-grade-key">
-              L1, L2… · 1 hoàn thành, 0 chưa hoàn thành, — chưa có kết quả. Dòng
-              TB lớp hiển thị tỷ lệ hoàn thành từng bài khi có ít nhất 3 kết
-              quả.
-            </p>
             <details className="student-grade-totals-mobile">
               <summary>Điểm tổng hợp</summary>
               <dl>
@@ -395,7 +390,15 @@ export function StudentDashboard(
                   <span className="history-course-copy">
                     <strong>{title}</strong>
                     <span className="history-completion-label">
-                      {className} · Đã kết thúc
+                      {className} <b>100%</b>
+                    </span>
+                    <span
+                      className="history-completion-track"
+                      role="progressbar"
+                      aria-label={`Hoàn thành ${title}`}
+                      aria-valuenow={100}
+                    >
+                      <span />
                     </span>
                   </span>
                 </div>

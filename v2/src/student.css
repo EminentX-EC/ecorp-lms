@@ -32,11 +32,14 @@
   background: var(--lms-control-blue);
   box-shadow: var(--lms-control-shadow);
 }
-.student-workspace .student-grade-key {
-  font-size: 12px;
-  line-height: 1.6;
-  color: #4d6382;
-  margin-top: 12px;
+.student-workspace .reference-right > .card {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+.student-workspace .course-catalog-card .history-completion-track {
+  margin-top: 8px;
 }
 .student-workspace .support-history {
   margin-top: 20px;

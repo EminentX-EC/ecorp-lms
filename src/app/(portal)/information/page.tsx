@@ -138,7 +138,9 @@ export default async function InformationPage() {
             .map((c) => {
               const current = data.courses.find((x) => x.id === c.classId);
               const rate =
-                current?.sessions.length
+                c.status === "completed"
+                  ? 100
+                  : current?.sessions.length
                     ? Math.round(
                         (current.completedLessons / current.sessions.length) *
                           100,
@@ -161,8 +163,7 @@ export default async function InformationPage() {
                     {c.status !== "active" && c.status !== "completed" && (
                       <small>{statuses[c.status] ?? c.status}</small>
                     )}
-                    {c.status === "completed" && <small>Đã kết thúc</small>}
-                    {c.status === "active" && (
+                    {(c.status === "active" || c.status === "completed") && (
                       <div className="profile-course-progress">
                         <progress
                           max={100}

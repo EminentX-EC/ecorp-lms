@@ -89,6 +89,7 @@ h2 em {
   margin-left: auto;
 }
 .shell {
+  --workspace-width: min(95%, 1580px);
   --rail: 218px;
   padding-left: var(--rail);
   min-height: 100dvh;
@@ -165,7 +166,7 @@ nav a:hover {
   justify-content: center;
 }
 .wrap {
-  width: min(95%, 1580px);
+  width: var(--workspace-width);
   margin: auto;
 }
 header {
@@ -219,7 +220,7 @@ header > .wrap {
   grid-template-columns: minmax(0, 1fr);
 }
 .layout {
-  grid-template-columns: minmax(0, 3fr) minmax(284px, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, clamp(280px, 25%, 420px));
   padding: 22px 0 36px;
 }
 .stats {
@@ -574,9 +575,7 @@ p {
   .shell {
     --rail: 188px;
     --gap: 14px;
-  }
-  .wrap {
-    width: 96%;
+    --workspace-width: 96%;
   }
   .stat i {
     height: 34px;
@@ -635,7 +634,7 @@ p {
     max-width: 134px;
   }
 }
-@media (max-width: 1070px) {
+@media (max-width: 1110px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -666,8 +665,8 @@ p {
     gap: 6px;
     height: 94px;
   }
-  .wrap {
-    width: 94%;
+  .shell {
+    --workspace-width: 94%;
   }
   .greeting {
     font-size: 12px;
