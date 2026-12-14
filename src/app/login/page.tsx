@@ -20,9 +20,7 @@ export default async function LoginPage({
         <LoginForm disabledAccount={disabled === "1"} />
       ) : (
         <p className="ecorp-signin-setup" role="status">
-          Website đang chờ cấu hình kết nối Supabase. Quản trị viên cần thiết
-          lập NEXT_PUBLIC_SUPABASE_URL và NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-          trên Netlify, rồi triển khai lại.
+          Sign-in is temporarily unavailable. Please contact ECORP.
         </p>
       )}
     </LoginLayout>

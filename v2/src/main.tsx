@@ -53,20 +53,22 @@ function Welcome({
               return result.error
                 ? {
                     error:
-                      "Đăng nhập chưa thành công. Kiểm tra tài khoản và thử lại.",
+                      "Unable to sign in. Check your email address and password, then try again.",
                   }
                 : {};
             } catch {
-              return { error: "Không thể kết nối. Vui lòng thử lại." };
+              return { error: "Unable to connect. Please try again." };
             }
           }}
         />
       ) : (
-        <p role="status">Chưa cấu hình kết nối Supabase.</p>
+        <p role="status">
+          Sign-in is temporarily unavailable. Please contact ECORP.
+        </p>
       )}
       {logout && (
         <button className="ecorp-signin-submit primary" onClick={logout}>
-          Đăng xuất
+          Sign out
         </button>
       )}
     </LoginLayout>
@@ -89,6 +91,18 @@ function Home() {
     return () => data.subscription.unsubscribe();
   }, []);
   const address = useAddress();
+  const signingIn = address.split("?")[0] === "/login";
+  useEffect(() => {
+    if (!signingIn) return;
+    const { lang } = document.documentElement;
+    const title = document.title;
+    document.documentElement.lang = "en";
+    document.title = "Sign in | ECORP LMS";
+    return () => {
+      document.documentElement.lang = lang;
+      document.title = title;
+    };
+  }, [signingIn]);
   const account = useQuery({
     ...identity(id || ""),
     enabled: !!id,
@@ -129,14 +143,14 @@ function Home() {
   if (account.data === null)
     return (
       <Welcome
-        message="Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
+        message="Your account has been disabled. Please contact your administrator."
         logout={logout}
       />
     );
   if (!account.data && account.isError)
     return (
       <Welcome
-        message="Không tải được thông tin tài khoản. Hãy kiểm tra kết nối và tải lại trang."
+        message="We couldn’t load your account. Check your connection and reload the page."
         logout={logout}
       />
     );
@@ -163,7 +177,7 @@ function Home() {
   if (!account.data || !id || (onDashboard && !state.data && state.isPending))
     return (
       <div className="welcome" role="status">
-        Đang mở ECORP LMS…
+        Opening ECORP LMS…
       </div>
     );
   return (
@@ -230,7 +244,7 @@ const router = createRouter({
 });
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
-    <Suspense fallback={<main className="welcome">Đang mở Dashboard…</main>}>
+    <Suspense fallback={<main className="welcome">Opening ECORP LMS…</main>}>
       <RouterProvider router={router} />
     </Suspense>
   </QueryClientProvider>,

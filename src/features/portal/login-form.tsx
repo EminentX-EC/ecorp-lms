@@ -25,9 +25,26 @@ export function LoginForm({
   );
   const [visible, setVisible] = useState(false);
   return (
-    <form action={action} className="ecorp-signin-form" aria-busy={pending}>
+    <form
+      onInvalid={(event) => {
+        const field = event.target;
+        if (field instanceof HTMLInputElement)
+          field.setCustomValidity(
+            field.name === "email"
+              ? "Enter a valid email address."
+              : "Enter your password.",
+          );
+      }}
+      onInput={(event) => {
+        if (event.target instanceof HTMLInputElement)
+          event.target.setCustomValidity("");
+      }}
+      action={action}
+      className="ecorp-signin-form"
+      aria-busy={pending}
+    >
       <div className="ecorp-field">
-        <label htmlFor="ecorp-email">Email</label>
+        <label htmlFor="ecorp-email">Email address</label>
         <div className="ecorp-input-wrap">
           <Mail size={19} aria-hidden="true" />
           <input
@@ -35,14 +52,14 @@ export function LoginForm({
             name="email"
             type="email"
             autoComplete="username"
-            placeholder="Email đăng nhập"
+            placeholder="Email address"
             maxLength={254}
             required
           />
         </div>
       </div>
       <div className="ecorp-field">
-        <label htmlFor="ecorp-password">Mật khẩu</label>
+        <label htmlFor="ecorp-password">Password</label>
         <div className="ecorp-input-wrap">
           <LockKeyhole size={19} aria-hidden="true" />
           <input
@@ -50,7 +67,7 @@ export function LoginForm({
             name="password"
             type={visible ? "text" : "password"}
             autoComplete="current-password"
-            placeholder="Mật khẩu"
+            placeholder="Password"
             maxLength={1024}
             required
           />
@@ -58,7 +75,7 @@ export function LoginForm({
             type="button"
             className="ecorp-password-toggle"
             onClick={() => setVisible(!visible)}
-            aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+            aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
             aria-controls="ecorp-password"
           >
@@ -69,7 +86,7 @@ export function LoginForm({
       {(state.error || disabledAccount) && (
         <p className="ecorp-signin-error" role="alert">
           {state.error ||
-            "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."}
+            "Your account has been disabled. Please contact your administrator."}
         </p>
       )}
       <button
@@ -84,11 +101,11 @@ export function LoginForm({
               className="ecorp-loading"
               aria-hidden="true"
             />
-            Đang đăng nhập…
+            Signing in…
           </>
         ) : (
           <>
-            Đăng nhập
+            Sign in
             <ArrowRight size={19} aria-hidden="true" />
           </>
         )}

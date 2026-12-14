@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 export function LoginLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="ecorp-login">
+    <main className="ecorp-login" lang="en">
       <div className="ecorp-login-card">
         <section className="ecorp-login-story" aria-label="ECORP Learning">
           <img
@@ -25,38 +25,41 @@ export function LoginLayout({ children }: { children: ReactNode }) {
               YOUR NEXT CHAPTER
             </span>
             <h1>
-              Mỗi ngày học tập.
+              Find your voice.
               <br />
-              <span>Một bước tiến xa.</span>
+              <span>Make it heard.</span>
             </h1>
             <p>
-              Tiếp tục hành trình chinh phục tiếng Anh và trở thành phiên bản
-              tốt hơn cùng ECORP.
+              The more you use English to express your ideas, the more naturally
+              the words will come.
             </p>
           </div>
-          <div className="ecorp-login-journey" aria-label="Hành trình học tập">
+          <div
+            className="ecorp-login-journey"
+            aria-label="Your learning journey"
+          >
             <span>
               <BookOpen size={28} aria-hidden="true" />
               <span>
-                Học tập
+                Learn with
                 <br />
-                hiệu quả
+                purpose
               </span>
             </span>
             <span>
               <ChartNoAxesCombined size={28} aria-hidden="true" />
               <span>
-                Luyện tập
+                Practise
                 <br />
-                cá nhân hóa
+                daily
               </span>
             </span>
             <span>
               <Rocket size={28} aria-hidden="true" />
               <span>
-                Tiến bộ
+                Speak with
                 <br />
-                bền vững
+                confidence
               </span>
             </span>
           </div>
@@ -66,23 +69,23 @@ export function LoginLayout({ children }: { children: ReactNode }) {
             <span className="ecorp-login-emblem">
               <GraduationCap size={28} aria-hidden="true" />
             </span>
-            <h2 id="signin-title">Chào mừng trở lại!</h2>
+            <h2 id="signin-title">Welcome back!</h2>
             <p className="ecorp-signin-description">
-              Đăng nhập để tiếp tục hành trình của bạn.
+              Sign in to your ECORP account.
             </p>
             {children}
             <div className="ecorp-signin-help">
               <Headphones size={19} aria-hidden="true" />
               <p>
-                Cần hỗ trợ đăng nhập?
+                Need help signing in?
                 <br />
-                <span>Liên hệ giáo viên hoặc trung tâm ECORP.</span>
+                <span>Contact your teacher or your ECORP centre.</span>
               </p>
             </div>
           </div>
           <div className="ecorp-signin-footer">
             <ShieldCheck size={15} aria-hidden="true" />
-            Tài khoản được cung cấp bởi ECORP
+            Accounts are provided by ECORP.
           </div>
         </section>
       </div>

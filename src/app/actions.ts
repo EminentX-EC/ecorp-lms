@@ -14,12 +14,12 @@ export async function login(
     .object({ email: z.email(), password: z.string().min(1).max(1024) })
     .safeParse(Object.fromEntries(form));
   if (!input.success)
-    return { error: "Vui lòng nhập email và mật khẩu hợp lệ." };
+    return { error: "Enter a valid email address and password." };
   const db = await createClient();
   const { error } = await db.auth.signInWithPassword(input.data);
   if (error)
     return {
-      error: "Đăng nhập chưa thành công. Kiểm tra tài khoản và thử lại.",
+      error: "Unable to sign in. Check your email address and password, then try again.",
     };
   redirect("/");
 }
