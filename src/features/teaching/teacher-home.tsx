@@ -1,6 +1,9 @@
 "use client";
+import { ClassReportView } from "@v2/Dashboard";
 import { ClassControls } from "@/features/classes/controls";
 import { ClassListTable } from "@/features/classes/list-table";
+import { useQuery } from "@tanstack/react-query";
+import { loadClassReport } from "@/features/classes/data";
 import type { ClassOptions, ClassReport } from "@/features/classes/model";
 import { PortalLink } from "@/features/portal/portal-link";
 
@@ -39,6 +42,7 @@ export function TeacherHome({
   notices,
   options,
   reports,
+  viewerId,
   assignmentHref,
 }: {
   classes: TeacherClassSummary[];
@@ -48,7 +52,8 @@ export function TeacherHome({
   management?: boolean;
   notices: NoticeItem[];
   options: ClassOptions | null;
-  reports: ClassReport[];
+  reports?: ClassReport[];
+  viewerId?: string;
   assignmentHref: string;
 }) {
   const [track, setTrack] = useState("Tất cả"),
@@ -57,6 +62,11 @@ export function TeacherHome({
     [listView, setListView] = useState(false),
     [attention, setAttention] = useState(false),
     [branch, setBranch] = useState("");
+  const history = useQuery({
+    queryKey: ["summary", viewerId],
+    queryFn: loadClassReport,
+    enabled: !!viewerId && listView && (ended || management),
+  });
   const current = classes.filter((c) => !c.ended),
     closed = classes.filter((c) => c.ended);
   const activity = ended ? closed : current;
@@ -239,10 +249,18 @@ export function TeacherHome({
               Đang lọc lớp cần chú ý<X size={14} />
             </button>
           )}
-          {listView ? (
+          {listView && !shown.length ? null : listView &&
+            !management &&
+            !ended ? (
+            <ClassReportView ids={shown.map((c) => c.id)} />
+          ) : listView && history.isError ? (
+            <button onClick={() => history.refetch()}>Tải lại báo cáo</button>
+          ) : listView && !reports && history.isPending ? (
+            <p role="status">Đang tải báo cáo…</p>
+          ) : listView ? (
             <ClassListTable
               classes={shown}
-              reports={reports}
+              reports={reports ?? history.data ?? []}
               options={options}
             />
           ) : (

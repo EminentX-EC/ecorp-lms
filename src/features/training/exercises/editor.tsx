@@ -150,7 +150,7 @@ export function ExerciseEditor({ scope, courseTitle, title, initial, initialRevi
     setImages(0);
     try {
       const query = new URLSearchParams({ version: scope.version, number: String(scope.number) });
-      const response = await fetch("/api/training/exercise-import?" + query, { method: "POST", body: file });
+      const response = await (await import("@v2/session")).teacherRequest("/.netlify/functions/exercise-import?" + query,file);
       const result = await response.json();
       if (!response.ok) throw Error(result.error || "Chưa phân tích được tệp Word.");
       const parsed = exerciseSchema.safeParse(result.draft);

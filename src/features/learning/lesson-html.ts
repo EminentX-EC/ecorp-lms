@@ -1,4 +1,4 @@
-import "server-only";
+
 import sanitizeHtml from "sanitize-html";
 import { audioPathPattern } from "./rich-media";
 

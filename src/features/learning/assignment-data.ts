@@ -1,4 +1,4 @@
-import "server-only";
+
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { authenticated, requireData } from "@/lib/data";
@@ -25,9 +25,9 @@ export const loadAssignmentHeader = cache(async (id: string) => {
   return { assignment, group };
 });
 
-export const loadAssignmentMaterial = cache(async (id: string) => {
+export const loadAssignmentMaterial = cache(async (id: string,header?: Awaited<ReturnType<typeof loadAssignmentHeader>>) => {
   const { db } = await authenticated();
-  const { assignment } = await loadAssignmentHeader(id);
+  const { assignment } = header??await loadAssignmentHeader(id);
   const [questionResult, sessionResult, catalogResult, assignmentResult] =
     await Promise.all([
       db

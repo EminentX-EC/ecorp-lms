@@ -1,4 +1,3 @@
-import "server-only";
 import { cache } from "react";
 import { authenticated, requireData, displayDate } from "@/lib/data";
 import { databaseId } from "@/lib/identifiers";
@@ -37,7 +36,11 @@ export const loadNoticeFeed = cache(async function loadNoticeFeed(
   const viewer = await portalViewer();
   if (audience === "teacher") {
     if (!viewer.teacher) return [];
-    if (!classId) return noticeFeed("teacher", newestNotices, []);
+    const examples = newestNotices.map((n) => ({
+      ...n,
+      title: "[Mẫu] " + n.title,
+    }));
+    if (!classId) return noticeFeed("teacher", examples, []);
     databaseId.parse(classId);
     const group = requireData(
       await viewer.db
@@ -57,7 +60,7 @@ export const loadNoticeFeed = cache(async function loadNoticeFeed(
       return [];
     return noticeFeed(
       "teacher",
-      newestNotices,
+      examples,
       await loadClassNotices(classId),
       classId,
     );

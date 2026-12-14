@@ -17,7 +17,7 @@ export async function saveExerciseDraft(input: unknown) {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message || "Bản nháp không hợp lệ." };
   const { version, number, revision, document } = parsed.data;
   for (const part of document.parts) part.html = cleanLessonHtml(part.html, { audio: true });
-  if (Buffer.byteLength(JSON.stringify(document)) > 400000)
+  if (new TextEncoder().encode(JSON.stringify(document)).length > 400000)
     return { error: "Bản nháp quá lớn. Hãy rút gọn nội dung trong Part." };
   const { db } = await portalViewer();
   const result = await db.rpc("save_training_exercise_document", {

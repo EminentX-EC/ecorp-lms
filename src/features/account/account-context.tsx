@@ -21,6 +21,9 @@ export function AccountProvider({
   children: ReactNode;
 }) {
   const [url, setUrl] = useState(initialUrl);
+  useEffect(() => {
+    if (initialUrl) setUrl(initialUrl);
+  }, [initialUrl]);
   const lastRead = useRef(Date.now());
   useEffect(() => {
     if (!url) return;

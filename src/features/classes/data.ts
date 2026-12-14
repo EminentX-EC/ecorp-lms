@@ -1,4 +1,4 @@
-import "server-only";
+
 import { cache } from "react";
 import { portalViewer, requireData } from "@/lib/data";
 import { optionsSchema, reportSchema } from "./model";

@@ -1,6 +1,6 @@
 import { overviewSchema, type ClassOverviewData } from "./overview-model";
-import "server-only";
-import { cache } from "react";
+
+import { client } from "@v2/session";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireData, portalViewer } from "@/lib/data";
@@ -86,59 +86,70 @@ const snapshotSchema = z.object({
   attendance: array,
   attendanceWindows: array,
 });
-export const loadTeacherClassTab = cache(
-  async (
-    classId: string,
-    tab: ClassTab | "grading",
-    enrollmentId?: string,
-  ): Promise<TeacherClassData> => {
-    const v = await portalViewer();
-    if (v.isCareStaff && tab !== "roster" && tab !== "care") notFound();
-    const { db } = v;
-    const snapshot = requireData(
-      v.isCareStaff
-        ? await db.rpc("care_class_panel", { cid: classId })
-        : await db.rpc("teacher_class_panel", {
-            cid: classId,
-            view_name: tab,
-            ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
-          }),
-    );
-    // The RPC is a versioned internal contract; validate its envelope before rendering.
-    const data = snapshotSchema.parse(snapshot) as unknown as TeacherClassData;
-    if (!data.summaries.some((c) => c.id === classId)) notFound();
-    data.summaries = data.summaries.map((group) => {
-      const course = data.classes.find((c) => c.id === group.id);
-      return {
-        ...group,
-        days: course?.schedule_days?.length
-          ? course.schedule_days
-              .map((d) => (d === 7 ? "CN" : `T${d + 1}`))
-              .join(" - ")
-          : group.days,
-        time:
-          course?.start_time && course.end_time
-            ? `${course.start_time.slice(0, 5)}–${course.end_time.slice(0, 5)}`
-            : group.time,
-      };
-    });
-    for (const e of data.enrollments) {
-      if (e.status !== "active" || data.care.some((c) => c.id === e.id))
-        continue;
-      if (
-        data.attendance.filter(
-          (a) => a.enrollment_id === e.id && a.status === "absent",
-        ).length >= 2
-      )
-        data.care.push({
-          id: e.id,
-          classId,
-          name:
-            data.students.find((s) => s.id === e.student_id)?.full_name ??
-            "Học viên",
-          note: "Nghỉ từ 2 buổi",
-        } as TeacherClassData["care"][number]);
-    }
-    return data;
-  },
-);
+const readPanel = async (
+  classId: string,
+  tab: ClassTab | "grading",
+  enrollmentId?: string,
+): Promise<TeacherClassData> => {
+  const v = await portalViewer();
+  if (v.isCareStaff && tab !== "roster" && tab !== "care") notFound();
+  const { db } = v;
+  const snapshot = requireData(
+    v.isCareStaff
+      ? await db.rpc("care_class_panel", { cid: classId })
+      : await db.rpc("teacher_class_panel", {
+          cid: classId,
+          view_name: tab,
+          ...(enrollmentId ? { target_enrollment: enrollmentId } : {}),
+        }),
+  );
+  // The RPC is a versioned internal contract; validate its envelope before rendering.
+  const data = snapshotSchema.parse(snapshot) as unknown as TeacherClassData;
+  if (!data.summaries.some((c) => c.id === classId)) notFound();
+  data.summaries = data.summaries.map((group) => {
+    const course = data.classes.find((c) => c.id === group.id);
+    return {
+      ...group,
+      days: course?.schedule_days?.length
+        ? course.schedule_days
+            .map((d) => (d === 7 ? "CN" : `T${d + 1}`))
+            .join(" - ")
+        : group.days,
+      time:
+        course?.start_time && course.end_time
+          ? `${course.start_time.slice(0, 5)}–${course.end_time.slice(0, 5)}`
+          : group.time,
+    };
+  });
+  for (const e of data.enrollments) {
+    if (e.status !== "active" || data.care.some((c) => c.id === e.id)) continue;
+    if (
+      data.attendance.filter(
+        (a) => a.enrollment_id === e.id && a.status === "absent",
+      ).length >= 2
+    )
+      data.care.push({
+        id: e.id,
+        classId,
+        name:
+          data.students.find((s) => s.id === e.student_id)?.full_name ??
+          "Học viên",
+        note: "Nghỉ từ 2 buổi",
+      } as TeacherClassData["care"][number]);
+  }
+  return data;
+};
+
+export async function loadTeacherClassTab(
+  classId: string,
+  tab: ClassTab | "grading",
+  enrollmentId?: string,
+) {
+  const v = await portalViewer();
+  return client.fetchQuery({
+    queryKey: ["class", v.user.id, classId, tab, enrollmentId],
+    queryFn: () => readPanel(classId, tab, enrollmentId),
+    retry: false,
+    staleTime: tab === "attendance" ? 0 : 45000,
+  });
+}

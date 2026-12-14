@@ -16,6 +16,7 @@ import {
   ClipboardList,
   HeartHandshake,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { classTab, type ClassTab } from "./class-tab-state";
 type Panels = Partial<Record<ClassTab, ReactNode>>;
 type TabContext = {
@@ -57,6 +58,7 @@ export function ClassTabs({
   attendanceUntil?: string;
   allowedTabs?: ClassTab[];
 }) {
+  const router = useRouter();
   const [tab, setTab] = useState(initialTab);
   const [panels, setPanels] = useState<Panels>({
     [initialTab]: initialContent,
@@ -199,7 +201,7 @@ export function ClassTabs({
     url.searchParams.set("tab", next);
     url.searchParams.delete("session");
     url.searchParams.delete("student");
-    window.history.pushState(null, "", url);
+    router.push(url.pathname + url.search);
     setTab(next);
     setError(null);
   }

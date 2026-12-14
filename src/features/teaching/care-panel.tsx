@@ -1,9 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import type { TeacherClassData } from "./class-data";
 import { loadCareRecords } from "./care-actions";
 import { CareTable } from "./care-table";
 import { displayDate, portalViewer } from "@/lib/data";
 import { notFound } from "next/navigation";
-export async function CarePanel({
+async function renderCare({
   data,
   classId,
   selected,
@@ -65,4 +66,20 @@ export async function CarePanel({
       }
     />
   );
+}
+
+export function CarePanel(props: Parameters<typeof renderCare>[0]) {
+  const state = useQuery({
+    queryKey: ["care", props.classId, props.selected, props.sessionId],
+    queryFn: () => renderCare(props),
+    structuralSharing: false,
+  });
+  if (state.isError)
+    return (
+      <p role="alert">
+        Không thể tải phiếu.{" "}
+        <button onClick={() => state.refetch()}>Thử lại</button>
+      </p>
+    );
+  return state.data ?? <p role="status">Đang tải phiếu…</p>;
 }

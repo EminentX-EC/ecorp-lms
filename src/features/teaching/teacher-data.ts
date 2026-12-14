@@ -1,7 +1,6 @@
-import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { loadTeacherClassTab } from "./class-data";
 import { portalViewer, requireData } from "@/lib/data";
 import { teacherDisplayName } from "@/features/portal/presentation";
 import { classAttention, type LearningStatus } from "./attention";
@@ -61,7 +60,7 @@ async function readTeacherWorkspace(
   const [
     enrollments,
     students,
-    assignments,
+    overviewRows,
     sessions,
     branches,
     catalog,
@@ -78,13 +77,18 @@ async function readTeacherWorkspace(
     showActivity
       ? db.from("profiles").select("id,full_name,gender").then(requireData)
       : [],
-    showActivity
-      ? db
-          .from("class_assignments")
-          .select("id,class_id,opened_at")
-          .in("class_id", ids)
-          .not("opened_at", "is", null)
-          .then(requireData)
+    showActivity &&
+    viewer.permissions.includes("grades.view") &&
+    viewer.permissions.includes("report.view")
+      ? Promise.all(
+          classes
+            .filter((c) => !c.archived_at)
+            .map(
+              async (c) =>
+                (await loadTeacherClassTab(c.id, "overview")).overview
+                  ?.followUp ?? [],
+            ),
+        )
       : [],
     showActivity
       ? db
@@ -105,30 +109,14 @@ async function readTeacherWorkspace(
       : [],
     showActivity ? db.rpc("teacher_attendance_summary").then(requireData) : [],
   ]);
-  const outcomeSchema = z.object({ status: z.string() });
-  const outcomes: LearningStatus[] = [];
-  const jobs = (
-    viewer.permissions.includes("grades.view") ? assignments : []
-  ).flatMap((a) =>
-    enrollments
-      .filter((e) => e.class_id === a.class_id && e.status === "active")
-      .map((e) => ({ a, e })),
-  );
-  // Keep recalculation requests bounded. Closed assignments never produce warnings.
-  for (let i = 0; i < jobs.length; i += 8) {
-    const batch = await Promise.all(
-      jobs.slice(i, i + 8).map(async ({ a, e }) => ({
-        enrollmentId: e.id,
-        assignmentId: a.id,
-        status: outcomeSchema.parse(
-          requireData(
-            await db.rpc("assignment_progress", { aid: a.id, eid: e.id }),
-          ),
-        ).status,
-      })),
-    );
-    outcomes.push(...batch);
-  }
+  const outcomes: LearningStatus[] = overviewRows
+    .flat()
+    .filter((row) => row.missing > 0)
+    .map((row) => ({
+      enrollmentId: row.id,
+      assignmentId: "aggregate",
+      status: "not_completed",
+    }));
   const summaries: TeacherClassSummary[] = classes.map((c) => {
     const members = enrollments.filter(
       (e) => e.class_id === c.id && e.status === "active",

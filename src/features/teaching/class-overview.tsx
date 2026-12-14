@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import {teacherDisplayName} from "@/features/portal/presentation";
+import { teacherDisplayName } from "@/features/portal/presentation";
 import {
   Users,
   UserRoundCheck,
@@ -94,6 +94,7 @@ export function ClassOverview({
     }));
   return (
     <div className="class-overview">
+      <h2 className="course-summary-title">Tổng quan toàn khóa</h2>
       <section
         className="teacher-card overview-enrollment"
         aria-label="Biến động học viên"
@@ -224,7 +225,7 @@ export function ClassOverview({
               <div className="overview-author-badges">
                 {care.authors.slice(0, 2).map((author, i) => (
                   <span key={i} title={author.name}>
-                    {teacherDisplayName(author.name,null)}
+                    {teacherDisplayName(author.name, null)}
                     <b>{author.visits}</b>
                   </span>
                 ))}

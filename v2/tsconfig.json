@@ -4,11 +4,24 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
+    "resolveJsonModule": true,
     "jsx": "react-jsx",
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["vite/client", "node"],
-    "paths": { "@/*": ["../src/*"], "zod": ["./node_modules/zod"] }
+    "paths": {
+      "@/*": ["../src/*"],
+      "zod": ["./node_modules/zod"],
+      "@/lib/data": ["./src/session.ts"],
+      "@/lib/supabase/server": ["./src/session.ts"],
+      "@/lib/supabase/config": ["./src/session.ts"],
+      "next/navigation": ["./src/navigation.tsx"],
+      "next/cache": ["./src/navigation.tsx"],
+      "@/features/portal/portal-link": ["./src/navigation.tsx"],
+      "@v2/session": ["./src/session.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"],
+      "@v2/Dashboard": ["./src/Dashboard.tsx"]
+    }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "functions"]
 }

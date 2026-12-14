@@ -30,12 +30,15 @@ export async function enrollStudents(
 ) {
   databaseId.parse(cid);
   z.uuid().parse(requestId);
-  const students = studentBatch.parse(rows),
-    { db } = await authenticated();
-  const { data, error } = await db.functions.invoke("enroll-students", {
-    body: { cid, request_id: requestId, students },
-  });
-  if (error || data?.error)
+  const students = studentBatch.parse(rows);
+  const response = await (
+    await import("@v2/session")
+  ).teacherRequest(
+    "/.netlify/functions/enroll",
+    JSON.stringify({ cid, request_id: requestId, students }),
+  );
+  const data = await response.json();
+  if (!response.ok || data?.error)
     return {
       error:
         "Chưa thể nhập học viên. Vui lòng thử lại; dữ liệu đã nhập sẽ không bị tạo trùng.",

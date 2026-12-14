@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cleanLessonHtml } from "@/features/learning/lesson-html";
 import { ExerciseEditor } from "@/features/training/exercises/editor";
 import { exerciseSchema, exerciseScope } from "@/features/training/exercises/model";
-import { aiConfigured } from "@/features/training/exercises/word-import";
+
 import { portalViewer } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -30,5 +30,5 @@ export default async function TrainingExercisePage({ params }: {
   const { courseTitle, title, revision, document } = parsed.data;
   for (const part of document?.parts ?? []) part.html = cleanLessonHtml(part.html, { audio: true });
   return <ExerciseEditor scope={scope.data} courseTitle={courseTitle} title={title}
-    initial={document ?? { parts: [] }} initialRevision={revision} aiAvailable={aiConfigured()} />;
+    initial={document ?? { parts: [] }} initialRevision={revision} aiAvailable={import.meta.env.VITE_AI_AVAILABLE === "true"} />;
 }

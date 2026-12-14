@@ -41,7 +41,7 @@ export default async function TeacherAssignmentPreview({
   )
     notFound();
   const [material, response] = await Promise.all([
-    loadAssignmentMaterial(id),
+    loadAssignmentMaterial(id,{assignment,group}),
     answerKey ? db.rpc("teacher_assignment_answer_key", { aid: id }) : null,
   ]);
   if (response?.error?.code === "42501") notFound();

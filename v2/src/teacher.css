@@ -1,0 +1,195 @@
+@import "../../src/features/portal/ui-theme.css";
+@import "../../src/features/demo/reference-dashboard.css";
+@import "../../src/features/demo/home-layout.css";
+@import "../../src/features/demo/navigation-refresh.css";
+@import "../../src/features/demo/compact-lesson-header.css";
+@import "../../src/features/demo/student-pages.css";
+@import "../../src/features/demo/course-pages.css";
+@import "../../src/features/demo/blue-refinement.css";
+@import "../../src/features/demo/teacher-dashboard.css";
+@import "../../src/features/demo/teacher-class-page.css";
+@import "../../src/features/demo/staff-theme.css";
+@import "../../src/features/portal/portal.css";
+@import "../../src/features/teaching/teaching.css";
+@import "../../src/features/portal/grid-surfaces.css";
+@import "../../src/features/portal/portal-standards.css";
+@import "../../src/features/teaching/care.css";
+@import "../../src/features/account/account.css";
+@import "../../src/features/portal/track-colors.css";
+@import "../../src/features/portal/table-system.css";
+@import "../../src/features/portal/sidebar-layout.css";
+@import "../../src/features/portal/portal-motion.css";
+
+.workspace.reference-demo.live-portal {
+  display: block;
+  min-height: 0;
+  width: min(95%, 1580px);
+  margin: 20px auto;
+  background: none;
+  padding: 0;
+  overflow: visible;
+  font-family: "Inter Variable", sans-serif;
+  --font-body: "Inter Variable", sans-serif;
+  --font-heading: "Montserrat Variable", sans-serif;
+}
+.workspace #portal-content {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+}
+.workspace :is(.teacher-layout, .teacher-class-layout) {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+.workspace .teacher-class-breadcrumb {
+  margin-top: 0;
+}
+.workspace .class-index-heading h1,
+.workspace .profile-page > .student-page-heading {
+  display: none;
+}
+.workspace .class-index-heading:has(h1:only-child) {
+  display: none;
+}
+.workspace h1,
+.workspace h2,
+.workspace h3 {
+  font-family: "Montserrat Variable", sans-serif;
+}
+.workspace button {
+  cursor: pointer;
+}
+.workspace button:disabled {
+  cursor: default;
+}
+@media (min-width: 1100px) {
+  .workspace .teacher-layout,
+  .workspace .teacher-class-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(270px, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .workspace.reference-demo.live-portal {
+    width: 94%;
+    margin: 16px auto;
+  }
+}
+
+body.lms-theme {
+  --lms-font-body: "Inter Variable", sans-serif;
+  --lms-font-heading: "Montserrat Variable", sans-serif;
+}
+.workspace .teacher-layout {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+}
+.workspace .main-shell {
+  margin: 0;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.workspace .teacher-secondary {
+  min-width: 0;
+}
+.workspace .teacher-primary {
+  min-width: 0;
+}
+.workspace .teacher-class-page {
+  padding: 0;
+}
+.workspace .teacher-class-layout {
+  gap: 16px;
+}
+.workspace .course-summary-title {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+  margin: 8px 0;
+  color: #17335a;
+}
+@media (max-width: 1110px) {
+  .workspace .teacher-class-layout,
+  .workspace .teacher-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+body.lms-theme .workspace.live-portal .main-shell > main#portal-content {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+.workspace .student-notifications-page .student-page-heading {
+  display: none;
+}
+.workspace .student-search .sr-only {
+  position: absolute;
+  clip-path: inset(100%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.workspace .question {
+  background: white;
+  border: 1px solid #dfebff;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+.workspace .question .option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 8px 0 0;
+  border: 1px solid #c8dfff;
+  border-radius: 10px;
+  padding: 9px 15px;
+}
+.workspace .question .option:has(:checked) {
+  background: #e2f0ff;
+  border-color: #0866dd;
+  color: #07409c;
+  font-weight: 650;
+}
+.workspace .question textarea {
+  width: 100%;
+  padding: 12px;
+  min-height: 100px;
+}
+.workspace .notice.error {
+  color: #9d172c;
+}
+.workspace .teacher-stat:nth-child(2) {
+  --lms-clay-bottom: #d9f6ed;
+}
+.workspace .teacher-stat:nth-child(3) {
+  --lms-clay-bottom: #ece4ff;
+}
+.workspace .teacher-stat:nth-child(4) {
+  --lms-clay-bottom: #ffedcf;
+}
+.workspace .reportScope .tabs button[aria-pressed="true"] {
+  color: white;
+}
+.workspace .reportScope .tabs button {
+  font-family: "Inter Variable", sans-serif;
+}
+.workspace .class-overview {
+  margin-top: 16px;
+}
+@media (min-width: 1111px) {
+  body.lms-theme
+    .workspace
+    .main-shell
+    :is(.teacher-class-layout, .teacher-layout) {
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 1fr);
+  }
+}

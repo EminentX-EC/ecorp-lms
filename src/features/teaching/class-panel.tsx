@@ -1,7 +1,7 @@
 import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
 import { Suspense } from "react";
-import { TeacherClassWeek } from "./teacher-class-week";
+import { ClassReportView } from "@v2/Dashboard";
 import { StudentImport } from "./student-import";
 import { HomeworkReset } from "./homework-reset";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -42,7 +42,7 @@ export function ClassPanel({
     return (
       <>
         <Suspense fallback={null}>
-          <TeacherClassWeek classId={id} />
+          <ClassReportView detail={id} />
         </Suspense>
         <ClassOverview data={data} classId={id} />
       </>
