@@ -106,13 +106,6 @@ body.lms-theme {
 .workspace .teacher-class-layout {
   gap: 16px;
 }
-.workspace .course-summary-title {
-  display: block;
-  font-weight: 700;
-  font-size: 16px;
-  margin: 8px 0;
-  color: #17335a;
-}
 @media (max-width: 1110px) {
   .workspace .teacher-class-layout,
   .workspace .teacher-layout {
