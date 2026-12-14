@@ -10,3 +10,4 @@ playwright-report/
 test-results/
 supabase/.temp/
 demo-dist/
+v2/dist/
