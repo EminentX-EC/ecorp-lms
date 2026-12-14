@@ -176,7 +176,8 @@ header {
   border-bottom: 1px solid white;
 }
 header > .wrap {
-  height: 116px;
+  min-height: 116px;
+  padding-block: 10px;
 }
 .greeting {
   font-weight: 550;
@@ -571,9 +572,9 @@ p {
 .pair label {
   bottom: -25px;
 }
-@media (max-width: 1400px) {
+@media (max-width: 1440px) {
   .shell {
-    --rail: 188px;
+    --rail: 190px;
     --gap: 14px;
     --workspace-width: 96%;
   }
@@ -663,7 +664,7 @@ p {
   }
   header > .wrap {
     gap: 6px;
-    height: 94px;
+    min-height: 94px;
   }
   .shell {
     --workspace-width: 94%;
@@ -914,8 +915,31 @@ aside .summary {
   }
 }
 
+header .grow, .stat > div { min-width: 0; overflow-wrap: anywhere; }
+header :is(.date,.avatar,.mobile), .stat i { flex-shrink: 0; }
+
+header.compact > .wrap { min-height: 80px; }
+.stat.gold { container-type: inline-size; }
+@container (max-width: 194px) {
+  .stat.gold .long-amount { font-size: clamp(16px, 10.6cqi, 20px); }
+}
+@container (max-width: 152px) {
+  .stat.gold:has(.long-amount) i { display: none; }
+}
+@media (max-width: 1440px) {
+  header:not(.compact) > .wrap { min-height: 96px; }
+  .layout { padding-top: 16px; }
+  .stat { min-height: 84px; }
+  .stat :is(span,strong) { white-space: normal; }
+}
+@media (max-height: 720px) and (min-width: 821px) and (max-width: 1440px) {
+  header:not(.compact) > .wrap { min-height: 84px; }
+  .layout { padding-top: 12px; }
+  .blockPanel { padding: 14px; }
+  .stat { min-height: 76px; }
+}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-header.compact>.wrap{height:80px}
+
 header.compact h1{font-size:20px}
 nav a:hover{color:white}
 }

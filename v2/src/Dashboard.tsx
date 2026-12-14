@@ -85,7 +85,17 @@ function Stat({
       </i>
       <div>
         <span>{label}</span>
-        <strong>{children}</strong>
+        <strong
+          className={
+            tone === "gold" &&
+            typeof children === "string" &&
+            children.length > 9
+              ? "long-amount"
+              : undefined
+          }
+        >
+          {children}
+        </strong>
       </div>
     </section>
   );

@@ -125,3 +125,93 @@ body.lms-theme .workspace.student-workspace .main-shell {
     min-height: 44px;
   }
 }
+
+/* Keep the fixed results and the scrollable lessons aligned on laptops. */
+@media (min-width: 821px) and (max-width: 1440px) {
+  body.lms-theme .student-workspace.reference-home {
+    margin-block: 14px;
+  }
+  .student-workspace .student-quick {
+    margin-bottom: 12px;
+  }
+  body.lms-theme
+    .student-workspace
+    .live-dashboard
+    :is(.reference-left, .reference-right, .reference-overview) {
+    gap: 12px;
+  }
+  body.lms-theme .student-workspace .live-dashboard .card {
+    padding-block: 14px;
+  }
+  body.lms-theme .student-workspace .live-dashboard .reference-stat {
+    min-height: 76px;
+    padding: 10px;
+  }
+  body.lms-theme
+    .student-workspace
+    .live-dashboard
+    :is(.reference-course, .reference-progress) {
+    min-height: 136px;
+    height: auto;
+    align-self: stretch;
+  }
+  body.lms-theme
+    .student-workspace
+    .home-gradebook
+    table.portal-table
+    thead
+    th {
+    padding-block: 5px;
+  }
+  body.lms-theme .student-workspace .home-gradebook {
+    --portal-table-name-width: 110px;
+    --portal-table-absence-width: 58px;
+    --portal-table-head-height: 46px;
+    --portal-table-row-height: 40px;
+  }
+}
+.student-workspace
+  .live-dashboard
+  :is(
+    .history-course-copy,
+    .reference-notice-copy,
+    .reference-course-body,
+    .reference-heading
+  ) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.student-workspace .reference-course-body {
+  flex-wrap: wrap;
+}
+.student-workspace .reference-course-body > div {
+  flex: 1 1 140px;
+}
+.student-workspace .live-dashboard .reference-ring[aria-valuenow="100"] strong {
+  font-size: 19px;
+}
+.student-workspace .attendance-dialog :is(.care-student-field, select) {
+  min-width: 0;
+}
+.student-workspace .attendance-session {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 760px) {
+  .student-workspace .attendance-dialog > header {
+    padding-block: 12px;
+  }
+  .student-workspace .attendance-dialog form {
+    padding: 14px 16px;
+  }
+  .student-workspace .attendance-dialog .care-form-fields {
+    gap: 10px;
+  }
+  .student-workspace
+    .attendance-dialog
+    :is(.attendance-session, .care-question) {
+    padding: 10px 12px;
+  }
+  .student-workspace .attendance-dialog footer {
+    padding-top: 12px;
+  }
+}
