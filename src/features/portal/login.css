@@ -548,12 +548,11 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  color: #fff;
+  color: #ffc928;
   --rise-distance: -680px;
 }
 .login-stars-outer {
   --rise-distance: -105vh;
-  color: #2871df;
   --gutter: max(28px, (100% - 1160px) / 2);
 }
 .login-stars-outer i:nth-child(odd) {
@@ -562,53 +561,36 @@
 .login-stars-outer i:nth-child(even) {
   left: calc(100% - var(--gutter) + var(--x) * (var(--gutter) - 20px));
 }
-.login-stars-outer i:nth-child(3n + 1) {
-  color: #dc8b09;
-}
 .login-stars i {
   position: absolute;
   top: var(--position);
   left: calc(var(--x) * (100% - 12px));
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   background: currentColor;
   border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
-  opacity: 0.85;
+  box-shadow: 0 0 4px currentColor;
+  opacity: 0.70;
 }
-.login-stars i::before,
-.login-stars i::after {
+.login-stars i::before {
+  top: -37px;
+  left: -19px;
   content: "";
   position: absolute;
-  width: 3px;
-  height: 3px;
+  width: 2.5px;
+  height: 2.5px;
   background: currentColor;
   opacity: 0.78;
   border-radius: 50%;
   box-shadow: 0 0 4px currentColor;
 }
-.login-stars i::before {
-  top: -37px;
-  left: -19px;
-}
-.login-stars i::after {
-  top: 24px;
-  left: 28px;
-}
 .login-stars i:nth-child(3n)::before {
   top: -16px;
   left: 27px;
 }
-.login-stars i:nth-child(3n)::after {
-  top: 44px;
-  left: -18px;
-}
-.login-stars i:nth-child(3n + 1) {
-  color: #ffd16a;
-}
 .login-stars i:nth-child(even) {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   background:
     radial-gradient(ellipse 17% 50%, currentColor, transparent),
     radial-gradient(ellipse 50% 17%, currentColor, transparent),
@@ -616,8 +598,8 @@
   box-shadow: none;
 }
 .login-stars i:nth-child(5n) {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .login-stars i {
@@ -642,10 +624,6 @@
     left: -6px;
     top: -18px;
   }
-  .login-stars i::after {
-    left: 9px;
-    top: 15px;
-  }
   .login-stars i:nth-child(3n) {
     width: 4px;
     height: 4px;
@@ -662,11 +640,11 @@
   10%,
   48%,
   85% {
-    opacity: 0.96;
+    opacity: 0.78;
   }
   30%,
   65% {
-    opacity: 0.64;
+    opacity: 0.53;
   }
   100% {
     opacity: 0;

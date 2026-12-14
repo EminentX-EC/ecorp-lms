@@ -10,7 +10,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Stagger fixed positions so mounting the form never reshuffles the sky.
 function RisingStars({ outside = false }: { outside?: boolean }) {
-  // Three stars share each transform. Mobile keeps only the 13 inner groups.
+  // Two stars per group give 50 on desktop and 26 on mobile.
   const count = outside ? 12 : 13;
   return (
     <div
