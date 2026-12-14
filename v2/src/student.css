@@ -1,0 +1,95 @@
+.student-workspace .student-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: #163d79;
+  font-size: 15px;
+}
+.student-quick label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.student-quick select,
+.student-quick button {
+  min-height: 40px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-weight: 650;
+  background: white;
+  border: 1px solid #d0e2fa;
+  min-width: 0;
+}
+.student-quick button.profile-attendance {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: white;
+  background: var(--lms-control-blue);
+  box-shadow: var(--lms-control-shadow);
+}
+.student-workspace .student-grade-key {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #4d6382;
+  margin-top: 12px;
+}
+.student-workspace .support-history {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.support-history details {
+  padding: 12px 0;
+  border-top: 1px solid #dbe6f5;
+}
+.support-history summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.support-history p {
+  white-space: pre-line;
+}
+.student-workspace .student-error {
+  padding: 24px;
+}
+.student-workspace .student-error button {
+  color: #0956bd;
+  font-weight: 700;
+}
+.student-workspace .student-page-heading h1 {
+  font-size: 20px;
+}
+.student-workspace .student-page-heading p {
+  color: #526581;
+}
+.student-workspace .student-support-form :is(input, select, textarea) {
+  background: white;
+  color: #163664;
+}
+@media (max-width: 660px) {
+  .student-workspace .student-quick {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .student-quick strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .student-quick label {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .student-quick select {
+    width: 100%;
+  }
+}
+body.lms-theme .workspace.student-workspace .main-shell {
+  background: none !important;
+}

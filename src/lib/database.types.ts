@@ -14,6 +14,8 @@ export type Database = {
   };
   public: {
     Tables: {
+      student_notice_reads:{Row:{student_id:string;notice_key:string;read_at:string};Insert:{notice_key:string};Update:never;Relationships:[]};
+      student_support_requests:{Row:{id:string;student_id:string;category:string;subject:string;message:string;created_at:string};Insert:{category:string;subject:string;message:string};Update:never;Relationships:[]};
       teaching_staff:{Row:{user_id:string};Insert:{user_id:string};Update:{user_id?:string};Relationships:[]};
       homework_reset_history: {Row:{id:string;request_id:string;enrollment_id:string;session_id:string;class_id:string;assignment_id:string;original_submission_id:string;reset_by:string;reset_at:string;submission_snapshot:Json;answers_snapshot:Json};Insert:never;Update:never;Relationships:[]};
       attendance_records: {Row:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at:string};Insert:{enrollment_id:string;session_id:string;class_id:string;window_id:string;checked_at?:string};Update:{checked_at?:string};Relationships:[]};
@@ -935,6 +937,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      student_dashboard_stats:{Args:Record<PropertyKey,never>;Returns:Json};
       account_context: {Args:Record<PropertyKey,never>;Returns:Json};
       administration_snapshot: {Args:Record<PropertyKey,never>;Returns:Json};
       admin_accounts: {Args:{q?:string;page?:number};Returns:Json};

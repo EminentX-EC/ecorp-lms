@@ -1,3 +1,6 @@
+"use client";
+import { useState } from "react";
+import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { noticeHref } from "@/features/notices/sender";
 import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -58,17 +61,47 @@ const score = (n: number | null | undefined) =>
 export function StudentDashboard(
   data: DashboardData & { notices: NoticeItem[] },
 ) {
-  const { name, teacher, courses, tasks, scores, completed } = data;
-  const course = courses[0];
+  const { courses, scores, completed } = data;
+  const [chosen, choose] = useState("");
+  const course = courses.find((c) => c.id === chosen) ?? courses[0];
+  const stats = data.stats.find((s) => s.classId === course?.id);
+  const tasks = data.tasks
+    .filter((t) => t.classId === course?.id)
+    .sort(
+      (a, b) =>
+        Number(a.submitted) - Number(b.submitted) ||
+        Number(a.status === "locked") - Number(b.status === "locked") ||
+        (a.dueAt ?? "").localeCompare(b.dueAt ?? ""),
+    );
   const result = scores.find((s) => s.classId === course?.id);
   const percent = course?.sessions.length
     ? Math.round((course.completedLessons / course.sessions.length) * 100)
     : 0;
-  const todo = tasks.filter(
-    (t) => !t.submitted && t.status !== "not_completed",
-  );
+  const todo = tasks.filter((t) => !t.submitted && t.status !== "locked");
   return (
     <>
+      <div className="student-quick">
+        {courses.length > 1 ? (
+          <label>
+            Lớp học
+            <select
+              value={course.id}
+              onChange={(event) => choose(event.target.value)}
+            >
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <strong>
+            {course ? course.name + " · " + course.title : "Tổng quan học tập"}
+          </strong>
+        )}
+        <StudentAttendance />
+      </div>
       <div className="reference-grid live-dashboard">
         <div className="reference-left">
           <div className="reference-stats">
@@ -93,7 +126,7 @@ export function StudentDashboard(
               },
               {
                 icon: CalendarX2,
-                value: "—",
+                value: stats?.missed ?? "—",
                 label: "Buổi nghỉ khóa này",
                 tone: "blue",
               },
@@ -201,11 +234,13 @@ export function StudentDashboard(
                   <tbody>
                     <tr>
                       <th scope="row">Điểm</th>
-                      <td className="home-absences">—</td>
+                      <td className="home-absences">{stats?.missed ?? "—"}</td>
                     </tr>
                     <tr>
                       <th scope="row">TB Lớp</th>
-                      <td className="home-absences">—</td>
+                      <td className="home-absences">
+                        {score(stats?.averageMissed)}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -242,7 +277,12 @@ export function StudentDashboard(
                     </tr>
                     <tr>
                       {course?.sessions.map((s) => (
-                        <td key={s.id}>—</td>
+                        <td
+                          key={s.id}
+                          title="Điểm trung bình đã công bố (thang 10)"
+                        >
+                          {score(stats?.lessons?.[s.number])}
+                        </td>
                       ))}
                     </tr>
                   </tbody>
@@ -300,13 +340,17 @@ export function StudentDashboard(
                     </tr>
                     <tr>
                       {[0, 1, 2, 3].map((i) => (
-                        <td key={i}>—</td>
+                        <td key={i}>{score(stats?.averages?.[i])}</td>
                       ))}
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
+            <p className="student-grade-key">
+              L1, L2… · 1 hoàn thành, 0 chưa hoàn thành, — chưa có kết quả. TB
+              lớp tính theo điểm đã công bố trên thang 10.
+            </p>
             <details className="student-grade-totals-mobile">
               <summary>Điểm tổng hợp</summary>
               <dl>
@@ -434,7 +478,11 @@ export function StudentDashboard(
               const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink
-                  href={noticeHref(n, "student")}
+                  href={
+                    noticeHref(n, "student") +
+                    "&notice=" +
+                    encodeURIComponent(n.id ?? "system:" + n.publishedAt)
+                  }
                   key={n.id ?? n.title}
                   className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
                 >

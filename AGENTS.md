@@ -116,3 +116,8 @@ Default class tab is overview; explicit existing tab links remain valid. Use the
 ## Shared topbar clearance — 2 December 2026
 
 Always keep space between a compact topbar and the entire content region, including right sidebars. Use the shared `--portal-content-top-gap` token (20px desktop,16px mobile) in portal-standards.css. Do not remove this gap to compact a page or add duplicate per-card top margins.
+
+## Student workspace on test2 (14 December 2026)
+- Student uses the V2 dashboard frame and the existing student routes. Class statistics use published scores and closed attendance windows. Aggregate values require at least three observations. Support requests and notice reads belong to the signed-in learner.
+- Checks run from the repository root: `node --test tests/*.test.mjs`, `(cd v2 && node --test tests/*.test.mjs && npm run build)`. Ran `tests/student-workspace.sql` as a rollback transaction on Supabase. Browser smoke checks used local fixtures at 1440 and 390 px.
+- `node_modules/.bin/tsc --noEmit --incremental false` at the repository root reports the same diagnostics as 10a2109. Use the V2 build for the deployed app.

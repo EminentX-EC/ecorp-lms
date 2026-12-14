@@ -20,6 +20,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "./student-pages.css";
+import {
+  supportHistory,
+  requestSupport,
+  markNoticesRead,
+} from "@/features/portal/student-actions";
 export type StudentNotice = {
   title: string;
   text: string;
@@ -52,7 +57,6 @@ function PageHeading({
         <Icon aria-hidden="true" />
       </span>
       <div>
-
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -101,17 +105,26 @@ export function NotificationsPage({
   audience = "student",
   initialSelected = null,
   initialSource = "all",
-  sources = ["ECORP","Academic Dept","Teacher"],
+  noticeKeys,
+  initialRead = [],
+  sources = ["ECORP", "Academic Dept", "Teacher"],
 }: {
   items: StudentNotice[];
+  initialRead?: number[];
+  noticeKeys?: string[];
   audience?: "student" | "teacher";
   initialSelected?: number | null;
   initialSource?: "all" | "ECORP" | "Academic Dept" | "Teacher";
   sources?: ("ECORP" | "Academic Dept" | "Teacher")[];
 }) {
-  const [read, setRead] = useState<number[]>(
-    initialSelected === null ? [] : [initialSelected],
-  );
+  const [read, setRead] = useState<number[]>(initialRead);
+  const readKey = initialRead.join(",");
+  useEffect(() => {
+    if (readKey)
+      setRead((old) =>
+        Array.from(new Set([...old, ...readKey.split(",").map(Number)])),
+      );
+  }, [readKey]);
   const [selected, setSelected] = useState<number | null>(initialSelected);
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
   const [query, setQuery] = useState("");
@@ -121,14 +134,36 @@ export function NotificationsPage({
     .filter(
       ({ item, index }) =>
         (source === "all" || item.source === source) &&
-        (filter === "all" || (filter === "read" ? read.includes(index) : !read.includes(index))) &&
+        (filter === "all" ||
+          (filter === "read" ? read.includes(index) : !read.includes(index))) &&
         normalize(item.title + " " + item.text).includes(normalize(query)),
     );
   const unread = items.length - read.length;
   const current = selected === null ? null : items[selected];
+  const [readError, setReadError] = useState(false);
+  const inFlight = useRef(new Set<number>());
+  async function mark(indices: number[]) {
+    const fresh = indices.filter(
+      (i) => !read.includes(i) && !inFlight.current.has(i),
+    );
+    if (!fresh.length) return;
+    fresh.forEach((i) => inFlight.current.add(i));
+    setReadError(false);
+    try {
+      if (noticeKeys) await markNoticesRead(fresh.map((i) => noticeKeys[i]));
+      setRead((old) => Array.from(new Set([...old, ...fresh])));
+    } catch {
+      setReadError(true);
+    } finally {
+      fresh.forEach((i) => inFlight.current.delete(i));
+    }
+  }
+  useEffect(() => {
+    if (initialSelected !== null) void mark([initialSelected]);
+  }, [initialSelected]);
   function open(index: number) {
     setSelected(index);
-    setRead((ids) => (ids.includes(index) ? ids : [...ids, index]));
+    void mark([index]);
   }
   return (
     <section className="student-page student-notifications-page">
@@ -145,16 +180,52 @@ export function NotificationsPage({
       <div className="student-toolbar notification-toolbar">
         <div className="notification-filters">
           <div className="student-filter-group" aria-label="Nguồn thông báo">
-            {(["all" as const,...sources]).map(value=><button key={value} type="button" aria-pressed={source===value} onClick={()=>{setSource(value);setSelected(null);}}>{value==="all"?"Tất cả nguồn":value}</button>)}
+            {["all" as const, ...sources].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={source === value}
+                onClick={() => {
+                  setSource(value);
+                  setSelected(null);
+                }}
+              >
+                {value === "all" ? "Tất cả nguồn" : value}
+              </button>
+            ))}
           </div>
-          <div className="student-filter-group notification-read-filters" aria-label="Lọc thông báo">
-            <button type="button" aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>Tất cả <span>{items.length}</span></button>
-            <button type="button" aria-pressed={filter==="unread"} onClick={()=>setFilter("unread")}>Chưa đọc <span>{unread}</span></button>
-            <button type="button" aria-pressed={filter==="read"} onClick={()=>setFilter("read")}>Đã đọc <span>{read.length}</span></button>
+          <div
+            className="student-filter-group notification-read-filters"
+            aria-label="Lọc thông báo"
+          >
+            <button
+              type="button"
+              aria-pressed={filter === "all"}
+              onClick={() => setFilter("all")}
+            >
+              Tất cả <span>{items.length}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={filter === "unread"}
+              onClick={() => setFilter("unread")}
+            >
+              Chưa đọc <span>{unread}</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={filter === "read"}
+              onClick={() => setFilter("read")}
+            >
+              Đã đọc <span>{read.length}</span>
+            </button>
           </div>
         </div>
         <SearchField label="Tìm thông báo" value={query} onChange={setQuery} />
       </div>
+      {readError && (
+        <p role="alert">Chưa lưu được trạng thái đọc. Hãy thử lại.</p>
+      )}
       <div className="student-notices-layout">
         <section
           className="student-card student-notice-list"
@@ -164,7 +235,7 @@ export function NotificationsPage({
             <h2>Thông báo của bạn</h2>
             <button
               className="student-text-button"
-              onClick={() => setRead(items.map((_, i) => i))}
+              onClick={() => void mark(items.map((_, i) => i))}
               disabled={!unread}
             >
               <CheckCheck size={16} /> Đọc tất cả
@@ -466,7 +537,55 @@ const faqs = [
     "Liên hệ giáo viên hoặc trung tâm ECORP để được hướng dẫn. Không gửi mật khẩu trong nội dung yêu cầu hỗ trợ.",
   ],
 ];
-export function SupportPage() {
+export function SupportPage({ live = false }: { live?: boolean }) {
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [history, setHistory] = useState<
+    { id: string; subject: string; message: string; created_at: string }[]
+  >([]);
+  useEffect(() => {
+    if (!live) return;
+    let current = true;
+    supportHistory()
+      .then((rows) => {
+        if (current)
+          setHistory((prev) => [
+            ...prev,
+            ...rows.filter((r) => !prev.some((p) => p.id === r.id)),
+          ]);
+      })
+      .catch(() => {
+        if (current) setMessage("Chưa tải được lịch sử hỗ trợ.");
+      });
+    return () => {
+      current = false;
+    };
+  }, [live]);
+  async function send(form: HTMLFormElement) {
+    if (sending || !live) return;
+    const data = new FormData(form);
+    const get = (key: string) => String(data.get(key) ?? "").trim();
+    if (!get("subject") || get("message").length < 10) {
+      setMessage("Nhập tiêu đề và ít nhất 10 ký tự nội dung.");
+      return;
+    }
+    setSending(true);
+    setMessage("");
+    try {
+      const row = await requestSupport(
+        get("category"),
+        get("subject"),
+        get("message"),
+      );
+      setHistory((old) => [row, ...old].slice(0, 20));
+      form.reset();
+      setMessage("Đã gửi yêu cầu hỗ trợ.");
+    } catch {
+      setMessage("Chưa gửi được yêu cầu. Vui lòng thử lại.");
+    } finally {
+      setSending(false);
+    }
+  }
   return (
     <section className="student-page student-support-page">
       <PageHeading
@@ -508,6 +627,7 @@ export function SupportPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              void send(e.currentTarget);
             }}
           >
             <p className="student-intro">
@@ -540,10 +660,27 @@ export function SupportPage() {
                 placeholder="Mô tả tình huống bạn gặp phải…"
               />
             </label>
-            <Button type="submit" disabled>
-              <Send size={16} /> Gửi yêu cầu
+            <Button type="submit" disabled={!live || sending}>
+              <Send size={16} /> {sending ? "Đang gửi…" : "Gửi yêu cầu"}
             </Button>
+            {message && <p role="status">{message}</p>}
           </form>
+          {!!history.length && (
+            <div className="support-history">
+              <h3>Yêu cầu đã gửi</h3>
+              {history.map((row) => (
+                <details key={row.id}>
+                  <summary>
+                    {row.subject} ·{" "}
+                    {new Date(row.created_at).toLocaleDateString("vi-VN", {
+                      timeZone: "Asia/Ho_Chi_Minh",
+                    })}
+                  </summary>
+                  <p>{row.message}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </section>

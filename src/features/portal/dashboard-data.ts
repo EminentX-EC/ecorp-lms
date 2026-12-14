@@ -45,6 +45,7 @@ export async function loadStudentDashboard(
     infoResult,
     catalogResult,
     sessionsResult,
+    statsResult,
   ] = await Promise.all([
     classesQuery,
     enrollmentsQuery,
@@ -56,11 +57,25 @@ export async function loadStudentDashboard(
     db.rpc("my_student_information"),
     db.rpc("class_course_catalog"),
     sessionsQuery,
+    view === "dashboard"
+      ? db.rpc("student_dashboard_stats")
+      : { data: [], error: null },
   ]);
   const enrollments = requireData(enrollmentsResult);
   const classes = requireData(classesResult).filter((c) =>
     enrollments.some((e) => e.class_id === c.id),
   );
+  const stats = z
+    .array(
+      z.object({
+        classId: z.string(),
+        missed: z.number().nullable(),
+        averageMissed: z.number().nullable(),
+        lessons: z.record(z.string(), z.number()).nullable(),
+        averages: z.array(z.number().nullable()).nullable(),
+      }),
+    )
+    .parse(requireData(statsResult));
   const published = requireData(publishedResult);
   const name = profile?.full_name ?? "bạn";
   const info = z
@@ -150,6 +165,7 @@ export async function loadStudentDashboard(
   );
   return {
     name,
+    stats,
     teacher,
     email: user.email ?? "",
     phone: profile.phone,

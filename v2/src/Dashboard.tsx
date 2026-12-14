@@ -8,6 +8,8 @@ import { Link } from "@tanstack/react-router";
 import { Fade } from "@animate-ui/react/primitives/effects/fade";
 import { useReducedMotion } from "motion/react";
 import {
+  FolderOpen,
+  Headphones,
   LayoutDashboard,
   CalendarDays,
   GraduationCap,
@@ -213,37 +215,11 @@ export function Dashboard({
   const data = useMemo(() => teacherDashboardPeriods(source), [source]);
   const [all, setAll] = useState(false);
   const [period, setPeriod] = useState<Period>("current"),
-    [opened, open] = useState<string[]>([]),
-    [slim, collapse] = useState(false),
-    [drawer, setDrawer] = useState(false),
-    [active, setActive] = useState("dashboard");
-  const reduced = useReducedMotion();
-  const path = useAddress().split("?")[0];
+    [opened, open] = useState<string[]>([]);
   const router = useRouter();
-  const menus = [
-    ["/teacher", "Dashboard", LayoutDashboard],
-    ["/teacher/classes", "Lớp học", GraduationCap],
-    ["/admin/training/assignments", "Đào tạo", BookOpen],
-    ["/teacher/notifications", "Thông báo", Bell],
-    ["/teacher/information", "Thông tin", UserRound],
-  ] as const;
-  const currentMenu =
-    menus.find(
-      ([href]) =>
-        path === href ||
-        (href === "/teacher/classes" &&
-          /^\/teacher\/(classes|assignments)\//.test(path)) ||
-        (href.startsWith("/admin") && path.startsWith("/admin/")),
-    ) ?? menus[0];
-
+  const [active, setActive] = useState("dashboard");
+  const reduced = useReducedMotion();
   const { month, current } = data;
-  const jump = (id: string) => {
-    setDrawer(false);
-    setActive(id);
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
-  };
   const actions = current.rows
     .flatMap((r, i) => {
       const prior = data.previous.rows[i];
@@ -280,6 +256,258 @@ export function Dashboard({
         .filter((a) => a.n);
     })
     .sort((a, b) => a.priority - b.priority);
+  return (
+    <DashboardFrame
+      active={active}
+      setActive={setActive}
+      name={name}
+      training={training}
+      logout={logout}
+      demo={demo}
+      compact={!!children}
+    >
+      {children ? (
+        <ReportContext.Provider value={{ source, busy, refresh, failed }}>
+          {children}
+        </ReportContext.Provider>
+      ) : (
+        <div className="wrap layout">
+          <div className="stack">
+            <div className="stats">
+              <Stat icon={GraduationCap} tone="blue" label="Lớp đang dạy">
+                {current.rows.length}
+              </Stat>
+              <Stat
+                icon={CalendarCheck2}
+                tone="green"
+                label="Buổi dạy tuần này"
+              >
+                {current.taught}
+                <small> / {current.scheduled}</small>
+              </Stat>
+              <Stat
+                icon={HeartHandshake}
+                tone="purple"
+                label="Chăm sóc tuần này"
+              >
+                {current.visits}
+                <small> / {current.taught * 2}</small>
+              </Stat>
+              <Stat icon={Trophy} tone="gold" label="Thưởng tuần này">
+                {current.hasRewardResults ? money(current.reward) : "–"}
+              </Stat>
+            </div>
+            <Report
+              source={source}
+              data={data}
+              period={period}
+              setPeriod={setPeriod}
+              opened={opened}
+              open={open}
+              demo={demo}
+              refresh={refresh}
+              failed={failed}
+              busy={busy}
+            />
+          </div>
+          <aside className="stack">
+            <section id="actions" className="panel blockPanel">
+              <h2>
+                <TriangleAlert className="text-orange-500" />
+                Cần xử lý <em>{actions.length}</em>
+              </h2>
+              {actions.length ? (
+                <div className="list">
+                  {actions
+                    .slice(0, all ? undefined : 3)
+                    .map(({ n, label, Icon, last, r, priority }) => (
+                      <button
+                        key={r.id + priority}
+                        onClick={() => {
+                          if (!demo) {
+                            const tab = [
+                              "attendance",
+                              "care",
+                              "assignments",
+                              "attendance",
+                            ][priority];
+                            router.push(
+                              "/teacher/classes/" +
+                                r.id +
+                                "?tab=" +
+                                tab +
+                                (priority === 1 && r.needsCare[0]
+                                  ? "&session=" + r.needsCare[0]
+                                  : ""),
+                            );
+                            return;
+                          }
+                          setPeriod(last ? "previous" : "current");
+                          open([r.id]);
+                          requestAnimationFrame(() => {
+                            setActive("classes");
+                            document
+                              .getElementById("classes")
+                              ?.scrollIntoView({
+                                behavior: reduced ? "instant" : "smooth",
+                              });
+                            document
+                              .getElementById("row-" + r.id)
+                              ?.scrollIntoView({ block: "nearest" });
+                          });
+                        }}
+                      >
+                        <i className={"tone" + priority}>
+                          <Icon />
+                        </i>
+                        <div>
+                          <b>
+                            {String(n)} {label}
+                          </b>
+                          <small>
+                            {r.code} · {last ? "Tuần trước" : "Tuần này"}
+                          </small>
+                        </div>
+                        <ChevronRight size={16} />
+                      </button>
+                    ))}
+                  {actions.length > 3 && (
+                    <button className="more" onClick={() => setAll(!all)}>
+                      {all
+                        ? "Thu gọn"
+                        : "Xem thêm " + (actions.length - 3) + " mục"}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="flex items-center gap-2">
+                  <CheckCircle2 />
+                  Chưa có việc cần xử lý.
+                </p>
+              )}
+            </section>
+            <section className="panel blockPanel">
+              <h2>
+                <Clock3 />
+                Tổng quan tháng
+              </h2>
+              <div className="progressBox">
+                <div
+                  className="donut"
+                  style={{
+                    background:
+                      "conic-gradient(#1265ed " +
+                      (100 * month.taught) / (month.scheduled || 1) +
+                      "%,#e3ecff 0)",
+                  }}
+                >
+                  <b>
+                    {month.scheduled
+                      ? Math.round((100 * month.taught) / month.scheduled) + "%"
+                      : "–"}
+                  </b>
+                </div>
+                <div>
+                  <b>
+                    {month.taught}/{month.scheduled} buổi
+                  </b>
+                  <small>Đã dạy · {month.label.toLowerCase()}</small>
+                </div>
+              </div>
+              <div className="summary">
+                <HeartHandshake />
+                Lượt chăm sóc<b>{month.visits}</b>
+              </div>
+              <div className="summary">
+                <Trophy />
+                Thưởng đạt
+                <b>{month.hasRewardResults ? money(month.reward) : "–"}</b>
+              </div>
+            </section>
+            <section id="notices" className="panel blockPanel">
+              <h2>
+                <Bell />
+                Thông báo
+              </h2>
+              {demo ? (
+                newestNotices.map((n) => (
+                  <details key={n.title}>
+                    <summary>
+                      {n.title}
+                      <small>{n.source}</small>
+                    </summary>
+                    <p>{n.text}</p>
+                  </details>
+                ))
+              ) : (
+                <PortalLink
+                  href="/teacher/notifications"
+                  className="block mt-4 text-blue-700"
+                >
+                  Xem thông báo
+                </PortalLink>
+              )}
+            </section>
+          </aside>
+        </div>
+      )}
+    </DashboardFrame>
+  );
+}
+
+export function DashboardFrame({
+  active,
+  setActive,
+  name,
+  training,
+  logout,
+  demo,
+  compact,
+  student,
+  children,
+}: Pick<Props, "name" | "training" | "logout" | "demo" | "children"> & {
+  compact?: boolean;
+  student?: boolean;
+  active?: string;
+  setActive?: (id: string) => void;
+}) {
+  const [slim, collapse] = useState(false),
+    [drawer, setDrawer] = useState(false);
+  const reduced = useReducedMotion();
+  const path = useAddress().split("?")[0];
+  const menus = student
+    ? ([
+        ["/", "Dashboard", LayoutDashboard],
+        ["/courses", "Bài học", BookOpen],
+        ["/notifications", "Thông báo", Bell],
+        ["/resources", "Tài liệu", FolderOpen],
+        ["/information", "Thông tin", UserRound],
+        ["/support", "Hỗ trợ", Headphones],
+      ] as const)
+    : ([
+        ["/teacher", "Dashboard", LayoutDashboard],
+        ["/teacher/classes", "Lớp học", GraduationCap],
+        ["/admin/training/assignments", "Đào tạo", BookOpen],
+        ["/teacher/notifications", "Thông báo", Bell],
+        ["/teacher/information", "Thông tin", UserRound],
+      ] as const);
+  const currentMenu =
+    menus.find(
+      ([href]) =>
+        path === href ||
+        (href === "/courses" && /^\/(courses|assignments)\//.test(path)) ||
+        (href === "/teacher/classes" &&
+          /^\/teacher\/(classes|assignments)\//.test(path)) ||
+        (href.startsWith("/admin") && path.startsWith("/admin/")),
+    ) ?? menus[0];
+
+  const jump = (id: string) => {
+    setDrawer(false);
+    setActive?.(id);
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+  };
   const today = demo
     ? "Thứ Tư, 09/12/2026"
     : new Intl.DateTimeFormat("vi-VN", {
@@ -304,7 +532,7 @@ export function Dashboard({
           onClick={() => setDrawer(false)}
         />
       )}
-      <nav aria-label="Dashboard giáo viên">
+      <nav aria-label={student ? "Dashboard học viên" : "Dashboard giáo viên"}>
         <div className="brand">
           <img src={slim ? symbol : logo} alt="ECORP" />
           <button
@@ -366,7 +594,7 @@ export function Dashboard({
         )}
       </nav>
       <div className="v2-content">
-        <header className={children ? "compact" : ""}>
+        <header className={compact ? "compact" : ""}>
           <div className="wrap flex items-center gap-4">
             <button
               className="mobile"
@@ -380,7 +608,13 @@ export function Dashboard({
                 <Sun size={18} />
                 Xin chào, {name}
               </div>
-              <h1>{children ? currentMenu[1] : "Dashboard giáo viên"}</h1>
+              <h1>
+                {compact
+                  ? currentMenu[1]
+                  : student
+                    ? "Dashboard học viên"
+                    : "Dashboard giáo viên"}
+              </h1>
             </div>
             {demo && (
               <Link to="/" className="demo">
@@ -398,7 +632,7 @@ export function Dashboard({
               />
             ) : (
               <PortalLink
-                href="/teacher/information"
+                href={student ? "/information" : "/teacher/information"}
                 title="Thông tin tài khoản"
               >
                 <AccountAvatar
@@ -409,187 +643,7 @@ export function Dashboard({
             )}
           </div>
         </header>
-        {children ? (
-          <ReportContext.Provider value={{ source, busy, refresh, failed }}>
-            {children}
-          </ReportContext.Provider>
-        ) : (
-          <div className="wrap layout">
-            <div className="stack">
-              <div className="stats">
-                <Stat icon={GraduationCap} tone="blue" label="Lớp đang dạy">
-                  {current.rows.length}
-                </Stat>
-                <Stat
-                  icon={CalendarCheck2}
-                  tone="green"
-                  label="Buổi dạy tuần này"
-                >
-                  {current.taught}
-                  <small> / {current.scheduled}</small>
-                </Stat>
-                <Stat
-                  icon={HeartHandshake}
-                  tone="purple"
-                  label="Chăm sóc tuần này"
-                >
-                  {current.visits}
-                  <small> / {current.taught * 2}</small>
-                </Stat>
-                <Stat icon={Trophy} tone="gold" label="Thưởng tuần này">
-                  {current.hasRewardResults ? money(current.reward) : "–"}
-                </Stat>
-              </div>
-              <Report
-                source={source}
-                data={data}
-                period={period}
-                setPeriod={setPeriod}
-                opened={opened}
-                open={open}
-                demo={demo}
-                refresh={refresh}
-                failed={failed}
-                busy={busy}
-              />
-            </div>
-            <aside className="stack">
-              <section id="actions" className="panel blockPanel">
-                <h2>
-                  <TriangleAlert className="text-orange-500" />
-                  Cần xử lý <em>{actions.length}</em>
-                </h2>
-                {actions.length ? (
-                  <div className="list">
-                    {actions
-                      .slice(0, all ? undefined : 3)
-                      .map(({ n, label, Icon, last, r, priority }) => (
-                        <button
-                          key={r.id + priority}
-                          onClick={() => {
-                            if (!demo) {
-                              const tab = [
-                                "attendance",
-                                "care",
-                                "assignments",
-                                "attendance",
-                              ][priority];
-                              router.push(
-                                "/teacher/classes/" +
-                                  r.id +
-                                  "?tab=" +
-                                  tab +
-                                  (priority === 1 && r.needsCare[0]
-                                    ? "&session=" + r.needsCare[0]
-                                    : ""),
-                              );
-                              return;
-                            }
-                            setPeriod(last ? "previous" : "current");
-                            open([r.id]);
-                            requestAnimationFrame(() => {
-                              jump("classes");
-                              document
-                                .getElementById("row-" + r.id)
-                                ?.scrollIntoView({ block: "nearest" });
-                            });
-                          }}
-                        >
-                          <i className={"tone" + priority}>
-                            <Icon />
-                          </i>
-                          <div>
-                            <b>
-                              {String(n)} {label}
-                            </b>
-                            <small>
-                              {r.code} · {last ? "Tuần trước" : "Tuần này"}
-                            </small>
-                          </div>
-                          <ChevronRight size={16} />
-                        </button>
-                      ))}
-                    {actions.length > 3 && (
-                      <button className="more" onClick={() => setAll(!all)}>
-                        {all
-                          ? "Thu gọn"
-                          : "Xem thêm " + (actions.length - 3) + " mục"}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <p className="flex items-center gap-2">
-                    <CheckCircle2 />
-                    Chưa có việc cần xử lý.
-                  </p>
-                )}
-              </section>
-              <section className="panel blockPanel">
-                <h2>
-                  <Clock3 />
-                  Tổng quan tháng
-                </h2>
-                <div className="progressBox">
-                  <div
-                    className="donut"
-                    style={{
-                      background:
-                        "conic-gradient(#1265ed " +
-                        (100 * month.taught) / (month.scheduled || 1) +
-                        "%,#e3ecff 0)",
-                    }}
-                  >
-                    <b>
-                      {month.scheduled
-                        ? Math.round((100 * month.taught) / month.scheduled) +
-                          "%"
-                        : "–"}
-                    </b>
-                  </div>
-                  <div>
-                    <b>
-                      {month.taught}/{month.scheduled} buổi
-                    </b>
-                    <small>Đã dạy · {month.label.toLowerCase()}</small>
-                  </div>
-                </div>
-                <div className="summary">
-                  <HeartHandshake />
-                  Lượt chăm sóc<b>{month.visits}</b>
-                </div>
-                <div className="summary">
-                  <Trophy />
-                  Thưởng đạt
-                  <b>{month.hasRewardResults ? money(month.reward) : "–"}</b>
-                </div>
-              </section>
-              <section id="notices" className="panel blockPanel">
-                <h2>
-                  <Bell />
-                  Thông báo
-                </h2>
-                {demo ? (
-                  newestNotices.map((n) => (
-                    <details key={n.title}>
-                      <summary>
-                        {n.title}
-                        <small>{n.source}</small>
-                      </summary>
-                      <p>{n.text}</p>
-                    </details>
-                  ))
-                ) : (
-                  <PortalLink
-                    href="/teacher/notifications"
-                    className="block mt-4 text-blue-700"
-                  >
-                    Xem thông báo
-                  </PortalLink>
-                )}
-              </section>
-            </aside>
-          </div>
-        )}
+        {children}
       </div>
     </div>
   );
