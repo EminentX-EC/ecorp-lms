@@ -1,3 +1,4 @@
+import { RememberClass } from "@/features/portal/student-class";
 import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
 import { QuestionFields } from "@/features/learning/question-fields";
 import { WorksheetQuestionLabel } from "@/features/learning/worksheet-question-label";
@@ -70,6 +71,7 @@ export default async function AssignmentPage({
   );
   return (
     <div className="assignment-page assignment-player">
+      <RememberClass id={assignment.class_id} />
       <AssignmentNavigation
         courseId={assignment.class_id}
         courseTitle={courseTitle}

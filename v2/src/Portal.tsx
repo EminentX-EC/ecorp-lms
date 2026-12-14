@@ -1,3 +1,4 @@
+import { StudentClassProvider } from "@/features/portal/student-class";
 import { ContentLoader, LoadingScreen } from "@/components/loading";
 import { useEffect, useState } from "react";
 import { PortalShell } from "@/features/portal/portal-shell";
@@ -81,9 +82,22 @@ export default function Portal({
   const address = useAddress();
   const path = address.split("?")[0];
   const legacy = path.match(/^\/courses\/([\da-f-]{36})\/notifications$/i);
+  const student = role === "student";
+  const worksheet = student && path.startsWith("/assignments/");
+  const learningPage =
+    path === "/" ||
+    path === "/courses" ||
+    path.startsWith("/courses/") ||
+    path === "/information";
   const state = useQuery({
     enabled: !legacy,
-    staleTime: role === "student" ? 0 : 60000,
+    staleTime: student && !learningPage ? 0 : 60000,
+    // Reopen a fresh attempt after a teacher reset, never flash old answers.
+    gcTime: worksheet ? 0 : 300000,
+    refetchInterval:
+      student && (path === "/" || /^\/courses\/[^/]+$/.test(path))
+        ? 60000
+        : false,
     queryKey: ["page", id, role, address],
     queryFn: () => page(address),
     structuralSharing: false,
@@ -103,42 +117,44 @@ export default function Portal({
   if (!opened && state.isPending) return <LoadingScreen />;
   if (role === "student")
     return (
-      <AccountProvider initialUrl={avatar}>
-        <DashboardFrame
-          student
-          compact={path !== "/"}
-          name={name || "Học viên"}
-          logout={logout}
-        >
-          <div
-            className={
-              "workspace student-workspace reference-demo live-portal blue-refinement " +
-              (path === "/"
-                ? "reference-home"
-                : "reference-inner reference-supporting")
-            }
+      <StudentClassProvider key={id} userId={id}>
+        <AccountProvider initialUrl={avatar}>
+          <DashboardFrame
+            student
+            compact={path !== "/"}
+            name={name || "Học viên"}
+            logout={logout}
           >
-            <div className="main-shell">
-              <main
-                id="portal-content"
-                key={path}
-                data-grid-style={
-                  path.startsWith("/assignments/") ? "flat" : "clay"
-                }
-              >
-                {state.isError ? (
-                  <div role="alert" className="student-card student-error">
-                    Không thể tải nội dung.{" "}
-                    <button onClick={() => state.refetch()}>Thử lại</button>
-                  </div>
-                ) : (
-                  (state.data ?? <ContentLoader label="Đang tải nội dung" />)
-                )}
-              </main>
+            <div
+              className={
+                "workspace student-workspace reference-demo live-portal blue-refinement " +
+                (path === "/"
+                  ? "reference-home"
+                  : "reference-inner reference-supporting")
+              }
+            >
+              <div className="main-shell">
+                <main
+                  id="portal-content"
+                  key={path}
+                  data-grid-style={
+                    path.startsWith("/assignments/") ? "flat" : "clay"
+                  }
+                >
+                  {state.isError ? (
+                    <div role="alert" className="student-card student-error">
+                      Không thể tải nội dung.{" "}
+                      <button onClick={() => state.refetch()}>Thử lại</button>
+                    </div>
+                  ) : (
+                    (state.data ?? <ContentLoader label="Đang tải nội dung" />)
+                  )}
+                </main>
+              </div>
             </div>
-          </div>
-        </DashboardFrame>
-      </AccountProvider>
+          </DashboardFrame>
+        </AccountProvider>
+      </StudentClassProvider>
     );
   return (
     <PortalShell

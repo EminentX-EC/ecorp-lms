@@ -1,3 +1,4 @@
+import { RememberClass } from "@/features/portal/student-class";
 import {loadStudentClassDetails} from "@/features/portal/student-class-details";
 import { PortalLink } from "@/features/portal/portal-link";
 import { notFound } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function CoursePage({
   if (!course || !classInfo) notFound();
   return (
     <div className="course-page course-detail-page">
+      <RememberClass id={course.id} />
       <nav className="course-breadcrumb" aria-label="Đường dẫn">
         <PortalLink href="/courses">Khóa học của tôi</PortalLink>
         <ChevronRight size={14} />

@@ -7,14 +7,14 @@
   color: #163d79;
   font-size: 15px;
 }
-.student-quick label {
+.student-quick > label {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
-.student-quick select,
-.student-quick button {
+.student-quick > label > select,
+.student-quick > button {
   min-height: 40px;
   border-radius: 12px;
   padding: 8px 14px;
@@ -23,7 +23,7 @@
   border: 1px solid #d0e2fa;
   min-width: 0;
 }
-.student-quick button.profile-attendance {
+.student-quick > button.profile-attendance {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -80,16 +80,45 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .student-quick label {
+  .student-quick > label {
     flex: 1;
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
   }
-  .student-quick select {
+  .student-quick > label > select {
     width: 100%;
   }
 }
 body.lms-theme .workspace.student-workspace .main-shell {
   background: none !important;
+}
+.student-workspace .student-quick > label > select {
+  max-width: min(48vw, 460px);
+  text-overflow: ellipsis;
+}
+.student-workspace .reference-history-banner {
+  cursor: default;
+}
+.student-workspace .reference-history-banner:hover {
+  transform: none;
+}
+.student-workspace .home-lessons-scroll td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.student-workspace .reference-task-row .live-task-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  .student-workspace .student-quick {
+    align-items: flex-end;
+  }
+  .student-workspace .student-quick > label > select {
+    max-width: 100%;
+  }
+  .student-workspace .student-quick > button {
+    min-height: 44px;
+  }
 }

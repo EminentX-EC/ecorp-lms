@@ -1,3 +1,4 @@
+import { RememberClass } from "@/features/portal/student-class";
 import { PortalLink } from "@/features/portal/portal-link";
 import { RichContent } from "@/features/learning/embedded-media";
 import { notFound } from "next/navigation";
@@ -33,9 +34,10 @@ export default async function LessonContent({
     requireData(content) ?? legacyLessonHtml(course.title, session.number),
   );
   const tasks = data.tasks.filter((task) => task.sessionId === session.id);
-  const firstTask = tasks.find((task) => task.status !== "locked") ?? tasks[0];
+  const firstTask = tasks.find((task) => task.status !== "locked");
   return (
     <div className="assignment-page assignment-player lesson-content-page">
+      <RememberClass id={course.id} />
       <AssignmentNavigation
         courseId={course.id}
         courseTitle={course.title}
@@ -55,15 +57,13 @@ export default async function LessonContent({
         )}
         {tasks.length > 0 && (
           <div className="lesson-content-footer">
-            {tasks.map((task) => (
+            {tasks.map((task) => task.status==="locked"? <span key={task.id}>Bài tập chưa mở</span> : (
               <PortalLink
                 key={task.id}
                 className="portal-lesson-button"
                 href={`/assignments/${task.id}`}
               >
-                {task.status === "locked"
-                  ? "Xem trạng thái bài tập"
-                  : task.submitted
+                {task.submitted
                     ? "Xem bài làm"
                     : "Làm bài tập"}
               </PortalLink>

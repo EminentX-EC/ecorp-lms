@@ -1,4 +1,7 @@
 "use client";
+import { useStudentClass } from "@/features/portal/student-class";
+import { useRouter } from "next/navigation";
+import { attendanceChoices } from "./student-options";
 import { ContentLoader } from "@/components/loading";
 import "./attendance.css";
 import { useRef, useState, type FormEvent } from "react";
@@ -12,7 +15,9 @@ const date = (s: string) =>
     dateStyle: "short",
     timeStyle: "short",
   });
-export function StudentAttendance() {
+export function StudentAttendance({ classId }: { classId?: string } = {}) {
+  const { id } = useStudentClass();
+  const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null),
     request = useRef(0);
   const [rows, setRows] = useState<AttendanceOption[]>([]),
@@ -36,10 +41,11 @@ export function StudentAttendance() {
     setRows([]);
     const n = ++request.current;
     try {
-      const r = await loadAttendanceOptions();
+      const options = await loadAttendanceOptions();
+      const choices = attendanceChoices(options, id, classId);
       if (n === request.current) {
-        setRows(r);
-        choose(r[0]);
+        setRows(choices.rows);
+        choose(choices.selected);
       }
     } catch {
       setError("Không thể tải điểm danh. Vui lòng thử lại.");
@@ -67,6 +73,7 @@ export function StudentAttendance() {
         all.map((x) => (x.session_id === next.session_id ? next : x)),
       );
       choose(next);
+      router.refresh();
     } catch {
       setError(
         "Kết nối gián đoạn. Bạn có thể mở lại để kiểm tra trạng thái điểm danh.",

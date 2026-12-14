@@ -45,6 +45,7 @@ export async function loadStudentDashboard(
     infoResult,
     catalogResult,
     sessionsResult,
+    progressResult,
     statsResult,
   ] = await Promise.all([
     classesQuery,
@@ -57,6 +58,11 @@ export async function loadStudentDashboard(
     db.rpc("my_student_information"),
     db.rpc("class_course_catalog"),
     sessionsQuery,
+    view === "courses"
+      ? { data: { statuses: {}, rates: {} }, error: null }
+      : db.rpc("student_lesson_progress", {
+          include_rates: view === "dashboard",
+        }),
     view === "dashboard"
       ? db.rpc("student_dashboard_stats")
       : { data: [], error: null },
@@ -76,6 +82,12 @@ export async function loadStudentDashboard(
       }),
     )
     .parse(requireData(statsResult));
+  const progress = z
+    .object({
+      statuses: z.record(z.string(), z.string()),
+      rates: z.record(z.string(), z.number()),
+    })
+    .parse(requireData(progressResult));
   const published = requireData(publishedResult);
   const name = profile?.full_name ?? "bạn";
   const info = z
@@ -135,36 +147,23 @@ export async function loadStudentDashboard(
   const sessions = requireData(sessionsResult).filter((s) =>
     activeClasses.some((c) => c.id === s.class_id),
   );
-  const taskProgress = await Promise.all(
-    assignments.map(async (a) => {
-      const enrollment = enrollments.find((e) => e.class_id === a.class_id)!;
-      // The course and reading pages only use the open/locked state.
-      const status =
-        view === "courses"
-          ? a.opened_at
-            ? "open"
-            : "locked"
-          : z.object({ status: z.string() }).parse(
-              requireData(
-                await db.rpc("assignment_progress", {
-                  aid: a.id,
-                  eid: enrollment.id,
-                }),
-              ),
-            ).status;
-      return {
-        id: a.id,
-        classId: a.class_id,
-        sessionId: a.session_id,
-        title: a.title,
-        status,
-        dueAt: a.due_at,
-        submitted: submissions.some((s) => s.assignment_id === a.id),
-      };
-    }),
-  );
+  const taskProgress = assignments.map((a) => {
+    const status = !a.opened_at
+      ? "locked"
+      : (progress.statuses[a.id] ?? "open");
+    return {
+      id: a.id,
+      classId: a.class_id,
+      sessionId: a.session_id,
+      title: a.title,
+      status,
+      dueAt: a.due_at,
+      submitted: submissions.some((s) => s.assignment_id === a.id),
+    };
+  });
   return {
     name,
+    rates: progress.rates,
     stats,
     teacher,
     email: user.email ?? "",

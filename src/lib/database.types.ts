@@ -937,6 +937,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      student_lesson_progress:{Args:{include_rates:boolean};Returns:Json};
       student_dashboard_stats:{Args:Record<PropertyKey,never>;Returns:Json};
       account_context: {Args:Record<PropertyKey,never>;Returns:Json};
       administration_snapshot: {Args:Record<PropertyKey,never>;Returns:Json};

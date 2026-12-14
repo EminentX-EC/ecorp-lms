@@ -1,11 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useStudentClass, RememberClass } from "./student-class";
 import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { noticeHref } from "@/features/notices/sender";
 import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
-  LockKeyhole,
   BookOpen,
   Layers,
   Trophy,
@@ -62,7 +61,7 @@ export function StudentDashboard(
   data: DashboardData & { notices: NoticeItem[] },
 ) {
   const { courses, scores, completed } = data;
-  const [chosen, choose] = useState("");
+  const { id: chosen, select: choose } = useStudentClass();
   const course = courses.find((c) => c.id === chosen) ?? courses[0];
   const stats = data.stats.find((s) => s.classId === course?.id);
   const tasks = data.tasks
@@ -100,7 +99,12 @@ export function StudentDashboard(
             {course ? course.name + " · " + course.title : "Tổng quan học tập"}
           </strong>
         )}
-        <StudentAttendance />
+        {course && (
+          <>
+            <RememberClass id={course.id} />
+            <StudentAttendance key={course.id} classId={course.id} />
+          </>
+        )}
       </div>
       <div className="reference-grid live-dashboard">
         <div className="reference-left">
@@ -277,11 +281,10 @@ export function StudentDashboard(
                     </tr>
                     <tr>
                       {course?.sessions.map((s) => (
-                        <td
-                          key={s.id}
-                          title="Điểm trung bình đã công bố (thang 10)"
-                        >
-                          {score(stats?.lessons?.[s.number])}
+                        <td key={s.id} title="Tỷ lệ hoàn thành của lớp">
+                          {data.rates[s.id] == null
+                            ? "—"
+                            : data.rates[s.id].toLocaleString("vi-VN") + "%"}
                         </td>
                       ))}
                     </tr>
@@ -348,8 +351,9 @@ export function StudentDashboard(
               </div>
             </div>
             <p className="student-grade-key">
-              L1, L2… · 1 hoàn thành, 0 chưa hoàn thành, — chưa có kết quả. TB
-              lớp tính theo điểm đã công bố trên thang 10.
+              L1, L2… · 1 hoàn thành, 0 chưa hoàn thành, — chưa có kết quả. Dòng
+              TB lớp hiển thị tỷ lệ hoàn thành từng bài khi có ít nhất 3 kết
+              quả.
             </p>
             <details className="student-grade-totals-mobile">
               <summary>Điểm tổng hợp</summary>
@@ -381,31 +385,20 @@ export function StudentDashboard(
               Các khóa đã học
             </Heading>
             <div className="reference-history-track">
-              {completed.map(({ title, path }) => (
-                <PortalLink
+              {completed.map(({ title, path, className }) => (
+                <div
                   className="reference-history-banner"
                   data-track={learningPathColor(path)}
-                  key={title}
-                  href="/information"
+                  key={className + title}
                 >
                   <BookOpen />
                   <span className="history-course-copy">
                     <strong>{title}</strong>
                     <span className="history-completion-label">
-                      Hoàn thành <b>100%</b>
-                    </span>
-                    <span
-                      className="history-completion-track"
-                      role="progressbar"
-                      aria-label={`Hoàn thành ${title}`}
-                      aria-valuenow={100}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                    >
-                      <span />
+                      {className} · Đã kết thúc
                     </span>
                   </span>
-                </PortalLink>
+                </div>
               ))}
             </div>
             {!completed.length && (
@@ -423,7 +416,7 @@ export function StudentDashboard(
             >
               Bài tập cần làm
             </Heading>
-            {tasks.map((t) => (
+            {todo.map((t) => (
               <PortalLink
                 key={t.id}
                 className="reference-task-row"
@@ -435,32 +428,21 @@ export function StudentDashboard(
                 <span className="live-task-copy">
                   <strong>{t.title}</strong>
                   <small>
-                    {t.submitted
-                      ? "Đã nộp · Xem bài làm"
-                      : t.status === "locked"
-                        ? "Locked"
-                        : t.status === "not_completed"
-                          ? "Chưa hoàn thành"
-                          : t.dueAt
-                            ? `Hạn: ${new Date(t.dueAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}`
-                            : "Chưa mở bài"}
+                    {t.status === "not_completed"
+                      ? "Quá hạn · Vẫn có thể nộp"
+                      : "Chưa nộp"}
                   </small>
                 </span>
-                <small className="reference-check-now">
-                  {t.status === "locked" ? (
-                    <LockKeyhole size={14} aria-label="Bài đang khóa" />
-                  ) : t.submitted ? (
-                    "Xem bài"
-                  ) : (
-                    "Check ngay"
-                  )}
-                </small>
+                <small className="reference-check-now">Làm bài</small>
               </PortalLink>
             ))}
-            {!tasks.length && (
-              <p className="live-empty">Chưa có bài tập được giao.</p>
+            {!todo.length && (
+              <p className="live-empty">Không có bài tập cần làm.</p>
             )}
-            <PortalLink className="live-link" href="/courses">
+            <PortalLink
+              className="live-link"
+              href={course ? "/courses/" + course.id : "/courses"}
+            >
               Tất cả bài học <ChevronRight size={15} />
             </PortalLink>
           </section>

@@ -94,7 +94,7 @@ export default async function InformationPage() {
                 },
                 {
                   icon: Clock,
-                  n: data.tasks.filter((t) => !t.submitted).length,
+                  n: data.tasks.filter((t) => !t.submitted && t.status !== "locked").length,
                   label: "Bài tập chưa nộp",
                 },
               ].map(({ icon: Icon, n, label }) => (
@@ -138,9 +138,7 @@ export default async function InformationPage() {
             .map((c) => {
               const current = data.courses.find((x) => x.id === c.classId);
               const rate =
-                c.status === "completed"
-                  ? 100
-                  : current?.sessions.length
+                current?.sessions.length
                     ? Math.round(
                         (current.completedLessons / current.sessions.length) *
                           100,
@@ -163,7 +161,8 @@ export default async function InformationPage() {
                     {c.status !== "active" && c.status !== "completed" && (
                       <small>{statuses[c.status] ?? c.status}</small>
                     )}
-                    {(c.status === "active" || c.status === "completed") && (
+                    {c.status === "completed" && <small>Đã kết thúc</small>}
+                    {c.status === "active" && (
                       <div className="profile-course-progress">
                         <progress
                           max={100}
@@ -224,7 +223,7 @@ export default async function InformationPage() {
             <span>
               <strong>Nhắc nhở bài tập</strong>
               <small>
-                {data.tasks.filter((t) => !t.submitted).length} bài tập chưa nộp
+                {data.tasks.filter((t) => !t.submitted && t.status !== "locked").length} bài tập chưa nộp
               </small>
             </span>
             <ChevronRight />

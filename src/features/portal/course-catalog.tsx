@@ -1,6 +1,7 @@
 "use client";
 import { PortalLink } from "@/features/portal/portal-link";
 
+import {useStudentClass} from "./student-class";
 import { useState } from "react";
 import {
   BookOpen,
@@ -16,6 +17,7 @@ export function CourseCatalog({
   courses,
   completed,
 }: Pick<DashboardData, "courses" | "completed">) {
+  const {id}=useStudentClass();
   const [filter, setFilter] = useState<"current" | "past">("current");
   const [query, setQuery] = useState("");
   const matches = (text: string) =>
@@ -64,6 +66,7 @@ export function CourseCatalog({
         {filter === "current"
           ? courses
               .filter((c) => matches(c.title + " " + c.name))
+              .sort((a,b)=>Number(b.id===id)-Number(a.id===id))
               .map((c) => (
                 <article
                   className="student-card course-catalog-card"
@@ -130,10 +133,6 @@ export function CourseCatalog({
                     <h2>{c.title}</h2>
                     <div className="course-card-bottom">
                       <span>Lớp {c.className}</span>
-                      <PortalLink href="/information" className="course-link">
-                        Xem lịch sử
-                        <ArrowRight size={17} />
-                      </PortalLink>
                     </div>
                   </div>
                 </article>
