@@ -18,7 +18,7 @@ function RisingStars({ outside = false }: { outside?: boolean }) {
       aria-hidden="true"
     >
       {Array.from({ length: count }, (_, i) => {
-        const duration = 14 + ((i * 7) % 13);
+        const duration = 10 + ((i * 7) % 8);
         const x = (((i * 11) % count) + 0.5) / count;
         return (
           <i
@@ -26,6 +26,7 @@ function RisingStars({ outside = false }: { outside?: boolean }) {
             style={
               {
                 "--x": x,
+                "--position": ((i * 0.618 + 0.12) % 1) * 90 + 5 + "%",
                 "--rise-time": duration + "s",
                 "--phase": -duration * ((i * 0.618 + 0.12) % 1) + "s",
                 "--drift": (i % 2 ? 1 : -1) * (6 + (i % 12)) + "px",
