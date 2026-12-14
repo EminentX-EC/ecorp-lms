@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import {
   createContext,
   useContext,
@@ -338,7 +339,7 @@ export function ClassTabContent() {
                     </button>
                   </>
                 ) : (
-                  <p role="status">Đang tải nội dung…</p>
+                  <ContentLoader label="Đang tải nội dung" />
                 )}
               </div>
             ))}

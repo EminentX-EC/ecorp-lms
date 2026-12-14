@@ -570,12 +570,6 @@ p {
 .pair label {
   bottom: -25px;
 }
-.welcome {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  background:#eff5ff;
-}
 @media (max-width: 1400px) {
   .shell {
     --rail: 188px;

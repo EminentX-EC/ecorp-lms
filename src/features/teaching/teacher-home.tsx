@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import { ClassReportView } from "@v2/Dashboard";
 import { ClassControls } from "@/features/classes/controls";
 import { ClassListTable } from "@/features/classes/list-table";
@@ -256,7 +257,7 @@ export function TeacherHome({
           ) : listView && history.isError ? (
             <button onClick={() => history.refetch()}>Tải lại báo cáo</button>
           ) : listView && !reports && history.isPending ? (
-            <p role="status">Đang tải báo cáo…</p>
+            <ContentLoader label="Đang tải báo cáo" />
           ) : listView ? (
             <ClassListTable
               classes={shown}

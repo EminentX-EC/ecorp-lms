@@ -1,3 +1,4 @@
+import { LoadingScreen, ContentLoader } from "@/components/loading";
 import { createRoot } from "react-dom/client";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
@@ -160,7 +161,13 @@ function Home() {
       address.split("?")[0],
       account.data.access.permissions.includes("course.view"),
     );
-    if (target) return <Navigate to={target} replace />;
+    if (target)
+      return (
+        <>
+          <LoadingScreen />
+          <Navigate to={target} replace />
+        </>
+      );
     if (role !== "teacher")
       return (
         <Portal
@@ -175,11 +182,7 @@ function Home() {
   }
   const onDashboard = address.split("?")[0] === "/teacher";
   if (!account.data || !id || (onDashboard && !state.data && state.isPending))
-    return (
-      <div className="welcome" role="status">
-        Opening ECORP LMS…
-      </div>
-    );
+    return <LoadingScreen />;
   return (
     <AccountProvider key={id} initialUrl={avatar.data ?? null}>
       <Dashboard
@@ -200,13 +203,7 @@ function Home() {
         failed={state.isError}
       >
         {!onDashboard ? (
-          <Suspense
-            fallback={
-              <div className="wrap p-6" role="status">
-                Đang mở nội dung…
-              </div>
-            }
-          >
+          <Suspense fallback={<ContentLoader />}>
             <Teacher userId={id} />
           </Suspense>
         ) : !state.data ? (
@@ -227,10 +224,10 @@ function Demo() {
   });
   return data.data ? (
     <Dashboard name="Lan Anh" source={data.data} demo />
+  ) : data.isError ? (
+    <div role="alert">Lỗi dữ liệu mẫu</div>
   ) : (
-    <div role="status">
-      {data.isError ? "Lỗi dữ liệu mẫu" : "Đang mở bản xem thử…"}
-    </div>
+    <LoadingScreen />
   );
 }
 const root = createRootRoute({
@@ -244,7 +241,7 @@ const router = createRouter({
 });
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
-    <Suspense fallback={<main className="welcome">Opening ECORP LMS…</main>}>
+    <Suspense fallback={<LoadingScreen />}>
       <RouterProvider router={router} />
     </Suspense>
   </QueryClientProvider>,

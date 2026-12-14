@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import "./attendance.css";
 import { useRef, useState, type FormEvent } from "react";
 import { CalendarDays, X } from "lucide-react";
@@ -109,7 +110,7 @@ export function StudentAttendance() {
         <form onSubmit={submit}>
           <fieldset className="care-form-fields" disabled={loading || busy}>
             {loading ? (
-              <p role="status">Đang tải buổi học…</p>
+              <ContentLoader label="Đang tải buổi học" compact />
             ) : rows.length ? (
               <>
                 <label className="care-student-field">

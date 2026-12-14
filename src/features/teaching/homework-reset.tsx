@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import { useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -112,7 +113,7 @@ export function HomeworkReset({
           </button>
         </header>
         <div className="attendance-detail-body">
-          {state ? <p>{label}</p> : <p>Đang tải…</p>}
+          {state ? <p>{label}</p> : <ContentLoader label="Đang tải" compact />}
           {done ? (
             <p role="status">Đã reset. Học viên có thể làm lại bài tập.</p>
           ) : (

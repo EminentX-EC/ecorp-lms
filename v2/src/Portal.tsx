@@ -1,3 +1,5 @@
+import { ContentLoader, LoadingScreen } from "@/components/loading";
+import { useEffect, useState } from "react";
 import { PortalShell } from "@/features/portal/portal-shell";
 import { useQuery } from "@tanstack/react-query";
 import { useAddress } from "./navigation";
@@ -77,6 +79,11 @@ export default function Portal({
     structuralSharing: false,
     retry: false,
   });
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (!state.isPending) setOpened(true);
+  }, [state.isPending]);
+  if (!opened && state.isPending) return <LoadingScreen />;
   return (
     <PortalShell
       name={name}
@@ -92,7 +99,7 @@ export default function Portal({
           <button onClick={() => state.refetch()}>Thử lại</button>
         </div>
       ) : (
-        (state.data ?? <p role="status">Đang tải nội dung…</p>)
+        (state.data ?? <ContentLoader label="Đang tải nội dung" />)
       )}
     </PortalShell>
   );

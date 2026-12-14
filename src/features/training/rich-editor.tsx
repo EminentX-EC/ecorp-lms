@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 
 import { useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -155,7 +156,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
         <button type="button" aria-label="Tải audio" disabled={uploading} onClick={() => fileInput.current?.click()}><AudioLines size={16} /></button>
       </>}
     </div>
-    {uploading && <p role="status">Đang tải audio…</p>}
+    {uploading && <ContentLoader label="Đang tải audio" compact />}
     {status && <p role="alert">{status}</p>}
     <EditorContent editor={editor} />
   </div>;

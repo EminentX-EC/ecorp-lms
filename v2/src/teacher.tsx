@@ -1,3 +1,4 @@
+import { ContentLoader } from "@/components/loading";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAddress, revalidatePath } from "./navigation";
@@ -45,11 +46,7 @@ export function Teacher({ userId }: { userId: string }) {
               <button onClick={() => page.refetch()}>Thử lại</button>
             </div>
           ) : (
-            (page.data ?? (
-              <div className="teacher-card p-6" role="status">
-                Đang tải nội dung…
-              </div>
-            ))
+            (page.data ?? <ContentLoader />)
           )}
         </main>
       </div>

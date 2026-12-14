@@ -1,3 +1,4 @@
+import { ContentLoader } from "@/components/loading";
 import { useQuery } from "@tanstack/react-query";
 import type { TeacherClassData } from "./class-data";
 import { loadCareRecords } from "./care-actions";
@@ -81,5 +82,5 @@ export function CarePanel(props: Parameters<typeof renderCare>[0]) {
         <button onClick={() => state.refetch()}>Thử lại</button>
       </p>
     );
-  return state.data ?? <p role="status">Đang tải phiếu…</p>;
+  return state.data ?? <ContentLoader label="Đang tải phiếu" />;
 }

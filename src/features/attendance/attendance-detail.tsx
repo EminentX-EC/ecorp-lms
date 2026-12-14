@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import { useRef, useState } from "react";
 import { Check, X, CalendarDays } from "lucide-react";
 import { loadAttendanceDetail } from "./actions";
@@ -74,7 +75,7 @@ export function AttendanceDetail({
             })}
           </p>
           {loading ? (
-            <p role="status">Đang tải phản hồi…</p>
+            <ContentLoader label="Đang tải phản hồi" compact />
           ) : error ? (
             <p role="alert">{error}</p>
           ) : (

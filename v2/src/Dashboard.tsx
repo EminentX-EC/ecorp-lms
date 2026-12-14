@@ -1,3 +1,4 @@
+import { ContentLoader } from "@/components/loading";
 import { createContext, useContext } from "react";
 import { PortalLink, useAddress, useRouter } from "./navigation";
 import { AccountAvatar } from "@/features/account/account-context";
@@ -628,7 +629,7 @@ export function ClassReportView({
     care: ctx.source.care.filter((c) => selected.has(c.class_id)),
   };
   if (!source.classes.length && ctx.busy)
-    return <p role="status">Đang tải báo cáo…</p>;
+    return <ContentLoader label="Đang tải báo cáo" />;
   if (!source.classes.length)
     return ctx.failed ? (
       <button onClick={ctx.refresh}>Tải lại báo cáo</button>

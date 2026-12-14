@@ -1,4 +1,5 @@
 "use client";
+import { ContentLoader } from "@/components/loading";
 import { useState, useRef, type ReactNode } from "react";
 export function SubmissionReview({
   name,
@@ -43,7 +44,7 @@ export function SubmissionReview({
             </button>
           </div>
         ) : (
-          <p role="status">Đang tải bài nộp…</p>
+          <ContentLoader label="Đang tải bài nộp" compact />
         ))}
     </details>
   );
