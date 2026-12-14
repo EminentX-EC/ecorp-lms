@@ -79,7 +79,7 @@ export function LoginLayout({ children }: { children: ReactNode }) {
               <p>
                 Need help signing in?
                 <br />
-                <span>Contact your teacher or your ECORP centre.</span>
+                <span>Please contact your teacher or ECORP!</span>
               </p>
             </div>
           </div>
