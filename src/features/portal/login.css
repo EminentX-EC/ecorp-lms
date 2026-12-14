@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
-  background: #f2f6fc url("/images/login-background.png") center / cover
+  background: #f2f6fc url("../../../public/images/login-background.png") center / cover
     no-repeat;
   color: #122447;
   font-family: var(--lms-font-body, Inter, Arial, sans-serif);
@@ -175,7 +175,7 @@
   min-width: 0;
   background:
     linear-gradient(#ffffffc7, #ffffffc7),
-    url("/images/login-background.png") right center / auto 100% no-repeat;
+    url("../../../public/images/login-background.png") right center / auto 100% no-repeat;
 }
 .ecorp-login-panel::after {
   content: "";

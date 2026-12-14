@@ -15,7 +15,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { PortalSidebar } from "./portal-sidebar";
-import { logout } from "@/app/actions";
+import { logout } from "@v2/session";
 import "@/features/demo/reference-dashboard.css";
 import "@/features/demo/home-layout.css";
 import "@/features/demo/navigation-refresh.css";

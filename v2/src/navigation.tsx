@@ -68,3 +68,6 @@ export function PortalLink({
 export function useAddress() {
   return useLocation({ select: (l) => l.pathname + l.searchStr });
 }
+export function usePathname() {
+  return useLocation({ select: (l) => l.pathname });
+}

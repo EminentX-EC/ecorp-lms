@@ -1,4 +1,3 @@
-import "server-only";
 import {z} from "zod";
 import {authenticated,requireData} from "@/lib/data";
 import {databaseId} from "@/lib/identifiers";

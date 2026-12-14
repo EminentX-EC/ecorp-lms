@@ -62,7 +62,7 @@ const nav = [
 ] as const;
 function preload(href: string) {
   if (href !== "/teacher")
-    void import("./teacher").then((m) => m.preload(href)).catch(() => {});
+    void import("./loadPage").then((m) => m.preload(href)).catch(() => {});
 }
 function Stat({
   icon: Icon,

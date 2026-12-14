@@ -1,4 +1,3 @@
-import "server-only";
 import { notFound } from "next/navigation";
 import { portalViewer, requireData } from "@/lib/data";
 import { reportMonth, reportSchema } from "./model";

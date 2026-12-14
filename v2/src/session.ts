@@ -39,8 +39,19 @@ export const identity = (id: string) => ({
         .throwOnError(),
     ]);
     const access = accountContextSchema.parse(account.data);
-    if (!access.enabled || access.role !== "teacher") return null;
-    return { access, profile: profile.data };
+    if (!access.enabled) return null;
+    const managedBranchIds =
+      access.role === "qlcl"
+        ? (
+            await supabase
+              .from("branch_managers")
+              .select("branch_id")
+              .eq("manager_id", id)
+              .abortSignal(signal)
+              .throwOnError()
+          ).data.map((b) => b.branch_id)
+        : [];
+    return { access, profile: profile.data, managedBranchIds };
   },
 });
 export const dashboard = (id: string) => ({
@@ -71,13 +82,13 @@ export async function portalViewer() {
     ...auth,
     profile: info.profile,
     role: info.access.role as string,
-    teacher: true,
-    isTeachingStaff: true,
-    isAdmin: false,
-    isCareStaff: false,
+    teacher: ["teacher", "admin", "qlcl"].includes(info.access.role),
+    isTeachingStaff: info.access.role === "teacher",
+    isAdmin: info.access.role === "admin",
+    isCareStaff: info.access.role === "cskh",
     permissions: info.access.permissions,
     teacherClassIds: info.access.classIds,
-    managedBranchIds: [] as string[],
+    managedBranchIds: info.managedBranchIds,
   };
 }
 export async function teacherRequest(path: string, body: BodyInit) {
@@ -109,3 +120,8 @@ export const displayDate = (value: string) =>
     timeStyle: "short",
     timeZone: "Asia/Ho_Chi_Minh",
   }).format(new Date(value));
+
+export async function logout() {
+  const result = await db?.auth.signOut({ scope: "local" });
+  if (result?.error) window.alert("Không thể đăng xuất. Hãy thử lại.");
+}

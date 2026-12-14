@@ -423,7 +423,7 @@
   padding: 24px 28px;
   background:
     linear-gradient(90deg, #0a4399 35%, #0a4399bb 65%, #0a439911),
-    url("/images/ielts-uk-banner.png") right center/cover;
+    url("../../../public/images/ielts-uk-banner.png") right center/cover;
   color: white;
 }
 .live-course-banner h2 {

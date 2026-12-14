@@ -14,11 +14,13 @@ import type { ActionState } from "@/components/action-form";
 
 export function LoginForm({
   disabledAccount = false,
+  signIn = login,
 }: {
   disabledAccount?: boolean;
+  signIn?: typeof login;
 }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(
-    login,
+    signIn,
     {},
   );
   const [visible, setVisible] = useState(false);
@@ -70,7 +72,11 @@ export function LoginForm({
             "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."}
         </p>
       )}
-      <button type="submit" className="ecorp-signin-submit" disabled={pending}>
+      <button
+        type="submit"
+        className="ecorp-signin-submit primary"
+        disabled={pending}
+      >
         {pending ? (
           <>
             <LoaderCircle

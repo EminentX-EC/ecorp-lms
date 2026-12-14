@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { AccountAvatar } from "@/features/account/account-context";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
-import { PortalLink } from "./portal-link";
+import { PortalLink } from "@/features/portal/portal-link";
 
 export function PortalHeader({
   name,

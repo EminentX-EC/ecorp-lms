@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import {
   createRootRoute,
@@ -7,6 +7,7 @@ import {
   createRouter,
   RouterProvider,
   Link,
+  Navigate,
 } from "@tanstack/react-router";
 import { db, client, identity, dashboard } from "./session";
 import { AccountProvider } from "@/features/account/account-context";
@@ -20,8 +21,14 @@ const loadDashboard = () => import("./Dashboard");
 const Dashboard = lazy(async () => ({
   default: (await loadDashboard()).Dashboard,
 }));
-import logo from "../../public/images/ecorp-logo.png";
+import "@/features/portal/login.css";
 import "./style.css";
+import { logout } from "./session";
+import { LoginLayout } from "@/features/portal/login-layout";
+import { LoginForm } from "@/features/portal/login-form";
+
+import { destination } from "./roles";
+const Portal = lazy(() => import("./Portal"));
 function Welcome({
   message,
   logout,
@@ -29,70 +36,40 @@ function Welcome({
   message?: string;
   logout?: () => void;
 }) {
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  async function login(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!db || busy) return;
-    const form = new FormData(e.currentTarget);
-    setBusy(true);
-    try {
-      const { error } = await db.auth.signInWithPassword({
-        email: String(form.get("email")).trim(),
-        password: String(form.get("password")),
-      });
-      setError(error ? "Đăng nhập thất bại. Kiểm tra email và mật khẩu." : "");
-    } catch {
-      setError("Không thể kết nối. Vui lòng thử lại.");
-    } finally {
-      setBusy(false);
-    }
-  }
   return (
-    <main className="welcome">
-      <form className="panel flex flex-col gap-4" onSubmit={login}>
-        <img width="138" src={logo} alt="ECORP" />
-        <h1>Dashboard giáo viên</h1>
-        {message ? (
-          <p role="status">{message}</p>
-        ) : db ? (
-          <>
-            <label>
-              Email
-              <input
-                required
-                type="email"
-                name="email"
-                autoComplete="username"
-              />
-            </label>
-            <label>
-              Mật khẩu
-              <input
-                required
-                type="password"
-                name="password"
-                autoComplete="current-password"
-              />
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={busy}>
-              {busy ? "Đang đăng nhập…" : "Đăng nhập"}
-            </button>
-          </>
-        ) : (
-          <p>Chưa cấu hình kết nối Supabase.</p>
-        )}
-        {logout && (
-          <button type="button" onClick={logout}>
-            Đăng xuất
-          </button>
-        )}
-        <Link to="/demo" className="text-center text-blue-700 font-semibold">
-          Xem thử với dữ liệu mẫu
-        </Link>
-      </form>
-    </main>
+    <LoginLayout>
+      {message ? (
+        <p role="alert" className="ecorp-signin-error">
+          {message}
+        </p>
+      ) : db ? (
+        <LoginForm
+          signIn={async (_, form) => {
+            try {
+              const result = await db!.auth.signInWithPassword({
+                email: String(form.get("email")).trim(),
+                password: String(form.get("password")),
+              });
+              return result.error
+                ? {
+                    error:
+                      "Đăng nhập chưa thành công. Kiểm tra tài khoản và thử lại.",
+                  }
+                : {};
+            } catch {
+              return { error: "Không thể kết nối. Vui lòng thử lại." };
+            }
+          }}
+        />
+      ) : (
+        <p role="status">Chưa cấu hình kết nối Supabase.</p>
+      )}
+      {logout && (
+        <button className="ecorp-signin-submit primary" onClick={logout}>
+          Đăng xuất
+        </button>
+      )}
+    </LoginLayout>
   );
 }
 function Home() {
@@ -111,24 +88,21 @@ function Home() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  async function logout() {
-    const result = await db?.auth.signOut({ scope: "local" });
-    if (result?.error) window.alert("Không thể đăng xuất. Hãy thử lại.");
-  }
   const address = useAddress();
   const account = useQuery({
     ...identity(id || ""),
     enabled: !!id,
     refetchInterval: 120000,
   });
+  const role = account.data?.access.role;
   const state = useQuery({
     ...dashboard(id || ""),
-    enabled: !!id,
+    enabled: !!id && role === "teacher",
     refetchInterval: 120000,
   });
   const avatar = useQuery({
     queryKey: ["avatar", id],
-    enabled: !!id,
+    enabled: !!id && !!role,
     queryFn: async () => {
       const user = (await db!.auth.getSession()).data.session?.user;
       const path =
@@ -141,31 +115,55 @@ function Home() {
     },
   });
   useEffect(() => {
-    if (id) void loadDashboard();
-  }, [id]);
+    if (role === "teacher") void loadDashboard();
+  }, [role]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [address.split("?")[0]]);
-  if (id === null) return <Welcome />;
+  if (id === null)
+    return address === "/login" ? (
+      <Welcome />
+    ) : (
+      <Navigate to="/login" replace />
+    );
   if (account.data === null)
     return (
       <Welcome
-        message="Bản xem trước dành cho tài khoản giáo viên đang hoạt động."
+        message="Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên."
         logout={logout}
       />
     );
   if (!account.data && account.isError)
     return (
       <Welcome
-        message="Không tải được báo cáo. Hãy kiểm tra kết nối và tải lại trang."
+        message="Không tải được thông tin tài khoản. Hãy kiểm tra kết nối và tải lại trang."
         logout={logout}
       />
     );
-  const onDashboard = ["/", "/teacher"].includes(address.split("?")[0]);
+  if (role && id && account.data) {
+    const target = destination(
+      role,
+      address.split("?")[0],
+      account.data.access.permissions.includes("course.view"),
+    );
+    if (target) return <Navigate to={target} replace />;
+    if (role !== "teacher")
+      return (
+        <Portal
+          key={id}
+          id={id}
+          role={role}
+          name={account.data.profile.full_name}
+          avatar={avatar.data ?? null}
+          training={account.data.access.permissions.includes("course.view")}
+        />
+      );
+  }
+  const onDashboard = address.split("?")[0] === "/teacher";
   if (!account.data || !id || (onDashboard && !state.data && state.isPending))
     return (
       <div className="welcome" role="status">
-        Đang tải báo cáo…
+        Đang mở ECORP LMS…
       </div>
     );
   return (

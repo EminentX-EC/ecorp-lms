@@ -1046,7 +1046,7 @@
   display: flex; align-items: center; min-height: 124px; padding: 20px 28px;
   border: 0; border-radius: 18px; color: #fff;
   background-color: #0c4fb3;
-  background-image: linear-gradient(90deg,#0c4fb324 0%,#0c4fb310 55%,transparent 80%),url('/images/ielts-uk-banner.png');
+  background-image: linear-gradient(90deg,#0c4fb324 0%,#0c4fb310 55%,transparent 80%),url('../../../public/images/ielts-uk-banner.png');
   background-size: cover; background-position: right 42%;
 }
 .course-detail-hero h1 { margin: 0; font-size: 29px; line-height: 1.35; color: #fff; }
@@ -1054,12 +1054,12 @@
 .course-detail-hero .course-status { color: #e4fff1; background: #ffffff1c; border: 1px solid #ffffff27; padding: 4px 9px; border-radius: 20px; }
 .course-detail-hero .course-status > span { background: #74e6b2; }
 @media(max-width:750px) {
- .course-detail-hero { min-height: 112px; padding: 20px; border-radius: 15px; background-image: linear-gradient(90deg,#0c4fb344,#0c4fb32b 60%,transparent),url('/images/ielts-uk-banner.png'); }
+ .course-detail-hero { min-height: 112px; padding: 20px; border-radius: 15px; background-image: linear-gradient(90deg,#0c4fb344,#0c4fb32b 60%,transparent),url('../../../public/images/ielts-uk-banner.png'); }
  .course-detail-hero h1 { font-size: 25px; }
  .course-detail-hero .course-hero-meta { gap: 13px; margin-top: 11px; }
 }
 @media(max-width:500px) {
- .course-detail-hero { min-height: 110px; padding: 18px 16px; background-image: linear-gradient(90deg,#0c4fb388,#0c4fb355 68%,#0c4fb310),url('/images/ielts-uk-banner.png'); }
+ .course-detail-hero { min-height: 110px; padding: 18px 16px; background-image: linear-gradient(90deg,#0c4fb388,#0c4fb355 68%,#0c4fb310),url('../../../public/images/ielts-uk-banner.png'); }
  .course-detail-hero h1 { font-size: 23px; }
  .course-detail-hero .course-hero-meta { gap: 11px; }
 }

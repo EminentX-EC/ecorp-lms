@@ -7,8 +7,8 @@ import {
   PanelLeftOpen,
   type LucideIcon,
 } from "lucide-react";
-import { PortalLink } from "./portal-link";
-import { logout } from "@/app/actions";
+import { PortalLink } from "@/features/portal/portal-link";
+import { logout } from "@v2/session";
 import "./portal-sidebar.css";
 export function PortalSidebar({
   items,
