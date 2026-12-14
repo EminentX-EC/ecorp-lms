@@ -6,12 +6,44 @@ import {
   Headphones,
   ShieldCheck,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+
+// Stagger fixed positions so mounting the form never reshuffles the sky.
+function RisingStars({ outside = false }: { outside?: boolean }) {
+  // Three stars share each transform. Mobile keeps only the 13 inner groups.
+  const count = outside ? 12 : 13;
+  return (
+    <div
+      className={outside ? "login-stars login-stars-outer" : "login-stars"}
+      aria-hidden="true"
+    >
+      {Array.from({ length: count }, (_, i) => {
+        const duration = 14 + ((i * 7) % 13);
+        const x = (((i * 11) % count) + 0.5) / count;
+        return (
+          <i
+            key={i}
+            style={
+              {
+                "--x": x,
+                "--rise-time": duration + "s",
+                "--phase": -duration * ((i * 0.618 + 0.12) % 1) + "s",
+                "--drift": (i % 2 ? 1 : -1) * (6 + (i % 12)) + "px",
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </div>
+  );
+}
 export function LoginLayout({ children }: { children: ReactNode }) {
   return (
     <main className="ecorp-login" lang="en">
+      <RisingStars outside />
       <div className="ecorp-login-card">
         <section className="ecorp-login-story" aria-label="ECORP Learning">
+          <RisingStars />
           <img
             className="ecorp-login-logo"
             src="/images/ecorp-logo.png"
