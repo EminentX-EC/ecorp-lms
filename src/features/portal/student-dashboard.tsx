@@ -9,7 +9,6 @@ import {
   CalendarX2,
   ClipboardList,
   FileBadge,
-  History,
   Clock3,
   TriangleAlert,
   CircleCheck,
@@ -70,7 +69,7 @@ const score = (n: number | null | undefined) =>
 export function StudentDashboard(
   data: DashboardData & { notices: NoticeItem[] },
 ) {
-  const { courses, scores, completed } = data;
+  const { courses, scores } = data;
   const { id: chosen, select: choose } = useStudentClass();
   const course = courses.find((c) => c.id === chosen) ?? courses[0];
   const stats = data.stats.find((s) => s.classId === course?.id);
@@ -556,44 +555,6 @@ export function StudentDashboard(
             }
             averages={stats?.lessons}
           />
-          <section className="card reference-history">
-            <Heading
-              icon={History}
-              action={
-                <Arrow href="/information" label="Xem lịch sử khóa học" />
-              }
-            >
-              Các khóa đã học
-            </Heading>
-            <div className="reference-history-track">
-              {completed.map(({ title, path, className }) => (
-                <div
-                  className="reference-history-banner"
-                  data-track={learningPathColor(path)}
-                  key={className + title}
-                >
-                  <BookOpen />
-                  <span className="history-course-copy">
-                    <strong>{title}</strong>
-                    <span className="history-completion-label">
-                      {className} <b>100%</b>
-                    </span>
-                    <span
-                      className="history-completion-track"
-                      role="progressbar"
-                      aria-label={`Hoàn thành ${title}`}
-                      aria-valuenow={100}
-                    >
-                      <span />
-                    </span>
-                  </span>
-                </div>
-              ))}
-            </div>
-            {!completed.length && (
-              <p className="live-empty">Chưa có khóa hoàn thành.</p>
-            )}
-          </section>
         </div>
         <aside className="reference-right">
           <section className="card learner-alerts">
