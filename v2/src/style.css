@@ -221,7 +221,7 @@ header > .wrap {
   grid-template-columns: minmax(0, 1fr);
 }
 .layout {
-  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, clamp(252px, 22.5%, 378px));
+  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, 20%);
   padding: 22px 0 36px;
 }
 .stats {
@@ -970,4 +970,13 @@ body.lms-theme .live-portal .ecorp-rail .demo-nav{color:white}
   .ecorp-login-message{margin-top:14px}
   .ecorp-login-panel{padding-block:20px}
   .ecorp-signin-form{gap:12px;margin-top:16px}
+}
+
+.shell .progressBox .donut { flex: none; }
+@media (min-width:1111px) and (max-width:1440px) {
+  .shell aside.stack .blockPanel {padding: 12px;}
+  .shell aside.stack .progressBox {gap: 8px; padding: 10px;flex-wrap:wrap;justify-content:center;}
+  .shell aside.stack .progressBox > div:last-child {min-width: 76px; flex:1;}
+  .shell aside.stack .progressBox .donut {width:64px;height:64px;}
+  .shell aside.stack .progressBox .donut b {width:52px;height:52px;}
 }

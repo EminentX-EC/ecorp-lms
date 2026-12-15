@@ -1,6 +1,5 @@
 "use client";
 import { useStudentClass, RememberClass } from "./student-class";
-import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { noticeHref } from "@/features/notices/sender";
 import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -79,33 +78,7 @@ export function StudentDashboard(
   const todo = tasks.filter((t) => !t.submitted && t.status !== "locked");
   return (
     <>
-      <div className="student-quick">
-        {courses.length > 1 ? (
-          <label>
-            Lớp học
-            <select
-              value={course.id}
-              onChange={(event) => choose(event.target.value)}
-            >
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <strong>
-            {course ? course.name + " · " + course.title : "Tổng quan học tập"}
-          </strong>
-        )}
-        {course && (
-          <>
-            <RememberClass id={course.id} />
-            <StudentAttendance key={course.id} classId={course.id} />
-          </>
-        )}
-      </div>
+      {course && <RememberClass id={course.id} />}
       <div className="reference-grid live-dashboard">
         <div className="reference-left">
           <div className="reference-stats">
@@ -155,8 +128,23 @@ export function StudentDashboard(
               <Heading
                 icon={BookOpen}
                 action={
-                  course && (
-                    <span className="reference-course-status">Đang học</span>
+                  courses.length > 1 ? (
+                    <select
+                      aria-label="Chọn lớp học"
+                      className="course-switch"
+                      value={course.id}
+                      onChange={(event) => choose(event.target.value)}
+                    >
+                      {courses.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    course && (
+                      <span className="reference-course-status">Đang học</span>
+                    )
                   )
                 }
               >

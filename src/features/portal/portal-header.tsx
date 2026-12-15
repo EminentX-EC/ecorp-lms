@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import "./dashboard-banner.css";
+import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
 import { AccountAvatar } from "@/features/account/account-context";
 import { getHomeBannerTime } from "@/features/demo/home-banner-time";
@@ -10,10 +11,12 @@ export function PortalHeader({
   name,
   profileHref,
   banner,
+  menu,
 }: {
   name: string;
   profileHref: string;
   banner: boolean;
+  menu?: ReactNode;
 }) {
   const [clock, setClock] = useState<ReturnType<
     typeof getHomeBannerTime
@@ -44,53 +47,51 @@ export function PortalHeader({
     </>
   );
 
-  return (
-    <header
-      className={banner ? "reference-hero home-banner" : "compact-home-banner"}
-    >
-      {banner ? (
-        <div className="home-banner-inner">
-          <div className="reference-person">
-            <AccountAvatar className="live-person-initial" name={name} />
-            <div className="reference-welcome">
-              <p>
-                <Icon aria-hidden="true" />
-                {clock?.greeting ?? "Chào bạn,"}
-              </p>
-              <h1>{name}</h1>
-              <div className="reference-motto">
-                With ECORP, be your better version.
-              </div>
-            </div>
-          </div>
-          <div
-            className="home-date-frame"
-            aria-label="Ngày hiện tại theo giờ Việt Nam"
+  if (banner)
+    return (
+      <header className="dashboard-banner">
+        <div className="dashboard-banner-inner">
+          {menu}
+          <PortalLink
+            className="dashboard-portrait"
+            href={profileHref}
+            aria-label={`Hồ sơ ${name}`}
           >
-            {date}
+            <AccountAvatar className="dashboard-photo" name={name} />
+          </PortalLink>
+          <div className="dashboard-welcome">
+            <p>
+              <Icon size={21} aria-hidden="true" />
+              {clock?.greeting ?? "Chào bạn,"}
+            </p>
+            <h1>{name}!</h1>
+            <em>With ECORP, be your better version.</em>
+          </div>
+          <div className="dashboard-day">{date}</div>
+        </div>
+      </header>
+    );
+  return (
+    <header className="compact-home-banner">
+      <div className="compact-banner-inner">
+        <div className="compact-welcome">
+          <Icon size={21} aria-hidden="true" />
+          <div>
+            <span>{clock?.greeting ?? "Chào bạn,"}</span>
+            <strong>{name}</strong>
           </div>
         </div>
-      ) : (
-        <div className="compact-banner-inner">
-          <div className="compact-welcome">
-            <Icon size={21} aria-hidden="true" />
-            <div>
-              <span>{clock?.greeting ?? "Chào bạn,"}</span>
-              <strong>{name}</strong>
-            </div>
-          </div>
-          <div className="compact-account">
-            <div className="compact-date">{date}</div>
-            <PortalLink
-              href={profileHref}
-              className="portal-avatar"
-              aria-label={`Hồ sơ ${name}`}
-            >
-              <AccountAvatar name={name} className="account-compact-avatar" />
-            </PortalLink>
-          </div>
+        <div className="compact-account">
+          <div className="compact-date">{date}</div>
+          <PortalLink
+            href={profileHref}
+            className="portal-avatar"
+            aria-label={`Hồ sơ ${name}`}
+          >
+            <AccountAvatar name={name} className="account-compact-avatar" />
+          </PortalLink>
         </div>
-      )}
+      </div>
     </header>
   );
 }

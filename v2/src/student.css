@@ -1,37 +1,3 @@
-.student-workspace .student-quick {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  color: #163d79;
-  font-size: 15px;
-}
-.student-quick > label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.student-quick > label > select,
-.student-quick > button {
-  min-height: 40px;
-  border-radius: 12px;
-  padding: 8px 14px;
-  font-weight: 650;
-  background: white;
-  border: 1px solid #d0e2fa;
-  min-width: 0;
-}
-.student-quick > button.profile-attendance {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  color: white;
-  background: var(--lms-control-blue);
-  box-shadow: var(--lms-control-shadow);
-}
 .student-workspace .reference-right > .card {
   width: 100%;
   min-width: 0;
@@ -73,35 +39,13 @@
   background: white;
   color: #163664;
 }
-@media (max-width: 660px) {
-  .student-workspace .student-quick {
-    font-size: 13px;
-    flex-wrap: wrap;
-  }
-  .student-quick strong {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .student-quick > label {
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-  .student-quick > label > select {
-    width: 100%;
-  }
-}
+
 body.lms-theme .workspace.student-workspace .main-shell {
   /* The V2 shell has no inner gutters to absorb the outer card shadows. */
   overflow: visible;
   background: none !important;
 }
-.student-workspace .student-quick > label > select {
-  max-width: min(48vw, 460px);
-  text-overflow: ellipsis;
-}
+
 .student-workspace .reference-history-banner {
   cursor: default;
 }
@@ -116,26 +60,9 @@ body.lms-theme .workspace.student-workspace .main-shell {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-@media (max-width: 660px) {
-  .student-workspace .student-quick {
-    align-items: flex-end;
-  }
-  .student-workspace .student-quick > label > select {
-    max-width: 100%;
-  }
-  .student-workspace .student-quick > button {
-    min-height: 44px;
-  }
-}
 
 /* Keep the fixed results and the scrollable lessons aligned on laptops. */
 @media (min-width: 821px) and (max-width: 1440px) {
-  body.lms-theme .student-workspace.reference-home {
-    margin-block: 14px;
-  }
-  .student-workspace .student-quick {
-    margin-bottom: 12px;
-  }
   body.lms-theme
     .student-workspace
     .live-dashboard
@@ -215,5 +142,37 @@ body.lms-theme .workspace.student-workspace .main-shell {
   }
   .student-workspace .attendance-dialog footer {
     padding-top: 12px;
+  }
+}
+
+.student-workspace .reference-course .course-switch {
+  appearance: auto;
+  max-width: 42%;
+  min-width: 0;
+  font:
+    600 12px/1.5 "Inter Variable",
+    sans-serif;
+  color: white;
+  background: #ffffff24;
+  border: 1px solid #ffffff73;
+  border-radius: 12px;
+  padding: 5px 8px;
+}
+.course-switch option {
+  color: #142e55;
+  background: white;
+}
+@media (min-width: 1111px) and (max-width: 1440px) {
+  body.lms-theme .student-workspace .live-dashboard .reference-right > .card {
+    padding-inline: 12px;
+  }
+  .student-workspace .reference-right .reference-task-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 10px;
+  }
+  .student-workspace .reference-right .reference-check-now {
+    grid-column: 2;
+    justify-self: start;
   }
 }

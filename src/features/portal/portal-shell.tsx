@@ -158,8 +158,7 @@ export function PortalShell({
             { href: "/support", label: "Hỗ trợ", icon: Headphones },
           ];
   const isTeacherClass = path.startsWith("/teacher/classes/");
-  const banner =
-    path === "/" || path === "/admin" || path === "/teacher/classes";
+  const banner = path === home;
   const shellClassName = [
     "reference-demo live-portal",
     banner ? "reference-home" : "reference-inner reference-supporting",
@@ -208,16 +207,27 @@ export function PortalShell({
               name={name}
               profileHref={profileHref}
               banner={banner}
+              menu={
+                banner && (
+                  <form action={logout} className="dashboard-logout">
+                    <button aria-label="Đăng xuất" title="Đăng xuất">
+                      <LogOut size={18} />
+                    </button>
+                  </form>
+                )
+              }
             />
-            <div className="live-mobile-account">
-              <span>{name}</span>
-              <form action={logout}>
-                <button>
-                  <LogOut size={17} />
-                  Đăng xuất
-                </button>
-              </form>
-            </div>
+            {!banner && (
+              <div className="live-mobile-account">
+                <span>{name}</span>
+                <form action={logout}>
+                  <button>
+                    <LogOut size={17} />
+                    Đăng xuất
+                  </button>
+                </form>
+              </div>
+            )}
             <main
               id="portal-content"
               tabIndex={-1}

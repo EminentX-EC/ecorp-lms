@@ -1,6 +1,6 @@
 /* One right-side information width for all authenticated portal roles. */
 .live-portal {
-  --portal-right-sidebar-width: clamp(252px, 22.5%, 378px);
+  --portal-right-sidebar-width: 20%;
 }
 body.lms-theme
   .live-portal
@@ -50,5 +50,25 @@ body.lms-theme .live-portal .main-shell > main {
 @media (max-width: 750px) {
   body.lms-theme .live-portal .main-shell > main {
     padding-inline: 14px;
+  }
+}
+@media (min-width: 1111px) and (max-width: 1440px) {
+  body.lms-theme
+    .live-portal
+    :is(.admin-sidebar, .teacher-secondary)
+    .teacher-panel {
+    min-width: 0;
+    padding: 12px;
+    overflow-wrap: anywhere;
+  }
+  .live-portal
+    .admin-sidebar
+    :is(.admin-summary-metrics, .admin-feedback-metrics) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .live-portal :is(.admin-sidebar, .teacher-secondary) .portal-notice-panel a {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }

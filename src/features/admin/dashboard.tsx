@@ -137,6 +137,26 @@ export function AdminDashboard({
       <div className="admin-workspace">
         <div className="admin-primary">
           <h1 className="sr-only">Tổng quan chất lượng</h1>
+          <div className="admin-stats">
+            {stats.map(({ label, key, icon: Icon }, i) => (
+              <section
+                className={`teacher-card admin-stat ${i === 0 ? "admin-stat-primary" : ""}`}
+                key={key}
+              >
+                <span className="admin-icon">
+                  <Icon size={24} />
+                </span>
+                <div>
+                  <h2>{label}</h2>
+                  <strong
+                    data-attention={key === "attention" && !!total.attention}
+                  >
+                    {number(total[key])}
+                  </strong>
+                </div>
+              </section>
+            ))}
+          </div>
           <section
             className="teacher-card admin-filters"
             aria-label="Bộ lọc báo cáo"
@@ -177,26 +197,6 @@ export function AdminDashboard({
               {error}
             </p>
           )}
-          <div className="admin-stats">
-            {stats.map(({ label, key, icon: Icon }, i) => (
-              <section
-                className={`teacher-card admin-stat ${i === 0 ? "admin-stat-primary" : ""}`}
-                key={key}
-              >
-                <span className="admin-icon">
-                  <Icon size={24} />
-                </span>
-                <div>
-                  <h2>{label}</h2>
-                  <strong
-                    data-attention={key === "attention" && !!total.attention}
-                  >
-                    {number(total[key])}
-                  </strong>
-                </div>
-              </section>
-            ))}
-          </div>
           <section className="teacher-card admin-report">
             <h2 className="sr-only">Báo cáo cơ sở</h2>
             <ReportTabs

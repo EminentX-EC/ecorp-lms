@@ -19,12 +19,12 @@ export default async function CareHome() {
     .parse(requireData(await v.db.rpc("care_class_list")));
   return (
     <div className="profile-page">
-      <div className="student-page-heading">
-        <div>
-          <h1>Danh sách & CSHV</h1>
+      <section className="teacher-card portal-table-card care-roster">
+        <div className="student-page-heading">
+          <div>
+            <h1>Danh sách & CSHV</h1>
+          </div>
         </div>
-      </div>
-      <section className="teacher-card portal-table-card">
         <div className="portal-table-frame">
           <table className="portal-table portal-table--named">
             <thead>

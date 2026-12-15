@@ -99,7 +99,8 @@ body.lms-theme .live-portal .admin-stat h2 {
   color: #bc2943;
 }
 body.lms-theme .live-portal .admin-stat-primary {
-  background: linear-gradient(135deg, #087cf2, #0347af);
+  --lms-clay-card-fill: linear-gradient(135deg, #087cf2, #0347af);
+  background: var(--lms-clay-card-fill);
   border-color: #2279dc;
 }
 body.lms-theme .live-portal .admin-stat-primary :is(h2, strong) {

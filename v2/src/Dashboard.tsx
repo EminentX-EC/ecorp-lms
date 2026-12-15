@@ -1,3 +1,4 @@
+import { PortalHeader } from "@/features/portal/portal-header";
 import { ContentLoader } from "@/components/loading";
 import { createContext, useContext } from "react";
 import { PortalLink, useAddress, useRouter } from "./navigation";
@@ -356,11 +357,9 @@ export function Dashboard({
                           open([r.id]);
                           requestAnimationFrame(() => {
                             setActive("classes");
-                            document
-                              .getElementById("classes")
-                              ?.scrollIntoView({
-                                behavior: reduced ? "instant" : "smooth",
-                              });
+                            document.getElementById("classes")?.scrollIntoView({
+                              behavior: reduced ? "instant" : "smooth",
+                            });
                             document
                               .getElementById("row-" + r.id)
                               ?.scrollIntoView({ block: "nearest" });
@@ -604,55 +603,68 @@ export function DashboardFrame({
         )}
       </nav>
       <div className="v2-content">
-        <header className={compact ? "compact" : ""}>
-          <div className="wrap flex items-center gap-4">
-            <button
-              className="mobile"
-              aria-label="Menu"
-              onClick={() => setDrawer(true)}
-            >
-              <Menu />
-            </button>
-            <div className="grow">
-              <div className="greeting">
-                <Sun size={18} />
-                Xin chào, {name}
-              </div>
-              <h1>
-                {compact
-                  ? currentMenu[1]
-                  : student
-                    ? "Dashboard học viên"
-                    : "Dashboard giáo viên"}
-              </h1>
-            </div>
-            {demo && (
-              <Link to="/" className="demo">
-                Dữ liệu mẫu
-              </Link>
-            )}
-            <span className="date">
-              <CalendarDays size={16} />
-              {today}
-            </span>
-            {demo ? (
-              <AccountAvatar
-                name={name}
-                className="avatar grid place-items-center"
-              />
-            ) : (
-              <PortalLink
-                href={student ? "/information" : "/teacher/information"}
-                title="Thông tin tài khoản"
+        {!compact ? (
+          <PortalHeader
+            name={name}
+            banner
+            profileHref={
+              demo ? "/" : student ? "/information" : "/teacher/information"
+            }
+            menu={
+              <button
+                className="mobile"
+                aria-label="Menu"
+                onClick={() => setDrawer(true)}
               >
+                <Menu />
+              </button>
+            }
+          />
+        ) : (
+          <header className="compact">
+            <div className="wrap flex items-center gap-4">
+              <button
+                className="mobile"
+                aria-label="Menu"
+                onClick={() => setDrawer(true)}
+              >
+                <Menu />
+              </button>
+              <div className="grow">
+                <div className="greeting">
+                  <Sun size={18} />
+                  Xin chào, {name}
+                </div>
+                <h1>{currentMenu[1]}</h1>
+              </div>
+              {demo && (
+                <Link to="/" className="demo">
+                  Dữ liệu mẫu
+                </Link>
+              )}
+              <span className="date">
+                <CalendarDays size={16} />
+                {today}
+              </span>
+              {demo ? (
                 <AccountAvatar
                   name={name}
                   className="avatar grid place-items-center"
                 />
-              </PortalLink>
-            )}
-          </div>
-        </header>
+              ) : (
+                <PortalLink
+                  href={student ? "/information" : "/teacher/information"}
+                  title="Thông tin tài khoản"
+                >
+                  <AccountAvatar
+                    name={name}
+                    className="avatar grid place-items-center"
+                  />
+                </PortalLink>
+              )}
+            </div>
+          </header>
+        )}
         {children}
       </div>
     </div>
