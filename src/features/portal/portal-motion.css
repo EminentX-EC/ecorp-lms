@@ -1,5 +1,6 @@
 /* Animate UI Highlight pattern: one moving selection, with a reduced-motion path.
    Native transitions keep this interaction off the shared JavaScript bundle. */
+.shell,
 .live-portal {
   --portal-motion-duration: 180ms;
   --portal-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);

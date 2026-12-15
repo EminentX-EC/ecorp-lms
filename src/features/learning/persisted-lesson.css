@@ -55,7 +55,9 @@
 .live-portal .assignment-player {max-width:none;width:100%;margin:0;}
 .assignment-player .assignment-workspace {padding:0;border:0;background:none;box-shadow:none;}
 .assignment-player .live-lesson {margin-top:0;}
-.assignment-player .ed-workspace {border-radius:0;box-shadow:none;}
+.assignment-player .ed-workspace {border-radius:12px;box-shadow:none;}
+.assignment-player .ed-workspace .ed-header {border-radius:11px 11px 0 0;}
+.assignment-player .ed-workspace .ed-footer {border-radius:0 0 11px 11px;}
 .assignment-player .ed-header {min-height:50px;padding:8px 16px;}
 .assignment-player .ed-header h2 {font-size:14px;margin:0;}
 .assignment-player .ed-body {height:clamp(380px,calc(100dvh - 235px),1100px);}

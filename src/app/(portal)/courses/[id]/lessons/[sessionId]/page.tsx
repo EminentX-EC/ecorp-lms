@@ -45,7 +45,10 @@ export default async function LessonContent({
         sessionId={session.id}
         number={session.number}
         title={session.title}
-        lessons={course.sessions}
+        lessons={course.sessions.map(({id,number,title})=>({
+          id, number, title,
+          exercises:data.tasks.filter(t=>t.sessionId===id).map(t=>({id:t.id,title:t.title,locked:t.status==="locked"}))
+        }))}
         active="content"
         assignmentId={firstTask?.id}
       />

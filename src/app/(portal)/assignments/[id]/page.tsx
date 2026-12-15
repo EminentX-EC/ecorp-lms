@@ -79,6 +79,7 @@ export default async function AssignmentPage({
         sessionId={assignment.session_id}
         number={assignment.class_sessions.number}
         title={assignment.class_sessions.title}
+        assignmentId={id}
         lessons={lessonList}
       />
       <section className="assignment-workspace">

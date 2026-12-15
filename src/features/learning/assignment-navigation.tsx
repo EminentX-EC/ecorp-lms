@@ -1,4 +1,5 @@
 "use client";
+import { LessonOutline, type OutlineLesson } from "./lesson-outline";
 import { useRef } from "react";
 import { BookOpen, ClipboardList, List, X, ChevronRight } from "lucide-react";
 import "./persisted-lesson.css";
@@ -23,13 +24,7 @@ export function AssignmentNavigation({
   sessionId: string;
   number: number;
   title: string;
-  lessons: {
-    id: string;
-    number: number;
-    title: string;
-    assignmentId?: string;
-  answerKey?: boolean;
-  }[];
+  lessons: OutlineLesson[];
   mode?: "student" | "teacher";
   active?: "content" | "exercise";
   assignmentId?: string;
@@ -44,7 +39,11 @@ export function AssignmentNavigation({
   return (
     <>
       <div className="assignment-navigation">
-        <nav className="assignment-breadcrumb" aria-label="Đường dẫn bài học">
+        <div
+          role="navigation"
+          className="assignment-breadcrumb"
+          aria-label="Đường dẫn bài học"
+        >
           <PortalLink href={teacher ? "/teacher/classes" : "/courses"}>
             {courseTitle}
           </PortalLink>
@@ -54,7 +53,7 @@ export function AssignmentNavigation({
           <h1 className="lesson-breadcrumb-title" aria-current="page">
             Lesson {number}: {title}
           </h1>
-        </nav>
+        </div>
         <div className="assignment-controls">
           <div className="assignment-tabs">
             {active === "content" ? (
@@ -90,68 +89,71 @@ export function AssignmentNavigation({
               </button>
             )}
           </div>
-          <button
-            className="assignment-lesson-list"
-            onClick={() => ref.current?.showModal()}
-          >
-            <List size={17} />
-            Danh sách bài học
-          </button>
-        </div>
-      </div>
-      <dialog
-        ref={ref}
-        className="care-dialog assignment-lessons-dialog"
-        aria-label="Danh sách bài học"
-      >
-        <header>
-          <List />
-          <div>
-            <h2>Danh sách bài học</h2>
-            <p>
-              {className} | {courseTitle}
-            </p>
-          </div>
-          <button
-            aria-label="Đóng danh sách bài học"
-            onClick={() => ref.current?.close()}
-          >
-            <X />
-          </button>
-        </header>
-        <div className="assignment-lesson-links">
-          {lessons.map((s) =>
-            teacher && !s.assignmentId ? (
-              <span
-                key={s.id}
-                className="assignment-lesson-unavailable"
-                aria-disabled="true"
-              >
-                Lesson {s.number} · {s.title}
-              </span>
-            ) : (
-              <PortalLink
-                key={s.id}
-                href={
-                  teacher
-                    ? `/teacher/assignments/${s.assignmentId}/preview${answerKey ? "?key=1" : ""}`
-                    : active === "exercise" && s.assignmentId
-                      ? `/assignments/${s.assignmentId}`
-                      : `/courses/${courseId}/lessons/${s.id}`
-                }
-                prefetch={answerKey ? false : undefined}
-                aria-current={s.id === sessionId ? "page" : undefined}
-                onClick={() => ref.current?.close()}
-              >
-                <span>
-                  Lesson {s.number} · {s.title}
-                </span>
-                <ChevronRight size={16} />
-              </PortalLink>
-            ),
+          {teacher && (
+            <button
+              className="assignment-lesson-list"
+              onClick={() => ref.current?.showModal()}
+            >
+              <List size={17} />
+              Danh sách bài học
+            </button>
           )}
         </div>
-      </dialog>
+      </div>
+      {!teacher ? (
+        <LessonOutline
+          {...{ courseId, sessionId, lessons, assignmentId }}
+          reading={active === "content"}
+        />
+      ) : (
+        <dialog
+          ref={ref}
+          className="care-dialog assignment-lessons-dialog"
+          aria-label="Danh sách bài học"
+        >
+          <header>
+            <List />
+            <div>
+              <h2>Danh sách bài học</h2>
+              <p>
+                {className} | {courseTitle}
+              </p>
+            </div>
+            <button
+              aria-label="Đóng danh sách bài học"
+              onClick={() => ref.current?.close()}
+            >
+              <X />
+            </button>
+          </header>
+          <div className="assignment-lesson-links">
+            {lessons.map((s) =>
+              !s.assignmentId ? (
+                <span
+                  key={s.id}
+                  className="assignment-lesson-unavailable"
+                  aria-disabled="true"
+                >
+                  Lesson {s.number} · {s.title}
+                </span>
+              ) : (
+                <PortalLink
+                  key={s.id}
+                  href={`/teacher/assignments/${s.assignmentId}/preview${answerKey ? "?key=1" : ""}`}
+                  prefetch={answerKey ? false : undefined}
+                  aria-current={s.id === sessionId ? "page" : undefined}
+                  onClick={() => ref.current?.close()}
+                >
+                  <span>
+                    Lesson {s.number} · {s.title}
+                  </span>
+                  <ChevronRight size={16} />
+                </PortalLink>
+              ),
+            )}
+          </div>
+        </dialog>
+      )}
     </>
   );
 }

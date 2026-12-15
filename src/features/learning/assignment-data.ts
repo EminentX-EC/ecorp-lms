@@ -1,4 +1,3 @@
-
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { authenticated, requireData } from "@/lib/data";
@@ -25,49 +24,61 @@ export const loadAssignmentHeader = cache(async (id: string) => {
   return { assignment, group };
 });
 
-export const loadAssignmentMaterial = cache(async (id: string,header?: Awaited<ReturnType<typeof loadAssignmentHeader>>) => {
-  const { db } = await authenticated();
-  const { assignment } = header??await loadAssignmentHeader(id);
-  const [questionResult, sessionResult, catalogResult, assignmentResult] =
-    await Promise.all([
-      db
-        .from("assignment_questions")
-        .select("id,ui_key,kind,options,position,prompt,max_points")
-        .eq("assignment_id", id)
-        .order("position"),
-      db
-        .from("class_sessions")
-        .select("id,number,title")
-        .eq("class_id", assignment.class_id)
-        .order("number"),
-      db
-        .rpc("class_course_catalog")
-        .eq("class_id", assignment.class_id)
-        .maybeSingle(),
-      db
-        .from("class_assignments")
-        .select("id,session_id")
-        .eq("class_id", assignment.class_id)
-        .order("id"),
-    ]);
-  const questions = requireData(questionResult);
-  const assignmentsBySession = new Map<string, string>();
-  for (const item of requireData(assignmentResult)) {
-    if (!assignmentsBySession.has(item.session_id))
-      assignmentsBySession.set(item.session_id, item.id);
-  }
-  const lessons = requireData(sessionResult).map((s) => ({
-    ...s,
-    assignmentId:
-      s.id === assignment.session_id ? id : assignmentsBySession.get(s.id),
-  }));
-  return {
-    questions,
-    lessons,
-    courseTitle: requireData(catalogResult)?.course_name ?? "Khóa học",
-    fullLesson:
-      assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
-      questions.length === 31 &&
-      questions.every((q) => q.ui_key),
-  };
-});
+export const loadAssignmentMaterial = cache(
+  async (
+    id: string,
+    header?: Awaited<ReturnType<typeof loadAssignmentHeader>>,
+  ) => {
+    const { db } = await authenticated();
+    const { assignment } = header ?? (await loadAssignmentHeader(id));
+    const [questionResult, sessionResult, catalogResult, assignmentResult] =
+      await Promise.all([
+        db
+          .from("assignment_questions")
+          .select("id,ui_key,kind,options,position,prompt,max_points")
+          .eq("assignment_id", id)
+          .order("position"),
+        db
+          .from("class_sessions")
+          .select("id,number,title")
+          .eq("class_id", assignment.class_id)
+          .order("number"),
+        db
+          .rpc("class_course_catalog")
+          .eq("class_id", assignment.class_id)
+          .maybeSingle(),
+        db
+          .from("class_assignments")
+          .select("id,session_id,opened_at,title")
+          .eq("class_id", assignment.class_id)
+          .order("id"),
+      ]);
+    const questions = requireData(questionResult);
+    const assignmentsBySession = new Map<
+      string,
+      { id: string; title: string; locked: boolean }[]
+    >();
+    for (const item of requireData(assignmentResult)) {
+      const list = assignmentsBySession.get(item.session_id) ?? [];
+      list.push({ id: item.id, title: item.title, locked: !item.opened_at });
+      assignmentsBySession.set(item.session_id, list);
+    }
+    const lessons = requireData(sessionResult).map((s) => ({
+      ...s,
+      exercises: assignmentsBySession.get(s.id),
+      assignmentId:
+        s.id === assignment.session_id
+          ? id
+          : assignmentsBySession.get(s.id)?.[0]?.id,
+    }));
+    return {
+      questions,
+      lessons,
+      courseTitle: requireData(catalogResult)?.course_name ?? "Khóa học",
+      fullLesson:
+        assignment.lesson_templates?.template_key === lessonOneTemplateKey &&
+        questions.length === 31 &&
+        questions.every((q) => q.ui_key),
+    };
+  },
+);

@@ -980,3 +980,8 @@ body.lms-theme .live-portal .ecorp-rail .demo-nav{color:white}
   .shell aside.stack .progressBox .donut {width:64px;height:64px;}
   .shell aside.stack .progressBox .donut b {width:52px;height:52px;}
 }
+
+@media (min-width: 1261px) and (prefers-reduced-motion: no-preference) {
+  .shell { transition: padding-left var(--portal-motion-duration) var(--portal-motion-ease); }
+  .shell > nav { transition: width var(--portal-motion-duration) var(--portal-motion-ease); overflow-x:hidden; white-space:nowrap; }
+}

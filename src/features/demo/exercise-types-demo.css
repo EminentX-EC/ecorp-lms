@@ -262,9 +262,9 @@
 }
 
 .exercise-types-demo .ed-workspace {
-  --ed-reading-surface: #fffefa;
-  --ed-quiz-surface: #fffefb;
-  --ed-paper-border: #ede7d8;
+  --ed-reading-surface: #fffffc;
+  --ed-quiz-surface: #fffffd;
+  --ed-paper-border: #f0ede4;
   background: var(--ed-quiz-surface);
 }
 .exercise-types-demo .ed-header {
