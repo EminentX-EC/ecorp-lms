@@ -1,9 +1,8 @@
-import { RememberClass } from "@/features/portal/student-class";
 import { PortalLink } from "@/features/portal/portal-link";
 import { RichContent } from "@/features/learning/embedded-media";
 import { notFound } from "next/navigation";
 import { loadStudentDashboard } from "@/features/portal/dashboard-data";
-import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
+import { StudentPlayer } from "@/features/learning/assignment-navigation";
 import {
   cleanLessonHtml,
   legacyLessonHtml,
@@ -36,44 +35,48 @@ export default async function LessonContent({
   const tasks = data.tasks.filter((task) => task.sessionId === session.id);
   const firstTask = tasks.find((task) => task.status !== "locked");
   return (
-    <div className="assignment-page assignment-player lesson-content-page">
-      <RememberClass id={course.id} />
-      <AssignmentNavigation
-        courseId={course.id}
-        courseTitle={course.title}
-        className={course.name}
-        sessionId={session.id}
-        number={session.number}
-        title={session.title}
-        lessons={course.sessions.map(({id,number,title})=>({
-          id, number, title,
-          exercises:data.tasks.filter(t=>t.sessionId===id).map(t=>({id:t.id,title:t.title,locked:t.status==="locked"}))
-        }))}
-        active="content"
-        assignmentId={firstTask?.id}
-      />
-      <article className="lesson-editor-card lesson-reading">
-        {html ? (
-          <RichContent html={html} />
-        ) : (
-          <p>Chưa có nội dung bài học.</p>
-        )}
+    <StudentPlayer
+      courseId={course.id}
+      courseTitle={course.title}
+      className={course.name}
+      sessionId={session.id}
+      number={session.number}
+      title={session.title}
+      lessons={course.sessions.map(({ id, number, title }) => ({
+        id,
+        number,
+        title,
+        exercises: data.tasks
+          .filter((t) => t.sessionId === id)
+          .map((t) => ({
+            id: t.id,
+            title: t.title,
+            locked: t.status === "locked",
+          })),
+      }))}
+      active="content"
+      assignmentId={firstTask?.id}
+    >
+      <article key={session.id} className="lesson-editor-card lesson-reading">
+        {html ? <RichContent html={html} /> : <p>Chưa có nội dung bài học.</p>}
         {tasks.length > 0 && (
           <div className="lesson-content-footer">
-            {tasks.map((task) => task.status==="locked"? <span key={task.id}>Bài tập chưa mở</span> : (
-              <PortalLink
-                key={task.id}
-                className="portal-lesson-button"
-                href={`/assignments/${task.id}`}
-              >
-                {task.submitted
-                    ? "Xem bài làm"
-                    : "Làm bài tập"}
-              </PortalLink>
-            ))}
+            {tasks.map((task) =>
+              task.status === "locked" ? (
+                <span key={task.id}>Bài tập chưa mở</span>
+              ) : (
+                <PortalLink
+                  key={task.id}
+                  className="portal-lesson-button"
+                  href={`/assignments/${task.id}`}
+                >
+                  {task.submitted ? "Xem bài làm" : "Làm bài tập"}
+                </PortalLink>
+              ),
+            )}
           </div>
         )}
       </article>
-    </div>
+    </StudentPlayer>
   );
 }

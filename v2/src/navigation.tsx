@@ -31,9 +31,18 @@ export function useRouter() {
     refresh: () => revalidatePath(),
   };
 }
+// Warm only code on intent, never cache attempt data before opening.
+function warmPlayer(href: string) {
+  if (href.startsWith("/assignments/"))
+    void import("@/app/(portal)/assignments/[id]/page").catch(() => {});
+  else if (href.startsWith("/courses/") && href.includes("/lessons/"))
+    void import("@/app/(portal)/courses/[id]/lessons/[sessionId]/page").catch(
+      () => {},
+    );
+}
 export function PortalLink({
   href,
-  prefetch: _,
+  prefetch,
   onClick,
   ...props
 }: AnchorHTMLAttributes<HTMLAnchorElement> & {
@@ -45,6 +54,14 @@ export function PortalLink({
     <a
       {...props}
       href={href}
+      onPointerEnter={(e) => {
+        props.onPointerEnter?.(e);
+        if (prefetch !== false && e.pointerType === "mouse") warmPlayer(href);
+      }}
+      onFocus={(e) => {
+        props.onFocus?.(e);
+        if (prefetch !== false) warmPlayer(href);
+      }}
       onClick={(e) => {
         onClick?.(e);
         if (

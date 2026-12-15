@@ -7,6 +7,8 @@ import {
   type ReactNode,
 } from "react";
 
+export const PendingStudyPath = createContext<string | null>(null);
+
 const Selection = createContext<{
   id: string;
   select: (id: string) => void;

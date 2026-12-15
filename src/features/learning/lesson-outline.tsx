@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   BookOpen,
   ChevronDown,
@@ -34,6 +40,14 @@ export function LessonOutline({
   assignmentId?: string;
 }) {
   const [wide, setWide] = useState(reading);
+  const [peek, setPeek] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const cancelHover = useCallback(() => {
+    clearTimeout(hoverTimer.current);
+    setPeek(false);
+  }, []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(sessionId);
   const panel = useRef<HTMLDivElement>(null);
@@ -41,23 +55,34 @@ export function LessonOutline({
   const mobileToggle = useRef<HTMLButtonElement>(null);
 
   const close = useCallback(() => {
+    cancelHover();
     if (mobileOpen) mobileToggle.current?.focus();
     else toggle.current?.focus();
     setMobileOpen(false);
     if (!reading) setWide(false);
-  }, [mobileOpen, reading]);
-  useEffect(() => {
+  }, [mobileOpen, reading, cancelHover]);
+  useLayoutEffect(() => {
+    cancelHover();
     setWide(reading);
     setExpanded(sessionId);
     setMobileOpen(false);
+    return () => clearTimeout(hoverTimer.current);
+  }, [reading, sessionId, assignmentId, cancelHover]);
+  useLayoutEffect(() => {
     const el = panel.current?.querySelector<HTMLElement>(
       '[data-current="true"]',
     );
-    if (el && panel.current)
-      panel.current.scrollTop = Math.max(0, el.offsetTop - 90);
+    if (el && panel.current) {
+      const box = panel.current;
+      if (
+        el.offsetTop < box.scrollTop + 50 ||
+        el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight
+      )
+        box.scrollTop = Math.max(0, el.offsetTop - 90);
+    }
   }, [reading, sessionId, assignmentId]);
   useEffect(() => {
-    if (!mobileOpen && (reading || !wide)) return;
+    if (!mobileOpen && !peek && (reading || !wide)) return;
     if (mobileOpen) toggle.current?.focus();
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") close();
@@ -76,11 +101,16 @@ export function LessonOutline({
       document.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", outside);
     };
-  }, [mobileOpen, wide, reading, close]);
+  }, [mobileOpen, wide, reading, close, peek]);
 
-  const open = wide || mobileOpen;
+  const open = wide || mobileOpen || peek;
   return (
-    <div className="lesson-rail" data-wide={wide} data-mobile={mobileOpen}>
+    <div
+      className="lesson-rail"
+      data-wide={wide || peek}
+      data-peek={peek}
+      data-mobile={mobileOpen}
+    >
       <button
         ref={mobileToggle}
         type="button"
@@ -94,6 +124,18 @@ export function LessonOutline({
       <div
         className="lesson-outline"
         ref={panel}
+        onPointerEnter={(e) => {
+          if (
+            wide ||
+            mobileOpen ||
+            e.pointerType !== "mouse" ||
+            !window.matchMedia("(min-width:901px) and (hover:hover)").matches
+          )
+            return;
+          clearTimeout(hoverTimer.current);
+          hoverTimer.current = setTimeout(() => setPeek(true), 110);
+        }}
+        onPointerLeave={cancelHover}
         role="navigation"
         aria-label="Mục lục khóa học"
       >
@@ -103,7 +145,13 @@ export function LessonOutline({
           type="button"
           aria-expanded={open}
           aria-label={open ? "Thu gọn mục lục" : "Mở mục lục"}
-          onClick={() => (mobileOpen ? close() : setWide(!wide))}
+          onClick={() => {
+            if (mobileOpen || peek) close();
+            else {
+              cancelHover();
+              setWide(!wide);
+            }
+          }}
         >
           {open ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
           <span>Nội dung khóa học</span>
@@ -125,7 +173,10 @@ export function LessonOutline({
                 aria-expanded={open && selected}
                 onClick={() => {
                   setExpanded(open && selected ? null : lesson.id);
-                  if (!mobileOpen) setWide(true);
+                  if (!mobileOpen && !peek) {
+                    cancelHover();
+                    setWide(true);
+                  }
                 }}
               >
                 <b>{String(lesson.number).padStart(2, "0")}</b>

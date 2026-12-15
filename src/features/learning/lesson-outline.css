@@ -7,7 +7,9 @@
   column-gap: 14px;
   transition: grid-template-columns var(--outline-motion);
 }
-.assignment-player.lesson-content-page:has(> .lesson-rail[data-wide="true"]) {
+.assignment-player.lesson-content-page:has(
+    > .lesson-rail[data-wide="true"]:where([data-peek="false"])
+  ) {
   grid-template-columns: var(--outline-width) minmax(0, 1fr);
 }
 .assignment-player > .assignment-navigation {
@@ -47,6 +49,7 @@
 .lesson-rail[data-wide="true"] .lesson-outline {
   width: var(--outline-width);
 }
+.lesson-rail[data-peek="true"] .lesson-outline,
 .assignment-player:not(.lesson-content-page)
   .lesson-rail[data-wide="true"]
   .lesson-outline {
@@ -158,25 +161,6 @@
     opacity: 0;
     pointer-events: none;
   }
-  @starting-style {
-    .assignment-player.lesson-content-page:has(
-        > .lesson-rail[data-wide="true"]
-      ) {
-      grid-template-columns: 48px minmax(0, 1fr);
-    }
-    /* A new route mounts its own player. Start at the opposite rail width
-       so the transition continues without resizing the two exam columns. */
-    .lesson-rail[data-wide="false"] .lesson-outline {
-      width: var(--outline-width);
-    }
-    .lesson-rail[data-wide="false"] button span,
-    .lesson-rail[data-wide="false"] .outline-item svg {
-      opacity: 1;
-    }
-    .lesson-rail[data-wide="true"] .lesson-outline {
-      width: 48px;
-    }
-  }
 }
 @media (max-width: 900px) {
   .assignment-player:has(> .lesson-rail),
@@ -240,4 +224,15 @@
   .assignment-player:has(> .lesson-rail) {
     --outline-motion: 0ms linear;
   }
+}
+
+.outline-item
+  button[aria-expanded="false"]:not(:hover):not(:focus-visible)
+  svg {
+  opacity: 0;
+}
+.study-loading {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
 }

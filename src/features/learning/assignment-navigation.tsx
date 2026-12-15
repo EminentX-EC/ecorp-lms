@@ -1,6 +1,11 @@
 "use client";
 import { LessonOutline, type OutlineLesson } from "./lesson-outline";
-import { useRef } from "react";
+import {
+  PendingStudyPath,
+  RememberClass,
+} from "@/features/portal/student-class";
+import { ContentLoader } from "@/components/loading";
+import { useRef, useContext, type ComponentProps, type ReactNode } from "react";
 import { BookOpen, ClipboardList, List, X, ChevronRight } from "lucide-react";
 import "./persisted-lesson.css";
 import "./lesson-content.css";
@@ -155,5 +160,60 @@ export function AssignmentNavigation({
         </dialog>
       )}
     </>
+  );
+}
+
+export function StudentPlayer({
+  children,
+  ...nav
+}: ComponentProps<typeof AssignmentNavigation> & { children: ReactNode }) {
+  const pending = useContext(PendingStudyPath);
+  const reading = pending
+    ? pending.startsWith("/courses/")
+    : nav.active === "content";
+  const target = pending?.split("/").pop();
+  const lesson =
+    pending &&
+    nav.lessons.find((item) =>
+      reading
+        ? pending.startsWith("/courses/" + nav.courseId + "/") &&
+          item.id === target
+        : item.exercises?.some((t) => t.id === target),
+    );
+  if (pending && !lesson) return <ContentLoader />;
+  const current = lesson
+    ? {
+        sessionId: lesson.id,
+        number: lesson.number,
+        title: lesson.title,
+        assignmentId: reading
+          ? lesson.exercises?.find((t) => !t.locked)?.id
+          : target,
+      }
+    : {};
+  return (
+    <div
+      className={
+        reading
+          ? "assignment-page assignment-player lesson-content-page"
+          : "assignment-page assignment-player"
+      }
+    >
+      <RememberClass id={nav.courseId} />
+      <AssignmentNavigation
+        {...nav}
+        {...current}
+        active={reading ? "content" : "exercise"}
+      />
+      {pending ? (
+        <div className="study-loading">
+          <ContentLoader
+            label={reading ? "Đang mở bài học" : "Đang mở bài tập"}
+          />
+        </div>
+      ) : (
+        children
+      )}
+    </div>
   );
 }

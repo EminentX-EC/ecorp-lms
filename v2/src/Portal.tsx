@@ -1,5 +1,8 @@
 import { studentDisplayName } from "@/features/portal/presentation";
-import { StudentClassProvider } from "@/features/portal/student-class";
+import {
+  PendingStudyPath,
+  StudentClassProvider,
+} from "@/features/portal/student-class";
 import { ContentLoader, LoadingScreen } from "@/components/loading";
 import { useEffect, useState } from "react";
 import { PortalShell } from "@/features/portal/portal-shell";
@@ -14,6 +17,11 @@ import { useAddress } from "./navigation";
 import type { Role } from "./roles";
 import { load } from "./loadPage";
 import "@/features/portal/ui-theme.css";
+function isStudyPath(path: string) {
+  return /^\/(?:courses\/[\da-f-]{36}\/lessons|assignments)\/[\da-f-]{36}$/i.test(
+    path,
+  );
+}
 async function page(address: string) {
   const url = new URL(address, location.origin);
   const path = url.pathname;
@@ -85,6 +93,7 @@ export default function Portal({
   const legacy = path.match(/^\/courses\/([\da-f-]{36})\/notifications$/i);
   const student = role === "student";
   const worksheet = student && path.startsWith("/assignments/");
+  const study = student && isStudyPath(path);
   const learningPage =
     path === "/" ||
     path === "/courses" ||
@@ -92,6 +101,17 @@ export default function Portal({
     path === "/information";
   const state = useQuery({
     enabled: !legacy,
+    // Retain only the common lesson shell in transit. StudentPlayer replaces
+    // its body until the fresh attempt and permissions arrive.
+    placeholderData: (previous, query) => {
+      const key = query?.queryKey;
+      return study &&
+        key?.[1] === id &&
+        key[2] === role &&
+        isStudyPath(String(key[3]).split("?")[0])
+        ? previous
+        : undefined;
+    },
     staleTime: student && !learningPage ? 0 : 60000,
     // Reopen a fresh attempt after a teacher reset, never flash old answers.
     gcTime: worksheet ? 0 : 300000,
@@ -137,7 +157,7 @@ export default function Portal({
               <div className="main-shell">
                 <main
                   id="portal-content"
-                  key={path}
+                  key={study ? "study" : path}
                   data-grid-style={
                     path.startsWith("/assignments/") ? "flat" : "clay"
                   }
@@ -148,7 +168,13 @@ export default function Portal({
                       <button onClick={() => state.refetch()}>Thử lại</button>
                     </div>
                   ) : (
-                    (state.data ?? <ContentLoader label="Đang tải nội dung" />)
+                    <PendingStudyPath.Provider
+                      value={state.isPlaceholderData ? path : null}
+                    >
+                      {state.data ?? (
+                        <ContentLoader label="Đang tải nội dung" />
+                      )}
+                    </PendingStudyPath.Provider>
                   )}
                 </main>
               </div>

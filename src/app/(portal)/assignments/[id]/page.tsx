@@ -1,5 +1,4 @@
-import { RememberClass } from "@/features/portal/student-class";
-import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
+import { StudentPlayer } from "@/features/learning/assignment-navigation";
 import { QuestionFields } from "@/features/learning/question-fields";
 import { WorksheetQuestionLabel } from "@/features/learning/worksheet-question-label";
 import { PersistedLesson } from "@/features/learning/persisted-lesson";
@@ -37,7 +36,7 @@ export default async function AssignmentPage({
   if (!enrollment) notFound();
   const [material, progressResult, submissionResult, resetResult] =
     await Promise.all([
-      loadAssignmentMaterial(id),
+      loadAssignmentMaterial(id, { assignment, group: classRow }),
       db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
       db
         .from("submissions")
@@ -70,19 +69,17 @@ export default async function AssignmentPage({
     (a) => a.earned_points === null,
   );
   return (
-    <div className="assignment-page assignment-player">
-      <RememberClass id={assignment.class_id} />
-      <AssignmentNavigation
-        courseId={assignment.class_id}
-        courseTitle={courseTitle}
-        className={classRow.name}
-        sessionId={assignment.session_id}
-        number={assignment.class_sessions.number}
-        title={assignment.class_sessions.title}
-        assignmentId={id}
-        lessons={lessonList}
-      />
-      <section className="assignment-workspace">
+    <StudentPlayer
+      courseId={assignment.class_id}
+      courseTitle={courseTitle}
+      className={classRow.name}
+      sessionId={assignment.session_id}
+      number={assignment.class_sessions.number}
+      title={assignment.class_sessions.title}
+      assignmentId={id}
+      lessons={lessonList}
+    >
+      <section key={id} className="assignment-workspace">
         {!submission && !canSubmit ? (
           <p className="mt-4">
             {progress.status === "locked"
@@ -162,6 +159,6 @@ export default async function AssignmentPage({
           )}
         </div>
       </section>
-    </div>
+    </StudentPlayer>
   );
 }
