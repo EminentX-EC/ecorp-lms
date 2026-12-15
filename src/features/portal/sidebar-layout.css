@@ -1,6 +1,6 @@
 /* One right-side information width for all authenticated portal roles. */
 .live-portal {
-  --portal-right-sidebar-width: 20%;
+  --portal-right-sidebar-width: 23%;
 }
 body.lms-theme
   .live-portal

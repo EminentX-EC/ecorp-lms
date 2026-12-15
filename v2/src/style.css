@@ -221,7 +221,7 @@ header > .wrap {
   grid-template-columns: minmax(0, 1fr);
 }
 .layout {
-  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, 20%);
+  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, 23%);
   padding: 22px 0 36px;
 }
 .stats {
