@@ -1,0 +1,248 @@
+import {
+  exerciseSchema,
+  formats,
+  newChoice,
+  newPart,
+  newQuestion,
+  newTask,
+  type Part,
+  type Task,
+  type Question,
+  type Kind,
+} from "./model";
+type Format = keyof typeof formats;
+export const escapeText = (s: string) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const normalize = (s: string) => s.toLowerCase().replace(/[\s/–-]+/g, "");
+const partPattern = /^part\s+(\d+)\b/i;
+const taskPattern = /^task\s+(\d+)\b/i;
+const keyPattern = /^answer\s*key\s*:?$/i;
+const questionPattern = /^(?:question\s*)?(\d+)[.):]\s*(.*)$/i;
+const lines = (s: string) =>
+  s
+    .split(/\r?\n/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+function groups(data: string[], pattern: RegExp) {
+  const out: string[][] = [];
+  for (const line of data) {
+    if (pattern.test(line)) out.push([]);
+    if (!out.length)
+      throw Error("Cần tiêu đề PART trước dòng “" + line.slice(0, 60) + "”.");
+    out.at(-1)!.push(line);
+  }
+  return out;
+}
+function keyMap(data: string[]) {
+  const map = new Map<string, string>();
+  let part = "";
+  for (const line of data) {
+    const match = line.match(partPattern);
+    if (match) {
+      part = match[1];
+      continue;
+    }
+    if (keyPattern.test(line) || taskPattern.test(line)) continue;
+    const m = line.match(questionPattern);
+    if (!part || !m)
+      throw Error(
+        "Answer Key cần ghi rõ PART và số câu. Kiểm tra “" +
+          line.slice(0, 60) +
+          "”.",
+      );
+    const id = part + "." + Number(m[1]);
+    if (map.has(id)) throw Error("Trùng đáp án Part " + id);
+    map.set(id, m[2].trim());
+  }
+  return map;
+}
+function answer(t: Task, q: Question, raw: string) {
+  if (!raw || raw === "—") return;
+  if (q.kind === "writing" || q.kind === "speaking") {
+    if (/^(ai|self|manual|rubric)$/i.test(raw))
+      q.grading = raw.toLowerCase() as Question["grading"];
+    else q.needsReview = "Kiểm tra hướng dẫn chấm tự luận.";
+    return;
+  }
+  if (q.kind === "gap") {
+    q.accepted = raw.split(/\s+\/\s+/).map((x) => x.trim());
+    return;
+  }
+  const options = ["bank", "match"].includes(q.kind) ? t.bank : q.choices;
+  for (const label of raw.split(/\s*[,>]\s*/)) {
+    const item =
+      options.find((c) => c.text.toLowerCase() === label.toLowerCase()) ??
+      (/^[a-z]$/i.test(label)
+        ? options[label.toUpperCase().charCodeAt(0) - 65]
+        : undefined);
+    if (!item || q.correct.includes(item.id))
+      throw Error("Đáp án không khớp ở câu " + q.number + ".");
+    q.correct.push(item.id);
+  }
+}
+function parseTask(
+  rows: string[],
+  implicit: boolean,
+  part: string,
+  keys: Map<string, string>,
+  seen: Set<number>,
+) {
+  const task = newTask();
+  task.implicit = implicit;
+  task.title = implicit ? "" : rows.shift()!;
+  if (rows.filter((x) => /^type\s*:/i.test(x)).length !== 1)
+    throw Error("Mỗi Task hoặc Part độc lập cần đúng một dòng Type.");
+  const typeRow = rows.find((x) => /^type\s*:/i.test(x));
+  const format = (Object.keys(formats) as Format[]).find(
+    (k) => normalize(k) === normalize(typeRow?.split(":")[1] ?? ""),
+  );
+  if (!format)
+    throw Error(
+      "Part " +
+        part +
+        " · " +
+        task.title +
+        " thiếu Type hoặc dạng bài chưa hỗ trợ.",
+    );
+  task.format = format;
+  const [kind, layout, ...fixed] = formats[format];
+  task.layout = layout as Task["layout"];
+  let q: Question | undefined;
+  let minWords = 0,
+    maxWords = 0;
+  function add(n: number, prompt: string) {
+    if (!n || seen.has(n))
+      throw Error("Trùng hoặc sai số câu " + n + " trong Part " + part + ".");
+    seen.add(n);
+    const question = {
+      ...newQuestion(kind as Kind),
+      number: n,
+      prompt,
+      minWords,
+      maxWords,
+      choices: fixed.map(newChoice),
+    };
+    task.questions.push(question);
+    return question;
+  }
+  for (const line of rows) {
+    if (/^type\s*:/i.test(line)) continue;
+    const words = line.match(/^(Minimum|Maximum) words:\s*(\d+)$/i);
+    if (words) {
+      if (/^min/i.test(words[1])) minWords = +words[2];
+      else maxWords = +words[2];
+      continue;
+    }
+    if (/^bank:/i.test(line)) {
+      task.bank = line
+        .slice(5)
+        .split("|")
+        .map((x) => newChoice(x.trim()));
+      continue;
+    }
+    if (/^instructions?:/i.test(line)) {
+      task.instructions = line.slice(line.indexOf(":") + 1).trim();
+      continue;
+    }
+    if (layout === "passage" || layout === "table") {
+      if (/\[\[|\]\]/.test(line))
+        throw Error("Dùng (1) ______ để tạo ô trống.");
+      const body = line.replace(
+        /\((\d+)\)\s*_{2,}/g,
+        (_, n) => "[[" + add(+n, "").id + "]]",
+      );
+      task.body += (task.body ? "\n" : "") + body;
+      continue;
+    }
+    const m = line.match(questionPattern);
+    if (m) {
+      q = add(+m[1], m[2]);
+      continue;
+    }
+    const choice = line.match(/^([A-Z])[.)]\s+(.+)$/);
+    if (q && choice && ["single", "multiple", "order"].includes(kind)) {
+      if (choice[1].charCodeAt(0) !== 65 + q.choices.length)
+        throw Error("Kiểm tra thứ tự A, B, C ở câu " + q.number + ".");
+      q.choices.push(newChoice(choice[2]));
+      continue;
+    }
+    if (q) q.prompt += "\n" + line;
+    else task.instructions += (task.instructions ? "\n" : "") + line;
+  }
+  if ((kind === "match" || kind === "bank") && !task.bank.length)
+    task.needsReview = "Bổ sung Bank dùng chung.";
+  if (!task.questions.length)
+    throw Error(
+      "Part " + part + " · " + task.title + " chưa nhận diện được câu hỏi.",
+    );
+  const range = task.title.match(/Questions?\s+(\d+)(?:\s*[-–—]\s*(\d+))?/i);
+  if (
+    !implicit &&
+    (!range ||
+      task.questions.length !==
+        Number(range[2] ?? range[1]) - Number(range[1]) + 1 ||
+      task.questions.some((q, i) => q.number !== Number(range[1]) + i))
+  )
+    task.needsReview = "Kiểm tra khoảng Questions trên tiêu đề Task.";
+  for (const item of task.questions) {
+    const id = part + "." + item.number;
+    answer(task, item, keys.get(id) ?? "");
+    keys.delete(id);
+  }
+  return task;
+}
+export function parseStandard(text: string, separate?: string) {
+  const all = lines(
+    text.replace(/\n \| /g, " | ").replace(/ \| (?=\n|$)/g, ""),
+  );
+  const start = all.findIndex((s) => partPattern.test(s));
+  if (start < 0) throw Error("Không tìm thấy PART trong Word.");
+  const split = all.findIndex((s) => keyPattern.test(s));
+  if (
+    split < 0 &&
+    all.some((s) => /^(answer[s]?\s*key|answers|đáp án)\b/i.test(s))
+  )
+    throw Error("Ghi ANSWER KEY trên một dòng riêng.");
+  if (separate && split >= 0)
+    throw Error("Đề đã có Answer Key. Chỉ dùng một nguồn đáp án.");
+  const keys = keyMap(
+    separate ? lines(separate) : split < 0 ? [] : all.slice(split + 1),
+  );
+  const ids = new Set<string>();
+  const parts: Part[] = groups(
+    all.slice(start, split < 0 ? undefined : split),
+    partPattern,
+  ).map((rows) => {
+    const p = newPart();
+    p.title = rows.shift()!;
+    const id = p.title.match(partPattern)![1];
+    if (ids.has(id)) throw Error("Trùng PART " + id);
+    ids.add(id);
+    const seen = new Set<number>();
+    const first = rows.findIndex(
+      (x) => taskPattern.test(x) || /^type\s*:/i.test(x),
+    );
+    if (first < 0) throw Error("Cần Type hoặc Task cho " + p.title);
+    p.html = rows
+      .slice(0, first)
+      .map(
+        (x) =>
+          "<p>" +
+          escapeText(x).replace(/\[GẠCH CHÂN: ([^\]]+)\]/g, "<u>$1</u>") +
+          "</p>",
+      )
+      .join("");
+    const implicit = !taskPattern.test(rows[first]);
+    if (implicit && rows.some((x) => taskPattern.test(x)))
+      throw Error("Chọn Type ở từng Task khi Part có nhiều Task.");
+    p.tasks = (
+      implicit ? [rows.slice(first)] : groups(rows.slice(first), taskPattern)
+    ).map((block) => parseTask(block, implicit, id, keys, seen));
+    return p;
+  });
+  if (keys.size)
+    throw Error(
+      "Đáp án thừa hoặc sai số câu ở Part " + keys.keys().next().value,
+    );
+  return exerciseSchema.parse({ parts });
+}

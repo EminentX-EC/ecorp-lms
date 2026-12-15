@@ -1,7 +1,9 @@
+import { parseStandard } from "../lib/standard";
 import { exerciseScope } from "../lib/model";
 import {
   aiConfigured,
   generateWordDraft,
+  reviseContent,
   maxWordBytes,
   readWord,
 } from "../lib/word-import";
@@ -44,7 +46,10 @@ export default async function POST(request: Request) {
       { error: "Bạn chưa có quyền biên soạn Lesson này." },
       { status: 403 },
     );
-  if (!aiConfigured())
+  const mode = url.searchParams.get("mode") ?? "ai";
+  if (!["standard", "ai", "edit"].includes(mode))
+    return Response.json({ error: "Chế độ không hợp lệ." }, { status: 400 });
+  if (mode !== "standard" && !aiConfigured())
     return Response.json(
       { error: "Máy chủ chưa cấu hình dịch vụ AI." },
       { status: 503 },
@@ -77,8 +82,44 @@ export default async function POST(request: Request) {
       content.set(chunk, offset);
       offset += chunk.length;
     }
-    const { text, images } = await readWord(content.buffer, scope.data.number);
-    const draft = await generateWordDraft(text, scope.data.number);
+    if (mode === "edit") {
+      if (size > 300000) throw Error("Chọn phạm vi nhỏ hơn.");
+      return Response.json(
+        await reviseContent(JSON.parse(new TextDecoder().decode(content))),
+      );
+    }
+    let doc: ArrayBuffer = content.buffer;
+    let key: string | undefined;
+    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+      const form = await new Response(doc, {
+        headers: { "content-type": request.headers.get("content-type")! },
+      }).formData();
+      const file = form.get("worksheet"),
+        answers = form.get("answers");
+      if (!(file instanceof Blob)) throw Error("Thiếu file đề.");
+      doc = await file.arrayBuffer();
+      if (answers instanceof Blob)
+        key = (await readWord(await answers.arrayBuffer(), scope.data.number))
+          .text;
+    }
+    const { text, images } = await readWord(doc, scope.data.number);
+    if (key && /^answer\s*key\s*:?$/im.test(text))
+      throw Error("Chỉ dùng một nguồn đáp án.");
+    const draft =
+      mode === "standard"
+        ? parseStandard(text, key)
+        : await generateWordDraft(
+            key ? text + "\nANSWER KEY\n" + key : text,
+            scope.data.number,
+          );
+    if (mode === "ai")
+      for (const p of draft.parts)
+        for (const task of p.tasks) {
+          task.needsReview ||= "Đối chiếu nội dung và đáp án AI với đề gốc.";
+        }
+    if (images && draft.parts[0]?.tasks[0])
+      draft.parts[0].tasks[0].needsReview =
+        "Kiểm tra và chèn lại " + images + " ảnh trong Word trước khi dùng.";
     return Response.json({ draft, images });
   } catch (error) {
     const message =

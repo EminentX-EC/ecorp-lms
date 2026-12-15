@@ -1,0 +1,126 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildSync } from "esbuild";
+import JSZip from "jszip";
+const b = buildSync({
+  stdin: {
+    contents:
+      "export * from './v2/lib/standard';export * from './v2/lib/model';export * from './v2/lib/revision';export * from './v2/lib/word-import'",
+    resolveDir: process.cwd(),
+  },
+  platform: "node",
+  bundle: true,
+  format: "cjs",
+  write: false,
+});
+import { createRequire } from "node:module";
+const mod = { exports: {} };
+new Function("module", "require", b.outputFiles[0].text)(
+  mod,
+  createRequire(import.meta.url),
+);
+const {
+  parseStandard,
+  formats,
+  validateDraft,
+  readWord,
+  checkAnswer,
+  editable,
+  propose,
+} = mod.exports;
+const file = readFileSync("v2/public/templates/ECORP-Worksheet.docx");
+const { text } = await readWord(
+  file.buffer.slice(file.byteOffset, file.byteOffset + file.length),
+);
+test("DOCX dropdowns and importer share the same 13 formats", async () => {
+  const xml = await (
+    await JSZip.loadAsync(file)
+  )
+    .file("word/document.xml")
+    .async("string");
+  const menus = [...xml.matchAll(/<w:dropDownList>(.*?)<\/w:dropDownList>/gs)];
+  assert.equal(menus.length, 5);
+  for (const [, menu] of menus)
+    assert.deepEqual(
+      [...menu.matchAll(/w:value="([^"]+)"/g)].map((m) => m[1]),
+      Object.keys(formats),
+    );
+  const doc = parseStandard(text);
+  assert.deepEqual(validateDraft(doc), []);
+  assert.equal(doc.parts.length, 3);
+  assert.equal(doc.parts[2].tasks[0].implicit, true);
+  assert.equal(doc.parts[2].tasks[0].questions[0].grading, "self");
+  assert.equal(doc.parts[0].tasks[1].questions[0].number, 3);
+  const t = doc.parts[1].tasks[0];
+  assert.ok(t.body.includes("[[" + t.questions[0].id + "]]"));
+  assert.equal(t.body.split("\n").length, 3);
+  assert.ok(checkAnswer(t, t.questions[0], " Tuesday "));
+  assert.ok(checkAnswer(t, t.questions[0], "Tuesdays"));
+});
+test("allow separate keys, refuse mismatches, flag missing keys and bad ranges", () => {
+  const [body, keys] = text.split("ANSWER KEY");
+  assert.deepEqual(validateDraft(parseStandard(body, keys)), []);
+  assert.throws(() => parseStandard(text, keys));
+  assert.throws(() => parseStandard(body, keys + "\n5. A"));
+  assert.throws(() => parseStandard(body, keys + "\n1. B"));
+  assert.ok(
+    validateDraft(parseStandard(body)).some((i) => i.kind === "answer"),
+  );
+  assert.ok(
+    validateDraft(parseStandard(text.replace("1–2", "1–5"))).some(
+      (i) => i.kind === "review",
+    ),
+  );
+});
+test("every catalog type has a parser, Ordering enforces sequence", () => {
+  for (const [name, [kind, layout, ...fixed]] of Object.entries(formats)) {
+    const body = ["passage", "table"].includes(layout)
+      ? "The (1) ____"
+      : "1. Question";
+    const options =
+      fixed.length === 0 && ["single", "multiple", "order"].includes(kind)
+        ? "\nA. First\nB. Last"
+        : "";
+    const key = kind === "order" ? "B > A" : kind === "multiple" ? "A, B" : "A";
+    const t = parseStandard(
+      "PART 1\nType: " +
+        name +
+        "\nBank: First | Last\n" +
+        body +
+        options +
+        "\nANSWER KEY\nPART 1\n1. " +
+        key,
+    ).parts[0].tasks[0];
+    assert.equal(t.questions[0].kind, kind);
+    if (kind === "order") {
+      const q = t.questions[0];
+      assert.ok(checkAnswer(t, q, q.correct));
+      assert.ok(!checkAnswer(t, q, [...q.correct].reverse()));
+    }
+  }
+});
+test("AI changes only selected text and cannot write ids, HTML, score, structure or keys", () => {
+  const doc = parseStandard(text),
+    p = doc.parts[0],
+    t = p.tasks[0],
+    q = t.questions[0];
+  const scope = { part: p.id, task: t.id, question: q.id };
+  assert.equal(editable(doc, scope).length, 4);
+  const patch = { index: 0, value: "New text" };
+  const result = propose(doc, scope, { changes: [patch] });
+  const next = result.next.parts[0].tasks[0].questions[0];
+  assert.equal(next.prompt, patch.value);
+  assert.notEqual(q.prompt, next.prompt);
+  assert.deepEqual(q.correct, next.correct);
+  assert.ok(next.needsReview);
+  for (const change of [
+    { ...patch, index: 4 },
+    { ...patch, points: 1 },
+    { ...patch, value: "<b>New</b>" },
+    { ...patch, correct: [] },
+  ]) {
+    assert.throws(() => propose(doc, scope, { changes: [change] }));
+  }
+  assert.throws(() => propose(doc, scope, { changes: [patch, patch] }));
+});

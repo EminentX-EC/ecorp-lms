@@ -1,0 +1,15 @@
+{
+  "Single Choice": ["single","list"],
+  "Multiple Choice": ["multiple","list"],
+  "True False Not Given": ["single","list","True","False","Not Given"],
+  "Yes No Not Given": ["single","list","Yes","No","Not Given"],
+  "Gap Filling": ["gap","passage"],
+  "Table Completion": ["gap","table"],
+  "Matching": ["match","list"],
+  "Word Bank": ["bank","passage"],
+  "Ordering": ["order","list"],
+  "Short Answer": ["gap","list"],
+  "Diagram": ["gap","diagram"],
+  "Writing": ["writing","list"],
+  "Speaking": ["speaking","list"]
+}

@@ -1,0 +1,34 @@
+# Soạn bài tập từ Word
+
+Trong Đào tạo, mở Bài tập của Lesson rồi tải [Word mẫu](../../v2/public/templates/ECORP-Worksheet.docx). Chọn dạng bài bằng Microsoft Word bản máy tính. Giữ dòng Type khi sao chép cả nhóm câu. Dùng số gõ trực tiếp thay cho danh sách tự đánh số của Word.
+
+- Mỗi đề có ít nhất một PART, mỗi PART có số riêng. Đặt bài đọc ngay dưới tiêu đề.
+- Nếu có TASK, ghi đủ TASK 1 – Questions 1–5 rồi Type ngay dưới. Mỗi Task dùng một Type.
+- Nếu không chia nhóm, đặt Type ngay sau bài đọc. LMS tạo nhóm nội bộ và ẩn tiêu đề nhóm.
+- Viết hướng dẫn trên dòng Instructions: riêng. Dùng Minimum words: 150 hoặc Maximum words: 2 trước câu đầu tiên nếu cần.
+- Số câu trong cùng Part không trùng. Sang Part mới có thể đánh lại từ 1.
+- Đáp án đặt sau dòng ANSWER KEY, chia theo PART. Cũng có thể dùng tệp đáp án riêng bắt đầu bằng PART 1. Không gửi cả hai. Thiếu key vẫn sửa và lưu nháp được.
+
+| Type | Cách nhập | Ví dụ đáp án |
+|---|---|---|
+| Single Choice | Câu 1. rồi từng phương án A. B. C. | 1. B |
+| Multiple Choice | Từng lựa chọn một dòng | 1. A, C |
+| True False Not Given | Chỉ nhập câu nhận định | 1. NOT GIVEN |
+| Yes No Not Given | Chỉ nhập câu nhận định | 1. YES |
+| Gap Filling | Đặt (1) ______ trong văn bản | 1. colour / color |
+| Table Completion | Dùng bảng Word, mỗi ô một đoạn, không gộp ô. Đặt (1) ______ ở vị trí điền. | 1. 14 |
+| Matching | Bank: Apple \| Pear rồi các câu đánh số | 1. B |
+| Word Bank | Bank: tea \| coffee rồi đoạn văn có (1) ______ | 1. A |
+| Ordering | Đánh dấu từng phần A. B. C. | 1. B > A > C |
+| Short Answer | Câu hỏi đánh số | 1. seven / 7 |
+| Diagram | Câu đánh số rồi chèn ảnh và đặt vị trí trong trình sửa | 1. gate |
+| Writing | Đề đánh số và số từ tối thiểu | 1. Self |
+| Speaking | Đề đánh số, ghi âm thử trong Preview | 1. AI |
+
+Tổng dung lượng tối đa 4 MB. Kiểm tra lại ảnh, âm thanh, gạch chân và định dạng khi chuyển từ Word. Phương thức AI hoặc Self được lưu như cấu hình dự kiến, chưa tự chấm.
+
+Khi dùng AI, văn bản được gửi tới dịch vụ đã cấu hình. Loại bỏ dữ liệu cá nhân trước khi gửi. Đối chiếu lại nội dung và đáp án. Chỉ người biên soạn được cấp quyền mới mở được tính năng này.
+
+Chọn Key Answers trong bản xem trước để đối chiếu. Nhấn từng đáp án để sửa. AI chỉnh sửa chỉ đề xuất thay đổi nội dung chữ. Bấm Áp dụng sau khi xem khác biệt. Có thể hoàn tác trước lần chỉnh tiếp theo. Lưu bản nháp không phát bài cho lớp.
+
+Tạo lại mẫu bằng lệnh `python3 scripts/exercise-template.py` từ thư mục gốc sau khi cài python-docx.

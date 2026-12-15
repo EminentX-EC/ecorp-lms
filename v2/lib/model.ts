@@ -7,7 +7,11 @@ export const exerciseScope = z.object({
 });
 export type ExerciseScope = z.infer<typeof exerciseScope>;
 
+import formats from "./types.json";
+export { formats };
 export const kinds = {
+  order: "Sắp xếp",
+  speaking: "Ghi âm",
   single: "Trắc nghiệm · một đáp án",
   multiple: "Trắc nghiệm · nhiều đáp án",
   match: "Nối cột",
@@ -19,7 +23,18 @@ export const kinds = {
 const item = z.object({ id: databaseId, text: z.string().max(500) });
 const questionSchema = z.object({
   id: databaseId,
-  kind: z.enum(["single", "multiple", "match", "gap", "bank", "writing"]),
+  kind: z.enum([
+    "single",
+    "multiple",
+    "match",
+    "gap",
+    "bank",
+    "writing",
+    "order",
+    "speaking",
+  ]),
+  grading: z.enum(["ai", "self", "manual", "rubric"]).optional(),
+  number: z.number().int().positive().max(9999).optional(),
   prompt: z.string().max(6000),
   points: z.number().min(0.01).max(100),
   choices: z.array(item).max(30),
@@ -28,10 +43,21 @@ const questionSchema = z.object({
   minWords: z.number().int().min(0).max(5000),
   maxWords: z.number().int().min(0).max(5000),
   fields: z.array(z.string().max(300)).max(12),
-  location: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+  location: z
+    .object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })
+    .optional(),
   needsReview: z.string().max(500).optional(),
 });
 const taskSchema = z.object({
+  format: z
+    .enum(
+      Object.keys(formats) as [
+        keyof typeof formats,
+        ...(keyof typeof formats)[],
+      ],
+    )
+    .optional(),
+  implicit: z.boolean().optional(),
   id: databaseId,
   title: z.string().max(180),
   instructions: z.string().max(6000),
@@ -49,29 +75,36 @@ const partSchema = z.object({
   html: z.string().max(100000),
   tasks: z.array(taskSchema).max(30),
 });
-export const exerciseSchema = z.object({
-  parts: z.array(partSchema).max(16),
-}).superRefine(({ parts }, ctx) => {
-  const seen = new Set<string>();
-  const add = (id: string) => {
-    if (seen.has(id)) ctx.addIssue({ code: "custom", message: "Mã nội dung bị trùng." });
-    seen.add(id);
-  };
-  let total = 0;
-  for (const part of parts) {
-    add(part.id);
-    for (const task of part.tasks) {
-      add(task.id);
-      task.bank.forEach(({ id }) => add(id));
-      total += task.questions.length;
-      for (const question of task.questions) {
-        add(question.id);
-        question.choices.forEach(({ id }) => add(id));
+export const exerciseSchema = z
+  .object({
+    parts: z.array(partSchema).max(16),
+  })
+  .superRefine(({ parts }, ctx) => {
+    const seen = new Set<string>();
+    const add = (id: string) => {
+      if (seen.has(id))
+        ctx.addIssue({ code: "custom", message: "Mã nội dung bị trùng." });
+      seen.add(id);
+    };
+    let total = 0;
+    for (const part of parts) {
+      add(part.id);
+      for (const task of part.tasks) {
+        add(task.id);
+        task.bank.forEach(({ id }) => add(id));
+        total += task.questions.length;
+        for (const question of task.questions) {
+          add(question.id);
+          question.choices.forEach(({ id }) => add(id));
+        }
       }
     }
-  }
-  if (total > 250) ctx.addIssue({ code: "custom", message: "Tối đa 250 câu trong một bài." });
-});
+    if (total > 250)
+      ctx.addIssue({
+        code: "custom",
+        message: "Tối đa 250 câu trong một bài.",
+      });
+  });
 
 export type ExerciseDocument = z.infer<typeof exerciseSchema>;
 export type Part = z.infer<typeof partSchema>;
@@ -85,13 +118,33 @@ export function newChoice(text = ""): Choice {
 }
 export function newQuestion(kind: Kind = "single"): Question {
   return {
-    id: crypto.randomUUID(), kind, prompt: "", points: 1, correct: [], accepted: [],
-    choices: kind === "single" || kind === "multiple" ? [newChoice(), newChoice()] : [],
-    minWords: 0, maxWords: 0, fields: [],
+    id: crypto.randomUUID(),
+    kind,
+    prompt: "",
+    points: 1,
+    correct: [],
+    accepted: [],
+    choices:
+      kind === "single" || kind === "multiple"
+        ? [newChoice(), newChoice()]
+        : [],
+    minWords: 0,
+    maxWords: 0,
+    fields: [],
   };
 }
 export function newTask(): Task {
-  return { id: crypto.randomUUID(), title: "", instructions: "", layout: "list", body: "", image: "", bank: [], reuse: false, questions: [] };
+  return {
+    id: crypto.randomUUID(),
+    title: "",
+    instructions: "",
+    layout: "list",
+    body: "",
+    image: "",
+    bank: [],
+    reuse: false,
+    questions: [],
+  };
 }
 export function newPart(): Part {
   return { id: crypto.randomUUID(), title: "", html: "", tasks: [] };
@@ -102,7 +155,12 @@ export function countWords(value: string) {
   return value.match(wordPattern)?.length ?? 0;
 }
 export function normalizeAnswer(value: string) {
-  return value.normalize("NFC").replaceAll("’", "'").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+  return value
+    .normalize("NFC")
+    .replaceAll("’", "'")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("en");
 }
 export const slotPattern = /\[\[([0-9a-f-]{36})\]\]/gi;
 export function slotIds(body: string) {
@@ -110,59 +168,172 @@ export function slotIds(body: string) {
 }
 export type Answer = string | string[];
 
-export function checkAnswer(task: Task, question: Question, answer: Answer | undefined): boolean | null {
-  if (question.kind === "writing") return null;
+export function checkAnswer(
+  task: Task,
+  question: Question,
+  answer: Answer | undefined,
+): boolean | null {
+  if (question.kind === "writing" || question.kind === "speaking") return null;
+  if (question.kind === "order")
+    return (
+      Array.isArray(answer) &&
+      answer.length === question.choices.length &&
+      answer.every((id, i) => id === question.correct[i])
+    );
   if (typeof answer === "string" && question.kind === "gap")
-    return Boolean(answer.trim()) && (!question.maxWords || countWords(answer) <= question.maxWords)
-      && question.accepted.some((value) => normalizeAnswer(value) === normalizeAnswer(answer));
-  if (answer === undefined || question.kind === "gap" || !question.correct.length) return false;
+    return (
+      Boolean(answer.trim()) &&
+      (!question.maxWords || countWords(answer) <= question.maxWords) &&
+      question.accepted.some(
+        (value) => normalizeAnswer(value) === normalizeAnswer(answer),
+      )
+    );
+  if (
+    answer === undefined ||
+    question.kind === "gap" ||
+    !question.correct.length
+  )
+    return false;
   const values = new Set(Array.isArray(answer) ? answer : [answer]);
-  return values.size === question.correct.length && question.correct.every((id) => values.has(id))
-    && (task.reuse || (question.kind !== "bank" && question.kind !== "match") || values.size === 1);
+  return (
+    values.size === question.correct.length &&
+    question.correct.every((id) => values.has(id)) &&
+    (task.reuse ||
+      (question.kind !== "bank" && question.kind !== "match") ||
+      values.size === 1)
+  );
 }
 
-export type Issue = { part: string; task?: string; question?: string; kind: "answer" | "review"; message: string };
+export type Issue = {
+  part: string;
+  task?: string;
+  question?: string;
+  kind: "answer" | "review";
+  message: string;
+};
 export function validateDraft(document: ExerciseDocument): Issue[] {
   const issues: Issue[] = [];
   for (const part of document.parts) {
-    if (!part.title.trim() || !part.tasks.length) issues.push({ part: part.id, kind: "review", message: "Bổ sung tên Part và ít nhất một Task." });
+    if (!part.title.trim() || !part.tasks.length)
+      issues.push({
+        part: part.id,
+        kind: "review",
+        message: "Bổ sung tên Part và ít nhất một Task.",
+      });
+    const numbers = new Set<number>();
     for (const task of part.tasks) {
       const add = (kind: Issue["kind"], message: string, question?: string) =>
         issues.push({ part: part.id, task: task.id, question, kind, message });
+      if (
+        task.format &&
+        (task.questions.some((q) => q.kind !== formats[task.format!][0]) ||
+          task.layout !== formats[task.format][1])
+      )
+        add("review", "Dạng Word và cấu hình câu hỏi không khớp.");
+      if (/\{\{\d+\}\}/.test(task.body))
+        add("review", "Có ô chưa gắn với câu hỏi.");
       if (!task.questions.length) add("review", "Task chưa có câu hỏi.");
       if (task.needsReview) add("review", task.needsReview);
+      const range = task.title.match(
+        /Questions?\s+(\d+)(?:\s*[-–—]\s*(\d+))?/i,
+      );
+      if (
+        task.format &&
+        range &&
+        !task.needsReview &&
+        (task.questions.length !==
+          Number(range[2] ?? range[1]) - Number(range[1]) + 1 ||
+          task.questions.some((q, i) => q.number !== Number(range[1]) + i))
+      )
+        add("review", "Số câu không khớp tiêu đề Task.");
       const slots = slotIds(task.body);
-      if (["passage", "form", "table"].includes(task.layout)
-          && (new Set(slots).size !== slots.length || slots.some((id) => !task.questions.some((q) => q.id === id && ["gap", "bank", "single"].includes(q.kind)))))
-        add("review", "Có ô trống lặp, không còn câu liên kết hoặc sai kiểu trả lời.");
-      if (task.layout === "diagram" && !safeImage(task.image)) add("review", "Chưa có ảnh sơ đồ hợp lệ.");
+      if (
+        ["passage", "form", "table"].includes(task.layout) &&
+        (new Set(slots).size !== slots.length ||
+          slots.some(
+            (id) =>
+              !task.questions.some(
+                (q) =>
+                  q.id === id && ["gap", "bank", "single"].includes(q.kind),
+              ),
+          ))
+      )
+        add(
+          "review",
+          "Có ô trống lặp, không còn câu liên kết hoặc sai kiểu trả lời.",
+        );
+      if (task.layout === "diagram" && !safeImage(task.image))
+        add("review", "Chưa có ảnh sơ đồ hợp lệ.");
       const assigned = new Set<string>();
       for (const q of task.questions) {
+        if (q.number) {
+          if (numbers.has(q.number))
+            add("review", "Trùng số câu trong Part.", q.id);
+          numbers.add(q.number);
+        }
+        if (
+          q.kind === "order" &&
+          (q.choices.length < 2 ||
+            q.choices.some(
+              (c) => !c.text.trim() || !q.correct.includes(c.id),
+            ) ||
+            q.correct.length !== q.choices.length)
+        )
+          add("answer", "Chọn đủ các mục theo thứ tự đúng.", q.id);
         if (q.needsReview) add("review", q.needsReview, q.id);
         if (["single", "multiple"].includes(q.kind)) {
           if (q.choices.length < 2 || q.choices.some((c) => !c.text.trim()))
             add("review", "Cần ít nhất hai lựa chọn có nội dung.", q.id);
-          if (!q.correct.length || (q.kind === "single" && q.correct.length !== 1)
-            || q.correct.some((id) => !q.choices.some((c) => c.id === id && c.text.trim())))
+          if (
+            !q.correct.length ||
+            (q.kind === "single" && q.correct.length !== 1) ||
+            q.correct.some(
+              (id) => !q.choices.some((c) => c.id === id && c.text.trim()),
+            )
+          )
             add("answer", "Chọn đáp án đúng trong danh sách.", q.id);
         }
-        if (q.kind === "gap" && !q.accepted.some((value) => value.trim())) add("answer", "Điền ít nhất một đáp án được chấp nhận.", q.id);
-        if (q.kind === "gap" && q.maxWords && q.accepted.some((answer) => countWords(answer) > q.maxWords))
+        if (q.kind === "gap" && !q.accepted.some((value) => value.trim()))
+          add("answer", "Điền ít nhất một đáp án được chấp nhận.", q.id);
+        if (
+          q.kind === "gap" &&
+          q.maxWords &&
+          q.accepted.some((answer) => countWords(answer) > q.maxWords)
+        )
           add("review", "Có đáp án vượt số từ tối đa.", q.id);
         if (q.kind === "bank" || q.kind === "match") {
           const answer = q.correct[0];
-          if (!answer || q.correct.length !== 1 || !task.bank.some((c) => c.id === answer && c.text.trim()))
+          if (
+            !answer ||
+            q.correct.length !== 1 ||
+            !task.bank.some((c) => c.id === answer && c.text.trim())
+          )
             add("answer", "Chọn đáp án từ danh sách dùng chung.", q.id);
-          else if (!task.reuse && assigned.has(answer)) add("review", "Đáp án này đã được dùng trong Task.", q.id);
+          else if (!task.reuse && assigned.has(answer))
+            add("review", "Đáp án này đã được dùng trong Task.", q.id);
           else assigned.add(answer);
         }
-        if (["passage", "form", "table"].includes(task.layout)
-            && (q.kind === "gap" || q.kind === "bank") && !slots.includes(q.id))
+        if (
+          ["passage", "form", "table"].includes(task.layout) &&
+          (q.kind === "gap" || q.kind === "bank") &&
+          !slots.includes(q.id)
+        )
           add("review", "Chưa đặt vị trí ô trống cho câu này.", q.id);
-        if (task.layout === "diagram" && (q.kind === "gap" || q.kind === "bank") && !q.location)
+        if (
+          task.layout === "diagram" &&
+          (q.kind === "gap" || q.kind === "bank") &&
+          !q.location
+        )
           add("review", "Chưa đặt vị trí trên sơ đồ.", q.id);
-        const sharedPrompt = (q.kind === "single" || q.kind === "multiple") && task.instructions.trim();
-        if (!q.prompt.trim() && !slots.includes(q.id) && !q.location && !sharedPrompt)
+        const sharedPrompt =
+          (q.kind === "single" || q.kind === "multiple") &&
+          task.instructions.trim();
+        if (
+          !q.prompt.trim() &&
+          !slots.includes(q.id) &&
+          !q.location &&
+          !sharedPrompt
+        )
           add("review", "Chưa có nội dung câu hỏi hoặc hướng dẫn chung.", q.id);
       }
     }
@@ -171,5 +342,9 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
 }
 
 export function safeImage(value: string) {
-  try { return new URL(value).protocol === "https:"; } catch { return false; }
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
 }

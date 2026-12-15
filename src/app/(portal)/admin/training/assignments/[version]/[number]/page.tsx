@@ -30,5 +30,5 @@ export default async function TrainingExercisePage({ params }: {
   const { courseTitle, title, revision, document } = parsed.data;
   for (const part of document?.parts ?? []) part.html = cleanLessonHtml(part.html, { audio: true });
   return <ExerciseEditor scope={scope.data} courseTitle={courseTitle} title={title}
-    initial={document ?? { parts: [] }} initialRevision={revision} aiAvailable={import.meta.env.VITE_AI_AVAILABLE === "true"} />;
+    initial={document ?? { parts: [] }} initialRevision={revision} />;
 }
