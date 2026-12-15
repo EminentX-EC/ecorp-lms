@@ -328,12 +328,12 @@ export function ExercisePreview({
       <div className="exercise-preview-grid">
         <div>{part.html && <RichContent html={part.html} />}</div>
         <div className="exercise-preview-content">
-          {!task.implicit && (
+          {task.title.trim() && (
             <h3 className="worksheet-title" data-worksheet-title="task">
-              {task.title || "Task " + (part.tasks.indexOf(task) + 1)}
+              {task.title}
             </h3>
           )}
-          {task.instructions && (
+          {task.instructions.trim() && (
             <p className="exercise-keep-lines">{task.instructions}</p>
           )}
           {task.bank.length > 0 &&

@@ -2,9 +2,11 @@
 
 Trong Đào tạo, mở Bài tập của Lesson rồi tải [Word mẫu](../../v2/public/templates/ECORP-Worksheet.docx). Chọn dạng bài bằng Microsoft Word bản máy tính. Giữ dòng Type khi sao chép cả nhóm câu. Dùng số gõ trực tiếp thay cho danh sách tự đánh số của Word.
 
+- Dùng **Heading 2** cho PART và **Heading 3** cho TASK. Bật **View → Navigation Pane → Headings** để chuyển nhanh giữa các mục.
 - Mỗi đề có ít nhất một PART, mỗi PART có số riêng. Đặt bài đọc ngay dưới tiêu đề.
 - Nếu có TASK, ghi đủ TASK 1 – Questions 1–5 rồi Type ngay dưới. Mỗi Task dùng một Type.
 - Nếu không chia nhóm, đặt Type ngay sau bài đọc. LMS tạo nhóm nội bộ và ẩn tiêu đề nhóm.
+- Sau Type, có thể thêm `Task Name: Finding specific information` và `Description: Read the passage about the library of things.` trên hai dòng trước câu hỏi. Có thể bỏ một hoặc cả hai dòng. Tên được nối với tiêu đề Task, mô tả hiện phía dưới, trước hướng dẫn.
 - Viết hướng dẫn trên dòng Instructions: riêng. Dùng Minimum words: 150 hoặc Maximum words: 2 trước câu đầu tiên nếu cần.
 - Số câu trong cùng Part không trùng. Sang Part mới có thể đánh lại từ 1.
 - Đáp án đặt sau dòng ANSWER KEY, chia theo PART. Cũng có thể dùng tệp đáp án riêng bắt đầu bằng PART 1. Không gửi cả hai. Thiếu key vẫn sửa và lưu nháp được.

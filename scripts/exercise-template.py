@@ -34,7 +34,8 @@ field.set(qn("w:instr"),"PAGE")
 foot._p.append(field)
 def line(s):return d.add_paragraph(s)
 def heading(s,page=False):
- p=d.add_paragraph()
+ p=d.add_heading(level=2 if s.startswith("PART ") else 1)
+ p.paragraph_format.space_before=Pt(0)
  p.paragraph_format.page_break_before=page
  p.paragraph_format.keep_with_next=True
  run(p,s,19,"093D89")
@@ -64,7 +65,7 @@ def dropdown(value):
  sdt.append(content)
  p._p.append(sdt)
 def task(n,r,f):
- p=d.add_paragraph()
+ p=d.add_heading(level=3)
  p.paragraph_format.space_before=Pt(10)
  p.paragraph_format.keep_with_next=True
  run(p,f"TASK {n} – Questions {r}",14)
@@ -74,6 +75,8 @@ run(d.add_paragraph(),"The library of things",14,"10796A")
 line("On Saturday mornings, residents of Brookdale can borrow tools from their local library. The service began in 2022 with a small collection of gardening equipment. Today it also offers sewing machines and camping gear.")
 line("Members pay an annual fee of £12. They can reserve items online, but they must collect them in person. Volunteers run a free repair workshop on the first Saturday of each month.")
 task(1,"1–2","Single Choice")
+line("Task Name: Finding specific information")
+line("Description: Read the passage about the library of things.")
 line("Instructions: Choose ONE correct answer, A, B or C.")
 line("1. What did the library lend when the service first opened?")
 for s in ["A. Camping gear","B. Gardening equipment","C. Sewing machines"]:line(s)
@@ -107,7 +110,7 @@ line("Minimum words: 150")
 line("1. Some people prefer to learn a language in a group, while others prefer to study alone. Discuss both views and give your own opinion. Write at least 150 words.")
 heading("ANSWER KEY",True)
 for n,ans in enumerate([["B","A","TRUE","FALSE"],["Tuesdays / Tuesday","14","A","B"],["Self"]],1):
- run(d.add_paragraph(),"PART "+str(n),14)
+ run(d.add_heading(level=2),"PART "+str(n),14)
  for i,a in enumerate(ans,1):line(f"{i}. {a}")
 d.core_properties.title="ECORP English • Mẫu đề bài tập LMS"
 d.save("v2/public/templates/ECORP-Worksheet.docx")
@@ -128,7 +131,7 @@ run(d.add_paragraph(),"ECORP     /     LMS                                      
 heading("Nhập bài tập từ Word")
 line("Mở file mẫu bằng Word trên máy tính. Sao chép cả khối Task để giữ danh sách Type. Mỗi đề dùng một file .docx. Gõ số câu trực tiếp, tránh đánh số tự động.")
 run(d.add_paragraph(),"01   •   Cấu trúc",13)
-line("PART 1 – READING   →   Nội dung chung   →   TASK 1 – Questions 1–5   →   Type   →   Câu hỏi\nKhông có Task thì đặt Type sau nội dung Part. Mỗi dòng Type chỉ chọn một dạng bài.")
+line("PART 1 – READING   →   Nội dung chung   →   TASK 1 – Questions 1–5   →   Type   →   Câu hỏi\nPART dùng Heading 2, TASK dùng Heading 3. Sau Type có thể thêm Task Name: và Description: trên hai dòng. Nếu không có Task, đặt Type sau nội dung Part.")
 run(d.add_paragraph(),"02   •   Cách nhập và ghi đáp án",13)
 rows=[["Type","Nội dung trong đề","Answer Key"]]
 for row in Path("docs/v2/word.md").read_text().splitlines():

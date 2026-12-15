@@ -520,7 +520,7 @@ export function TaskEditor({
         </select>
       </label>
       <label>
-        Tiêu đề Task
+        Tên Task (nếu có)
         <input
           value={task.title}
           maxLength={180}
@@ -528,7 +528,7 @@ export function TaskEditor({
         />
       </label>
       <label>
-        Hướng dẫn
+        Mô tả và hướng dẫn Task (nếu có)
         <textarea
           value={task.instructions}
           maxLength={6000}

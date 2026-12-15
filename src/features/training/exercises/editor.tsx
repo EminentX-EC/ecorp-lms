@@ -831,12 +831,16 @@ export function ExerciseEditor({
               <br />
               Type: Single Choice
               <br />
+              Task Name: Main ideas
+              <br />
+              Description: Choose one answer for each question.
+              <br />
               1. What is the main idea?
               <br />
               A. … &nbsp; B. … &nbsp; C. …
             </div>
             <p>
-              Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
+              Task Name và Description có thể bỏ trống. Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
               tiên. Dùng số câu gõ trực tiếp, ví dụ 1. hoặc (1) ______ trong
               bảng.
             </p>

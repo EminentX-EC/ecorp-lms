@@ -140,8 +140,15 @@ function parseTask(
         .map((x) => newChoice(x.trim()));
       continue;
     }
-    if (/^instructions?:/i.test(line)) {
-      task.instructions = line.slice(line.indexOf(":") + 1).trim();
+    // Keep the numbered heading for range validation even with a separate name.
+    const name = line.match(/^(?:(?:task\s+)?(?:name|title)|tên task)\s*:\s*(.*)$/i);
+    if (!task.questions.length && name) {
+      if (name[1]) task.title = [task.title, name[1]].filter(Boolean).join(" – ");
+      continue;
+    }
+    const description = line.match(/^(?:task\s+)?(?:description|instructions?|mô tả|hướng dẫn)\s*:\s*(.*)$/i);
+    if (!task.questions.length && description) {
+      task.instructions = [task.instructions, description[1]].filter(Boolean).join("\n");
       continue;
     }
     if (layout === "passage" || layout === "table") {

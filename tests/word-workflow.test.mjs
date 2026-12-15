@@ -124,3 +124,30 @@ test("AI changes only selected text and cannot write ids, HTML, score, structure
   }
   assert.throws(() => propose(doc, scope, { changes: [patch, patch] }));
 });
+
+test("Word preserves the task name, description and instructions in order", () => {
+  const task = parseStandard(text).parts[0].tasks[0];
+  assert.equal(task.title, "TASK 1 – Questions 1–2 – Finding specific information");
+  assert.equal(task.instructions, "Read the passage about the library of things.\nChoose ONE correct answer, A, B or C.");
+});
+
+test("optional Task metadata stays outside gaps and questions", () => {
+  const read = (metadata) => parseStandard(
+    "PART 1\nType: Gap Filling\n" + metadata + "\nThe (1) ____ is open."
+  ).parts[0].tasks[0];
+  const t = read("Task Title: Library\nTask Description: Complete the sentence.");
+  assert.equal(t.title, "Library");
+  assert.equal(t.instructions, "Complete the sentence.");
+  assert.match(t.body, /^The \[\[/);
+  assert.equal(read("Description: Read first.").title, "");
+  assert.equal(read("Task Name: Library").instructions, "");
+  assert.equal(read("").title, "");
+});
+
+test("Word navigation nests Task headings under Part headings", async () => {
+  const xml = await (await JSZip.loadAsync(file)).file("word/document.xml").async("string");
+  const outline = [...xml.matchAll(/<w:p[ >].*?<\/w:p>/gs)]
+    .filter(([p]) => /<w:t[^>]*>(PART |TASK |ANSWER KEY)/.test(p))
+    .map(([p]) => p.match(/<w:pStyle w:val="Heading(\d)"/)?.[1]);
+  assert.equal(outline.join(""), "23323321222");
+});
