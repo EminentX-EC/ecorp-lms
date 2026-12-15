@@ -1,3 +1,4 @@
+import { studentDisplayName } from "@/features/portal/presentation";
 import { overviewSchema, type ClassOverviewData } from "./overview-model";
 
 import { client } from "@v2/session";
@@ -30,6 +31,7 @@ export type TeacherClassData = {
     Tables<"profiles">,
     "id" | "full_name" | "phone" | "gender" | "birth_year"
   > & {
+    displayName: string;
     email?: string | null;
     parent_name?: string | null;
     parent_phone?: string | null;
@@ -106,6 +108,14 @@ const readPanel = async (
   // The RPC is a versioned internal contract; validate its envelope before rendering.
   const data = snapshotSchema.parse(snapshot) as unknown as TeacherClassData;
   if (!data.summaries.some((c) => c.id === classId)) notFound();
+  data.students = data.students.map((student) => ({
+    ...student,
+    displayName: studentDisplayName(student.full_name),
+  }));
+  data.care = data.care.map((entry) => ({
+    ...entry,
+    name: studentDisplayName(entry.name),
+  }));
   data.summaries = data.summaries.map((group) => {
     const course = data.classes.find((c) => c.id === group.id);
     return {
@@ -132,7 +142,7 @@ const readPanel = async (
         id: e.id,
         classId,
         name:
-          data.students.find((s) => s.id === e.student_id)?.full_name ??
+          data.students.find((s) => s.id === e.student_id)?.displayName ??
           "Học viên",
         note: "Nghỉ từ 2 buổi",
       } as TeacherClassData["care"][number]);

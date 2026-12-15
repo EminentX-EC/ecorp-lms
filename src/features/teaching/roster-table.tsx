@@ -41,7 +41,7 @@ export function RosterTable({
             if (!student) return null;
             return (
               <tr key={e.id}>
-                <td className="learner-name">{student.full_name}</td>
+                <td className="learner-name">{student.displayName}</td>
                 <td>{student.phone || "—"}</td>
                 <td className="roster-email">{student.email || "—"}</td>
                 <td>{student.parent_name || "—"}</td>

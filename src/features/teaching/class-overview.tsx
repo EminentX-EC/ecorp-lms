@@ -35,7 +35,7 @@ export function ClassOverview({
     .map((e) => ({
       enrollmentId: e.id,
       name:
-        data.students.find((p) => p.id === e.student_id)?.full_name ??
+        data.students.find((p) => p.id === e.student_id)?.displayName ??
         "Học viên",
     }));
   return (

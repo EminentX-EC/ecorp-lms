@@ -1,3 +1,4 @@
+import { studentDisplayName } from "@/features/portal/presentation";
 import { StudentClassProvider } from "@/features/portal/student-class";
 import { ContentLoader, LoadingScreen } from "@/components/loading";
 import { useEffect, useState } from "react";
@@ -122,7 +123,7 @@ export default function Portal({
           <DashboardFrame
             student
             compact={path !== "/"}
-            name={name || "Học viên"}
+            name={studentDisplayName(name || "Học viên")}
             logout={logout}
           >
             <div

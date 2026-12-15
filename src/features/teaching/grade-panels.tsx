@@ -46,7 +46,7 @@ export function StudentGradePanels({
             return (
               <SubmissionReview
                 key={`${e.id}:${JSON.stringify(answers.map((a) => a.earned_points))}`}
-                name={student?.full_name ?? "Học viên"}
+                name={student?.displayName ?? "Học viên"}
                 pending={answers.filter((a) => a.earned_points === null).length}
                 load={loadStudentReview.bind(null, classId, e.id)}
               />
@@ -61,7 +61,7 @@ export function StudentGradePanels({
             >
               {!reviewOnly && (
                 <summary>
-                  {student?.full_name ?? "Học viên"}
+                  {student?.displayName ?? "Học viên"}
                   {mode === "assignments" && (
                     <span>
                       {" "}

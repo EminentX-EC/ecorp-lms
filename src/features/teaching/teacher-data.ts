@@ -2,7 +2,10 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { loadTeacherClassTab } from "./class-data";
 import { portalViewer, requireData } from "@/lib/data";
-import { teacherDisplayName } from "@/features/portal/presentation";
+import {
+  studentDisplayName,
+  teacherDisplayName,
+} from "@/features/portal/presentation";
 import { classAttention, type LearningStatus } from "./attention";
 export type TeacherClassSummary = {
   id: string;
@@ -188,8 +191,9 @@ async function readTeacherWorkspace(
     .map((e) => ({
       id: e.id,
       classId: e.class_id,
-      name:
+      name: studentDisplayName(
         students.find((s) => s.id === e.student_id)?.full_name ?? "Học viên",
+      ),
       note:
         (attendanceSummary.find((a) => a.enrollment_id === e.id)
           ?.absence_count ?? 0) >= 2

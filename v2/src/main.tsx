@@ -122,7 +122,12 @@ function Home() {
       const user = (await db!.auth.getSession()).data.session?.user;
       const path =
         user && ownAvatarPath(user.id, user.user_metadata.avatar_path);
-      if (!path) return null;
+      if (!path) {
+        return role === "student" &&
+          user?.email?.toLowerCase() === "hv1.ecorp.demo@example.com"
+          ? "/images/minh-duc.webp"
+          : null;
+      }
       return (
         (await db!.storage.from(AVATAR_BUCKET).createSignedUrl(path, 3600)).data
           ?.signedUrl ?? null

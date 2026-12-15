@@ -21,7 +21,7 @@ async function renderCare({
     .map((e) => ({
       enrollmentId: e.id,
       name:
-        data.students.find((s) => s.id === e.student_id)?.full_name ??
+        data.students.find((s) => s.id === e.student_id)?.displayName ??
         "Học viên",
     }));
   const validStudent = students.some((s) => s.enrollmentId === selected)

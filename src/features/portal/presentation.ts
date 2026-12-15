@@ -24,6 +24,10 @@ export function learningPathColor(path?: string | null) {
         : "unknown";
 }
 
+export function studentDisplayName(name: string) {
+  return name.replace(/^\s*Demo\s+/i, "") || name;
+}
+
 export function teacherDisplayName(name: string, gender: string | null) {
   const cleaned = name
     .replace(/^(?:Demo\s+)?GV\s+/i, "")

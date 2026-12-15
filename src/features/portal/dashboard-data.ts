@@ -1,3 +1,4 @@
+import { studentDisplayName } from "@/features/portal/presentation";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { portalViewer, requireData } from "@/lib/data";
@@ -89,7 +90,9 @@ export async function loadStudentDashboard(
     })
     .parse(requireData(progressResult));
   const published = requireData(publishedResult);
-  const name = profile?.full_name ?? "bạn";
+  const name = teacher
+    ? profile.full_name
+    : studentDisplayName(profile?.full_name ?? "bạn");
   const info = z
     .object({
       classes: z.array(

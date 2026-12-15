@@ -18,7 +18,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
                   <th scope="row">
                     {
                       data.students.find((s) => s.id === e.student_id)
-                        ?.full_name
+                        ?.displayName
                     }
                   </th>
                 </tr>
@@ -87,7 +87,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
                             sid={s.id}
                             name={
                               data.students.find((p) => p.id === e.student_id)
-                                ?.full_name ?? "Học viên"
+                                ?.displayName ?? "Học viên"
                             }
                             lesson={`Lesson ${s.number} · ${s.title}`}
                             startsAt={s.starts_at}

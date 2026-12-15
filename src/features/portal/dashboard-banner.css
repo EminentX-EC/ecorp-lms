@@ -58,7 +58,7 @@ body.lms-theme header.dashboard-banner {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: clamp(14px, 1vw, 18px);
+  font-size: clamp(13px, 0.94vw, 17px);
   line-height: 1.4;
   margin: 0;
   font-weight: 500;
@@ -69,14 +69,14 @@ body.lms-theme header.dashboard-banner {
 }
 .dashboard-banner .dashboard-welcome h1 {
   font:
-    750 clamp(23px, 1.85vw, 32px)/1.25 "Montserrat Variable",
+    750 clamp(22px, 1.74vw, 30px)/1.25 "Montserrat Variable",
     sans-serif;
   letter-spacing: -0.035em;
   margin: 5px 0;
   color: inherit;
 }
 .dashboard-welcome em {
-  font-size: clamp(13px, 1vw, 16px);
+  font-size: clamp(12.5px, 0.94vw, 15px);
 }
 .dashboard-welcome::after {
   content: "";
@@ -153,7 +153,7 @@ body.lms-theme .dashboard-banner + .student-workspace.reference-home {
     background-position: left 20%;
   }
   .dashboard-banner .dashboard-welcome h1 {
-    font-size: 19px;
+    font-size: 18px;
   }
   .dashboard-welcome em,
   .dashboard-welcome::after {

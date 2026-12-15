@@ -61,7 +61,7 @@ export function ClassPanel({
   const careStudents = students.map((e) => ({
     enrollmentId: e.id,
     name:
-      data.students.find((s) => s.id === e.student_id)?.full_name ?? "Học viên",
+      data.students.find((s) => s.id === e.student_id)?.displayName ?? "Học viên",
   }));
   const sessions = data.sessions.filter((s) => s.class_id === id);
   const assignments = data.assignments.filter((a) => a.class_id === id);
@@ -263,7 +263,7 @@ export function ClassPanel({
                                 name={
                                   data.students.find(
                                     (p) => p.id === e.student_id,
-                                  )?.full_name ?? "Học viên"
+                                  )?.displayName ?? "Học viên"
                                 }
                                 lesson={`Lesson ${s.number} · ${s.title}`}
                                 value={
@@ -346,7 +346,7 @@ export function ClassPanel({
                   <strong>
                     {
                       data.students.find((s) => s.id === e.student_id)
-                        ?.full_name
+                        ?.displayName
                     }
                   </strong>
                   <dl>

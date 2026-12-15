@@ -1,4 +1,6 @@
 "use client";
+import { studentDisplayName } from "@/features/portal/presentation";
+
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -174,7 +176,13 @@ export function Administration({
       for (const c of codes) on ? next.add(c) : next.delete(c);
       if (
         on &&
-        codes.some((code) => data.catalog.some((item) => item.code === code && (item.area === "classes" || item.area === "care")))
+        codes.some((code) =>
+          data.catalog.some(
+            (item) =>
+              item.code === code &&
+              (item.area === "classes" || item.area === "care"),
+          ),
+        )
       )
         next.add("class.view");
       if (on && codes.some((c) => c.startsWith("course.")))
@@ -728,7 +736,11 @@ export function Administration({
                 )}
                 {accounts.items.map((a) => (
                   <tr key={a.id}>
-                    <th scope="row">{a.full_name}</th>
+                    <th scope="row">
+                      {a.role === "student"
+                        ? studentDisplayName(a.full_name)
+                        : a.full_name}
+                    </th>
                     <td>{a.email}</td>
                     <td>{a.phone ?? "—"}</td>
                     <td>{roleLabels[a.role]}</td>
@@ -755,7 +767,7 @@ export function Administration({
                     <td>
                       <button
                         type="button"
-                        aria-label={`Sửa ${a.full_name}`}
+                        aria-label={`Sửa ${a.role === "student" ? studentDisplayName(a.full_name) : a.full_name}`}
                         disabled={a.id === currentId || pending}
                         onClick={() => open(a)}
                       >
