@@ -15,7 +15,7 @@ export const escapeText = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const normalize = (s: string) => s.toLowerCase().replace(/[\s/–-]+/g, "");
 const partPattern = /^part\s+(\d+)\b/i;
-const taskPattern = /^task\s+(\d+)\b/i;
+const taskPattern = /^(?:\[Heading 3\] |task\s+\d+\b)/i;
 const keyPattern = /^answer\s*key\s*:?$/i;
 const questionPattern = /^(?:question\s*)?(\d+)[.):]\s*(.*)$/i;
 const lines = (s: string) =>
@@ -89,7 +89,7 @@ function parseTask(
 ) {
   const task = newTask();
   task.implicit = implicit;
-  task.title = implicit ? "" : rows.shift()!;
+  task.title = implicit ? "" : rows.shift()!.replace(/^\[Heading 3\] /i, "");
   if (rows.filter((x) => /^type\s*:/i.test(x)).length !== 1)
     throw Error("Mỗi Task hoặc Part độc lập cần đúng một dòng Type.");
   const typeRow = rows.find((x) => /^type\s*:/i.test(x));
@@ -140,15 +140,13 @@ function parseTask(
         .map((x) => newChoice(x.trim()));
       continue;
     }
-    // Keep the numbered heading for range validation even with a separate name.
-    const name = line.match(/^(?:(?:task\s+)?(?:name|title)|tên task)\s*:\s*(.*)$/i);
-    if (!task.questions.length && name) {
-      if (name[1]) task.title = [task.title, name[1]].filter(Boolean).join(" – ");
-      continue;
-    }
-    const description = line.match(/^(?:task\s+)?(?:description|instructions?|mô tả|hướng dẫn)\s*:\s*(.*)$/i);
+    const description = line.match(
+      /^(?:task\s+)?(?:description|instructions?|mô tả|hướng dẫn)\s*:\s*(.*)$/i,
+    );
     if (!task.questions.length && description) {
-      task.instructions = [task.instructions, description[1]].filter(Boolean).join("\n");
+      task.instructions = [task.instructions, description[1]]
+        .filter(Boolean)
+        .join("\n");
       continue;
     }
     if (layout === "passage" || layout === "table") {

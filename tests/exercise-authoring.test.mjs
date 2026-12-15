@@ -100,6 +100,9 @@ test("AI import maps answer keys and inline slots onto generated IDs and keeps r
   ];
   try {
     const draft = await word.generateWordDraft("Lesson 14 - City life", 14);
+    const titled = await word.generateWordDraft("Lesson 14 - City life\n[Heading 3] First task\n[Heading 3] Second task", 14);
+    assert.deepEqual(titled.parts[0].tasks.map(t => t.title), ["First task", "Second task"]);
+    await assert.rejects(() => word.generateWordDraft("[Heading 3] One task", 14), /Heading 3/);
     const part = draft.parts[0];
     assert.match(part.html, /&lt;script&gt;/);
     assert.match(part.tasks[0].body, new RegExp(part.tasks[0].questions[0].id));

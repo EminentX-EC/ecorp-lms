@@ -64,18 +64,17 @@ def dropdown(value):
  content.append(r._r)
  sdt.append(content)
  p._p.append(sdt)
-def task(n,r,f):
+def task(n,r,f,name=""):
  p=d.add_heading(level=3)
  p.paragraph_format.space_before=Pt(10)
  p.paragraph_format.keep_with_next=True
- run(p,f"TASK {n} – Questions {r}",14)
+ run(p,f"TASK {n} – Questions {r}" + (" – "+name if name else ""),14)
  dropdown(f)
 heading("PART 1 – READING")
 run(d.add_paragraph(),"The library of things",14,"10796A")
 line("On Saturday mornings, residents of Brookdale can borrow tools from their local library. The service began in 2022 with a small collection of gardening equipment. Today it also offers sewing machines and camping gear.")
 line("Members pay an annual fee of £12. They can reserve items online, but they must collect them in person. Volunteers run a free repair workshop on the first Saturday of each month.")
-task(1,"1–2","Single Choice")
-line("Task Name: Finding specific information")
+task(1,"1–2","Single Choice","Finding specific information")
 line("Description: Read the passage about the library of things.")
 line("Instructions: Choose ONE correct answer, A, B or C.")
 line("1. What did the library lend when the service first opened?")
@@ -131,7 +130,7 @@ run(d.add_paragraph(),"ECORP     /     LMS                                      
 heading("Nhập bài tập từ Word")
 line("Mở file mẫu bằng Word trên máy tính. Sao chép cả khối Task để giữ danh sách Type. Mỗi đề dùng một file .docx. Gõ số câu trực tiếp, tránh đánh số tự động.")
 run(d.add_paragraph(),"01   •   Cấu trúc",13)
-line("PART 1 – READING   →   Nội dung chung   →   TASK 1 – Questions 1–5   →   Type   →   Câu hỏi\nPART dùng Heading 2, TASK dùng Heading 3. Sau Type có thể thêm Task Name: và Description: trên hai dòng. Nếu không có Task, đặt Type sau nội dung Part.")
+line("PART 1 – READING   →   Nội dung chung   →   TASK 1 – Questions 1–5   →   Type   →   Câu hỏi\nPART dùng Heading 2, TASK dùng Heading 3. Tên Task là toàn bộ dòng Heading 3. Có thể thêm Description: sau Type. Nếu không có Task, đặt Type sau nội dung Part.")
 run(d.add_paragraph(),"02   •   Cách nhập và ghi đáp án",13)
 rows=[["Type","Nội dung trong đề","Answer Key"]]
 for row in Path("docs/v2/word.md").read_text().splitlines():

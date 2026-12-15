@@ -827,11 +827,9 @@ export function ExerciseEditor({
             <div className="exercise-example">
               <strong>PART 1 – READING</strong>
               <br />
-              TASK 1 – Questions 1–2
+              TASK 1 – Questions 1–2 – Main ideas
               <br />
               Type: Single Choice
-              <br />
-              Task Name: Main ideas
               <br />
               Description: Choose one answer for each question.
               <br />
@@ -840,7 +838,7 @@ export function ExerciseEditor({
               A. … &nbsp; B. … &nbsp; C. …
             </div>
             <p>
-              Task Name và Description có thể bỏ trống. Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
+              Tên Task là toàn bộ dòng Heading 3. Description có thể bỏ trống. Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
               tiên. Dùng số câu gõ trực tiếp, ví dụ 1. hoặc (1) ______ trong
               bảng.
             </p>
