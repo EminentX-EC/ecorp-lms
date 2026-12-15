@@ -1,8 +1,7 @@
 "use client";
 import {AccountAvatar} from "@/features/account/account-context";
-import { useEffect, useState } from "react";
 import { pastCourses } from "./course-pages";
-import { getHomeBannerTime } from "./home-banner-time";
+import { useBannerClock } from "./use-banner-clock";
 import {
   BookOpen,
   ClipboardList,
@@ -19,9 +18,6 @@ import {
   Info,
   Search,
   Bell,
-  Sun,
-  Sunset,
-  Moon,
 } from "lucide-react";
 const demoCourseAbsences = 3;
 const studentLessonScores = [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1];
@@ -83,6 +79,7 @@ export function ReferenceHero({
   onNotifications: () => void;
   onSwitchRole?: (role: DemoRole) => void;
 }) {
+  const { clock, Icon } = useBannerClock(!home);
   if (home) return <HomeBanner onSwitchRole={onSwitchRole} />;
   return (
     <header className="reference-hero">
@@ -95,7 +92,7 @@ export function ReferenceHero({
         />
         <div className="reference-welcome">
           <p>
-            <Sun aria-hidden="true" /> Chào buổi sáng,
+            <Icon aria-hidden="true" /> {clock?.greeting ?? "Chào bạn,"}
           </p>
           <h1>Nguyễn Minh Đức!</h1>
           <div className="reference-motto">
@@ -603,25 +600,7 @@ export function HomeBanner({
   quality?: boolean;
   onSwitchRole?: (role: DemoRole) => void;
 } = {}) {
-  const [clock, setClock] = useState<ReturnType<
-    typeof getHomeBannerTime
-  > | null>(null);
-  useEffect(() => {
-    const update = () => setClock(getHomeBannerTime(new Date()));
-    update();
-    const interval = setInterval(update, 30000);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
-  const GreetingIcon =
-    clock?.period === "evening"
-      ? Moon
-      : clock?.period === "afternoon"
-        ? Sunset
-        : Sun;
+  const { clock, Icon: GreetingIcon } = useBannerClock();
   return (
     <header className="reference-hero home-banner">
       <div className="home-banner-inner">

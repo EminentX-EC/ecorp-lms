@@ -8,17 +8,19 @@ export function getHomeBannerTime(now: Date) {
     }).format(now),
   );
   const period =
-    hour >= 5 && hour < 12
-      ? "morning"
-      : hour >= 12 && hour < 18
-        ? "afternoon"
-        : "evening";
-  const greeting =
-    period === "morning"
-      ? "Chào buổi sáng,"
-      : period === "afternoon"
-        ? "Chào buổi chiều,"
-        : "Chào buổi tối,";
+    hour < 5 || hour >= 18
+      ? "evening"
+      : hour < 11
+        ? "morning"
+        : hour < 14
+          ? "noon"
+          : "afternoon";
+  const greeting = {
+    morning: "Xin chào buổi sáng,",
+    noon: "Xin chào buổi trưa,",
+    afternoon: "Xin chào buổi chiều,",
+    evening: "Xin chào buổi tối,",
+  }[period];
   const dateLabel = new Intl.DateTimeFormat("vi-VN", {
     timeZone: vietnamTimeZone,
     weekday: "long",

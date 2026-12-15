@@ -1,3 +1,4 @@
+import { useBannerClock } from "@/features/demo/use-banner-clock";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { ContentLoader } from "@/components/loading";
 import { createContext, useContext } from "react";
@@ -30,7 +31,6 @@ import {
   BookOpen,
   CheckCircle2,
   Users,
-  Sun,
   MessageSquareWarning,
   CalendarCheck2,
   Clock3,
@@ -517,15 +517,7 @@ export function DashboardFrame({
       .getElementById(id)
       ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
   };
-  const today = demo
-    ? "Thứ Tư, 09/12/2026"
-    : new Intl.DateTimeFormat("vi-VN", {
-        weekday: "long",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        timeZone: "Asia/Ho_Chi_Minh",
-      }).format(new Date());
+  const { clock, Icon: GreetingIcon } = useBannerClock(Boolean(compact));
   return (
     <div
       id="dashboard"
@@ -632,8 +624,8 @@ export function DashboardFrame({
               </button>
               <div className="grow">
                 <div className="greeting">
-                  <Sun size={18} />
-                  Xin chào, {name}
+                  <GreetingIcon size={18} aria-hidden="true" />
+                  {clock?.greeting ?? "Chào bạn,"} {name}
                 </div>
                 <h1 className="sr-only">{currentMenu[1]}</h1>
               </div>
@@ -644,7 +636,7 @@ export function DashboardFrame({
               )}
               <span className="date">
                 <CalendarDays size={16} />
-                {today}
+                {clock?.dateLabel}
               </span>
               {demo ? (
                 <AccountAvatar

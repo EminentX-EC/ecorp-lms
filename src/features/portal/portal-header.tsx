@@ -1,10 +1,10 @@
 "use client";
 
 import "./dashboard-banner.css";
-import { useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, Sun, Sunset, Moon } from "lucide-react";
+import { type ReactNode } from "react";
+import { CalendarDays } from "lucide-react";
 import { AccountAvatar } from "@/features/account/account-context";
-import { getHomeBannerTime } from "@/features/demo/home-banner-time";
+import { useBannerClock } from "@/features/demo/use-banner-clock";
 import { PortalLink } from "@/features/portal/portal-link";
 
 export function PortalHeader({
@@ -18,26 +18,7 @@ export function PortalHeader({
   banner: boolean;
   menu?: ReactNode;
 }) {
-  const [clock, setClock] = useState<ReturnType<
-    typeof getHomeBannerTime
-  > | null>(null);
-  useEffect(() => {
-    const update = () => setClock(getHomeBannerTime(new Date()));
-    update();
-    const timer = setInterval(update, 30000);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
-
-  const Icon =
-    clock?.period === "evening"
-      ? Moon
-      : clock?.period === "afternoon"
-        ? Sunset
-        : Sun;
+  const { clock, Icon } = useBannerClock();
   const date = (
     <>
       <CalendarDays size={18} aria-hidden="true" />
