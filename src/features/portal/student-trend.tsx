@@ -1,3 +1,4 @@
+import { displayScore } from "@/lib/score";
 import { ChartNoAxesCombined } from "lucide-react";
 
 type Point = { number: number; score: number | null };
@@ -94,7 +95,7 @@ export function StudentTrend({
                       >
                         <title>
                           {s.label} · L{points[i].number} ·{" "}
-                          {v.toFixed(1).replace(".", ",")}/10
+                          {displayScore(v)}/10
                         </title>
                       </circle>
                     </g>
@@ -111,7 +112,7 @@ export function StudentTrend({
                   {series.map((s) => (
                     <td key={s.label}>
                       {s.label}{" "}
-                      {s.values[i]?.toFixed(1).replace(".", ",") ?? "—"}
+                      {displayScore(s.values[i])}
                     </td>
                   ))}
                 </tr>

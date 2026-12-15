@@ -1,3 +1,4 @@
+import { displayScore as formatScore } from "@/lib/score";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, BarChart3, Bell, CalendarDays, ChevronRight, ClipboardList, Info, Plus, Send, Users, Zap } from "lucide-react";
 import { getHomeBannerTime } from "./home-banner-time";
@@ -44,9 +45,6 @@ const tabs = [
 ] as const;
 type ClassTab = typeof tabs[number]["key"];
 
-const formatScore = (score: number | null) => score === null
-  ? "—"
-  : score.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 function attendanceValue(lesson: DemoLesson, classId: string, index: number) {
   if (!lesson.recorded) return null;

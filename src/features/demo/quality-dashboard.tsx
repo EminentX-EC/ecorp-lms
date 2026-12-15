@@ -1,3 +1,4 @@
+import { displayScore as scoreText } from "@/lib/score";
 import { useState, type ReactNode } from "react";
 import { ArrowDownUp, Bell, BookOpen, CalendarDays, ChevronRight, CircleCheck, ClipboardList, Layers, Target, TriangleAlert, Users, Zap } from "lucide-react";
 import { makeDemoLessons, makeRows } from "./teacher-class-page";
@@ -91,8 +92,6 @@ function percent(count: number, total: number) {
 }
 
 const countFormat = new Intl.NumberFormat("vi-VN");
-const scoreFormat = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const scoreText = (value?: number | null) => value == null ? "—" : scoreFormat.format(value);
 const dateText = (value?: string) => value ? value.split("-").reverse().join("/") : "—";
 type ReportRow = ReturnType<typeof buildReport>[number];
 type Column = { label: string; value: (row: ReportRow) => string | number | undefined; total?: boolean };

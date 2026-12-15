@@ -107,13 +107,7 @@ export function requireData<
   if (result.error) throw new Error("Không thể tải dữ liệu. Vui lòng thử lại.");
   return result.data as Exclude<R, { error: { message: string } }>["data"];
 }
-export const displayScore = (value: number | null | undefined) =>
-  value == null
-    ? "—"
-    : new Intl.NumberFormat("vi-VN", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }).format(value);
+export { displayScore } from "@/lib/score";
 export const displayDate = (value: string) =>
   new Intl.DateTimeFormat("vi-VN", {
     dateStyle: "medium",

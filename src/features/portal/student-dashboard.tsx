@@ -1,4 +1,5 @@
 "use client";
+import { displayScore as score } from "@/lib/score";
 import { useStudentClass, RememberClass } from "./student-class";
 import { noticeHref } from "@/features/notices/sender";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -59,13 +60,6 @@ function Arrow({ href, label }: { href: string; label: string }) {
     </PortalLink>
   );
 }
-const score = (n: number | null | undefined) =>
-  n == null
-    ? "—"
-    : n.toLocaleString("vi-VN", {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      });
 export function StudentDashboard(
   data: DashboardData & { notices: NoticeItem[] },
 ) {

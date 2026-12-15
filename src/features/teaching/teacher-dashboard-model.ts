@@ -1,3 +1,4 @@
+import { displayScore } from "@/lib/score";
 import { z } from "zod";
 import { databaseId } from "@/lib/identifiers";
 
@@ -49,10 +50,6 @@ export type DashboardRow = ReturnType<typeof summarizeClass>;
 type Class = TeacherDashboardSource["classes"][number];
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
-const score = new Intl.NumberFormat("vi-VN", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const dateLabel = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const formatDay = new Intl.DateTimeFormat("vi-VN", {
@@ -108,7 +105,7 @@ function homework(sessions: Session[]) {
       : null,
     score:
       graded > 0
-        ? score.format(sum(sessions.map((s) => s.homework_points)) / graded)
+        ? displayScore(sum(sessions.map((s) => s.homework_points)) / graded)
         : null,
   };
 }
