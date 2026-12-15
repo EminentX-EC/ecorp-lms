@@ -4,11 +4,11 @@
     0 12px 28px -8px rgb(21 61 123 / 22%), 0 4px 10px -2px rgb(21 61 123 / 13%);
   --lms-clay-radius: 22px;
   --lms-clay-top: #fff;
-  --lms-clay-bottom: #edf4ff;
+  --lms-clay-bottom: #f7faff;
   --lms-clay-border: rgb(255 255 255 / 90%);
   --lms-clay-shadow:
-    inset 2px 3px 6px #fff, inset -3px -5px 10px rgb(70 114 181 / 10%),
-    0 7px 14px -4px rgb(33 74 141 / 24%), 0 2px 4px rgb(33 74 141 / 8%);
+    inset 1px 2px 4px #fff, inset -2px -3px 8px rgb(70 114 181 / 5%),
+    0 7px 16px -5px rgb(33 74 141 / 15%), 0 2px 4px rgb(33 74 141 / 5%);
   --lms-clay-tile-shadow:
     inset 1px 2px 3px rgb(255 255 255 / 85%),
     inset -1px -2px 4px rgb(62 103 157 / 11%), 0 2px 4px rgb(33 74 141 / 13%);
@@ -115,4 +115,24 @@ body.lms-theme
     --lms-clay-card-fill,
     linear-gradient(152deg, var(--lms-clay-top), var(--lms-clay-bottom))
   );
+}
+
+.live-portal .reference-stat[data-stat-tone] {
+  --lms-clay-card-fill: linear-gradient(140deg, #ffffffef, #f4f9ffdc);
+}
+.live-portal [data-program="ielts"] {
+  --program-art: url("../../../public/images/course-bigben.webp");
+}
+.live-portal [data-program="toeic"] {
+  --program-art: url("../../../public/images/course-office.svg");
+}
+.live-portal [data-program="communication"] {
+  --program-art: url("../../../public/images/course-ielts-foundation.webp");
+  --art-start: 44%;
+}
+body.lms-theme .live-portal .course-detail-hero[data-program] {
+  background:
+    linear-gradient(90deg, #094db3 35%, transparent) right center / 45% 100% no-repeat,
+    var(--program-art, none) right center / 45% auto no-repeat,
+    #094db3;
 }

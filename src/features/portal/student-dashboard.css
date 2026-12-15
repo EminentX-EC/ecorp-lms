@@ -3,24 +3,14 @@ body.lms-theme .live-portal .live-dashboard .reference-course {
   background: linear-gradient(142deg, #1a62c8, #0c4fb3 54%, #0b3987);
   --lms-clay-shadow:
     inset 2px 3px 7px rgb(205 228 255 / 31%),
-    inset -4px -6px 12px rgb(6 34 92 / 38%),
-    0 8px 16px -6px rgb(20 66 147 / 44%);
+    inset -2px -3px 9px rgb(6 34 92 / 22%),
+    0 8px 16px -6px rgb(20 66 147 / 25%);
 }
 
 body.lms-theme .live-portal .live-dashboard .reference-course::before {
-  inset: 0;
-  background:
-    radial-gradient(
-      ellipse 63% 90% at 102% 126%,
-      #347bdd 0 62%,
-      transparent 63%
-    ),
-    radial-gradient(
-      ellipse 64% 125% at 109% 138%,
-      #2266c7 0 74%,
-      transparent 75%
-    );
-  mask-image: linear-gradient(90deg, transparent 32%, #000);
+  inset: 0 0 0 var(--art-start, 20%);
+  background: var(--program-art, none) right center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000b 60%, #000);
 }
 
 body.lms-theme .live-portal .live-dashboard .reference-course-action {
@@ -128,4 +118,119 @@ body.lms-theme .live-portal .live-dashboard .reference-history-banner {
     min-height: 44px;
     min-width: 44px;
   }
+}
+
+/* Only the lesson strip scrolls. Size its table by whole visible columns. */
+body.lms-theme .live-portal .live-dashboard .home-gradebook {
+  --portal-table-name-width: 92px;
+  --portal-table-absence-width: 56px;
+  --portal-table-header: #edf4ff;
+  --portal-table-row-blue: white;
+  --portal-table-row-grey: #f8faff;
+  --portal-table-edge: #e6eefb;
+  --portal-table-ink: #1b3461;
+  border-color: var(--portal-table-edge);
+}
+.live-dashboard .home-lessons-scroll {
+  container: lessons / inline-size;
+  scroll-snap-type: x mandatory;
+}
+body.lms-theme .live-portal .home-lessons-scroll table.portal-table {
+  width: calc(100% * var(--lesson-count) / var(--visible, 1));
+  min-width: 100%;
+}
+body.lms-theme
+  .live-portal
+  .home-lessons-scroll
+  table.portal-table
+  :is(td, th) {
+  width: auto;
+  scroll-snap-align: start;
+}
+@container lessons (min-width: 110px) {
+  .home-lessons-scroll table {
+    --visible: 2;
+  }
+}
+@container lessons (min-width: 165px) {
+  .home-lessons-scroll table {
+    --visible: 3;
+  }
+}
+@container lessons (min-width: 220px) {
+  .home-lessons-scroll table {
+    --visible: 4;
+  }
+}
+@container lessons (min-width: 330px) {
+  .home-lessons-scroll table {
+    --visible: 6;
+  }
+}
+@container lessons (min-width: 440px) {
+  .home-lessons-scroll table {
+    --visible: 8;
+  }
+}
+@container lessons (min-width: 550px) {
+  .home-lessons-scroll table {
+    --visible: 10;
+  }
+}
+@container lessons (min-width: 660px) {
+  .home-lessons-scroll table {
+    --visible: 12;
+  }
+}
+
+body.lms-theme .live-portal .home-gradebook table.portal-table thead th {
+  color: #193862;
+  font-weight: 700;
+  border-color: var(--portal-table-edge);
+}
+.live-dashboard .home-grade-left tr > :last-child {
+  --tint: #fff4e6;
+  --ink: #a04a09;
+}
+.live-dashboard .home-grade-summary tr > :nth-child(1) {
+  --tint: #e5f5f4;
+  --ink: #096762;
+}
+.live-dashboard .home-grade-summary tr > :nth-child(2) {
+  --tint: #f0ebff;
+  --ink: #6032ae;
+}
+.live-dashboard .home-grade-summary tr > :nth-child(3) {
+  --tint: #fff1dd;
+  --ink: #92460b;
+}
+.live-dashboard .home-grade-summary tr > :nth-child(4) {
+  --tint: #e0ecff;
+  --ink: #0949ad;
+}
+body.lms-theme
+  .live-portal
+  .home-gradebook
+  .home-grade-fixed
+  table.portal-table
+  tr
+  > :is(td, th:last-child, .home-grade-summary th) {
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 650;
+}
+body.lms-theme .live-portal .home-grade-summary td .reference-total-score {
+  display: inline-block;
+  background: linear-gradient(140deg, #1578ed, #0845ac);
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-weight: 700;
+  color: white;
+}
+body.lms-theme
+  .live-dashboard
+  .reference-course
+  .reference-card-heading
+  .reference-course-status {
+  background: #083e93b8;
 }

@@ -1,3 +1,4 @@
+import { learningPathColor } from "@/features/portal/presentation";
 import { RememberClass } from "@/features/portal/student-class";
 import {loadStudentClassDetails} from "@/features/portal/student-class-details";
 import { PortalLink } from "@/features/portal/portal-link";
@@ -28,7 +29,7 @@ export default async function CoursePage({
         <ChevronRight size={14} />
         <span>{course.title}</span>
       </nav>
-      <header className="course-detail-hero course-detail-hero--title-only">
+      <header data-program={learningPathColor(course.path)} className="course-detail-hero course-detail-hero--title-only">
         <div>
           <h1>{course.title}</h1>
 

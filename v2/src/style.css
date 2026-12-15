@@ -89,7 +89,7 @@ h2 em {
   margin-left: auto;
 }
 .shell {
-  --workspace-width: min(95%, 1580px);
+  --workspace-width: min(89%, 1580px);
   --rail: 218px;
   padding-left: var(--rail);
   min-height: 100dvh;
@@ -260,7 +260,7 @@ header > .wrap {
   --bg: #ffedcf;
 }
 .stat {
-  background: linear-gradient(140deg, #ffffffbd, transparent), var(--bg);
+  background: linear-gradient(140deg, #ffffffef, #f4f9ffdc);
   min-height: 104px;
   padding: 12px;
   justify-content: center;
@@ -576,7 +576,7 @@ p {
   .shell {
     --rail: 190px;
     --gap: 14px;
-    --workspace-width: 96%;
+    --workspace-width: 90%;
   }
   .stat i {
     height: 34px;
@@ -918,7 +918,7 @@ aside .summary {
 header .grow, .stat > div { min-width: 0; overflow-wrap: anywhere; }
 header :is(.date,.avatar,.mobile), .stat i { flex-shrink: 0; }
 
-header.compact > .wrap { min-height: 80px; }
+header.compact > .wrap { min-height: 62px; }
 .stat.gold { container-type: inline-size; }
 @container (max-width: 194px) {
   .stat.gold .long-amount { font-size: clamp(16px, 10.6cqi, 20px); }
@@ -940,7 +940,7 @@ header.compact > .wrap { min-height: 80px; }
 }
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 
-header.compact h1{font-size:20px}
+header.compact .greeting { margin: 0; }
 nav a:hover{color:white}
 }
 

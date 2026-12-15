@@ -124,7 +124,10 @@ export function StudentDashboard(
             ))}
           </div>
           <div className="reference-overview">
-            <section className="card reference-course">
+            <section
+              className="card reference-course"
+              data-program={learningPathColor(course?.path)}
+            >
               <Heading
                 icon={BookOpen}
                 action={
@@ -243,7 +246,15 @@ export function StudentDashboard(
                 role="region"
                 aria-label="Cuộn ngang các Lesson"
               >
-                <table className="portal-table" aria-label="Điểm từng Lesson">
+                <table
+                  className="portal-table"
+                  aria-label="Điểm từng Lesson"
+                  style={
+                    {
+                      "--lesson-count": course?.sessions.length || 1,
+                    } as React.CSSProperties
+                  }
+                >
                   <thead>
                     <tr>
                       {course?.sessions.map((s) => (

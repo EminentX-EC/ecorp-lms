@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" fill="none">
+  <defs>
+    <linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#2982dd"/><stop offset="1" stop-color="#cff4ff"/></linearGradient>
+    <linearGradient id="glass"><stop stop-color="#91d9ff"/><stop offset=".52" stop-color="#368dd6"/><stop offset="1" stop-color="#15579e"/></linearGradient>
+    <pattern id="windows" width="10" height="13" patternUnits="userSpaceOnUse" patternTransform="skewY(-12)">
+      <path d="M0 0H10V13" stroke="#e1f6ff" stroke-width="2"/>
+      <path d="M0 3H10" stroke="#103f80" opacity=".4"/>
+    </pattern>
+    <path id="tower" d="M343 224V45L425 24V224Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H560V220H0z"/>
+  <path fill="#f6fcff" opacity=".5" d="M139 130l421-70v8zM355 92l205-15v7z"/>
+  <path fill="#4b91c9" d="M158 220v-38h45v-42h21v-35h42v42h20V80h38v106h149v-83h46V50h41v170"/>
+  <use href="#tower" fill="url(#glass)"/><use href="#tower" fill="url(#windows)"/>
+  <path d="M425 24l45 30v166h-45Z" fill="#174780"/>
+  <path d="M432 31v189m9-183v183m10-177v177m9-170v170" stroke="#4d91c5" stroke-width="3"/>
+  <path d="M342 220V44l83-21v197" stroke="#f2ffff" stroke-width="3"/>
+  <g transform="translate(260 57) scale(.6 .8)"><use href="#tower" fill="url(#glass)"/><use href="#tower" fill="url(#windows)"/></g>
+  <path d="M205 220v-52l99-39 68 22v69" fill="#235ba2"/>
+  <path d="M205 220v-52l99-39v91" fill="url(#windows)"/>
+  <path d="M0 220V0h210l190 220" fill="#094daa" opacity=".35"/>
+</svg>

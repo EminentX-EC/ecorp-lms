@@ -45,7 +45,7 @@ body.lms-theme
 }
 /* Equal outer gutters make the sidebar's percentage resolve to the same pixels. */
 body.lms-theme .live-portal .main-shell > main {
-  padding-inline: 28px;
+  padding-inline: calc(28px + 3%);
 }
 @media (max-width: 750px) {
   body.lms-theme .live-portal .main-shell > main {
@@ -70,5 +70,10 @@ body.lms-theme .live-portal .main-shell > main {
   .live-portal :is(.admin-sidebar, .teacher-secondary) .portal-notice-panel a {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 751px) {
+  body.lms-theme .live-portal.reference-inner .compact-banner-inner {
+    padding-inline: calc(28px + 3%);
   }
 }

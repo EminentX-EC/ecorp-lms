@@ -635,7 +635,7 @@ export function DashboardFrame({
                   <Sun size={18} />
                   Xin chào, {name}
                 </div>
-                <h1>{currentMenu[1]}</h1>
+                <h1 className="sr-only">{currentMenu[1]}</h1>
               </div>
               {demo && (
                 <Link to="/" className="demo">
