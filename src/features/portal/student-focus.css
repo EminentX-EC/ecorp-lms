@@ -312,3 +312,16 @@ body.lms-theme .live-dashboard .trend-head h2 {
   color: #496181;
   font-weight: 500;
 }
+.live-dashboard .reference-course .student-sample-switch {
+  margin-inline-start: 8px;
+  padding: 4px 8px;
+  color: white;
+  background: #06388085;
+  border: 1px solid #ffffff70;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.live-dashboard .student-demo-tasks {grid-column:1/-1}
+.student-demo-tasks ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0}
+.student-demo-tasks li {display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f1f6ff;border-radius:10px}
+.student-demo-tasks small {color:#954504}
