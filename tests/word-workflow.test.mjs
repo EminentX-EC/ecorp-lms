@@ -6,7 +6,7 @@ import JSZip from "jszip";
 const b = buildSync({
   stdin: {
     contents:
-      "export * from './v2/lib/standard';export * from './v2/lib/model';export * from './v2/lib/revision';export * from './v2/lib/word-import'",
+      "export * from './v2/lib/review';export * from './v2/lib/standard';export * from './v2/lib/model';export * from './v2/lib/revision';export * from './v2/lib/word-import'",
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -177,4 +177,20 @@ test("an unnumbered Heading 3 becomes the entire task title", async () => {
   assert.equal(task.title, name);
   assert.equal(task.questions.length, 2);
   assert.match(task.instructions, /^Read the passage/);
+});
+
+test("Review confirms individual notes but cannot dismiss a missing answer or change keys", () => {
+  const {applyFindings, confirmFinding, reviewSummary} = mod.exports;
+  const doc=parseStandard(text);
+  const [a,b]=doc.parts[0].tasks[0].questions;
+  a.correct=[];
+  const note={id:b.id,reason:"Check this option"};
+  const flagged=applyFindings(doc,{findings:[note]});
+  const items=validateDraft(flagged);
+  assert.deepEqual(reviewSummary(flagged,items),{tasks:5,total:9,clear:7,errors:1,warnings:1});
+  assert.equal(confirmFinding(flagged,items.find(i=>i.kind==="answer")),flagged);
+  assert.deepEqual(confirmFinding(flagged,items.find(i=>i.confirmable)),doc);
+  assert.throws(()=>applyFindings(doc,{findings:[note,note]}));
+  assert.throws(()=>applyFindings(doc,{findings:[{...note,id:crypto.randomUUID()}]}));
+  assert.throws(()=>applyFindings(doc,{findings:[{...note,correct:["B"]}]}));
 });

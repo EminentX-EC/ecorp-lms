@@ -16,6 +16,7 @@ import {
 import { PortalLink } from "@/features/portal/portal-link";
 import { RichEditor } from "../rich-editor";
 import { previewExerciseDraft, saveExerciseDraft } from "./actions";
+import { ReviewPanel } from "./review-panel";
 import { Revise } from "./revise";
 import { formats } from "./model";
 import { ExercisePreview } from "./preview";
@@ -95,6 +96,7 @@ export function ExerciseEditor({
   const [tab, setTab] = useState<"manual" | "ai">(
     initial.parts.length ? "manual" : "ai",
   );
+  const [reviewTarget, setReviewTarget] = useState<Selection | null>(null);
   const [preview, setPreview] = useState<ExerciseDocument | null>(null);
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
@@ -303,13 +305,16 @@ export function ExerciseEditor({
       setUndo(draft);
       setDraft(parsed);
       setSelected(first(parsed));
+      setReviewTarget(null);
       setPreview(parsed);
       remount(editorKey + 1);
       setTab("manual");
       setFile(null);
       setAnswerFile(null);
       setMessage(
-        "Đã nhập Word. Kiểm tra đề và đáp án trước khi lưu." +
+        (useAI
+          ? "AI đã nhập và rà soát đề. Hãy đối chiếu đáp án trước khi lưu."
+          : "Đã nhập Word và kiểm tra cấu trúc. Chọn AI Review nếu cần rà soát nội dung.") +
           (result.images ? " Cần chèn lại " + result.images + " ảnh." : ""),
       );
     } catch (e) {
@@ -343,7 +348,11 @@ export function ExerciseEditor({
   return (
     <main className="assignment-page assignment-player lesson-content-page exercise-author">
       <div className="assignment-navigation">
-        <nav className="assignment-breadcrumb" aria-label="Đường dẫn bài tập">
+        <div
+          role="navigation"
+          className="assignment-breadcrumb"
+          aria-label="Đường dẫn bài tập"
+        >
           <PortalLink href="/admin/training/assignments">Đào tạo</PortalLink>
           <ChevronRight size={13} />
           <PortalLink
@@ -355,7 +364,7 @@ export function ExerciseEditor({
           <span className="lesson-breadcrumb-title" aria-current="page">
             Lesson {scope.number}: {title}
           </span>
-        </nav>
+        </div>
         <PortalLink
           className="exercise-secondary"
           href={`/admin/training/lessons/${scope.version}/${scope.number}`}
@@ -444,34 +453,31 @@ export function ExerciseEditor({
         </p>
       )}
       {tab === "manual" && draft.parts.length > 0 && (
-        <div className="exercise-review-strip">
-          <strong>
-            {draft.parts.length} Part ·{" "}
-            {draft.parts
-              .flatMap((p) => p.tasks)
-              .reduce((n, t) => n + t.questions.length, 0)}{" "}
-            câu
-          </strong>
-          {issues.length ? (
-            <details>
-              <summary>{issues.length} mục cần kiểm tra</summary>
-              {issues.map((issue, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    setSelected(issue);
-                    setPreview(null);
-                  }}
-                >
-                  {draft.parts.find((p) => p.id === issue.part)?.title} ·{" "}
-                  {issue.message}
-                </button>
-              ))}
-            </details>
-          ) : (
-            <span>Đủ trường bắt buộc</span>
-          )}
-        </div>
+        <ReviewPanel
+          draft={draft}
+          issues={issues}
+          scope={scope}
+          preview={!!preview}
+          disabled={pending}
+          apply={(update) => {
+            setUndo(draft);
+            setDraft(update(draft));
+            setReviewTarget(null);
+            if (preview) setPreview(update(preview));
+            setMessage("Đã cập nhật rà soát. Lưu bản nháp để giữ thay đổi.");
+          }}
+          jump={(issue) => setReviewTarget({ ...issue })}
+          edit={(issue) => {
+            setReviewTarget(null);
+            setSelected(issue);
+            setPreview(null);
+            requestAnimationFrame(() =>
+              document
+                .querySelector(".exercise-main-editor")
+                ?.scrollIntoView({ block: "start" }),
+            );
+          }}
+        />
       )}
       {chat && (
         <Revise
@@ -493,6 +499,7 @@ export function ExerciseEditor({
         <ExercisePreview
           key={editorKey}
           document={preview}
+          target={reviewTarget}
           onEdit={(part, task, question) => {
             setSelected({ part, task, question });
             setPreview(null);
@@ -838,7 +845,8 @@ export function ExerciseEditor({
               A. … &nbsp; B. … &nbsp; C. …
             </div>
             <p>
-              Tên Task là toàn bộ dòng Heading 3. Description có thể bỏ trống. Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
+              Tên Task là toàn bộ dòng Heading 3. Description có thể bỏ trống.
+              Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
               tiên. Dùng số câu gõ trực tiếp, ví dụ 1. hoặc (1) ______ trong
               bảng.
             </p>

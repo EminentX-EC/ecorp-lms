@@ -180,15 +180,6 @@ function parseTask(
     throw Error(
       "Part " + part + " · " + task.title + " chưa nhận diện được câu hỏi.",
     );
-  const range = task.title.match(/Questions?\s+(\d+)(?:\s*[-–—]\s*(\d+))?/i);
-  if (
-    !implicit &&
-    (!range ||
-      task.questions.length !==
-        Number(range[2] ?? range[1]) - Number(range[1]) + 1 ||
-      task.questions.some((q, i) => q.number !== Number(range[1]) + i))
-  )
-    task.needsReview = "Kiểm tra khoảng Questions trên tiêu đề Task.";
   for (const item of task.questions) {
     const id = part + "." + item.number;
     answer(task, item, keys.get(id) ?? "");

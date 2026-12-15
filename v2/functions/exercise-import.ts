@@ -4,6 +4,7 @@ import {
   aiConfigured,
   generateWordDraft,
   reviseContent,
+  reviewWorksheet,
   maxWordBytes,
   readWord,
 } from "../lib/word-import";
@@ -47,7 +48,7 @@ export default async function POST(request: Request) {
       { status: 403 },
     );
   const mode = url.searchParams.get("mode") ?? "ai";
-  if (!["standard", "ai", "edit"].includes(mode))
+  if (!["standard", "ai", "edit", "review"].includes(mode))
     return Response.json({ error: "Chế độ không hợp lệ." }, { status: 400 });
   if (mode !== "standard" && !aiConfigured())
     return Response.json(
@@ -82,6 +83,10 @@ export default async function POST(request: Request) {
       content.set(chunk, offset);
       offset += chunk.length;
     }
+    if (mode === "review")
+      return Response.json(
+        await reviewWorksheet(JSON.parse(new TextDecoder().decode(content))),
+      );
     if (mode === "edit") {
       if (size > 300000) throw Error("Chọn phạm vi nhỏ hơn.");
       return Response.json(
@@ -112,14 +117,15 @@ export default async function POST(request: Request) {
             key ? text + "\nANSWER KEY\n" + key : text,
             scope.data.number,
           );
-    if (mode === "ai")
-      for (const p of draft.parts)
-        for (const task of p.tasks) {
-          task.needsReview ||= "Đối chiếu nội dung và đáp án AI với đề gốc.";
-        }
     if (images && draft.parts[0]?.tasks[0])
-      draft.parts[0].tasks[0].needsReview =
-        "Kiểm tra và chèn lại " + images + " ảnh trong Word trước khi dùng.";
+      draft.parts[0].tasks[0].needsReview = (
+        "Kiểm tra và chèn lại " +
+        images +
+        " ảnh trong Word trước khi dùng. " +
+        (draft.parts[0].tasks[0].needsReview ?? "")
+      )
+        .trim()
+        .slice(0, 500);
     return Response.json({ draft, images });
   } catch (error) {
     const message =

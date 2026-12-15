@@ -205,6 +205,7 @@ export function checkAnswer(
 }
 
 export type Issue = {
+  confirmable?: boolean;
   part: string;
   task?: string;
   question?: string;
@@ -233,14 +234,20 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
       if (/\{\{\d+\}\}/.test(task.body))
         add("review", "Có ô chưa gắn với câu hỏi.");
       if (!task.questions.length) add("review", "Task chưa có câu hỏi.");
-      if (task.needsReview) add("review", task.needsReview);
+      if (task.needsReview)
+        issues.push({
+          part: part.id,
+          task: task.id,
+          kind: "review",
+          message: task.needsReview,
+          confirmable: true,
+        });
       const range = task.title.match(
         /Questions?\s+(\d+)(?:\s*[-–—]\s*(\d+))?/i,
       );
       if (
         task.format &&
         range &&
-        !task.needsReview &&
         (task.questions.length !==
           Number(range[2] ?? range[1]) - Number(range[1]) + 1 ||
           task.questions.some((q, i) => q.number !== Number(range[1]) + i))
@@ -280,7 +287,15 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
             q.correct.length !== q.choices.length)
         )
           add("answer", "Chọn đủ các mục theo thứ tự đúng.", q.id);
-        if (q.needsReview) add("review", q.needsReview, q.id);
+        if (q.needsReview)
+          issues.push({
+            part: part.id,
+            task: task.id,
+            question: q.id,
+            kind: "review",
+            message: q.needsReview,
+            confirmable: true,
+          });
         if (["single", "multiple"].includes(q.kind)) {
           if (q.choices.length < 2 || q.choices.some((c) => !c.text.trim()))
             add("review", "Cần ít nhất hai lựa chọn có nội dung.", q.id);

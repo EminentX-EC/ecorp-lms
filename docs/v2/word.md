@@ -34,3 +34,9 @@ Khi dùng AI, văn bản được gửi tới dịch vụ đã cấu hình. Lo�
 Chọn Key Answers trong bản xem trước để đối chiếu. Nhấn từng đáp án để sửa. AI chỉnh sửa chỉ đề xuất thay đổi nội dung chữ. Bấm Áp dụng sau khi xem khác biệt. Có thể hoàn tác trước lần chỉnh tiếp theo. Lưu bản nháp không phát bài cho lớp.
 
 Tạo lại mẫu bằng lệnh `python3 scripts/exercise-template.py` từ thư mục gốc sau khi cài python-docx.
+
+### Rà soát bài tập
+
+Sau khi nhập, mở từng cảnh báo để tới đúng câu trong Preview. Chọn **Sửa** để sửa trực tiếp. Các lỗi đỏ được kiểm tra lại khi sửa, còn các nhận xét vàng có thể xác nhận bằng **Đã kiểm tra** sau khi đối chiếu. Lưu bản nháp để giữ kết quả. Số câu không có cảnh báo không phải cam kết đáp án đúng.
+
+Nhập theo mẫu chỉ chạy kiểm tra cấu trúc. **AI Review** trong Preview gửi nội dung và đáp án để rà soát sau khi người soạn đồng ý. Khi chọn AI phân tích Word tự do, AI được yêu cầu báo các điểm chưa rõ ngay trong lần nhập. Nhận xét không thay đổi đáp án. Quyền mặc định thuộc Admin. Nhân sự được cấp cả quyền truy cập Đào tạo và biên soạn bài tập có thể dùng trong phạm vi được giao.

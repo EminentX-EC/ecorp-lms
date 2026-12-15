@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, useEffect } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import { RichContent } from "@/features/learning/embedded-media";
 import {
   checkAnswer,
@@ -17,10 +17,12 @@ import "../../learning/worksheet-titles.css";
 
 export function ExercisePreview({
   document,
+  target,
   onEdit,
   onSelect,
 }: {
   document: ExerciseDocument;
+  target?: { task?: string; question?: string } | null;
   onEdit?: (part: string, task: string, question?: string) => void;
   onSelect?: (part: string, task: string) => void;
 }) {
@@ -32,7 +34,23 @@ export function ExercisePreview({
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [picked, setPicked] = useState("");
+  const root = useRef<HTMLElement>(null);
   const current = steps[index];
+  useEffect(() => {
+    if (!target?.task) return;
+    const step = steps.findIndex((s) => s.task.id === target.task);
+    if (step < 0) return;
+    setIndex(step);
+    setChecked(false);
+    setPicked("");
+    const frame = requestAnimationFrame(() => {
+      const field =
+        root.current?.querySelector<HTMLElement>("[data-review-focus=true]") ??
+        root.current;
+      field?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
   const activePart = current?.part.id,
     activeTask = current?.task.id;
   useEffect(() => {
@@ -248,7 +266,10 @@ export function ExercisePreview({
         <Fragment key={match.index}>
           {preceding}
           {q ? (
-            <span className="exercise-slot-transition">
+            <span
+              data-review-focus={target?.question === q.id}
+              className="exercise-slot-transition"
+            >
               <b>{q.number ?? task.questions.indexOf(q) + 1}</b>{" "}
               {control(q, true)}
               {status(q)}
@@ -269,6 +290,7 @@ export function ExercisePreview({
 
   return (
     <section
+      ref={root}
       className="exercise-card exercise-preview"
       aria-label="Xem trước bài tập"
     >
@@ -407,6 +429,7 @@ export function ExercisePreview({
                 placed.add(q.id);
                 return (
                   <div
+                    data-review-focus={target?.question === q.id}
                     className="exercise-diagram-pin"
                     key={q.id}
                     style={{
@@ -423,7 +446,11 @@ export function ExercisePreview({
           )}
           {task.questions.map((q, position) =>
             placed.has(q.id) ? null : (
-              <fieldset key={q.id} className="exercise-preview-question">
+              <fieldset
+                key={q.id}
+                data-review-focus={target?.question === q.id}
+                className="exercise-preview-question"
+              >
                 <legend
                   className="worksheet-title"
                   data-worksheet-title="question"
