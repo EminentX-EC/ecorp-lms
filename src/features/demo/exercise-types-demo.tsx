@@ -263,6 +263,7 @@ export function ExerciseTypesDemo({
   const [readingToolbar, setReadingToolbar] = useState<HTMLDivElement | null>(
     null,
   );
+  const [largeText, setLargeText] = useState(false);
   const [exerciseWidth, setExerciseWidth] = useState(50);
   const exercisePanelId = instanceId + "-source";
   const exerciseTitleId = instanceId + "-exercise";
@@ -616,6 +617,19 @@ export function ExerciseTypesDemo({
                 <h2 id={exerciseTitleId} title={heading} className="worksheet-title" data-worksheet-title="part">
                   {heading}
                 </h2>
+                {partView.source === "reading" && (
+                  <button
+                    type="button"
+                    className="ed-reading-size"
+                    aria-label="Larger passage text"
+                    title="Larger passage text"
+                    aria-controls={exercisePanelId}
+                    aria-pressed={largeText}
+                    onClick={() => setLargeText(!largeText)}
+                  >
+                    {largeText ? "A−" : "A+"}
+                  </button>
+                )}
                 <div
                   className="ed-reading-toolbar-slot"
                   ref={setReadingToolbar}
@@ -643,6 +657,7 @@ export function ExerciseTypesDemo({
               <aside
                 id={exercisePanelId}
                 className="ed-source"
+                data-large-text={largeText}
                 tabIndex={0}
                 aria-label="Part source"
               >

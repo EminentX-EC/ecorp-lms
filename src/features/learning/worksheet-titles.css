@@ -10,18 +10,18 @@ body
   min-width: 0;
 }
 .worksheet-title[data-worksheet-title="part"] {
-  --worksheet-title-size: 14px;
+  --worksheet-title-size: 16px;
   --worksheet-title-leading: 1.35;
   --worksheet-title-weight: 700;
 }
 .worksheet-title[data-worksheet-title="task"] {
-  --worksheet-title-size: 14px;
+  --worksheet-title-size: 15px;
   --worksheet-title-leading: 1.4;
   --worksheet-title-weight: 650;
 }
 .worksheet-title[data-worksheet-title="question"] {
-  --worksheet-title-size: 13px;
-  --worksheet-title-leading: 1.5;
+  --worksheet-title-size: 14px;
+  --worksheet-title-leading: 1.55;
   --worksheet-title-weight: 600;
 }
 .worksheet-question-label {
@@ -51,4 +51,24 @@ body .exercise-types-demo .ed-quiz-heading {
 }
 body .exercise-types-demo .ed-task-drawer-question.worksheet-title {
   text-align: start;
+}
+
+.assignment-workspace .question {
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.assignment-workspace .question .option {
+  max-width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+.assignment-workspace .question .option:focus-within {
+  outline: 2px solid #2666c6;
+  outline-offset: 2px;
+}
+.assignment-workspace .question textarea {
+  font-size: 16px;
+  line-height: 1.65;
+  border: 1px solid #bfd3eb;
+  border-radius: 10px;
 }
