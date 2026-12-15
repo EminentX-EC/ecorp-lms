@@ -1,3 +1,5 @@
+import { attendanceOption } from "@/features/attendance/model";
+import { lessonDraftKey } from "@/features/learning/draft-progress";
 import { studentDisplayName } from "@/features/portal/presentation";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -48,6 +50,8 @@ export async function loadStudentDashboard(
     sessionsResult,
     progressResult,
     statsResult,
+    attendanceResult,
+    resets,
   ] = await Promise.all([
     classesQuery,
     enrollmentsQuery,
@@ -62,12 +66,22 @@ export async function loadStudentDashboard(
     view === "courses"
       ? { data: { statuses: {}, rates: {} }, error: null }
       : db.rpc("student_lesson_progress", {
-          include_rates: view === "dashboard",
+          include_rates: false,
         }),
     view === "dashboard"
       ? db.rpc("student_dashboard_stats")
       : { data: [], error: null },
+    view === "dashboard" ? db.rpc("student_attendance_options") : null,
+    view === "dashboard"
+      ? db
+          .from("homework_reset_history")
+          .select("assignment_id,request_id,enrollment_id")
+          .order("reset_at", { ascending: false })
+      : null,
   ]);
+  const attendance = z
+    .array(attendanceOption)
+    .safeParse(attendanceResult?.data);
   const enrollments = requireData(enrollmentsResult);
   const classes = requireData(classesResult).filter((c) =>
     enrollments.some((e) => e.class_id === c.id),
@@ -86,7 +100,6 @@ export async function loadStudentDashboard(
   const progress = z
     .object({
       statuses: z.record(z.string(), z.string()),
-      rates: z.record(z.string(), z.number()),
     })
     .parse(requireData(progressResult));
   const published = requireData(publishedResult);
@@ -161,12 +174,23 @@ export async function loadStudentDashboard(
       title: a.title,
       status,
       dueAt: a.due_at,
+      draftKey: Array.isArray(resets?.data)
+        ? lessonDraftKey(
+            user.id,
+            a.id,
+            resets.data.find(
+              (r) =>
+                r.assignment_id === a.id &&
+                enrollments.some((e) => e.id === r.enrollment_id),
+            )?.request_id,
+          )
+        : null,
       submitted: submissions.some((s) => s.assignment_id === a.id),
     };
   });
   return {
     name,
-    rates: progress.rates,
+    attendance: attendance.success ? attendance.data : null,
     stats,
     teacher,
     email: user.email ?? "",

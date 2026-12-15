@@ -368,13 +368,13 @@ export function ExerciseTypesDemo({
     try {
       localStorage.setItem(
         storageKey,
-        JSON.stringify({ answers, colors, submitted }),
+        JSON.stringify({ answers, colors, submitted, done, total }),
       );
       setSaved(true);
     } catch {
       setSaved(false);
     }
-  }, [ready, answers, colors, submitted]);
+  }, [ready, answers, colors, submitted, done, total]);
   useEffect(() => {
     if (confirm) cancelRef.current?.focus();
   }, [confirm]);

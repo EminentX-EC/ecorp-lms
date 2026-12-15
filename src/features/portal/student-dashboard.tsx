@@ -1,17 +1,18 @@
 "use client";
 import { useStudentClass, RememberClass } from "./student-class";
 import { noticeHref } from "@/features/notices/sender";
-import { lessonCompletion } from "@/features/learning/lesson-completion";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   BookOpen,
-  Layers,
+  ListChecks,
   Trophy,
   CalendarX2,
   ClipboardList,
   FileBadge,
   History,
-  Target,
+  Clock3,
+  TriangleAlert,
+  CircleCheck,
   Megaphone,
   ChevronRight,
   CalendarDays,
@@ -25,6 +26,11 @@ import { learningPathColor } from "./presentation";
 import type { NoticeItem } from "@/features/notices/feed";
 import { NoticeSource } from "@/features/portal/notice-source";
 import "./student-dashboard.css";
+import "./student-focus.css";
+import { StudentTrend } from "./student-trend";
+import { draftProgress } from "@/features/learning/draft-progress";
+import { StudentAttendance } from "@/features/attendance/student-attendance";
+import { useEffect, useState } from "react";
 export type DashboardData = Awaited<ReturnType<typeof loadStudentDashboard>>;
 export function Heading({
   icon: Icon,
@@ -55,7 +61,12 @@ function Arrow({ href, label }: { href: string; label: string }) {
   );
 }
 const score = (n: number | null | undefined) =>
-  n == null ? "—" : n.toFixed(1);
+  n == null
+    ? "—"
+    : n.toLocaleString("vi-VN", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
 export function StudentDashboard(
   data: DashboardData & { notices: NoticeItem[] },
 ) {
@@ -63,19 +74,109 @@ export function StudentDashboard(
   const { id: chosen, select: choose } = useStudentClass();
   const course = courses.find((c) => c.id === chosen) ?? courses[0];
   const stats = data.stats.find((s) => s.classId === course?.id);
-  const tasks = data.tasks
-    .filter((t) => t.classId === course?.id)
-    .sort(
-      (a, b) =>
-        Number(a.submitted) - Number(b.submitted) ||
-        Number(a.status === "locked") - Number(b.status === "locked") ||
-        (a.dueAt ?? "").localeCompare(b.dueAt ?? ""),
-    );
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const tasks = data.tasks.filter((t) => t.classId === course?.id);
   const result = scores.find((s) => s.classId === course?.id);
-  const percent = course?.sessions.length
-    ? Math.round((course.completedLessons / course.sessions.length) * 100)
-    : 0;
-  const todo = tasks.filter((t) => !t.submitted && t.status !== "locked");
+  const opened = tasks.filter((t) => t.status !== "locked");
+  const done = opened.filter((t) => t.status === "completed").length;
+  const deadline = (t: (typeof tasks)[number]) =>
+    t.dueAt ? Date.parse(t.dueAt) : Infinity;
+  const upcoming = opened
+    .filter((t) => !t.submitted && t.status !== "completed")
+    .sort((a, b) => deadline(a) - deadline(b));
+  const failed = opened.filter(
+    (t) => t.submitted && t.status === "not_completed",
+  );
+  const urgent = upcoming.filter(
+    (t) => deadline(t) > now && deadline(t) - now <= 86400000,
+  );
+  const late = upcoming.filter((t) => deadline(t) <= now);
+  const focus = urgent[0] ?? upcoming[0] ?? failed[0];
+  const draft =
+    focus && !focus.submitted ? draftProgress(focus.draftKey) : null;
+  const attendance =
+    data.attendance?.filter((a) => a.class_id === course?.id) ?? [];
+  const active = attendance.find(
+    (a) =>
+      a.is_open &&
+      !a.checked_at &&
+      (!a.closes_at || Date.parse(a.closes_at) > now),
+  );
+  const next = attendance
+    .filter((a) => !a.is_open && !a.checked_at && Date.parse(a.starts_at) > now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+  const attended = attendance.filter((a) => a.checked_at && !a.is_open).length;
+  const total =
+    stats?.missed == null || !data.attendance ? 0 : attended + stats.missed;
+  const percentage = (num: number, den: number) =>
+    den ? Math.round((num * 100) / den) + "%" : "—";
+  const vnDate = (ts: number) =>
+    new Date(ts).toLocaleDateString("en-GB", { timeZone: "Asia/Ho_Chi_Minh" });
+  const time = (date: string) => {
+    const ts = Date.parse(date);
+    const day = vnDate(ts) === vnDate(now) ? "hôm nay" : vnDate(ts).slice(0, 5);
+    return (
+      day +
+      ", " +
+      new Date(ts).toLocaleTimeString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    );
+  };
+  const warnings = [
+    ...(stats?.missed != null && stats.missed >= 2
+      ? [
+          {
+            title: `Đã nghỉ ${stats.missed} buổi`,
+            detail: total
+              ? `Chuyên cần còn ${percentage(attended, total)}`
+              : "Xem thông tin khóa học",
+            href: "/information",
+          },
+        ]
+      : []),
+    ...late.map((t) => ({
+      title: t.title,
+      detail: "Quá hạn · Vẫn có thể nộp",
+      href: "/assignments/" + t.id,
+    })),
+    ...failed.map((t) => ({
+      title: t.title,
+      detail: "Chưa đạt · Xem lại bài",
+      href: "/assignments/" + t.id,
+    })),
+    ...urgent
+      .filter((t) => active || t !== focus)
+      .map((t) => ({
+        title: t.title,
+        detail: "Sắp đến hạn · " + time(t.dueAt!),
+        href: "/assignments/" + t.id,
+      })),
+  ];
+  const [expanded, setExpanded] = useState(false);
+  const otherCourses = courses
+    .filter((c) => c.id !== course?.id)
+    .map((c) => ({
+      ...c,
+      outstanding: data.tasks.filter(
+        (t) =>
+          t.classId === c.id &&
+          !t.submitted &&
+          t.status !== "locked" &&
+          t.status !== "completed",
+      ).length,
+      checkIn: data.attendance?.some(
+        (a) => a.class_id === c.id && a.is_open && !a.checked_at,
+      ),
+    }))
+    .filter((c) => c.outstanding || c.checkIn);
+  const courseHref = course ? "/courses/" + course.id : "/courses";
   return (
     <>
       {course && <RememberClass id={course.id} />}
@@ -84,30 +185,44 @@ export function StudentDashboard(
           <div className="reference-stats">
             {[
               {
-                icon: BookOpen,
-                value: courses.length,
-                label: "Khóa đang học",
-                tone: "blue",
+                icon: CalendarX2,
+                value: percentage(attended, total),
+                label: "Chuyên cần",
+                detail: total
+                  ? `Nghỉ ${stats?.missed}/${total} buổi`
+                  : "Chưa có số liệu",
+                tone: "gold",
               },
               {
-                icon: Layers,
-                value: completed.length,
-                label: "Khóa đã hoàn thành",
+                icon: ListChecks,
+                value: percentage(done, opened.length),
+                label: "Hoàn thành BTVN",
+                detail: opened.length
+                  ? `${done}/${opened.length} bài đã đạt`
+                  : "Chưa mở bài",
                 tone: "green",
               },
               {
                 icon: Trophy,
                 value: score(result?.overall),
-                label: "Điểm TB hiện tại",
-                tone: "gold",
-              },
-              {
-                icon: CalendarX2,
-                value: stats?.missed ?? "—",
-                label: "Buổi nghỉ khóa này",
+                label: "Điểm trung bình",
+                detail: "Thang điểm 10",
                 tone: "blue",
               },
-            ].map(({ icon: Icon, value, label, tone }) => (
+              {
+                icon: ClipboardList,
+                value: upcoming.length,
+                label: "Bài cần làm",
+                detail: late.length
+                  ? `${late.length} bài quá hạn`
+                  : urgent.length
+                    ? `${urgent.length} bài sắp hết hạn`
+                    : upcoming.length
+                      ? "Chưa nộp"
+                      : "Không có bài tồn",
+                tone: upcoming.length ? "gold" : "green",
+              },
+            ].map(({ icon: Icon, value, label, tone, detail }) => (
               <section
                 key={label}
                 className="card reference-stat"
@@ -117,8 +232,9 @@ export function StudentDashboard(
                   <Icon />
                 </span>
                 <div>
-                  <strong>{value}</strong>
                   <p>{label}</p>
+                  <strong>{value}</strong>
+                  <small>{detail}</small>
                 </div>
               </section>
             ))}
@@ -174,31 +290,64 @@ export function StudentDashboard(
                 </PortalLink>
               </div>
             </section>
-            <section className="card reference-progress">
-              <Heading icon={Target}>Tiến độ khóa học</Heading>
-              <div className="reference-progress-content">
-                <div
-                  className="reference-ring"
-                  style={{
-                    background: `conic-gradient(#1265ff ${percent}%, #eaf1ff 0)`,
-                  }}
-                  role="progressbar"
-                  aria-label="Tiến độ khóa học"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={percent}
-                >
-                  <strong>{percent}%</strong>
-                </div>
-                <div className="reference-progress-detail">
-                  <p>
-                    <strong>{course?.completedLessons ?? 0}</strong> /{" "}
-                    {course?.sessions.length ?? 0} bài học
-                  </p>
-                  <div className="reference-track">
-                    <span style={{ width: `${percent}%` }} />
+            <section className="card learner-focus">
+              <Heading
+                icon={
+                  active ? CalendarDays : focus ? ClipboardList : CircleCheck
+                }
+              >
+                {active
+                  ? "Đang mở điểm danh"
+                  : (focus?.title ??
+                    (course ? "Không có bài cần nộp" : "Bài học của bạn"))}
+              </Heading>
+              <p>
+                <Clock3 size={16} />
+                {active
+                  ? active.title
+                  : focus?.submitted
+                    ? "Bài chưa đạt · Xem lại kết quả"
+                    : focus?.dueAt
+                      ? deadline(focus) <= now
+                        ? "Quá hạn · Vẫn có thể nộp"
+                        : "Hạn nộp " + time(focus.dueAt)
+                      : focus
+                        ? "Chưa nộp"
+                        : !course
+                          ? "Chưa có lớp đang học"
+                          : opened.length && done === opened.length
+                            ? "Bạn đã hoàn thành tất cả bài đã mở!"
+                            : "Bạn có thể ôn lại các bài đã học."}
+              </p>
+              <div className="focus-actions">
+                {draft && !active && (
+                  <div>
+                    <strong>
+                      {draft.done}/{draft.total} câu
+                    </strong>
+                    <progress
+                      value={draft.done}
+                      max={draft.total}
+                      aria-label="Số câu đã làm"
+                    />
                   </div>
-                </div>
+                )}
+                {active ? (
+                  <StudentAttendance classId={course?.id} />
+                ) : (
+                  <PortalLink
+                    href={focus ? "/assignments/" + focus.id : courseHref}
+                  >
+                    {focus
+                      ? focus.submitted
+                        ? "Xem lại bài"
+                        : draft
+                          ? "Tiếp tục làm bài"
+                          : "Làm bài ngay"
+                      : "Xem bài học"}
+                    <ChevronRight size={16} />
+                  </PortalLink>
+                )}
               </div>
             </section>
           </div>
@@ -232,7 +381,7 @@ export function StudentDashboard(
                       <td className="home-absences">{stats?.missed ?? "—"}</td>
                     </tr>
                     <tr>
-                      <th scope="row">TB Lớp</th>
+                      <th scope="row">TB lớp</th>
                       <td className="home-absences">
                         {score(stats?.averageMissed)}
                       </td>
@@ -266,24 +415,20 @@ export function StudentDashboard(
                     <tr>
                       {course?.sessions.map((s) => (
                         <td key={s.id}>
-                          {lessonCompletion(
-                            tasks
-                              .filter(
-                                (t) =>
-                                  t.sessionId === s.id &&
-                                  t.classId === course?.id,
-                              )
-                              .map((t) => t.status),
-                          ) ?? "—"}
+                          {score(
+                            result?.lessons.find((l) => l.number === s.number)
+                              ?.score,
+                          )}
                         </td>
                       ))}
                     </tr>
                     <tr>
                       {course?.sessions.map((s) => (
-                        <td key={s.id} title="Tỷ lệ hoàn thành của lớp">
-                          {data.rates[s.id] == null
-                            ? "—"
-                            : data.rates[s.id].toLocaleString("vi-VN") + "%"}
+                        <td
+                          key={s.id}
+                          title="Điểm trung bình lớp trên thang 10"
+                        >
+                          {score(stats?.lessons?.[s.number])}
                         </td>
                       ))}
                     </tr>
@@ -366,9 +511,20 @@ export function StudentDashboard(
               </dl>
             </details>
             {result && (
-              <p className="live-data-note">Điểm đã được giáo viên công bố.</p>
+              <p className="live-data-note">Điểm đã công bố · Thang điểm 10</p>
             )}
           </section>
+          <StudentTrend
+            lessons={
+              course?.sessions.map(({ number }) => ({
+                number,
+                score:
+                  result?.lessons.find((l) => l.number === number)?.score ??
+                  null,
+              })) ?? []
+            }
+            averages={stats?.lessons}
+          />
           <section className="card reference-history">
             <Heading
               icon={History}
@@ -409,44 +565,94 @@ export function StudentDashboard(
           </section>
         </div>
         <aside className="reference-right">
-          <section className="card reference-tasks">
+          <section className="card learner-alerts">
             <Heading
-              icon={ClipboardList}
-              action={
-                <span className="reference-task-count">{todo.length}</span>
+              icon={
+                warnings.length || otherCourses.length
+                  ? TriangleAlert
+                  : CircleCheck
               }
             >
-              Bài tập cần làm
+              {warnings.length || otherCourses.length
+                ? "Cần chú ý"
+                : "Tình hình học tập"}
             </Heading>
-            {todo.map((t) => (
-              <PortalLink
-                key={t.id}
-                className="reference-task-row"
-                href={`/assignments/${t.id}`}
-              >
-                <span className="reference-task-icon">
-                  <ClipboardList />
+            {warnings.slice(0, expanded ? undefined : 3).map((item) => (
+              <PortalLink className="risk-row" key={item.href} href={item.href}>
+                <span>
+                  {item.href === "/information" ? (
+                    <CalendarX2 size={18} />
+                  ) : (
+                    <TriangleAlert size={18} />
+                  )}
                 </span>
-                <span className="live-task-copy">
-                  <strong>{t.title}</strong>
-                  <small>
-                    {t.status === "not_completed"
-                      ? "Quá hạn · Vẫn có thể nộp"
-                      : "Chưa nộp"}
-                  </small>
-                </span>
-                <small className="reference-check-now">Làm bài</small>
+                <div>
+                  <strong>{item.title}</strong>
+                  <small>{item.detail}</small>
+                </div>
+                <ChevronRight size={15} />
               </PortalLink>
             ))}
-            {!todo.length && (
-              <p className="live-empty">Không có bài tập cần làm.</p>
+            {otherCourses.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                className="risk-row"
+                onClick={() => choose(c.id)}
+              >
+                <span>
+                  <BookOpen size={18} />
+                </span>
+                <div>
+                  <strong>{c.name}</strong>
+                  <small>
+                    {c.checkIn
+                      ? "Đang mở điểm danh"
+                      : c.outstanding + " bài chưa nộp"}
+                  </small>
+                </div>
+                <ChevronRight size={15} />
+              </button>
+            ))}
+            {!warnings.length && !otherCourses.length && (
+              <p>Không có cảnh báo mới.</p>
             )}
-            <PortalLink
-              className="live-link"
-              href={course ? "/courses/" + course.id : "/courses"}
-            >
-              Tất cả bài học <ChevronRight size={15} />
-            </PortalLink>
+            {warnings.length > 3 && (
+              <button onClick={() => setExpanded(!expanded)}>
+                {expanded ? "Thu gọn" : `Xem thêm ${warnings.length - 3} mục`}
+              </button>
+            )}
+            {upcoming.length > (active ? 0 : 1) && (
+              <PortalLink className="live-link" href={courseHref}>
+                Tất cả bài học <ChevronRight size={15} />
+              </PortalLink>
+            )}
+          </section>
+          <section className="card learner-next">
+            <Heading icon={CalendarDays}>Buổi học tiếp theo</Heading>
+            {next ? (
+              <PortalLink href={courseHref}>
+                <strong>
+                  {vnDate(Date.parse(next.starts_at)).slice(0, 5)}
+                </strong>
+                <div>
+                  <b>
+                    {new Date(next.starts_at).toLocaleString("vi-VN", {
+                      timeZone: "Asia/Ho_Chi_Minh",
+                      weekday: "long",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </b>
+                  <small>{course?.title}</small>
+                  <small>
+                    {course?.name} · Buổi {next.number}
+                  </small>
+                </div>
+              </PortalLink>
+            ) : (
+              <p>Chưa có lịch học tiếp theo.</p>
+            )}
           </section>
           <section className="card reference-notifications">
             <Heading
@@ -458,7 +664,8 @@ export function StudentDashboard(
               Thông báo
             </Heading>
 
-            {data.notices.slice(0, 4).map((n, i) => {
+            {!data.notices.length && <p>Chưa có thông báo.</p>}
+            {data.notices.slice(0, 3).map((n, i) => {
               const Icon = [CalendarDays, Gift, Info][i] ?? Info;
               return (
                 <PortalLink

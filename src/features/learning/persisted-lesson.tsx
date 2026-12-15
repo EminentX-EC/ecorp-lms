@@ -1,4 +1,5 @@
 "use client";
+import { lessonDraftKey } from "./draft-progress";
 import { useRouter } from "next/navigation";
 import { submitAssignment } from "@/app/actions";
 import { ExerciseTypesDemo } from "@/features/demo/exercise-types-demo";
@@ -35,7 +36,7 @@ export function PersistedLesson({
         lesson={1}
         lessonTitle={lessonTitle}
         live={{
-          storageKey: `ecorp-live-lesson-v1:${userId}:${assignmentId}${attemptKey==="initial"?"":":"+attemptKey}`,
+          storageKey: lessonDraftKey(userId, assignmentId, attemptKey),
           initialAnswers: decodeLessonAnswers(questions, responses),
           submitted,
           onSubmit: async (answers) => {
