@@ -1,3 +1,19 @@
+/* Keep the worksheet independent of the portal display typeface. */
+body :is(.exercise-types-demo, .assignment-workspace, .exercise-preview, .exercise-author) {
+  --lms-font-body: "Inter Variable", Inter, Arial, sans-serif;
+  --lms-font-heading: var(--lms-font-body);
+  --worksheet-copy: 13.5px;
+  font-family: var(--lms-font-body);
+}
+body :is(.exercise-types-demo, .assignment-workspace, .exercise-preview, .exercise-author)
+  :is(h1, h2, h3, h4, h5, h6, input, textarea, button, select) {
+  font-family: var(--lms-font-body);
+}
+body :is(.exercise-preview, .exercise-author, .assignment-workspace) .lesson-rich-text {
+  --lesson-copy-size: var(--worksheet-copy);
+  font-size: var(--worksheet-copy);
+}
+
 /* Keep title roles consistent across the worksheet, its navigator and preview. */
 body
   :is(.exercise-types-demo, .assignment-workspace, .exercise-preview)
@@ -10,17 +26,17 @@ body
   min-width: 0;
 }
 .worksheet-title[data-worksheet-title="part"] {
-  --worksheet-title-size: 16px;
+  --worksheet-title-size: 14.5px;
   --worksheet-title-leading: 1.35;
   --worksheet-title-weight: 700;
 }
 .worksheet-title[data-worksheet-title="task"] {
-  --worksheet-title-size: 15px;
+  --worksheet-title-size: 14px;
   --worksheet-title-leading: 1.4;
   --worksheet-title-weight: 650;
 }
 .worksheet-title[data-worksheet-title="question"] {
-  --worksheet-title-size: 14px;
+  --worksheet-title-size: 13.5px;
   --worksheet-title-leading: 1.55;
   --worksheet-title-weight: 600;
 }

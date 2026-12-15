@@ -7,7 +7,7 @@
 @media(max-width:767px){.ed-source{max-height:none;min-height:0}.ed-source .ed-instruction{font-size:12px!important;margin-bottom:16px;padding-bottom:15px}.ed-answers .ed-match-board{gap:34px}.ed-answers .ed-match-item{min-height:112px}.ed-source h3{font-size:15px}.ed-body{display:block;height:auto}.ed-source,.ed-answers{width:100%}.ed-nav{gap:5px}.ed-nav button{width:31px}}
 .ed-answers .ed-match-right>span:nth-child(2){width:auto;order:0}.ed-answers .ed-match-right>span:nth-child(3){width:100%;order:2}.ed-answers .ed-match-item small{order:1}
 /* Shared worksheet typography: use these tokens for every exercise renderer. */
-.exercise-types-demo{--ed-font-size:14px;--ed-line-height:1.6;--ed-label-size:12px}
+.exercise-types-demo{--ed-font-size:var(--worksheet-copy,13.5px);--ed-line-height:1.6;--ed-label-size:12px}
 .exercise-types-demo .ed-body{font-family:inherit;font-size:var(--ed-font-size);line-height:var(--ed-line-height)}
 .exercise-types-demo .ed-source .ed-instruction{font-size:var(--ed-font-size)!important;line-height:var(--ed-line-height)!important;border:0;padding:0;margin:0 0 24px;font-weight:600}
 .exercise-types-demo .ed-source article p,.exercise-types-demo .ed-source details p,.exercise-types-demo .ed-source h3,.exercise-types-demo .ed-inline-passage h3,.exercise-types-demo .ed-inline-passage p,.exercise-types-demo .ed-short-answer,.exercise-types-demo .ed-flow h3,.exercise-types-demo .ed-flow-box,.exercise-types-demo .ed-completion-table,.exercise-types-demo .ed-form-table,.exercise-types-demo .ed-completion-table caption,.exercise-types-demo .ed-form-table caption,.exercise-types-demo .ed-audio>span,.exercise-types-demo .ed-listening details,.exercise-types-demo .ed-answers .ed-match-item,.exercise-types-demo .ed-wordbank button,.exercise-types-demo .ed-drop-gap,.exercise-types-demo .ed-gap-wrap input{font-size:var(--ed-font-size)!important;line-height:var(--ed-line-height)!important}
@@ -534,18 +534,17 @@
 
 /* Keep the passage measure independent of the draggable pane width. */
 .exercise-types-demo .ed-reading {
-  --ed-font-size: 16px;
   --ed-line-height: 1.75;
-  max-width: 70ch;
+  max-width: 78ch;
   margin-inline: auto;
   font-size: var(--ed-font-size);
   overflow-wrap: anywhere;
 }
 .exercise-types-demo [data-large-text="true"] .ed-reading {
-  --ed-font-size: 19px;
+  --ed-font-size: 16px;
 }
 .exercise-types-demo .ed-source .ed-reading h3 {
-  font-size: 1.15em !important;
+  font-size: calc(var(--ed-font-size) + 1px) !important;
   line-height: 1.45 !important;
   color: #102c55;
 }
