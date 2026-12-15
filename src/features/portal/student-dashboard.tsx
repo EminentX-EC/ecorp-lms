@@ -15,14 +15,13 @@ import {
   Megaphone,
   ChevronRight,
   CalendarDays,
-  Gift,
-  Info,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
 import type { NoticeItem } from "@/features/notices/feed";
+import { NoticeIcon } from "@/features/notices/notice-icon";
 import { NoticeSource } from "@/features/portal/notice-source";
 import "./student-dashboard.css";
 import "./student-focus.css";
@@ -665,28 +664,23 @@ export function StudentDashboard(
             </Heading>
 
             {!data.notices.length && <p>Chưa có thông báo.</p>}
-            {data.notices.slice(0, 3).map((n, i) => {
-              const Icon = [CalendarDays, Gift, Info][i] ?? Info;
-              return (
-                <PortalLink
-                  href={
-                    noticeHref(n, "student") +
-                    "&notice=" +
-                    encodeURIComponent(n.id ?? "system:" + n.publishedAt)
-                  }
-                  key={n.id ?? n.title}
-                  className={`reference-notification-row ${["calendar", "gift", "info"][i] ?? "info"}`}
-                >
-                  <span className="reference-notice-icon">
-                    <Icon />
-                  </span>
-                  <span className="reference-notice-copy">
-                    <strong>{n.title}</strong>
-                    <NoticeSource source={n.source} />
-                  </span>
-                </PortalLink>
-              );
-            })}
+            {data.notices.slice(0, 3).map((n) => (
+              <PortalLink
+                href={
+                  noticeHref(n, "student") +
+                  "&notice=" +
+                  encodeURIComponent(n.id ?? "system:" + n.publishedAt)
+                }
+                key={n.id ?? n.title}
+                className="reference-notification-row"
+              >
+                <NoticeIcon title={n.title} />
+                <span className="reference-notice-copy">
+                  <strong>{n.title}</strong>
+                  <NoticeSource source={n.source} />
+                </span>
+              </PortalLink>
+            ))}
           </section>
         </aside>
       </div>

@@ -11,14 +11,14 @@ import {
   FolderOpen,
   Headphones,
   HelpCircle,
-  Info,
   MessageCircle,
   Search,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NoticeIcon } from "@/features/notices/notice-icon";
+import { NoticeSource } from "@/features/portal/notice-source";
 import "./student-pages.css";
 import {
   supportHistory,
@@ -249,23 +249,21 @@ export function NotificationsPage({
                 onClick={() => open(index)}
                 aria-expanded={selected === index}
               >
-                <span className="student-item-icon">
-                  {index === 0 ? (
-                    <CalendarDays />
-                  ) : index === 1 ? (
-                    <Sparkles />
-                  ) : (
-                    <Info />
-                  )}
-                </span>
+                <NoticeIcon title={item.title} />
                 <span className="student-notice-row-copy">
-                  <span className="student-notice-meta">
-                    <span>{item.source ?? item.tag}</span>
-                    {!read.includes(index) && <i aria-label="Chưa đọc" />}
-                  </span>
                   <strong>{item.title}</strong>
-                  <span>{item.text}</span>
-                  <small>{item.time}</small>
+                  <span className="student-notice-preview">{item.text}</span>
+                  <span className="student-notice-meta">
+                    {item.source ? (
+                      <NoticeSource source={item.source} />
+                    ) : (
+                      item.tag
+                    )}
+                    <small>{item.time}</small>
+                    {!read.includes(index) && (
+                      <i role="img" aria-label="Chưa đọc" />
+                    )}
+                  </span>
                 </span>
                 <ChevronRight size={17} />
               </button>

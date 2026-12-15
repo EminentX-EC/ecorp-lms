@@ -1359,6 +1359,24 @@ summary:focus-visible {
   }
 }
 /* Notification sender is metadata, not the notification body. Shared by both roles. */
+.feed-notice-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f0f7ff, #e1ecff);
+  color: #0c4fb3;
+  box-shadow: var(--lms-clay-tile-shadow, 0 3px 7px #1647851a);
+}
+.feed-notice-icon[data-event="true"] {
+  background: linear-gradient(135deg, #fff8f6, #ffe9e9);
+  color: #ed6700;
+}
+@media (max-width: 640px) {
+  .feed-notice-icon { width: 36px; height: 36px; border-radius: 11px; }
+}
 .live-portal .notice-source {
   display: inline-block;
   width: fit-content;

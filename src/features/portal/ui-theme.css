@@ -75,11 +75,9 @@ body.lms-theme .student-filter-group button[aria-pressed="true"] span {
   color: #fff; background: #ffffff26;
 }
 body.lms-theme .student-notice-row.is-selected {
-  background: var(--lms-control-blue); color: #fff; box-shadow: var(--lms-control-shadow);
+  background: #eaf3ff;
+  box-shadow: inset 3px 0 #1767d8;
 }
-body.lms-theme .student-notice-row.is-selected :is(strong, time, small, p),
-body.lms-theme .student-notice-row.is-selected .student-notice-row-copy > span,
-body.lms-theme .student-notice-row.is-selected > svg { color: #fff; }
 body.lms-theme :is(.lms-button, .ecorp-signin-submit, .teacher-unlock
 ):not(:disabled):not(:where(.exercise-types-demo *, .lesson-player *)):hover,
 body.lms-theme .lms-exercise-navigation:not(:disabled):hover { filter: brightness(1.04); }

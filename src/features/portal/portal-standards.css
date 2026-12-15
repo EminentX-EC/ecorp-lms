@@ -153,3 +153,29 @@ body.lms-theme .live-portal.reference-home .reference-hero.home-banner {height:1
   .live-portal .course-detail-hero--title-only {min-height:76px;padding:12px 14px;}
   .live-portal .course-detail-hero--title-only h1 {font-size:21.5px;}
 }
+
+@media (max-width: 440px) {
+  .notification-filters,
+  .notification-filters .student-filter-group {
+    width: 100%;
+  }
+  .notification-filters .student-filter-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .notification-filters .student-filter-group:has(> :nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .notification-filters .student-filter-group button {
+    padding-inline: 2px;
+    gap: 3px;
+    justify-content: center;
+  }
+}
+@media (max-width: 360px) {
+  body.lms-theme .notification-filters .notification-read-filters button {
+    padding-inline: 0 !important;
+    white-space: nowrap;
+  }
+  .notification-read-filters button span { padding-inline: 3px; }
+}
