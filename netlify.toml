@@ -2,6 +2,8 @@
   base = "v2"
   command = "npm run build"
   publish = "dist"
+  # Vite imports shared sources and assets outside the v2 base directory.
+  ignore = 'test -n "$CACHED_COMMIT" && test -n "$COMMIT_REF" && git diff --quiet "$CACHED_COMMIT" "$COMMIT_REF" -- :/v2 :/src :/public :/netlify.toml'
 [build.environment]
   NODE_VERSION = "24"
 [[redirects]]

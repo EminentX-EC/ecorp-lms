@@ -34,7 +34,7 @@ body.lms-theme .live-dashboard .reference-stats .reference-stat p {
   color: #142a51;
 }
 body.lms-theme .live-dashboard .reference-stat strong {
-  font-size: clamp(23px, 1.65vw, 29px);
+  font-size: clamp(25.3px, 1.815vw, 31.9px);
   font-weight: 700;
 }
 .live-dashboard
@@ -146,7 +146,36 @@ body.lms-theme .live-dashboard .focus-actions > :is(a, button) {
   background: #fff1df;
   flex: none;
 }
-.learner-alerts .risk-row[href="/information"] > span {
+.learner-focus .focus-label {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  border-radius: 8px;
+  padding: 3px 10px;
+  background: #e0edff;
+  color: #0749b4;
+}
+.live-dashboard .learner-focus:has(.focus-label) {
+  gap: 8px;
+}
+.live-dashboard .learner-focus[data-priority="done"] p,
+.learner-focus[data-priority="done"] p svg {
+  color: #08714f;
+}
+.learner-focus:is([data-priority="soon"], [data-priority="review"]) .focus-label {
+  background: #fff0d6;
+  color: #954100;
+}
+.learner-alerts .risk-warning small {
+  color: #954100;
+}
+.learner-alerts .risk-critical small,
+.learner-focus[data-priority="late"] p svg {
+  color: #b21b40;
+}
+.learner-focus[data-priority="late"] .focus-label,
+.learner-alerts .risk-critical > span {
   background: #ffebee;
   color: #bf274b;
 }

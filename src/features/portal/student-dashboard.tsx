@@ -96,6 +96,7 @@ export function StudentDashboard(
   );
   const late = upcoming.filter((t) => deadline(t) <= now);
   const focus = urgent[0] ?? upcoming[0] ?? failed[0];
+  const allDone = opened.length > 0 && done === opened.length;
   const draft =
     focus && !focus.submitted ? draftProgress(focus.draftKey) : null;
   const attendance =
@@ -106,6 +107,19 @@ export function StudentDashboard(
       !a.checked_at &&
       (!a.closes_at || Date.parse(a.closes_at) > now),
   );
+  const priority = active
+    ? "attendance"
+    : !focus
+      ? allDone
+        ? "done"
+        : "idle"
+      : focus.submitted
+        ? "review"
+        : deadline(focus) <= now
+          ? "late"
+          : urgent.length
+            ? "soon"
+            : "todo";
   const next = attendance
     .filter((a) => !a.is_open && !a.checked_at && Date.parse(a.starts_at) > now)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
@@ -138,12 +152,14 @@ export function StudentDashboard(
               ? `Chuyên cần còn ${percentage(attended, total)}`
               : "Xem thông tin khóa học",
             href: "/information",
+            critical: true,
           },
         ]
       : []),
     ...late.map((t) => ({
       title: t.title,
       detail: "Quá hạn · Vẫn có thể nộp",
+      critical: true,
       href: "/assignments/" + t.id,
     })),
     ...failed.map((t) => ({
@@ -290,7 +306,18 @@ export function StudentDashboard(
                 </PortalLink>
               </div>
             </section>
-            <section className="card learner-focus">
+            <section className="card learner-focus" data-priority={priority}>
+              {focus && !active && (
+                <span className="focus-label">
+                  {focus.submitted
+                    ? "Cần ôn lại"
+                    : priority === "late"
+                      ? "Đã quá hạn"
+                      : priority === "soon"
+                        ? "Sắp đến hạn"
+                        : "Bài cần làm"}
+                </span>
+              )}
               <Heading
                 icon={
                   active ? CalendarDays : focus ? ClipboardList : CircleCheck
@@ -302,21 +329,25 @@ export function StudentDashboard(
                     (course ? "Không có bài cần nộp" : "Bài học của bạn"))}
               </Heading>
               <p>
-                <Clock3 size={16} />
+                {priority === "done" ? (
+                  <CircleCheck size={16} />
+                ) : (
+                  <Clock3 size={16} />
+                )}
                 {active
                   ? active.title
                   : focus?.submitted
                     ? "Bài chưa đạt · Xem lại kết quả"
                     : focus?.dueAt
                       ? deadline(focus) <= now
-                        ? "Quá hạn · Vẫn có thể nộp"
+                        ? "Bạn vẫn có thể nộp bài"
                         : "Hạn nộp " + time(focus.dueAt)
                       : focus
                         ? "Chưa nộp"
                         : !course
                           ? "Chưa có lớp đang học"
-                          : opened.length && done === opened.length
-                            ? "Bạn đã hoàn thành tất cả bài đã mở!"
+                          : allDone
+                            ? `Bạn đã hoàn thành ${done}/${opened.length} bài đã mở!`
                             : "Bạn có thể ôn lại các bài đã học."}
               </p>
               <div className="focus-actions">
@@ -578,7 +609,15 @@ export function StudentDashboard(
                 : "Tình hình học tập"}
             </Heading>
             {warnings.slice(0, expanded ? undefined : 3).map((item) => (
-              <PortalLink className="risk-row" key={item.href} href={item.href}>
+              <PortalLink
+                className={
+                  "critical" in item
+                    ? "risk-row risk-critical"
+                    : "risk-row risk-warning"
+                }
+                key={item.href}
+                href={item.href}
+              >
                 <span>
                   {item.href === "/information" ? (
                     <CalendarX2 size={18} />
