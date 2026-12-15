@@ -79,7 +79,10 @@ body.lms-theme {
   align-items: start;
   gap: 16px;
 }
-.workspace .main-shell {
+/* The outer shell already paints the page background behind the gutters. */
+body.lms-theme .workspace.live-portal .main-shell {
+  background: none;
+  overflow: visible;
   margin: 0;
   display: block;
   width: 100%;

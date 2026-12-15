@@ -40,12 +40,6 @@
   color: #163664;
 }
 
-body.lms-theme .workspace.student-workspace .main-shell {
-  /* The V2 shell has no inner gutters to absorb the outer card shadows. */
-  overflow: visible;
-  background: none !important;
-}
-
 .student-workspace .reference-history-banner {
   cursor: default;
 }
