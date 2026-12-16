@@ -6,8 +6,16 @@ export const courseDraftSchema = z
     total: z.number().int().min(1).max(200),
     interval: z.number().int().min(0).max(200),
     maximum: z.number().int().min(0).max(200),
+    vlogs: z.array(z.number().int().min(1).max(200)).max(200).optional(),
     policy: z.literal("standard-v1"),
   })
+  .refine(
+    ({ vlogs, interval, maximum, total }) =>
+      vlogs === undefined ||
+      (interval === 0 && maximum === 0 && new Set(vlogs).size === vlogs.length &&
+        vlogs.every(n => n <= total)),
+    { message: "Kiểm tra lại các buổi Vlog đã chọn." },
+  )
   .refine(
     (x) =>
       x.maximum === 0 ||
@@ -72,3 +80,14 @@ export const deleteLessonsSchema = z.object({
   version: databaseId,
   numbers: z.array(z.number().int().positive()).min(1).max(200),
 });
+
+export function plannedVlogs(course: CourseDraft) {
+  return course.vlogs?.filter(n => n <= course.total) ??
+    vlogNumbers(course.total, course.interval, course.maximum);
+}
+
+export function coursePayload(course: CourseDraft): CourseDraft {
+  if (course.vlogs !== undefined)
+    return { ...course, interval: 0, maximum: 0, vlogs: plannedVlogs(course) };
+  return course.interval === 0 ? { ...course, maximum: 0 } : course;
+}

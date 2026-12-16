@@ -357,25 +357,50 @@ body.lms-theme .live-portal .training-content-button {
   color: #527195;
   margin: 12px 0 8px;
 }
-.training-plan-chips {
+.training-manual-vlogs {
+  grid-column: span 2;
   display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.training-plan-chips span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #e5eeff;
-  color: #52739c;
-  padding: 4px 6px;
-  border-radius: 6px;
-  font-size: 10px;
-}
-.training-plan-chips [data-vlog="true"] {
-  background: #cff0e8;
-  color: #117367;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
   font-weight: 600;
+}
+.training-page .training-manual-vlogs button {
+  min-height: 40px;
+  color: #0c4fb3;
+  border-radius: 9px;
+  background: #e5eeff;
+}
+.training-plan-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 6px;
+}
+body.lms-theme .live-portal .training-plan-chips button {
+  gap: 4px;
+  padding: 4px 2px;
+  background: #eaf1ff;
+  color: #345780;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: none;
+}
+body.lms-theme .live-portal .training-plan-chips button[aria-pressed="true"] {
+  background: #d6f5ec;
+  color: #076153;
+  border-color: #68c5ae;
+}
+body.lms-theme .live-portal .training-plan-chips button:hover {
+  border-color: #6ca9ff;
+}
+@media (max-width: 750px) {
+  .training-fields:has(.training-manual-vlogs) {
+    grid-template-columns: 1fr;
+  }
+  .training-fields .training-manual-vlogs {
+    grid-column: 1/-1;
+  }
 }
 .training-add-row {
   margin-top: 14px;

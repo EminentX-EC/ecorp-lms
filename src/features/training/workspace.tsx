@@ -14,7 +14,8 @@ import {
 import { createCourses, deleteLessons } from "./actions";
 import {
   createCoursesSchema,
-  vlogNumbers,
+  plannedVlogs,
+  coursePayload,
   type TrainingCatalog,
   type CourseDraft,
 } from "./model";
@@ -95,7 +96,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
     setError("");
     dialog.current?.showModal();
   }
-  function update(i: number, key: keyof CourseDraft, value: string | number) {
+  function update<K extends keyof CourseDraft>(i: number, key: K, value: CourseDraft[K]) {
     setError("");
     batch.current = crypto.randomUUID();
     setDrafts((rows) =>
@@ -106,7 +107,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
     const input = {
       id: batch.current,
       path,
-      courses: drafts.map((d) => (d.interval === 0 ? { ...d, maximum: 0 } : d)),
+      courses: drafts.map(coursePayload),
     };
     const check = createCoursesSchema.safeParse(input);
     if (!check.success) {
@@ -429,7 +430,8 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
           <fieldset disabled={pending}>
             <div className="training-drafts">
               {drafts.map((d, i) => {
-                const vlogs = vlogNumbers(d.total, d.interval, d.maximum);
+                const vlogs = plannedVlogs(d);
+                const manual = d.vlogs !== undefined;
                 return (
                   <section className="training-draft" key={i}>
                     <header>
@@ -470,54 +472,79 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                           }
                         />
                       </label>
-                      <label>
-                        Cứ mấy buổi có 1 Vlog
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          max={200}
-                          value={d.interval}
-                          onChange={(e) =>
-                            update(i, "interval", Number(e.target.value))
-                          }
-                        />
-                      </label>
-                      <label>
-                        Số Vlog tối đa
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          max={
-                            d.interval ? Math.floor(d.total / d.interval) : 0
-                          }
-                          disabled={!d.interval}
-                          value={d.interval ? d.maximum : 0}
-                          onChange={(e) =>
-                            update(i, "maximum", Number(e.target.value))
-                          }
-                        />
-                      </label>
+                      {manual ? (
+                        <div className="training-manual-vlogs">
+                          <span>Chọn Vlog theo buổi</span>
+                          <button type="button" onClick={() => update(i, "vlogs", undefined)}>
+                            Quay lại lịch tự động
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <label>
+                            Cứ mấy buổi có 1 Vlog
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              max={200}
+                              value={d.interval}
+                              onChange={(e) =>
+                                update(i, "interval", Number(e.target.value))
+                              }
+                            />
+                          </label>
+                          <label>
+                            Số Vlog tối đa
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              max={
+                                d.interval ? Math.floor(d.total / d.interval) : 0
+                              }
+                              disabled={!d.interval}
+                              value={d.interval ? d.maximum : 0}
+                              onChange={(e) =>
+                                update(i, "maximum", Number(e.target.value))
+                              }
+                            />
+                          </label>
+                        </>
+                      )}
                     </div>
                     <p className="training-plan">
-                      {d.total - vlogs.length} buổi học · {vlogs.length} Vlog
-                      {vlogs.length > 0
-                        ? ` (L${vlogs.join(", L")})`
-                        : " · Nhập 0 nếu không có Vlog"}
+                      <strong aria-live="polite">
+                        {Math.max(0, d.total - vlogs.length)} buổi học · {vlogs.length} Vlog
+                      </strong>
+                      {" · "}Bấm vào từng buổi để chọn hoặc bỏ Vlog.
                     </p>
                     <div
                       className="training-plan-chips"
+                      role="group"
                       aria-label={`Lịch dự kiến khóa học ${i + 1}`}
                     >
                       {Array.from(
                         { length: Math.max(0, Math.min(d.total, 200)) },
-                        (_, n) => (
-                          <span key={n} data-vlog={vlogs.includes(n + 1)}>
-                            L{n + 1}
-                            {vlogs.includes(n + 1) && <Video size={11} />}
-                          </span>
-                        ),
+                        (_, n) => {
+                          const number = n + 1;
+                          const active = vlogs.includes(number);
+                          return (
+                            <button
+                              type="button"
+                              key={number}
+                              aria-pressed={active}
+                              aria-label={`Vlog buổi ${number}`}
+                              title={active ? "Bỏ Vlog" : "Chọn làm Vlog"}
+                              onClick={() => update(i, "vlogs", active
+                                ? vlogs.filter(v => v !== number)
+                                : [...vlogs, number].sort((a, b) => a - b))}
+                            >
+                              L{number}
+                              {active && <Video size={12} aria-hidden="true" />}
+                            </button>
+                          );
+                        },
                       )}
                     </div>
                   </section>
