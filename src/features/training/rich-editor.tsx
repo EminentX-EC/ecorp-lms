@@ -8,7 +8,7 @@ import { EditorContent, NodeViewWrapper, ReactNodeViewRenderer, useEditor, useEd
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
-import { AudioLines, Bold, ImagePlus, Italic, Link2, List, ListOrdered, Underline, Video, X } from "lucide-react";
+import { AudioLines, Headphones, Bold, ImagePlus, Italic, Link2, List, ListOrdered, Underline, Video, X } from "lucide-react";
 import { EmbeddedMedia } from "@/features/learning/embedded-media";
 import { audioPathPattern, driveVideoId } from "@/features/learning/rich-media";
 import { prepareExerciseAudio } from "./exercises/actions";
@@ -26,6 +26,10 @@ const MediaNode = Node.create({
         default: null, parseHTML: (el) => el.getAttribute("data-drive-video"),
         renderHTML: ({ video }) => video ? { "data-drive-video": video } : {},
       },
+      driveAudio: {
+        default: null, parseHTML: (el) => el.getAttribute("data-drive-audio"),
+        renderHTML: ({ driveAudio }) => driveAudio ? { "data-drive-audio": driveAudio } : {},
+      },
       audio: {
         default: null, parseHTML: (el) => el.getAttribute("data-exercise-audio"),
         renderHTML: ({ audio }) => audio ? { "data-exercise-audio": audio } : {},
@@ -35,6 +39,7 @@ const MediaNode = Node.create({
   parseHTML() {
     return [
       { tag: "div[data-drive-video]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-video") ?? "") ? null : false },
+      { tag: "div[data-drive-audio]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-audio") ?? "") ? null : false },
       { tag: "div[data-exercise-audio]", getAttrs: (el) => audioPathPattern.test(el.getAttribute("data-exercise-audio") ?? "") ? null : false },
     ];
   },
@@ -42,7 +47,7 @@ const MediaNode = Node.create({
   addNodeView() {
     return ReactNodeViewRenderer(({ node, deleteNode, selected }) => (
       <NodeViewWrapper contentEditable={false} className="author-media-block" data-selected={selected}>
-        <EmbeddedMedia video={node.attrs.video} audio={node.attrs.audio} />
+        <EmbeddedMedia driveAudio={node.attrs.driveAudio} video={node.attrs.video} audio={node.attrs.audio} />
         <button type="button" aria-label="Xóa media khỏi nội dung" onClick={deleteNode}><X size={16} /></button>
       </NodeViewWrapper>
     ));
@@ -57,6 +62,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
 }) {
   const [status, setStatus] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [audioLink, setAudioLink] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const editor = useEditor({
     extensions: [
@@ -79,6 +85,19 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
       ordered: active?.isActive("orderedList") ?? false,
     }),
   });
+
+  function insertDriveAudio() {
+    const driveAudio = driveVideoId(audioLink ?? "");
+    if (!driveAudio || !editor) {
+      setStatus("Dán liên kết tệp Google Drive dạng /file/d/…/view hoặc /preview.");
+      return;
+    }
+    editor.chain().focus().insertContentAt(editor.state.selection.to, {
+      type: "inlineMedia", attrs: { driveAudio },
+    }).run();
+    setAudioLink(null);
+    setStatus("");
+  }
 
   function insert(kind: "link" | "image" | "video") {
     if (!editor) return;
@@ -150,12 +169,28 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
       <button type="button" aria-label="Chèn ảnh" onClick={() => insert("image")}><ImagePlus size={16} /></button>
       <button type="button" aria-label="Chèn video Google Drive" onClick={() => insert("video")}><Video size={16} /></button>
       {scope && <>
+        <button type="button" className="drive-audio-trigger" aria-expanded={audioLink !== null}
+          onClick={() => { setStatus(""); setAudioLink(audioLink === null ? "" : null); }}>
+          <Headphones size={16} /> Audio Drive
+        </button>
         <input ref={fileInput} hidden type="file" accept=".mp3,audio/mpeg" onChange={(e) => {
           const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; void upload(file);
         }} />
-        <button type="button" aria-label="Tải audio" disabled={uploading} onClick={() => fileInput.current?.click()}><AudioLines size={16} /></button>
+        <button type="button" title="Tải MP3 từ máy" aria-label="Tải audio" disabled={uploading} onClick={() => fileInput.current?.click()}><AudioLines size={16} /></button>
       </>}
     </div>
+    {scope && audioLink !== null && (
+      <div className="drive-audio-input">
+        <input autoFocus aria-label="Liên kết audio Google Drive" placeholder="Dán link Google Drive của file nghe"
+          value={audioLink} onChange={e => { setStatus(""); setAudioLink(e.target.value); }}
+          onKeyDown={e => {
+            if (e.key === "Enter") { e.preventDefault(); insertDriveAudio(); }
+            if (e.key === "Escape") { e.stopPropagation(); setAudioLink(null); setStatus(""); }
+          }} />
+        <button type="button" className="exercise-secondary" onClick={insertDriveAudio}>Chèn audio</button>
+        <small>Đặt quyền xem trên Drive cho học viên trước khi chia sẻ bài.</small>
+      </div>
+    )}
     {uploading && <ContentLoader label="Đang tải audio" compact />}
     {status && <p role="alert">{status}</p>}
     <EditorContent editor={editor} />

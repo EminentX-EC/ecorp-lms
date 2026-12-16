@@ -53,6 +53,11 @@ test("reordering retains slot IDs while invalid references and missing answers a
 
 test("Drive embeds and audio blocks accept only known providers and sanitized markup", () => {
   const id = "1jS2IBW6WYvstXEjtduSK0H8zZ7K5LmrP";
+  const block = `<div data-drive-audio="${id}"></div>`;
+  assert.equal(media.driveVideoId(`https://drive.google.com/file/d/${id}/preview`), id);
+  assert.equal(html.cleanLessonHtml(block), "");
+  assert.equal(html.cleanLessonHtml(block, { audio: true }), block);
+  assert.equal(html.cleanLessonHtml(block.replace(id, "invalid/path"), { audio: true }), "");
   assert.equal(media.driveVideoId(`https://drive.google.com/file/d/${id}/view?t=1.267`), id);
   assert.equal(media.driveVideoId(`https://drive.google.com.bad.test/file/d/${id}/preview`), null);
   assert.equal(media.driveVideoId(`http://drive.google.com/file/d/${id}/preview`), null);

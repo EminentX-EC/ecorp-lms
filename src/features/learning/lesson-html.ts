@@ -23,7 +23,7 @@ export function cleanLessonHtml(html: string, { audio = false } = {}) {
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
-      div: audio ? ["data-drive-video", "data-exercise-audio"] : ["data-drive-video"],
+      div: audio ? ["data-drive-video", "data-drive-audio", "data-exercise-audio"] : ["data-drive-video"],
       img: ["src", "alt", "title"],
       span: ["style"],
     },
@@ -43,7 +43,8 @@ export function cleanLessonHtml(html: string, { audio = false } = {}) {
       if (frame.tag !== "div") return false;
       const video = /^[A-Za-z0-9_-]{10,150}$/.test(frame.attribs["data-drive-video"] ?? "");
       const sound = audio && audioPathPattern.test(frame.attribs["data-exercise-audio"] ?? "");
-      return video || sound ? false : "excludeTag";
+      const driveAudio = audio && /^[A-Za-z0-9_-]{10,150}$/.test(frame.attribs["data-drive-audio"] ?? "");
+      return video || sound || driveAudio ? false : "excludeTag";
     },
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", {

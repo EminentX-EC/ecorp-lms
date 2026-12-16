@@ -47,13 +47,6 @@
   width: 100%;
   box-sizing: border-box;
 }
-.live-portal .main-shell > footer {
-  max-width: 1440px;
-  margin: auto;
-  padding: 15px 24px 25px;
-  font-size: 12px;
-  color: #536784;
-}
 .live-portal .reference-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

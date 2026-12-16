@@ -1,17 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Play } from "lucide-react";
+import { ExternalLink, Headphones, Play } from "lucide-react";
 import { playExerciseAudio } from "@/features/training/exercises/actions";
 import { audioPathPattern } from "./rich-media";
 
-export function EmbeddedMedia({ video, audio }: { video?: string; audio?: string }) {
+export function EmbeddedMedia({ video, audio, driveAudio }: { video?: string; audio?: string; driveAudio?: string }) {
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState("");
   const [error, setError] = useState("");
   const videoId = video && /^[A-Za-z0-9_-]{10,150}$/.test(video) ? video : null;
   const audioPath = audio && audioPathPattern.test(audio) ? audio : null;
+  if (driveAudio && /^[A-Za-z0-9_-]{10,150}$/.test(driveAudio)) {
+    const base = `https://drive.google.com/file/d/${driveAudio}`;
+    return (
+      <div className="lesson-inline-media drive-listening">
+        <div>
+          <strong><Headphones size={16} /> Bài nghe</strong>
+          <a href={base + "/view"} target="_blank" rel="noopener noreferrer">
+            Mở trên Drive <ExternalLink size={13} />
+          </a>
+        </div>
+        <iframe key={driveAudio} src={base + "/preview"} title="Bài nghe Google Drive"
+          loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
+      </div>
+    );
+  }
   if (!videoId && !audioPath) return null;
 
   async function play() {
@@ -50,16 +65,16 @@ export function EmbeddedMedia({ video, audio }: { video?: string; audio?: string
 }
 
 // Only pass server-sanitized HTML. Portals let each media block maintain its own playback.
-export function RichContent({ html }: { html: string }) {
+export const RichContent = memo(function RichContent({ html }: { html: string }) {
   const container = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState<HTMLElement[]>([]);
   useEffect(() => {
-    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-drive-video], div[data-exercise-audio]") ?? []));
+    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-drive-video], div[data-drive-audio], div[data-exercise-audio]") ?? []));
   }, [html]);
   return <>
     <div ref={container} className="lesson-rich-text" dangerouslySetInnerHTML={{ __html: html }} />
     {slots.map((slot, index) => createPortal(
-      <EmbeddedMedia video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
+      <EmbeddedMedia driveAudio={slot.dataset.driveAudio} video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
     ))}
   </>;
-}
+});

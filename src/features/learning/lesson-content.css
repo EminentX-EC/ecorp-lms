@@ -166,3 +166,40 @@ body.lms-theme .live-portal .lesson-editor-actions .lesson-save {
 .lesson-editor-error {
   color: #9c2435;
 }
+.lesson-editor-toolbar button.drive-audio-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 9px;
+}
+.drive-audio-input, .drive-listening > div, .drive-listening :is(strong, a) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.drive-audio-input, .lesson-inline-media.drive-listening {
+  background: #f1f6ff;
+  padding: 10px;
+  color: #174788;
+  font-size: 13px;
+  min-width: 0;
+}
+.drive-audio-input input {
+  flex: 1 1 180px;
+  min-width: 0;
+  border: 1px solid #cbdcf7;
+  background: white;
+  border-radius: 8px;
+  padding: 8px;
+}
+.drive-audio-input small { flex-basis: 100%; }
+.lesson-inline-media.drive-listening { border-radius: 12px; }
+.drive-listening > div { justify-content: space-between; margin-bottom: 8px; }
+.drive-listening a { font-size: 12px; color: #0657b9; }
+.lesson-inline-media.drive-listening iframe {
+  height: 140px;
+  aspect-ratio: auto;
+  border-radius: 8px;
+  background: white;
+}

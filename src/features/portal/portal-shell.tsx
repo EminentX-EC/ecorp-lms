@@ -237,7 +237,6 @@ export function PortalShell({
             >
               {children}
             </main>
-            <footer>ECORP English · With ECORP, be your better version.</footer>
           </div>
           <nav className="mobile-bottom-nav" aria-label="Menu điện thoại">
             {items
