@@ -96,7 +96,7 @@ export function ExercisePreview({
         className="exercise-answer-status"
         data-correct={result ?? undefined}
       >
-        {result === null ? "Chưa chấm tự động" : result ? "Đúng" : "Chưa đúng"}
+        {result === null ? "Chưa chấm tự động" : q.grading === "word_count" ? (result ? "Đạt số từ" : "Chưa đủ số từ") : result ? "Đúng" : "Chưa đúng"}
       </small>
     );
   };
@@ -331,7 +331,7 @@ export function ExercisePreview({
               q.kind === "gap"
                 ? q.accepted.join(" / ")
                 : q.kind === "speaking" || q.kind === "writing"
-                  ? (q.grading ?? "Chưa cấu hình chấm")
+                  ? (q.grading === "word_count" ? `Tối thiểu ${q.minWords} từ hợp lệ` : q.grading ?? "Chưa cấu hình chấm")
                   : q.correct
                       .map((id) => items.find((c) => c.id === id)?.text)
                       .join(q.kind === "order" ? " → " : ", ");

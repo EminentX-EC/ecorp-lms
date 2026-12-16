@@ -33,7 +33,7 @@ const questionSchema = z.object({
     "order",
     "speaking",
   ]),
-  grading: z.enum(["ai", "self", "manual", "rubric"]).optional(),
+  grading: z.enum(["ai", "self", "manual", "rubric", "word_count"]).optional(),
   number: z.number().int().positive().max(9999).optional(),
   prompt: z.string().max(6000),
   points: z.number().min(0.01).max(100),
@@ -154,6 +154,29 @@ const wordPattern = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 export function countWords(value: string) {
   return value.match(wordPattern)?.length ?? 0;
 }
+// Only for minimum-length writing tasks. Keep gap-fill word limits unchanged.
+export function writingWordCount(value: string) {
+  const words = normalizeAnswer(value).match(wordPattern) ?? [];
+  const valid = words.filter(word => !/^(.)\1{2,}$/u.test(word) && !/^(.{2,})\1{3,}$/u.test(word));
+  let total = 0;
+  for (let i = 0; i < valid.length;) {
+    let advance = 1, credit = 1;
+    // Collapse three or more consecutive copies of a word or short phrase.
+    for (let size = 1; size <= 12 && i + 3 * size <= valid.length; size++) {
+      let end = i + size;
+      while (end < valid.length && valid[end] === valid[end - size]) end++;
+      const repeats = Math.floor((end - i) / size);
+      if (repeats >= 3) {
+        advance = repeats * size;
+        credit = size;
+        break;
+      }
+    }
+    total += credit;
+    i += advance;
+  }
+  return total;
+}
 export function normalizeAnswer(value: string) {
   return value
     .normalize("NFC")
@@ -173,6 +196,10 @@ export function checkAnswer(
   question: Question,
   answer: Answer | undefined,
 ): boolean | null {
+  if (question.kind === "writing" && question.grading === "word_count") {
+    const text = Array.isArray(answer) ? answer.join(" ") : answer ?? "";
+    return question.minWords > 0 && writingWordCount(text) >= question.minWords;
+  }
   if (question.kind === "writing" || question.kind === "speaking") return null;
   if (question.kind === "order")
     return (
@@ -328,6 +355,8 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
             add("review", "Đáp án này đã được dùng trong Task.", q.id);
           else assigned.add(answer);
         }
+        if (q.grading === "word_count" && (q.kind !== "writing" || !q.minWords))
+          add("review", "Cần đặt số từ tối thiểu cho bài viết.", q.id);
         if (
           ["passage", "form", "table"].includes(task.layout) &&
           (q.kind === "gap" || q.kind === "bank") &&

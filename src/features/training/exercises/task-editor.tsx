@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import {
   formats,
   countWords,
+  writingWordCount,
   kinds,
   newChoice,
   newQuestion,
@@ -302,12 +303,13 @@ export function QuestionEditor({
             }
           >
             <option value="">Chưa thiết lập</option>
+            {q.kind === "writing" && <option value="word_count">Đủ số từ hợp lệ</option>}
             <option value="self">Tự đối chiếu</option>
             <option value="ai">AI</option>
             <option value="rubric">Rubric</option>
             <option value="manual">Thủ công</option>
           </select>
-          <small>Bản nháp chỉ lưu cấu hình, không chấm tự luận.</small>
+          <small>{q.grading === "word_count" ? "Đạt khi đủ số từ tối thiểu. Bỏ qua chuỗi ký tự và cụm từ lặp liên tiếp." : "Bản nháp chỉ lưu cấu hình, không chấm tự luận."}</small>
         </label>
       )}
       {q.kind === "writing" && (
@@ -641,7 +643,8 @@ export function WritingAnswer({
 }) {
   const fields = question.fields.filter((field) => field.trim());
   const labels = fields.length ? fields : ["Câu trả lời"];
-  const total = countWords(value.join(" "));
+  const raw = countWords(value.join(" "));
+  const total = question.grading === "word_count" ? writingWordCount(value.join(" ")) : raw;
   return (
     <div className="exercise-fields">
       {labels.map((label, i) => (
@@ -664,6 +667,7 @@ export function WritingAnswer({
       <small aria-live="polite">
         {total}
         {question.minWords ? ` / ${question.minWords}` : ""} từ
+        {raw > total && ` · Đã loại ${raw - total} từ lặp`}
         {question.minWords > 0 && total >= question.minWords
           ? " · Đạt yêu cầu số từ"
           : ""}

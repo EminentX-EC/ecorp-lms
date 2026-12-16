@@ -829,30 +829,27 @@ export function ExerciseEditor({
                   : "Nhập và xem trước"}
             </button>
           </section>
-          <section className="exercise-card exercise-fields">
+          <section className="exercise-card exercise-fields exercise-word-guide">
             <h2>Cấu trúc Word</h2>
             <div className="exercise-example">
               <strong>PART 1 – READING</strong>
-              <br />
-              TASK 1 – Questions 1–2 – Main ideas
-              <br />
-              Type: Single Choice
-              <br />
-              Description: Choose one answer for each question.
-              <br />
-              1. What is the main idea?
-              <br />
-              A. … &nbsp; B. … &nbsp; C. …
+              <strong>TASK 1 – Question 1 – Main idea</strong>
+              <div>Type: Single Choice</div>
+              <div>Description: Choose one answer.</div>
+              <div className="exercise-sample-question">1. What is the main idea?</div>
+              <div>A. …<br />B. …<br />C. …</div>
             </div>
             <p>
-              Tên Task là toàn bộ dòng Heading 3. Description có thể bỏ trống.
-              Không có Task? Đặt Type sau nội dung Part, ngay trước câu đầu
-              tiên. Dùng số câu gõ trực tiếp, ví dụ 1. hoặc (1) ______ trong
-              bảng.
+              <strong>Đề bài.</strong> Dùng Heading 2 cho Part và Heading 3 cho toàn bộ tên Task.
+              Nếu không có Task, đặt Type ngay trước câu đầu tiên. Có thể bỏ qua Description.
             </p>
             <p>
-              Answer Key ghi theo PART. Dùng “ / ” cho đáp án tương đương, dấu
-              phẩy cho nhiều lựa chọn và dấu &gt; cho thứ tự.
+              <strong>Đánh số.</strong> Gõ trực tiếp 1., 2. hoặc (1) ______ trong bảng.
+              Mỗi phương án A, B, C viết trên một dòng.
+            </p>
+            <p>
+              <strong>Answer Key.</strong> Ghi theo Part, mỗi câu một dòng.
+              Dùng “ / ” cho đáp án tương đương, dấu phẩy cho nhiều lựa chọn và “&gt;” cho thứ tự.
             </p>
             <details>
               <summary>

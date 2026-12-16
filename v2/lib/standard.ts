@@ -59,7 +59,7 @@ function keyMap(data: string[]) {
 function answer(t: Task, q: Question, raw: string) {
   if (!raw || raw === "—") return;
   if (q.kind === "writing" || q.kind === "speaking") {
-    if (/^(ai|self|manual|rubric)$/i.test(raw))
+    if (/^(ai|self|manual|rubric)$/i.test(raw) || (q.kind === "writing" && raw === "word_count"))
       q.grading = raw.toLowerCase() as Question["grading"];
     else q.needsReview = "Kiểm tra hướng dẫn chấm tự luận.";
     return;

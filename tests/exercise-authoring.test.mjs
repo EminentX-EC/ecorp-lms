@@ -144,3 +144,14 @@ test("YouTube video links are reduced to a validated ID in lessons and exercise 
     assert.equal(html.cleanLessonHtml(block.replace(id, "invalid/path"), { audio }), "");
   }
 });
+
+test("minimum writing length excludes repeated characters and repeated runs", () => {
+  const task = model.newTask();
+  const q = { ...model.newQuestion("writing"), grading: "word_count", minWords: 100 };
+  const text = Array.from({length: 20}, (_, i) => "I like reading chapter " + (i + 1)).join(" ");
+  assert.equal(model.checkAnswer(task, q, [text]), true);
+  assert.equal(model.checkAnswer(task, q, text.split(" ").slice(1).join(" ") + " aaaaa bbbb cccc"), false);
+  assert.equal(model.checkAnswer(task, q, "Hi! hi HI ".repeat(50)), false);
+  assert.equal(model.checkAnswer(task, q, "I like music. ".repeat(50)), false);
+  assert.equal(model.writingWordCount("I think that that book is well-known."), 7);
+});
