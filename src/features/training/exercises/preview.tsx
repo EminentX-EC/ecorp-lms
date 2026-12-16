@@ -45,7 +45,7 @@ export function ExercisePreview({
   const [picked, setPicked] = useState("");
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const [jump, setJump] = useState("");
-  const [split, setSplit] = useState(50);
+  const [preferredSplit, setSplit] = useState<number | null>(null);
   const resizeSplit = (n: number) =>
     setSplit(Math.max(30, Math.min(70, Math.round(n))));
   const [readingSize, setReadingSize] = useState(13.5);
@@ -90,6 +90,23 @@ export function ExercisePreview({
   useEffect(() => {
     if (activePart && activeTask) onSelect?.(activePart, activeTask);
   }, [activePart, activeTask, onSelect]);
+  const isLongMatch = current?.task.format === "Matching" && current.task.questions.length > 6;
+  useEffect(() => {
+    if (!isLongMatch) return;
+    const fitWorksheet = () => {
+      const panel = root.current;
+      if (!panel || window.innerWidth < 1000) return;
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.height <= window.innerHeight && bounds.bottom > window.innerHeight)
+        panel.scrollIntoView({ block: "nearest", behavior: "instant" });
+    };
+    const frame = requestAnimationFrame(fitWorksheet);
+    window.addEventListener("resize", fitWorksheet);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", fitWorksheet);
+    };
+  }, [activeTask, isLongMatch]);
   if (!current)
     return (
       <div className="exercise-card">
@@ -97,6 +114,7 @@ export function ExercisePreview({
       </div>
     );
   const { part, task } = current;
+  const split = preferredSplit ?? (isLongMatch && !part.html?.trim() ? 30 : 50);
   const issues = validateDraft(document);
   const invalid = new Set(
     issues.filter((issue) => issue.question).map((issue) => issue.question),

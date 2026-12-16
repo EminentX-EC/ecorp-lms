@@ -300,3 +300,42 @@
 @container (max-width:490px){.meaning-bank {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @container (max-width:350px){.meaning-slots {grid-template-columns:1fr;}}
 @container (max-width:220px){.meaning-bank {grid-template-columns:1fr;}}
+
+/* Keep the vocabulary and its drop targets in view together on laptops. */
+@media (min-width: 1000px) {
+  .exercise-author .exercise-preview:has(.long-match) :is(.worksheet-part-source,.exercise-preview-content) {
+    height: auto;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+  .exercise-preview:has(.long-match) .worksheet-part-source {max-height: 62dvh;}
+  .long-match :is(.meaning-bank,.meaning-slots) {gap: 4px 6px;}
+  .long-match .meaning-bank {padding: 6px;}
+  .long-match .meaning-slots {margin-top: 8px;}
+  .exercise-author .long-match .meaning-bank button,
+  .exercise-author .long-match .meaning-target {
+    min-height: 28px;
+    height: auto;
+    padding: 3px 5px;
+    line-height: 1.22;
+  }
+  @container (min-width: 425px) {
+    .meaning-bank {grid-template-columns: repeat(4,minmax(0,1fr));}
+    .meaning-slots > div {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+    }
+    .meaning-slots strong {padding:0;font-size:13px;line-height:1.25;}
+    .meaning-slots > div:has(.meaning-edit) {padding-right:22px;}
+    .long-match button.meaning-target {margin:0;}
+    .exercise-author .meaning-slots .meaning-edit {min-height:24px;padding:1px 3px;right:0;top:50%;transform:translateY(-50%);}
+  }
+}
+@media (min-width: 1000px) {
+  @container (min-width: 640px) {
+    .meaning-slots {grid-template-columns: repeat(3,minmax(0,1fr));}
+  }
+}
