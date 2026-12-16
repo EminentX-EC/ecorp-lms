@@ -205,12 +205,6 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                     {course.lessons.filter((l) => l.vlog).length} Vlog
                   </p>
                 </div>
-                {(course.canWrite || course.canWriteExercise) && course.lessons.length > 0 && (
-                  <a className="training-preview-link" target="_blank" rel="noopener noreferrer"
-                    href={`/admin/training/assignments?course=${course.version}&preview=${course.lessons[0].number}${!course.canWrite && course.canWriteExercise ? "&exercise=1" : ""}`}>
-                    <ExternalLink size={15} /> Xem như học viên
-                  </a>
-                )}
                 {course.canDelete && course.lessons.length > 0 && (
                   <div className="training-bulk-actions">
                     <label>
@@ -269,6 +263,18 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                       <h3>
                         <span>{String(l.number).padStart(2, "0")}</span>
                         {l.title}
+                        {(course.canWrite || course.canWriteExercise) && (
+                          <a
+                            className="training-preview-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={`/admin/training/assignments?course=${course.version}&preview=${l.number}${course.canWrite ? "" : "&exercise=1"}`}
+                            title="Xem như học viên"
+                            aria-label={`Xem như học viên · Lesson ${l.number}: ${l.title} (mở tab mới)`}
+                          >
+                            <ExternalLink size={16} aria-hidden="true" />
+                          </a>
+                        )}
                         {l.vlog && (
                           <small>
                             <Video size={13} />
