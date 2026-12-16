@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { colorPalette } from "../learning/matching-colors";
 import { Button } from "@/components/ui/button";
 import {
   extraReading,
@@ -37,14 +38,6 @@ import { WorksheetQuestionLabel } from "@/features/learning/worksheet-question-l
 type ChoiceLayout = "short" | "long";
 type Answer = string | string[];
 type Answers = Record<string, Answer>;
-const colorPalette = [
-  "#7c3aed",
-  "#007d85",
-  "#b45309",
-  "#be185d",
-  "#245dc1",
-  "#397323",
-];
 function randomColors() {
   const p = [...colorPalette];
   for (let i = p.length - 1; i > 0; i--) {

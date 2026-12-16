@@ -45,6 +45,9 @@ export function ExercisePreview({
   const [picked, setPicked] = useState("");
   const [questionsOpen, setQuestionsOpen] = useState(false);
   const [jump, setJump] = useState("");
+  const [split, setSplit] = useState(50);
+  const resizeSplit = (n: number) =>
+    setSplit(Math.max(30, Math.min(70, Math.round(n))));
   const [readingSize, setReadingSize] = useState(13.5);
   const [highlight, setHighlight] = useState(false);
   const [marks] = useState(() =>
@@ -439,7 +442,10 @@ export function ExercisePreview({
           <small>{task.format}</small>
         </div>
       )}
-      <div className="exercise-preview-grid">
+      <div
+        className="exercise-preview-grid"
+        style={{ "--source-width": split + "%" } as React.CSSProperties}
+      >
         <div
           className="worksheet-part-source"
           style={
@@ -477,6 +483,45 @@ export function ExercisePreview({
               </small>
             ))}
         </div>
+        <div
+          className="worksheet-divider"
+          role="separator"
+          tabIndex={0}
+          aria-orientation="vertical"
+          aria-label="Điều chỉnh độ rộng cột Part"
+          aria-valuemin={30}
+          aria-valuemax={70}
+          aria-valuenow={split}
+          title="Kéo để chỉnh độ rộng. Nhấp đúp để chia đều."
+          onDoubleClick={() => setSplit(50)}
+          onPointerDown={(e) => {
+            if (e.button === 0) {
+              e.preventDefault();
+              e.currentTarget.focus();
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
+          }}
+          onPointerMove={(e) => {
+            const box = e.currentTarget.parentElement?.getBoundingClientRect();
+            if (box?.width && e.currentTarget.hasPointerCapture(e.pointerId))
+              resizeSplit(((e.clientX - box.left) * 100) / box.width);
+          }}
+          onKeyDown={(e) => {
+            const n = (
+              {
+                ArrowLeft: split - 2,
+                ArrowRight: split + 2,
+                Home: 30,
+                End: 70,
+                Enter: 50,
+              } as Record<string, number>
+            )[e.key];
+            if (n !== undefined) {
+              e.preventDefault();
+              resizeSplit(n);
+            }
+          }}
+        />
         <div
           className={
             "exercise-preview-content" +

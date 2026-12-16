@@ -1,3 +1,4 @@
+import { matchingColor } from "../../learning/matching-colors";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Task, Answer } from "./model";
 
@@ -17,7 +18,14 @@ export function MatchingPairs({
   const [picked, setPicked] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<
-    { id: string; x1: number; y1: number; x2: number; y2: number }[]
+    {
+      id: string;
+      color: string;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+    }[]
   >([]);
   const pair = (q: string, id: string) => {
     if (keys || !task.questions.some((item) => item.id === q)) return;
@@ -33,7 +41,7 @@ export function MatchingPairs({
     const measure = () => {
       const bounds = area.getBoundingClientRect();
       setLines(
-        task.questions.flatMap((q) => {
+        task.questions.flatMap((q, i) => {
           const end = keys ? q.correct[0] : answers[q.id];
           const a = area
             .querySelector('[data-from="' + q.id + '"]')
@@ -45,6 +53,7 @@ export function MatchingPairs({
             ? [
                 {
                   id: q.id,
+                  color: matchingColor(i),
                   x1: a.right - bounds.left,
                   y1: a.top + a.height / 2 - bounds.top,
                   x2: b.left - bounds.left,
@@ -64,11 +73,19 @@ export function MatchingPairs({
   return (
     <div className="worksheet-match" ref={root}>
       <svg aria-hidden="true">
-        {lines.map((l) => (
-          <line key={l.id} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
-        ))}
+        {lines.map((l) => {
+          const mid = (l.x1 + l.x2) / 2;
+          const d = `M ${l.x1} ${l.y1} C ${mid} ${l.y1}, ${mid} ${l.y2}, ${l.x2} ${l.y2}`;
+          return (
+            <g key={l.id} fill="none">
+              <path d={d} stroke="white" strokeWidth={6} />
+              <path d={d} stroke={l.color} strokeWidth={2.5} />
+            </g>
+          );
+        })}
       </svg>
       <div>
+        <strong>Questions</strong>
         {task.questions.map((q, i) => {
           const target = task.bank.find(
             (v) => v.id === (keys ? q.correct[0] : answers[q.id]),
@@ -77,6 +94,13 @@ export function MatchingPairs({
             <div key={q.id} data-question={q.id}>
               <button
                 data-from={q.id}
+                style={
+                  {
+                    "--pair": matchingColor(i),
+                    borderColor:
+                      target || picked === q.id ? matchingColor(i) : undefined,
+                  } as React.CSSProperties
+                }
                 type="button"
                 draggable={!keys}
                 aria-pressed={picked === q.id}
@@ -103,21 +127,35 @@ export function MatchingPairs({
         })}
       </div>
       <div>
-        {task.bank.map((v, i) => (
-          <button
-            type="button"
-            key={v.id}
-            data-to={v.id}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              pair(e.dataTransfer.getData("text/plain"), v.id);
-            }}
-            onClick={() => pair(picked, v.id)}
-          >
-            {String.fromCharCode(65 + i)}. {v.text}
-          </button>
-        ))}
+        <strong>Responses</strong>
+        {task.bank.map((v, i) => {
+          const idx = task.questions.findIndex(
+            (q) => (keys ? q.correct[0] : answers[q.id]) === v.id,
+          );
+          return (
+            <button
+              type="button"
+              key={v.id}
+              data-to={v.id}
+              style={
+                idx >= 0
+                  ? ({
+                      "--pair": matchingColor(idx),
+                      borderColor: matchingColor(idx),
+                    } as React.CSSProperties)
+                  : undefined
+              }
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                pair(e.dataTransfer.getData("text/plain"), v.id);
+              }}
+              onClick={() => pair(picked, v.id)}
+            >
+              {String.fromCharCode(65 + i)}. {v.text}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

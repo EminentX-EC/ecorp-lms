@@ -271,3 +271,16 @@
 .exercise-preview .worksheet-part-source,.exercise-preview .exercise-preview-content {height:auto;max-height:none;padding:12px;}
 .exercise-preview .worksheet-part-source:empty {padding:0;}
 }
+
+.worksheet-match button:is([data-from],[data-to]) {position:relative;}
+.worksheet-match button:is([data-from],[data-to])::after {content:"";position:absolute;top:50%;transform:translateY(-50%);width:8px;height:8px;border:1px solid white;border-radius:50%;background:var(--pair,#92a6c2);}
+.worksheet-match [data-from]::after {right:-4px;}
+.worksheet-match [data-to]::after {left:-4px;}
+.worksheet-match button[style*="border-color"] {background:color-mix(in srgb,var(--pair) 9%,white);}
+.worksheet-match > div > strong {font-size:11px;color:#506583;}
+.worksheet-divider {display:none;}
+@media(min-width:721px){
+.exercise-author .exercise-preview .exercise-preview-grid {position:relative;grid-template-columns:minmax(0,var(--source-width,50%)) minmax(0,1fr);}
+.worksheet-divider {display:block;position:absolute;inset-block:0;left:var(--source-width,50%);transform:translateX(-50%);width:14px;cursor:col-resize;touch-action:none;z-index:2;}
+.worksheet-divider::before {content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:34px;border:1px solid #ae9b77;border-radius:5px;background:#eee1c5;}
+}
