@@ -499,6 +499,7 @@ export function ExerciseEditor({
           onSave={() => save(true)}
           saveLabel={pending ? "Đang lưu…" : approved !== draft ? "Lưu bài tập vào Lesson" : "Đã lưu vào Lesson"}
           saveDisabled={pending || approved === draft}
+          onEditPart={part => {setSelected({part});setPreview(null);}}
           onSelect={selectPreview}
         />
       ) : tab === "manual" ? (

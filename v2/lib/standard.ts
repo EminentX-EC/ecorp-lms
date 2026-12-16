@@ -1,3 +1,4 @@
+import { embedListeningAudio } from "./listening-media";
 import { writingLimits } from "./writing-limits";
 import {
   exerciseSchema,
@@ -232,6 +233,7 @@ export function parseStandard(text: string, separate?: string) {
           "</p>",
       )
       .join("");
+    if (/listening|bài nghe/i.test(p.title) || rows.some(x => /listen to/i.test(x))) p.html = embedListeningAudio(p.html);
     const implicit = !taskPattern.test(rows[first]);
     if (implicit && rows.some((x) => taskPattern.test(x)))
       throw Error("Chọn Type ở từng Task khi Part có nhiều Task.");

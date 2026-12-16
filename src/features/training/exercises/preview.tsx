@@ -11,6 +11,7 @@ import {
   type ExerciseDocument,
   type Question,
 } from "./model";
+import { MatchingPairs } from "./matching-pairs";
 import { SpeakingPreview } from "./speaking";
 import { WritingAnswer } from "./task-editor";
 import "../../learning/worksheet-titles.css";
@@ -19,8 +20,13 @@ export function ExercisePreview({
   document,
   target,
   onEdit,
-  onSelect, onSave, saveLabel, saveDisabled,
+  onEditPart,
+  onSelect,
+  onSave,
+  saveLabel,
+  saveDisabled,
 }: {
+  onEditPart?: (id: string) => void;
   onSave?: () => void;
   saveLabel?: string;
   saveDisabled?: boolean;
@@ -37,6 +43,28 @@ export function ExercisePreview({
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [picked, setPicked] = useState("");
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const [jump, setJump] = useState("");
+  const [readingSize, setReadingSize] = useState(13.5);
+  const [highlight, setHighlight] = useState(false);
+  const [marks] = useState(() =>
+    typeof Highlight === "function" ? new Highlight() : null,
+  );
+  useEffect(() => {
+    if (!marks) return;
+    CSS.highlights.set("worksheet-reading", marks);
+    return () => {
+      CSS.highlights.delete("worksheet-reading");
+    };
+  }, [marks]);
+  useEffect(() => {
+    if (jump) {
+      root.current
+        ?.querySelector<HTMLElement>('[data-question="' + jump + '"]')
+        ?.scrollIntoView({ block: "center" });
+      setJump("");
+    }
+  }, [jump]);
   const root = useRef<HTMLElement>(null);
   const current = steps[index];
   useEffect(() => {
@@ -75,6 +103,7 @@ export function ExercisePreview({
     all: task.questions.length,
   };
   const change = (q: Question, value: Answer) => {
+    if (onEdit && showKey) return;
     setAnswers((previous) => ({ ...previous, [q.id]: value }));
     setChecked(false);
   };
@@ -99,26 +128,47 @@ export function ExercisePreview({
         className="exercise-answer-status"
         data-correct={result ?? undefined}
       >
-        {result === null ? "Chưa chấm tự động" : q.grading === "word_count" ? (result ? "Đạt số từ" : "Chưa đủ số từ") : result ? "Đúng" : "Chưa đúng"}
+        {result === null
+          ? "Chưa chấm tự động"
+          : q.grading === "word_count"
+            ? result
+              ? "Đạt số từ"
+              : "Chưa đủ số từ"
+            : result
+              ? "Đúng"
+              : "Chưa đúng"}
       </small>
     );
   };
   function keyFor(q: Question) {
     if (!onEdit || !showKey) return null;
-            const items =
-              q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
-            const key =
-              q.kind === "gap"
-                ? q.accepted.join(" / ")
-                : q.kind === "speaking" || q.kind === "writing"
-                  ? (q.grading === "word_count" ? `Tối thiểu ${q.minWords} từ hợp lệ` : q.grading ?? "Chưa cấu hình chấm")
-                  : q.correct
-                      .map((id) => items.find((c) => c.id === id)?.text)
-                      .join(q.kind === "order" ? " → " : ", ");
-    return <small className="exercise-inline-key">Đáp án · {key || "Thiếu đáp án"}</small>;
+    const items =
+      q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
+    const key =
+      q.kind === "gap"
+        ? q.accepted.join(" / ")
+        : q.kind === "speaking" || q.kind === "writing"
+          ? q.grading === "word_count"
+            ? `Tối thiểu ${q.minWords} từ hợp lệ`
+            : (q.grading ?? "Chưa cấu hình chấm")
+          : q.correct
+              .map((id) => items.find((c) => c.id === id)?.text)
+              .join(q.kind === "order" ? " → " : ", ");
+    return (
+      <small className="exercise-inline-key">
+        Đáp án · {key || "Thiếu đáp án"}
+      </small>
+    );
   }
   function control(q: Question, compact = false) {
-    const answer = answers[q.id];
+    const keys = Boolean(onEdit && showKey);
+    const answer = !keys
+      ? answers[q.id]
+      : q.kind === "gap"
+        ? q.accepted[0]
+        : ["single", "match", "bank"].includes(q.kind)
+          ? q.correct[0]
+          : q.correct;
     const number =
       q.number ?? task.questions.findIndex((item) => item.id === q.id) + 1;
     if (q.kind === "speaking") return <SpeakingPreview key={q.id} />;
@@ -169,58 +219,44 @@ export function ExercisePreview({
         />
       );
     if (q.kind === "match" || q.kind === "bank") {
-      if (q.kind === "bank")
-        return (
-          <span
-            className="exercise-bank-slot"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              const id = e.dataTransfer.getData("text/plain");
-              if (task.bank.some((item) => item.id === id) && !blocked(q, id))
-                change(q, id);
+      return (
+        <span
+          className="exercise-bank-slot"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text/plain");
+            if (
+              !keys &&
+              task.bank.some((item) => item.id === id) &&
+              !blocked(q, id)
+            )
+              change(q, id);
+          }}
+        >
+          <button
+            type="button"
+            aria-label={`Đặt từ vào ô ${number}`}
+            onClick={() => {
+              if (!keys && picked && !blocked(q, picked)) {
+                change(q, picked);
+                setPicked("");
+              }
             }}
           >
+            {task.bank.find((c) => c.id === answer)?.text ||
+              (q.kind === "match" ? "Ghép nghĩa" : `Ô ${number}`)}
+          </button>
+          {answer && !keys && (
             <button
               type="button"
-              aria-label={`Đặt từ vào ô ${number}`}
-              onClick={() => {
-                if (picked && !blocked(q, picked)) {
-                  change(q, picked);
-                  setPicked("");
-                }
-              }}
+              aria-label={`Xóa từ ở ô ${number}`}
+              onClick={() => change(q, "")}
             >
-              {task.bank.find((c) => c.id === answer)?.text || `Ô ${number}`}
+              ×
             </button>
-            {answer && (
-              <button
-                type="button"
-                aria-label={`Xóa từ ở ô ${number}`}
-                onClick={() => change(q, "")}
-              >
-                ×
-              </button>
-            )}
-          </span>
-        );
-      return (
-        <select
-          aria-label={`Nối cột cho câu ${number}`}
-          value={typeof answer === "string" ? answer : ""}
-          onChange={(e) => change(q, e.target.value)}
-        >
-          <option value="">Chọn vế đúng</option>
-          {task.bank.map((option) => (
-            <option
-              key={option.id}
-              value={option.id}
-              disabled={blocked(q, option.id)}
-            >
-              {option.text}
-            </option>
-          ))}
-        </select>
+          )}
+        </span>
       );
     }
     if (compact && q.kind === "single")
@@ -241,10 +277,17 @@ export function ExercisePreview({
       );
     return (
       <div className="exercise-preview-options">
-        {q.choices.map((choice) => (
-          <label className="exercise-checkbox" data-answer-key={Boolean(onEdit && showKey && q.correct.includes(choice.id))} key={choice.id}>
+        {q.choices.map((choice, i) => (
+          <label
+            className="exercise-checkbox"
+            data-answer-key={Boolean(
+              onEdit && showKey && q.correct.includes(choice.id),
+            )}
+            key={choice.id}
+          >
             <input
               type={q.kind === "single" ? "radio" : "checkbox"}
+              disabled={keys}
               name={q.id}
               checked={
                 Array.isArray(answer)
@@ -263,7 +306,7 @@ export function ExercisePreview({
                 );
               }}
             />
-            {choice.text}
+            <b>{String.fromCharCode(65 + i)}</b> {choice.text}
           </label>
         ))}
       </div>
@@ -284,6 +327,7 @@ export function ExercisePreview({
           {preceding}
           {q ? (
             <span
+              data-question={q?.id}
               data-review-focus={target?.question === q.id}
               className="exercise-slot-transition"
             >
@@ -311,14 +355,70 @@ export function ExercisePreview({
       className="exercise-card exercise-preview"
       aria-label="Xem trước bài tập"
     >
-      <header>
+      <header className="foundation-tools">
         <h2 className="worksheet-title" data-worksheet-title="part">
           {part.title || "Part chưa có tên"}
         </h2>
-        <span>
-          {index + 1} / {steps.length} Task
-        </span>
+        {part.html && /read/i.test(part.title) && (
+          <>
+            <button
+              type="button"
+              onClick={() => setReadingSize((n) => (n >= 18 ? 13.5 : n + 1.5))}
+            >
+              A+
+            </button>
+            {marks && (
+              <button
+                type="button"
+                aria-pressed={highlight}
+                onClick={() => setHighlight(!highlight)}
+              >
+                Highlight
+              </button>
+            )}
+            {marks && highlight && (
+              <button type="button" onClick={() => marks.clear()}>
+                Xóa highlight
+              </button>
+            )}
+          </>
+        )}
+        <button
+          className="question-list-trigger"
+          type="button"
+          aria-expanded={questionsOpen}
+          onClick={() => setQuestionsOpen(!questionsOpen)}
+        >
+          ☷ Questions
+        </button>
       </header>
+      {questionsOpen && (
+        <nav className="worksheet-question-list" aria-label="Danh sách câu hỏi">
+          {steps.map(({ part: p, task: t }, i) => (
+            <div key={t.id}>
+              <strong>
+                {p.title}
+                {t.title ? " · " + t.title : ""}
+              </strong>
+              {t.questions.map((q, j) => (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => {
+                    setIndex(i);
+                    setPicked("");
+                    setChecked(false);
+                    setJump(q.id);
+                    setQuestionsOpen(false);
+                  }}
+                >
+                  {q.number ?? j + 1}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+      )}
       {onEdit && (
         <div className="exercise-inline-actions exercise-preview-actions">
           <button
@@ -340,12 +440,56 @@ export function ExercisePreview({
         </div>
       )}
       <div className="exercise-preview-grid">
-        <div>{part.html && <RichContent html={part.html} />}</div>
-        <div className="exercise-preview-content">
-          {task.title.trim() && (
+        <div
+          className="worksheet-part-source"
+          style={
+            { "--worksheet-copy": readingSize + "px" } as React.CSSProperties
+          }
+          onPointerUp={(e) => {
+            const selection = window.getSelection();
+            if (
+              highlight &&
+              marks &&
+              selection?.rangeCount &&
+              !selection.isCollapsed
+            ) {
+              const range = selection.getRangeAt(0);
+              if (e.currentTarget.contains(range.commonAncestorContainer)) {
+                marks.add(range.cloneRange());
+                selection.removeAllRanges();
+              }
+            }
+          }}
+        >
+          {part.html && <RichContent html={part.html} />}
+          {issues
+            .filter(
+              (i) => i.part === part.id && i.message.startsWith("Thiếu audio"),
+            )
+            .map((i) => (
+              <small key={i.message} role="status">
+                {i.message}{" "}
+                {onEditPart && (
+                  <button type="button" onClick={() => onEditPart(part.id)}>
+                    Gắn audio
+                  </button>
+                )}
+              </small>
+            ))}
+        </div>
+        <div
+          className={
+            "exercise-preview-content" +
+            (task.format === "Matching" ? " matching-workspace" : "")
+          }
+        >
+          {!task.implicit && task.title.trim() && (
             <h3 className="worksheet-title" data-worksheet-title="task">
               {task.title}
             </h3>
+          )}
+          {!task.instructions.trim() && !task.title.trim() && (
+            <p>Trả lời các câu hỏi dưới đây.</p>
           )}
           {task.instructions.trim() && (
             <p className="exercise-keep-lines">{task.instructions}</p>
@@ -422,6 +566,7 @@ export function ExercisePreview({
                 return (
                   <div
                     data-review-focus={target?.question === q.id}
+                    data-question={q.id}
                     className="exercise-diagram-pin"
                     key={q.id}
                     style={{
@@ -436,11 +581,26 @@ export function ExercisePreview({
               })}
             </div>
           )}
+          {task.questions.every((q) => q.kind === "match") && (
+            <MatchingPairs
+              key={task.id}
+              task={task}
+              answers={answers}
+              keys={Boolean(onEdit && showKey)}
+              change={(id, value) => {
+                setAnswers((prev) => ({ ...prev, [id]: value }));
+                setChecked(false);
+              }}
+              edit={onEdit ? (id) => onEdit(part.id, task.id, id) : undefined}
+            />
+          )}
           {task.questions.map((q, position) =>
-            placed.has(q.id) ? null : (
+            placed.has(q.id) ||
+            task.questions.every((item) => item.kind === "match") ? null : (
               <fieldset
                 key={q.id}
                 data-review-focus={target?.question === q.id}
+                data-question={q.id}
                 className="exercise-preview-question"
               >
                 <legend
@@ -489,20 +649,27 @@ export function ExercisePreview({
           Kiểm tra thử
         </button>
         {onSave && index === steps.length - 1 ? (
-          <button className="exercise-primary" type="button" onClick={onSave} disabled={saveDisabled}>{saveLabel}</button>
+          <button
+            className="exercise-primary"
+            type="button"
+            onClick={onSave}
+            disabled={saveDisabled}
+          >
+            {saveLabel}
+          </button>
         ) : (
-        <button
-          className="exercise-secondary"
-          type="button"
-          disabled={index >= steps.length - 1}
-          onClick={() => {
-            setIndex(index + 1);
-            setChecked(false);
-            setPicked("");
-          }}
-        >
-          Tiếp
-        </button>
+          <button
+            className="exercise-secondary"
+            type="button"
+            disabled={index >= steps.length - 1}
+            onClick={() => {
+              setIndex(index + 1);
+              setChecked(false);
+              setPicked("");
+            }}
+          >
+            Tiếp
+          </button>
         )}
       </footer>
     </section>

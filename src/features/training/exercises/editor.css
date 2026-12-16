@@ -167,8 +167,6 @@
 .exercise-diff del {color:#903144}
 .exercise-diff ins {color:#086443}
 .exercise-author .exercise-ai-grid input[type=file] {max-width:100%;min-width:0}
-.exercise-author .exercise-preview-grid:has(> div:first-child:empty) {grid-template-columns:1fr}
-.exercise-preview-grid > div:first-child:empty {display:none}
 @media (min-width: 961px) {
   .exercise-author-grid.exercise-ai-grid {grid-template-columns: minmax(0,1fr) minmax(0,1fr);}
 }
@@ -240,4 +238,36 @@
   border-bottom: 1px solid #dbe5f3;
   border-radius: 0;
   padding: 8px 0 14px;
+}
+
+.exercise-author .exercise-preview {padding:0;background:#fffefa;border:1px solid #e4e6e8;border-radius:11px;overflow:hidden;font-family:"Inter Variable",Inter,sans-serif;font-size:13.5px;}
+.exercise-preview .foundation-tools,.exercise-preview .exercise-preview-actions,.exercise-preview > footer,.worksheet-question-list {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:8px 14px;border-bottom:1px solid #e4e8f1;background:white;}
+.foundation-tools .question-list-trigger {margin-left:auto;}
+.foundation-tools button,.worksheet-question-list button {border:1px solid #cadcf8;background:#eff5ff;color:#114cad;border-radius:6px;padding:5px 8px;}
+.exercise-author .exercise-preview .exercise-preview-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;}
+.exercise-preview .worksheet-part-source,.exercise-preview .exercise-preview-content {display:block;min-width:0;height:clamp(350px,66vh,850px);overflow:auto;padding:16px 18px;}
+.exercise-preview .worksheet-part-source {border-right:1px solid #d4deeb;}
+.exercise-preview .worksheet-part-source .lesson-rich-text,.exercise-preview .worksheet-part-source .lesson-rich-text p {font-size:var(--worksheet-copy);line-height:1.65;}
+::highlight(worksheet-reading){background:#ffe799;}
+.exercise-preview label.exercise-checkbox {position:relative;display:flex;gap:8px;align-items:center;padding:7px;border-radius:8px;border:1px solid #ccddf8;background:#f6f8fc;}
+.exercise-preview .exercise-checkbox input {position:absolute;opacity:0;width:1px;height:1px;}
+.exercise-preview .exercise-checkbox b {padding:3px 6px;border-radius:4px;color:#1558bb;background:#e6efff;}
+.exercise-preview .exercise-checkbox:has(:checked),.exercise-preview .exercise-checkbox:focus-within {outline:2px solid #165cc9;outline-offset:-2px;background:#eaf2ff;}
+.exercise-preview .exercise-checkbox:has(:checked) b {background:#175ac3;color:white;}
+.exercise-preview .exercise-checkbox:has(:checked)::after {content:"✓";color:#175ac3;margin-left:auto;}
+.worksheet-question-list {max-height:230px;overflow:auto;display:grid;}
+.worksheet-question-list strong {display:block;}
+.worksheet-question-list button {margin:3px;}
+.worksheet-match {display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,72px);position:relative;margin-block:14px;}
+.worksheet-match > div {display:grid;align-content:start;gap:8px;}
+.worksheet-match button {min-height:36px;text-align:left;background:#f4f8ff;border:1px solid #c5d8f6;border-radius:7px;padding:6px;width:100%;}
+.worksheet-match [aria-pressed=true] {outline:2px solid #215cca;}
+.worksheet-match [data-question] {position:relative;}
+.worksheet-match [aria-label^="Sửa câu"] {position:absolute;right:1px;top:2px;width:24px;min-height:24px;}
+.worksheet-match button[data-from] {padding-right:22px;}
+.worksheet-match svg {pointer-events:none;position:absolute;inset:0;width:100%;height:100%;stroke:#377bc5;stroke-width:1.6;}
+@media(max-width:720px){
+.exercise-author .exercise-preview .exercise-preview-grid {grid-template-columns:minmax(0,1fr);}
+.exercise-preview .worksheet-part-source,.exercise-preview .exercise-preview-content {height:auto;max-height:none;padding:12px;}
+.exercise-preview .worksheet-part-source:empty {padding:0;}
 }
