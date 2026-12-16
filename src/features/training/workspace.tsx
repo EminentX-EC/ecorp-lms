@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   BookOpen,
+  ArrowDown01,
+  ArrowDown10,
   ClipboardList,
   Plus,
   X,
@@ -17,6 +19,7 @@ import {
   type TrainingCatalog,
   type CourseDraft,
 } from "./model";
+import { compareCourses } from "./course-order";
 import "./training.css";
 const empty = (): CourseDraft => ({
   name: "",
@@ -32,6 +35,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
       catalog.paths[0]?.id ??
       "",
   );
+  const [descending, setDescending] = useState(false);
   const [selected, setSelected] = useState(initialCourse ?? "");
   const [drafts, setDrafts] = useState([empty()]);
   const [error, setError] = useState("");
@@ -49,7 +53,8 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
     lessons: { number: number; title: string }[];
   } | null>(null);
   const router = useRouter();
-  const courses = catalog.courses.filter((c) => c.path === path);
+  const courses = catalog.courses.filter((c) => c.path === path).sort(compareCourses);
+  const sortLabel = descending ? "Xếp từ cơ bản đến nâng cao" : "Xếp từ nâng cao đến cơ bản";
   const course = courses.find((c) => c.version === selected) ?? courses[0];
   const checked =
     selection.version === course?.version
@@ -163,12 +168,19 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
         <aside className="teacher-card training-courses">
           <header>
             <h2>Khóa học</h2>
-            <button type="button" onClick={open} disabled={!catalog.canCreate} aria-label="Tạo khóa học">
-              <Plus size={18} />
+            <button
+              type="button"
+              className="training-sort"
+              aria-label={sortLabel}
+              title={sortLabel}
+              disabled={courses.length < 2}
+              onClick={() => setDescending(!descending)}
+            >
+              {descending ? <ArrowDown10 size={18} /> : <ArrowDown01 size={18} />}
             </button>
           </header>
           <div className="training-course-options">
-            {courses.map((c) => (
+            {(descending ? [...courses].reverse() : courses).map((c, index) => (
               <button
                 type="button"
                 key={c.version}
@@ -178,7 +190,9 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                   setSelection({ version: "", numbers: [] });
                 }}
               >
-                <BookOpen size={18} />
+                <span className="training-order">
+                  {String(descending ? courses.length - index : index + 1).padStart(2, "0")}
+                </span>
                 <span>{c.name}</span>
               </button>
             ))}
@@ -189,7 +203,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
           {course ? (
             <>
               <header>
-                <div>
+                <div className="training-summary">
                   <h2>{course.name}</h2>
                   <p>
                     {course.lessons.length} buổi ·{" "}

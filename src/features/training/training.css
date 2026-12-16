@@ -105,8 +105,21 @@ body.lms-theme .live-portal .training-course-options button {
 .training-course-options button span {
   overflow-wrap: anywhere;
 }
-.training-course-options svg {
-  flex-shrink: 0;
+.training-page .training-sort {
+  padding: 0;
+  min-width: 36px;
+  color: #1257ae;
+  background: #e9f2ff;
+  border-radius: 10px;
+}
+.training-course-options .training-order {
+  flex: none;
+  background: #ffffffcf;
+  padding: 4px 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #1257ae;
 }
 body.lms-theme
   .live-portal
@@ -129,13 +142,20 @@ body.lms-theme
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+.training-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  min-width: 0;
+}
 .training-lessons > header h2 {
   overflow-wrap: anywhere;
 }
 .training-lessons > header p {
   font-size: 12px;
   color: #627997;
-  margin: 6px 0 0;
+  margin: 0;
 }
 .training-lesson-list {
   display: grid;
@@ -531,13 +551,10 @@ body.lms-theme .live-portal .training-delete-confirm {
   .training-courses header h2 {
     font-size: 14px;
   }
-  .training-page .training-courses header button {
-    display: none;
-  }
+
   body.lms-theme .live-portal .training-course-options button {
     max-width: min(100%, 230px);
     padding: 9px;
-
   }
   .training-course-options {
     flex-direction: row;
@@ -551,5 +568,12 @@ body.lms-theme .live-portal .training-delete-confirm {
 @media (max-width: 900px) {
   .training-lesson-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .training-courses header h2 {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
