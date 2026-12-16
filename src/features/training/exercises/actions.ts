@@ -12,7 +12,7 @@ const saveInput = exerciseScope.extend({
   revision: z.number().int().nonnegative(),
 });
 
-export async function saveExerciseDraft(input: unknown) {
+export async function saveExerciseDraft(input: unknown, approve = false) {
   const parsed = saveInput.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message || "Bản nháp không hợp lệ." };
   const { version, number, revision, document } = parsed.data;
@@ -20,7 +20,7 @@ export async function saveExerciseDraft(input: unknown) {
   if (new TextEncoder().encode(JSON.stringify(document)).length > 400000)
     return { error: "Bản nháp quá lớn. Hãy rút gọn nội dung trong Part." };
   const { db } = await portalViewer();
-  const result = await db.rpc("save_training_exercise_document", {
+  const result = await db.rpc(approve ? "approve_training_exercise" : "save_training_exercise_document", {
     vid: version, lesson: number, draft: document, expected_revision: revision,
   });
   if (result.error) return { error: result.error.code === "40001"

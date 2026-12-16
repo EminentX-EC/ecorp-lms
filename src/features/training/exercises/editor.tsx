@@ -104,7 +104,7 @@ export function ExerciseEditor({
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [answerFile, setAnswerFile] = useState<File | null>(null);
-  const [useAI, setUseAI] = useState(false);
+
   const [chat, setChat] = useState(false);
   const [undo, setUndo] = useState<ExerciseDocument | null>(null);
   const [editorKey, remount] = useState(0);
@@ -158,7 +158,9 @@ export function ExerciseEditor({
       ),
     }));
 
-  function save() {
+  const [approved, setApproved] = useState<ExerciseDocument | null>(null);
+  function save(approve = false) {
+    if (approve && issues.length) { setError("Hãy xử lý các cảnh báo trước khi lưu bài chính thức."); return; }
     setError("");
     setMessage("");
     start(async () => {
@@ -167,12 +169,13 @@ export function ExerciseEditor({
           ...scope,
           revision,
           document: draft,
-        });
+        }, approve);
         if (result.error) setError(result.error);
         else if (typeof result.revision === "number") {
           setRevision(result.revision);
           setSaved(draft);
-          setMessage("Đã lưu bản nháp.");
+          if (approve) setApproved(draft);
+          setMessage(approve ? "Đã lưu bài tập chính thức vào Lesson." : "Đã lưu bản nháp.");
         }
       } catch {
         setError("Kết nối bị gián đoạn. Nội dung đang sửa vẫn ở đây.");
@@ -280,7 +283,7 @@ export function ExerciseEditor({
       if (file.size + (answerFile?.size ?? 0) > 4 * 1024 * 1024)
         throw Error("Tổng dung lượng tối đa 4 MB.");
       const { importWorksheet } = await import("./import-worksheet");
-      const result = await importWorksheet(file, answerFile, scope, useAI);
+      const result = await importWorksheet(file, answerFile, scope);
       const parsed = exerciseSchema.parse(result.draft);
       if (!parsed.parts.some((p) => p.tasks.length))
         throw Error("File chưa có nhóm câu hỏi.");
@@ -301,9 +304,9 @@ export function ExerciseEditor({
       setFile(null);
       setAnswerFile(null);
       setMessage(
-        (result.fallback || (useAI
+        (result.usedAI
           ? "AI đã nhập và rà soát đề. Hãy đối chiếu đáp án trước khi lưu."
-          : "Đã nhập Word và kiểm tra cấu trúc. Chọn AI Review nếu cần rà soát nội dung.")) +
+          : "Đã nhập Word và kiểm tra cấu trúc. Chọn AI Review nếu cần rà soát nội dung.") +
           (result.images ? " Cần chèn lại " + result.images + " ảnh." : ""),
       );
     } catch (e) {
@@ -424,7 +427,7 @@ export function ExerciseEditor({
               type="button"
               className="exercise-primary"
               disabled={pending || !dirty}
-              onClick={save}
+              onClick={() => save()}
             >
               <Save size={16} /> Lưu bản nháp
             </button>
@@ -493,6 +496,9 @@ export function ExerciseEditor({
             setSelected({ part, task, question });
             setPreview(null);
           }}
+          onSave={() => save(true)}
+          saveLabel={pending ? "Đang lưu…" : approved !== draft ? "Lưu bài tập vào Lesson" : "Đã lưu vào Lesson"}
+          saveDisabled={pending || approved === draft}
           onSelect={selectPreview}
         />
       ) : tab === "manual" ? (
@@ -785,37 +791,15 @@ export function ExerciseEditor({
             <small>
               Giới hạn tổng 4 MB. Bỏ trống nếu cuối đề đã có Answer Key.
             </small>
-            <label>
-              Phương thức đọc
-              <select
-                disabled={loading}
-                value={useAI ? "ai" : "standard"}
-                onChange={(e) => setUseAI(e.target.value === "ai")}
-              >
-                <option value="standard">
-                  Theo mẫu ECORP · giữ nguyên nội dung
-                </option>
-                <option value="ai">AI phân tích Word tự do</option>
-              </select>
-            </label>
-            {useAI && (
-              <small>
-                Văn bản đề và đáp án sẽ được gửi tới dịch vụ AI. Kiểm tra lại
-                kết quả trước khi lưu.
-              </small>
-            )}
+            <small>Word tự do sẽ được gửi cùng đáp án tới AI để nhận diện cấu trúc.</small>
             <button
               className="exercise-primary"
               type="button"
               disabled={!file || loading}
               onClick={analyze}
             >
-              {useAI ? <AiIcon /> : <Eye size={16} />}
-              {loading
-                ? "Đang đọc Word…"
-                : useAI
-                  ? "Phân tích bằng AI"
-                  : "Nhập và xem trước"}
+              <Eye size={16} />
+              {loading ? "Đang đọc Word…" : "Nhập và xem trước"}
             </button>
           </section>
           <section className="exercise-card exercise-fields exercise-word-guide">
@@ -829,7 +813,7 @@ export function ExerciseEditor({
               <div>A. …<br />B. …<br />C. …</div>
             </div>
             <p>
-              <strong>Đề bài.</strong> Dùng Heading 2 cho Part và Heading 3 cho toàn bộ tên Task.
+              <strong>Đề bài.</strong> Có thể dùng Heading 2 cho Part và Heading 3 cho toàn bộ tên Task.
               Nếu không có Task, đặt Type ngay trước câu đầu tiên. Có thể bỏ qua Description.
             </p>
             <p>
@@ -840,26 +824,8 @@ export function ExerciseEditor({
               <strong>Answer Key.</strong> Ghi theo Part, mỗi câu một dòng.
               Dùng “ / ” cho đáp án tương đương, dấu phẩy cho nhiều lựa chọn và “&gt;” cho thứ tự.
             </p>
-            <details>
-              <summary>
-                {Object.keys(formats).length} dạng bài trong Word mẫu
-              </summary>
-              {Object.entries(formats).map(([name, [kind]]) => (
-                <p key={name}>
-                  {name} · {kinds[kind as Kind]}
-                </p>
-              ))}
-            </details>
-            <a
-              className="exercise-secondary"
-              href="/templates/ECORP-Word-Guide.pdf"
-              download
-            >
-              Tải hướng dẫn 13 dạng bài
-            </a>
             <small>
-              Chèn ảnh và audio trong trình sửa sau khi nhập. Chỉ lưu bản nháp,
-              chưa phát bài cho học viên.
+              Chèn ảnh và audio trong trình sửa sau khi nhập. Duyệt đáp án trước khi lưu bài vào Lesson.
             </small>
           </section>
         </div>

@@ -210,3 +210,34 @@
 .exercise-word-guide details[open] summary {
   margin-bottom: 6px;
 }
+
+.exercise-author .exercise-ai-grid {
+  align-items: stretch;
+}
+.exercise-ai-grid > .exercise-card {
+  align-self: stretch;
+  align-content: start;
+  margin: 0;
+}
+.exercise-ai-grid > .exercise-card > :is(header, h2) {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+.exercise-preview .exercise-inline-key {
+  display: inline-block;
+  margin: 4px 8px 4px 0;
+  font-weight: 600;
+  color: #155e52;
+}
+.exercise-preview label[data-answer-key=true] {
+  border-color: #7cc3aa;
+  background: #e7f7ef;
+}
+.exercise-preview .exercise-preview-question {
+  border: 0;
+  border-bottom: 1px solid #dbe5f3;
+  border-radius: 0;
+  padding: 8px 0 14px;
+}

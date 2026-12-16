@@ -3,7 +3,7 @@ import { SaxesParser } from "saxes";
 
 export const maxWordBytes = 4 * 1024 * 1024;
 
-export async function readWord(file: ArrayBuffer, lesson?: number) {
+export async function readWord(file: ArrayBuffer, lesson?: number, markBold = false) {
   if (file.byteLength > maxWordBytes || file.byteLength < 22)
     throw Error("Tệp Word tối đa 4 MB.");
   const bytes = new DataView(file);
@@ -62,6 +62,7 @@ export async function readWord(file: ArrayBuffer, lesson?: number) {
     "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   let text = "";
   let reading = false;
+  let bold = false;
   let underline = false;
   let openUnderline = false;
   let images = 0;
@@ -82,7 +83,9 @@ export async function readWord(file: ArrayBuffer, lesson?: number) {
       paragraphStyle =
         Object.values(tag.attributes).find((attr) => attr.local === "val")
           ?.value ?? "";
-    if (tag.local === "r") underline = false;
+    if (tag.local === "r") { bold = false; underline = false; }
+    if (markBold && tag.local === "b")
+      bold = !Object.values(tag.attributes).some(a => a.local === "val" && ["false","0","off"].includes(a.value));
     if (tag.local === "u")
       underline = Object.values(tag.attributes).some(
         (attr) => attr.local === "val" && attr.value !== "none",
@@ -93,6 +96,7 @@ export async function readWord(file: ArrayBuffer, lesson?: number) {
     }
     if (tag.local === "t") {
       reading = true;
+      if (bold && !/^heading/i.test(paragraphStyle)) text += "**";
       if (underline) {
         text += "[GẠCH CHÂN: ";
         openUnderline = true;
@@ -107,6 +111,7 @@ export async function readWord(file: ArrayBuffer, lesson?: number) {
   parser.on("closetag", (tag) => {
     if (tag.uri !== namespace) return;
     if (tag.local === "t") {
+      if (bold && !/^heading/i.test(paragraphStyle)) text += "**";
       reading = false;
       if (openUnderline) {
         text += "]";

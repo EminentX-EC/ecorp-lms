@@ -107,7 +107,7 @@ export default async function POST(request: Request) {
         key = (await readWord(await answers.arrayBuffer(), scope.data.number))
           .text;
     }
-    const { text, images } = await readWord(doc, scope.data.number);
+    const { text, images } = await readWord(doc, scope.data.number, mode === "ai");
     if (key && /^answer\s*key\s*:?$/im.test(text))
       throw Error("Chỉ dùng một nguồn đáp án.");
     const draft =

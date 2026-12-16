@@ -19,8 +19,11 @@ export function ExercisePreview({
   document,
   target,
   onEdit,
-  onSelect,
+  onSelect, onSave, saveLabel, saveDisabled,
 }: {
+  onSave?: () => void;
+  saveLabel?: string;
+  saveDisabled?: boolean;
   document: ExerciseDocument;
   target?: { task?: string; question?: string } | null;
   onEdit?: (part: string, task: string, question?: string) => void;
@@ -30,7 +33,7 @@ export function ExercisePreview({
     part.tasks.map((task) => ({ part, task })),
   );
   const [index, setIndex] = useState(0);
-  const [showKey, toggleKey] = useState(false);
+  const [showKey, toggleKey] = useState(Boolean(onEdit));
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [picked, setPicked] = useState("");
@@ -100,6 +103,20 @@ export function ExercisePreview({
       </small>
     );
   };
+  function keyFor(q: Question) {
+    if (!onEdit || !showKey) return null;
+            const items =
+              q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
+            const key =
+              q.kind === "gap"
+                ? q.accepted.join(" / ")
+                : q.kind === "speaking" || q.kind === "writing"
+                  ? (q.grading === "word_count" ? `Tối thiểu ${q.minWords} từ hợp lệ` : q.grading ?? "Chưa cấu hình chấm")
+                  : q.correct
+                      .map((id) => items.find((c) => c.id === id)?.text)
+                      .join(q.kind === "order" ? " → " : ", ");
+    return <small className="exercise-inline-key">Đáp án · {key || "Thiếu đáp án"}</small>;
+  }
   function control(q: Question, compact = false) {
     const answer = answers[q.id];
     const number =
@@ -225,7 +242,7 @@ export function ExercisePreview({
     return (
       <div className="exercise-preview-options">
         {q.choices.map((choice) => (
-          <label className="exercise-checkbox" key={choice.id}>
+          <label className="exercise-checkbox" data-answer-key={Boolean(onEdit && showKey && q.correct.includes(choice.id))} key={choice.id}>
             <input
               type={q.kind === "single" ? "radio" : "checkbox"}
               name={q.id}
@@ -272,7 +289,7 @@ export function ExercisePreview({
             >
               <b>{q.number ?? task.questions.indexOf(q) + 1}</b>{" "}
               {control(q, true)}
-              {status(q)}
+              {status(q)} {keyFor(q)}
             </span>
           ) : (
             "[Ô cần kiểm tra]"
@@ -320,31 +337,6 @@ export function ExercisePreview({
             {showKey ? "Ẩn đáp án" : "Key Answers"}
           </button>
           <small>{task.format}</small>
-        </div>
-      )}
-      {onEdit && showKey && (
-        <div className="exercise-key-list">
-          {task.questions.map((q, i) => {
-            const items =
-              q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
-            const key =
-              q.kind === "gap"
-                ? q.accepted.join(" / ")
-                : q.kind === "speaking" || q.kind === "writing"
-                  ? (q.grading === "word_count" ? `Tối thiểu ${q.minWords} từ hợp lệ` : q.grading ?? "Chưa cấu hình chấm")
-                  : q.correct
-                      .map((id) => items.find((c) => c.id === id)?.text)
-                      .join(q.kind === "order" ? " → " : ", ");
-            return (
-              <button
-                type="button"
-                key={q.id}
-                onClick={() => onEdit(part.id, task.id, q.id)}
-              >
-                <b>{q.number ?? i + 1}.</b> {key || "Thiếu đáp án"}
-              </button>
-            );
-          })}
         </div>
       )}
       <div className="exercise-preview-grid">
@@ -438,7 +430,7 @@ export function ExercisePreview({
                     }}
                   >
                     {control(q, true)}
-                    {status(q)}
+                    {status(q)} {keyFor(q)}
                   </div>
                 );
               })}
@@ -458,7 +450,7 @@ export function ExercisePreview({
                   {q.number ?? position + 1}. {q.prompt || "Câu hỏi"}
                 </legend>
                 {control(q)}
-                {status(q)}
+                {status(q)} {keyFor(q)}
                 {onEdit && (
                   <button
                     type="button"
@@ -484,7 +476,7 @@ export function ExercisePreview({
             setPicked("");
           }}
         >
-          Previous
+          Trước
         </button>
         <span>
           {totals.selected}/{totals.all} đã trả lời
@@ -496,6 +488,9 @@ export function ExercisePreview({
         >
           Kiểm tra thử
         </button>
+        {onSave && index === steps.length - 1 ? (
+          <button className="exercise-primary" type="button" onClick={onSave} disabled={saveDisabled}>{saveLabel}</button>
+        ) : (
         <button
           className="exercise-secondary"
           type="button"
@@ -506,8 +501,9 @@ export function ExercisePreview({
             setPicked("");
           }}
         >
-          Next
+          Tiếp
         </button>
+        )}
       </footer>
     </section>
   );

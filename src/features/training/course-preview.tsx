@@ -29,7 +29,9 @@ export async function coursePreview(
       });
       if (result.error || !result.data)
         return <p>Không thể tải bài tập. Vui lòng thử lại.</p>;
-      const draft = (result.data as { document: unknown }).document;
+      const approved = await db.rpc("approved_training_exercise", {vid, lesson: lesson.number});
+      if (approved.error) return <p>Không thể tải bản bài tập đã duyệt.</p>;
+      const draft = approved.data ?? (result.data as { document: unknown }).document;
       if (draft === null) return <p>Chưa có bản soạn bài tập.</p>;
       const parsed = exerciseSchema.safeParse(draft);
       if (!parsed.success) return <p>Không thể hiển thị bản soạn bài tập.</p>;
