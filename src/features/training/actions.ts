@@ -79,3 +79,49 @@ export async function archiveTrainingCourse(version: string) {
   revalidatePath("/admin/training/assignments");
   return "";
 }
+
+export async function addTrainingLesson(
+  version: string,
+  number: number,
+  title: string,
+  vlog: boolean,
+) {
+  const { db } = await portalViewer();
+  const { data, error } = await db.rpc("add_training_lesson", {
+    vid: version,
+    expected_number: number,
+    lesson_title: title.trim(),
+    vlog,
+  });
+  if (error || data !== number)
+    return error?.code === "22023"
+      ? error.message
+      : error?.code === "42501"
+        ? "Bạn không có quyền tạo Lesson."
+        : "Không thể tạo Lesson. Vui lòng thử lại.";
+  revalidatePath("/admin/training/assignments");
+  return "";
+}
+
+export async function renameTrainingTitle(
+  version: string,
+  number: number,
+  previous: string,
+  title: string,
+) {
+  const { db } = await portalViewer();
+  const { data, error } = await db.rpc("rename_training_title", {
+    vid: version,
+    lesson_no: number,
+    previous_title: previous,
+    new_title: title,
+  });
+  if (error || !data)
+    return error?.code === "22023"
+      ? error.message
+      : error?.code === "42501"
+        ? "Bạn chưa được cấp quyền đổi tên."
+        : "Không thể đổi tên. Vui lòng thử lại.";
+  revalidatePath("/admin/training/assignments");
+  return "";
+}

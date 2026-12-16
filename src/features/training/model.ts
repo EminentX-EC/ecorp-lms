@@ -58,6 +58,8 @@ export const catalogSchema = z.object({
       name: z.string(),
       path: z.string(),
       version: databaseId,
+      canEdit: z.boolean().optional(),
+      nextNumber: z.number().int().positive().optional(),
       canDelete:z.boolean().optional(),
       canWrite: z.boolean().optional(),
       canWriteExercise: z.boolean().optional(),

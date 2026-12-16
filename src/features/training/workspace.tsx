@@ -7,6 +7,7 @@ import {
   ExternalLink,
   ClipboardList,
   Plus,
+  Pencil,
   X,
   Trash2,
   Video,
@@ -19,6 +20,8 @@ import {
   type TrainingCatalog,
   type CourseDraft,
 } from "./model";
+import { RenameDialog, type RenameTarget } from "./rename-dialog";
+import { LessonCreateDialog } from "./lesson-create-dialog";
 import { CourseDeleteDialog } from "./course-delete-dialog";
 import { CourseOrderDialog } from "./course-order-dialog";
 import "./training.css";
@@ -36,6 +39,7 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
       catalog.paths[0]?.id ??
       "",
   );
+  const [rename, setRename] = useState<RenameTarget | null>(null);
   const [selected, setSelected] = useState(initialCourse ?? "");
   const [drafts, setDrafts] = useState([empty()]);
   const [error, setError] = useState("");
@@ -200,7 +204,16 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
             <>
               <header>
                 <div className="training-summary">
-                  <h2>{course.name}</h2>
+                  <div className="training-course-title">
+                    <h2>{course.name}</h2>
+                    {course.canEdit && (
+                      <button type="button" className="training-pencil" title="Đổi tên khóa học"
+                        aria-label="Đổi tên khóa học"
+                        onClick={() => setRename({version:course.version, number:0, title:course.name})}>
+                        <Pencil size={15} />
+                      </button>
+                    )}
+                  </div>
                   <p>
                     {course.lessons.length} buổi ·{" "}
                     {course.lessons.filter((l) => !l.vlog).length} buổi học ·{" "}
@@ -243,6 +256,17 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                     )}
                   </div>
                 )}
+                {course.canWrite && (
+                  <LessonCreateDialog
+                    key={`create-${course.version}`}
+                    course={course}
+                    onCreated={(number) => {
+                      setMessage(`Đã tạo Lesson ${number} trong ${course.name}.`);
+                      setSelection({ version: "", numbers: [] });
+                      router.refresh();
+                    }}
+                  />
+                )}
                 {isAdmin && course.canDelete && (
                   <CourseDeleteDialog
                     key={course.version}
@@ -276,7 +300,14 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                       />
                       <h3>
                         <span>{String(l.number).padStart(2, "0")}</span>
-                        {l.title}
+                        <span className="training-lesson-title">{l.title}</span>
+                        {course.canWrite && (
+                          <button type="button" className="training-pencil" title="Đổi tên Lesson"
+                            aria-label={`Đổi tên Lesson ${l.number}`}
+                            onClick={() => setRename({version:course.version, number:l.number, title:l.title})}>
+                            <Pencil size={14} />
+                          </button>
+                        )}
                         {(course.canWrite || course.canWriteExercise) && (
                           <a
                             className="training-preview-link"
@@ -352,6 +383,15 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
           )}
         </section>
       </div>
+      {rename && (
+        <RenameDialog target={rename} onClose={(saved) => {
+          setRename(null);
+          if (saved) {
+            setMessage(rename.number ? `Đã đổi tên Lesson ${rename.number}.` : "Đã đổi tên khóa học.");
+            router.refresh();
+          }
+        }} />
+      )}
       <dialog
         ref={deletionDialog}
         className="training-dialog training-delete-dialog"

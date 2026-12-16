@@ -947,6 +947,8 @@ export type Database = {
       save_staff_account: {Args:{payload:Json};Returns:string};
       care_class_list: {Args:Record<PropertyKey,never>;Returns:Json};
       care_class_panel: {Args:{cid:string};Returns:Json};
+      rename_training_title: { Args: { vid: string; lesson_no: number; previous_title: string; new_title: string }; Returns: string };
+      add_training_lesson: { Args: { vid: string; expected_number: number; lesson_title: string; vlog: boolean }; Returns: number };
       delete_training_lessons: {Args:{vid:string;numbers:number[]};Returns:number};
       training_access: { Args: Record<PropertyKey, never>; Returns: boolean };
       archive_training_course: { Args: { vid: string }; Returns: boolean };
