@@ -292,6 +292,8 @@
 .meaning-slots > div {position:relative;border:1px solid #d9e4f4;padding:10px;border-radius:9px;}
 .meaning-slots strong {display:block;padding-right:22px;}
 .long-match button {font:inherit;border:1px solid #c5d8ef;border-radius:7px;padding:6px 8px;overflow-wrap:anywhere;min-width:0;background:white;color:#174782;}
+.long-match .meaning-bank button {justify-self:start;align-self:center;width:fit-content;max-width:100%;min-width:min(44px,100%);padding-inline:8px;}
+@media (pointer:coarse) {.exercise-author .long-match .meaning-bank button:not(:disabled) {min-height:40px;}}
 .meaning-bank button[aria-pressed=true]{outline:2px solid #2164c6;}
 .meaning-bank button:disabled {opacity:.55;}
 .long-match button.meaning-target {width:100%;margin-top:7px;justify-content:space-between;border-style:dashed;min-height:34px;background:#f6f9ff;}
