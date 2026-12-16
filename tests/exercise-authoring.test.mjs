@@ -121,3 +121,26 @@ test("AI import maps answer keys and inline slots onto generated IDs and keeps r
     });
   }
 });
+
+test("YouTube video links are reduced to a validated ID in lessons and exercise parts", () => {
+  const id = "A1B2cD3_-45";
+  for (const url of [
+    `https://www.youtube.com/watch?v=${id}&list=abc`,
+    `https://youtu.be/${id}?si=abc`,
+    `https://m.youtube.com/shorts/${id}`,
+    `https://youtube.com/live/${id}`,
+    `https://www.youtube-nocookie.com/embed/${id}`,
+  ]) assert.equal(media.youtubeVideoId(url), id);
+  for (const url of [
+    `https://youtube.com.bad.test/watch?v=${id}`,
+    `https://youtu.be/${id}/extra`,
+    `https://bad.test@www.youtube.com/watch?v=${id}`,
+    `http://youtu.be/${id}`,
+    "https://youtube.com/watch?v=too-short",
+  ]) assert.equal(media.youtubeVideoId(url), null);
+  const block = `<div data-youtube-video="${id}"></div>`;
+  for (const audio of [true, false]) {
+    assert.equal(html.cleanLessonHtml(block, { audio }), block);
+    assert.equal(html.cleanLessonHtml(block.replace(id, "invalid/path"), { audio }), "");
+  }
+});

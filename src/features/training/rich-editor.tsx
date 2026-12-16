@@ -10,7 +10,7 @@ import Image from "@tiptap/extension-image";
 import { Color, TextStyle } from "@tiptap/extension-text-style";
 import { AudioLines, Headphones, Bold, ImagePlus, Italic, Link2, List, ListOrdered, Underline, Video, X } from "lucide-react";
 import { EmbeddedMedia } from "@/features/learning/embedded-media";
-import { audioPathPattern, driveVideoId } from "@/features/learning/rich-media";
+import { audioPathPattern, driveVideoId, youtubeIdPattern, youtubeVideoId } from "@/features/learning/rich-media";
 import { prepareExerciseAudio } from "./exercises/actions";
 import type { ExerciseScope } from "./exercises/model";
 import "../learning/lesson-content.css";
@@ -22,6 +22,10 @@ const MediaNode = Node.create({
   draggable: true,
   addAttributes() {
     return {
+      youtube: {
+        default: null, parseHTML: (el) => el.getAttribute("data-youtube-video"),
+        renderHTML: ({ youtube }) => youtube ? { "data-youtube-video": youtube } : {},
+      },
       video: {
         default: null, parseHTML: (el) => el.getAttribute("data-drive-video"),
         renderHTML: ({ video }) => video ? { "data-drive-video": video } : {},
@@ -38,6 +42,7 @@ const MediaNode = Node.create({
   },
   parseHTML() {
     return [
+      { tag: "div[data-youtube-video]", getAttrs: (el) => youtubeIdPattern.test(el.getAttribute("data-youtube-video") ?? "") ? null : false },
       { tag: "div[data-drive-video]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-video") ?? "") ? null : false },
       { tag: "div[data-drive-audio]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-audio") ?? "") ? null : false },
       { tag: "div[data-exercise-audio]", getAttrs: (el) => audioPathPattern.test(el.getAttribute("data-exercise-audio") ?? "") ? null : false },
@@ -47,7 +52,7 @@ const MediaNode = Node.create({
   addNodeView() {
     return ReactNodeViewRenderer(({ node, deleteNode, selected }) => (
       <NodeViewWrapper contentEditable={false} className="author-media-block" data-selected={selected}>
-        <EmbeddedMedia driveAudio={node.attrs.driveAudio} video={node.attrs.video} audio={node.attrs.audio} />
+        <EmbeddedMedia youtube={node.attrs.youtube} driveAudio={node.attrs.driveAudio} video={node.attrs.video} audio={node.attrs.audio} />
         <button type="button" aria-label="Xóa media khỏi nội dung" onClick={deleteNode}><X size={16} /></button>
       </NodeViewWrapper>
     ));
@@ -102,7 +107,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
   function insert(kind: "link" | "image" | "video") {
     if (!editor) return;
     const value = window.prompt(
-      kind === "link" ? "Địa chỉ liên kết (để trống để gỡ)" : kind === "image" ? "Địa chỉ ảnh HTTPS" : "Dán liên kết video Google Drive",
+      kind === "link" ? "Địa chỉ liên kết (để trống để gỡ)" : kind === "image" ? "Địa chỉ ảnh HTTPS" : "Dán liên kết video YouTube hoặc Google Drive",
       kind === "link" ? editor.getAttributes("link").href ?? "" : "",
     );
     if (value === null) return;
@@ -113,8 +118,12 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
     }
     if (kind === "video") {
       const video = driveVideoId(value);
-      if (!video) { setStatus("Dùng đường dẫn chia sẻ của một tệp video Google Drive."); return; }
-      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: "inlineMedia", attrs: { video } }).run();
+      const youtube = youtubeVideoId(value);
+      if (!video && !youtube) {
+        setStatus("Dùng liên kết HTTPS của một video YouTube hoặc một tệp Google Drive.");
+        return;
+      }
+      editor.chain().focus().insertContentAt(editor.state.selection.to, { type: "inlineMedia", attrs: { video, youtube } }).run();
       return;
     }
     try {
@@ -167,7 +176,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
       <button type="button" aria-label="Danh sách đánh số" aria-pressed={state?.ordered} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><ListOrdered size={16} /></button>
       <button type="button" aria-label="Chèn liên kết" onClick={() => insert("link")}><Link2 size={16} /></button>
       <button type="button" aria-label="Chèn ảnh" onClick={() => insert("image")}><ImagePlus size={16} /></button>
-      <button type="button" aria-label="Chèn video Google Drive" onClick={() => insert("video")}><Video size={16} /></button>
+      <button type="button" aria-label="Chèn video YouTube hoặc Google Drive" title="Chèn video YouTube hoặc Google Drive" onClick={() => insert("video")}><Video size={16} /></button>
       {scope && <>
         <button type="button" className="drive-audio-trigger" aria-expanded={audioLink !== null}
           onClick={() => { setStatus(""); setAudioLink(audioLink === null ? "" : null); }}>

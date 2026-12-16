@@ -4,14 +4,35 @@ import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Headphones, Play } from "lucide-react";
 import { playExerciseAudio } from "@/features/training/exercises/actions";
-import { audioPathPattern } from "./rich-media";
+import { audioPathPattern, youtubeIdPattern } from "./rich-media";
 
-export function EmbeddedMedia({ video, audio, driveAudio }: { video?: string; audio?: string; driveAudio?: string }) {
+export function EmbeddedMedia({ video, audio, driveAudio, youtube }: { youtube?: string; video?: string; audio?: string; driveAudio?: string }) {
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState("");
   const [error, setError] = useState("");
   const videoId = video && /^[A-Za-z0-9_-]{10,150}$/.test(video) ? video : null;
   const audioPath = audio && audioPathPattern.test(audio) ? audio : null;
+  if (youtube && youtubeIdPattern.test(youtube)) {
+    return (
+      <div className="lesson-inline-media">
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${youtube}?autoplay=1&playsinline=1`}
+            title="Video YouTube"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)}>
+            <Play size={16} /> Phát video YouTube
+          </button>
+        )}
+        <a className="lesson-youtube-link" href={`https://www.youtube.com/watch?v=${youtube}`}
+          target="_blank" rel="noopener noreferrer">Mở trên YouTube <ExternalLink size={13} /></a>
+      </div>
+    );
+  }
   if (driveAudio && /^[A-Za-z0-9_-]{10,150}$/.test(driveAudio)) {
     const base = `https://drive.google.com/file/d/${driveAudio}`;
     return (
@@ -69,12 +90,12 @@ export const RichContent = memo(function RichContent({ html }: { html: string })
   const container = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState<HTMLElement[]>([]);
   useEffect(() => {
-    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-drive-video], div[data-drive-audio], div[data-exercise-audio]") ?? []));
+    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-drive-video], div[data-youtube-video], div[data-drive-audio], div[data-exercise-audio]") ?? []));
   }, [html]);
   return <>
     <div ref={container} className="lesson-rich-text" dangerouslySetInnerHTML={{ __html: html }} />
     {slots.map((slot, index) => createPortal(
-      <EmbeddedMedia driveAudio={slot.dataset.driveAudio} video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
+      <EmbeddedMedia youtube={slot.dataset.youtubeVideo} driveAudio={slot.dataset.driveAudio} video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
     ))}
   </>;
 });

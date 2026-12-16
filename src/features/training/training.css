@@ -179,6 +179,7 @@ body.lms-theme
 }
 .training-lesson h3 > span {
   flex: none;
+  line-height: 22px;
   background: #e0edff;
   color: #0c4fb3;
   padding: 5px 9px;
@@ -470,7 +471,7 @@ body.lms-theme .live-portal .training-content-button {
 }
 .training-lesson-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -492,7 +493,7 @@ body.lms-theme .live-portal .training-content-button {
   cursor: pointer;
 }
 .training-lesson-heading input {
-  margin-top: 8px;
+  margin: 0;
 }
 body.lms-theme .live-portal .training-delete {
   color: #b43142;
@@ -586,9 +587,14 @@ body.lms-theme .live-portal .training-delete-confirm {
   place-items: center;
   flex: 0 0 32px;
   height: 32px;
-  margin-inline: -4px;
+  margin-inline: -6px -4px;
+  line-height: 1;
   color: #175dbb;
   border-radius: 9px;
+}
+.training-lesson-heading .training-preview-link svg {
+  display: block;
+  transform: translateY(-1px);
 }
 .training-lesson-heading .training-preview-link:is(:hover, :focus-visible) {
   background: #dfecff;

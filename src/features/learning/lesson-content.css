@@ -203,3 +203,11 @@ body.lms-theme .live-portal .lesson-editor-actions .lesson-save {
   border-radius: 8px;
   background: white;
 }
+.lesson-inline-media .lesson-youtube-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  font-size: 12px;
+  color: #0c4fb3;
+}
