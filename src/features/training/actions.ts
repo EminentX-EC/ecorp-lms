@@ -108,20 +108,29 @@ export async function renameTrainingTitle(
   number: number,
   previous: string,
   title: string,
+  previousVlog?: boolean,
+  vlog = false,
 ) {
   const { db } = await portalViewer();
-  const { data, error } = await db.rpc("rename_training_title", {
+  const args = {
     vid: version,
     lesson_no: number,
     previous_title: previous,
     new_title: title,
-  });
+  };
+  const { data, error } = number
+    ? await db.rpc("edit_training_lesson", {
+        ...args,
+        previous_vlog: previousVlog ?? false,
+        new_vlog: vlog,
+      })
+    : await db.rpc("rename_training_title", args);
   if (error || !data)
     return error?.code === "22023"
       ? error.message
       : error?.code === "42501"
-        ? "Bạn chưa được cấp quyền đổi tên."
-        : "Không thể đổi tên. Vui lòng thử lại.";
+        ? "Bạn chưa được cấp quyền chỉnh sửa."
+        : "Không thể lưu thay đổi. Vui lòng thử lại.";
   revalidatePath("/admin/training/assignments");
   return "";
 }

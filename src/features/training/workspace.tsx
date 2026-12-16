@@ -310,9 +310,9 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                           </span>
                         )}
                         {course.canWrite && (
-                          <button type="button" className="training-pencil" title="Đổi tên Lesson"
-                            aria-label={`Đổi tên Lesson ${l.number}`}
-                            onClick={() => setRename({version:course.version, number:l.number, title:l.title})}>
+                          <button type="button" className="training-pencil" title="Sửa Lesson"
+                            aria-label={`Sửa Lesson ${l.number}`}
+                            onClick={() => setRename({version:course.version, number:l.number, title:l.title, vlog:l.vlog})}>
                             <Pencil size={16} />
                           </button>
                         )}
@@ -389,7 +389,7 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
         <RenameDialog target={rename} onClose={(saved) => {
           setRename(null);
           if (saved) {
-            setMessage(rename.number ? `Đã đổi tên Lesson ${rename.number}.` : "Đã đổi tên khóa học.");
+            setMessage(rename.number ? `Đã cập nhật Lesson ${rename.number}.` : "Đã đổi tên khóa học.");
             router.refresh();
           }
         }} />
@@ -583,14 +583,15 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                         { length: Math.max(0, Math.min(d.total, 200)) },
                         (_, n) => {
                           const number = n + 1;
-                          const active = vlogs.includes(number);
+                          const vlogIndex = vlogs.indexOf(number);
+                          const active = vlogIndex >= 0;
                           return (
                             <button
                               type="button"
                               key={number}
                               aria-pressed={active}
                               aria-label={`Vlog buổi ${number}`}
-                              title={active ? "Bỏ Vlog" : "Chọn làm Vlog"}
+                              title={active ? `Vlog ${vlogIndex + 1} · Bỏ Vlog` : "Chọn làm Vlog"}
                               onClick={() => update(i, "vlogs", active
                                 ? vlogs.filter(v => v !== number)
                                 : [...vlogs, number].sort((a, b) => a - b))}

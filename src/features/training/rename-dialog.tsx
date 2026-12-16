@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { renameTrainingTitle } from "./actions";
 
-export type RenameTarget = { version: string; number: number; title: string };
+export type RenameTarget = { version: string; number: number; title: string; vlog?: boolean };
 export function RenameDialog({
   target,
   onClose,
@@ -16,14 +16,16 @@ export function RenameDialog({
   const [busy, setBusy] = useState(false);
   const [title, setTitle] = useState(target.title);
   const [error, setError] = useState("");
+  const [vlog, setVlog] = useState(target.vlog ?? false);
   const cleaned = title.trim().replace(/\s+/g, " ");
+  const changed = cleaned !== target.title || vlog !== (target.vlog ?? false);
   const label = target.number ? "Lesson " + target.number : "khóa học";
   useEffect(() => {
     dialog.current?.showModal();
     input.current?.select();
   }, []);
   async function save() {
-    if (busy || !cleaned || cleaned === target.title) return;
+    if (busy || !cleaned || !changed) return;
     setBusy(true);
     try {
       const issue = await renameTrainingTitle(
@@ -31,6 +33,8 @@ export function RenameDialog({
         target.number,
         target.title,
         cleaned,
+        target.vlog,
+        vlog,
       );
       if (issue) return setError(issue);
       onClose(true);
@@ -51,7 +55,7 @@ export function RenameDialog({
       }}
     >
       <div className="care-dialog-header">
-        <h2 id="rename-title">Đổi tên {label}</h2>
+        <h2 id="rename-title">{target.number ? "Sửa" : "Đổi tên"} {label}</h2>
         <button
           type="button"
           aria-label="Đóng"
@@ -83,7 +87,21 @@ export function RenameDialog({
           />
         </label>
         {target.number > 0 && (
-          <p>Tên mới cũng được cập nhật ở các lớp dùng bài này.</p>
+          <>
+            <label>
+              <input
+                type="checkbox"
+                checked={vlog}
+                disabled={busy}
+                onChange={(e) => {
+                  setVlog(e.target.checked);
+                  setError("");
+                }}
+              />{" "}
+              Buổi Vlog
+            </label>
+            <p>Tên bài được cập nhật ở mọi lớp. Loại buổi chỉ áp dụng cho lớp tạo mới.</p>
+          </>
         )}
         {error && (
           <p role="alert" className="training-error">
@@ -97,9 +115,9 @@ export function RenameDialog({
           <button
             type="submit"
             className="training-add"
-            disabled={busy || !cleaned || cleaned === target.title}
+            disabled={busy || !cleaned || !changed}
           >
-            Lưu tên
+            {target.number ? "Lưu thay đổi" : "Lưu tên"}
           </button>
         </footer>
       </form>
