@@ -2,19 +2,107 @@ import { matchingColor } from "../../learning/matching-colors";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Task, Answer } from "./model";
 
-export function MatchingPairs({
-  task,
-  answers,
-  keys,
-  change,
-  edit,
-}: {
+type MatchingProps = {
   task: Task;
   answers: Record<string, Answer>;
   keys: boolean;
   change: (id: string, value: string) => void;
   edit?: (id: string) => void;
-}) {
+};
+
+export function MatchingPairs(props: MatchingProps) {
+  return props.task.questions.length > 6 ? (
+    <MatchingBank {...props} />
+  ) : (
+    <ConnectedPairs {...props} />
+  );
+}
+
+function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
+  const [picked, setPicked] = useState("");
+  // Choice UUIDs give each bank a stable shuffled order across edits and resizes.
+  const choices = [...task.bank].sort((left, right) =>
+    left.id.localeCompare(right.id),
+  );
+  const used = new Set(task.questions.map((q) => answers[q.id]));
+  function assign(question: string, choice: string) {
+    if (
+      keys ||
+      !choices.some((c) => c.id === choice) ||
+      (!task.reuse && used.has(choice))
+    )
+      return;
+    change(question, choice);
+    setPicked("");
+  }
+  return (
+    <section className="long-match" aria-label="Matching">
+      <p>Kéo nghĩa vào ô tương ứng, hoặc chọn một nghĩa rồi chạm vào ô.</p>
+      <div className="meaning-bank">
+        {choices.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            disabled={keys || (!task.reuse && used.has(c.id))}
+            draggable={!keys && (task.reuse || !used.has(c.id))}
+            aria-pressed={!keys && picked === c.id}
+            onDragStart={(e) => {
+              e.dataTransfer.setData("text/plain", c.id);
+              setPicked(c.id);
+            }}
+            onClick={() => setPicked(picked === c.id ? "" : c.id)}
+          >
+            {c.text}
+          </button>
+        ))}
+      </div>
+      <div className="meaning-slots">
+        {task.questions.map((q, i) => {
+          const choice = task.bank.find(
+            (c) => c.id === (keys ? q.correct[0] : answers[q.id]),
+          );
+          return (
+            <div data-question={q.id} key={q.id}>
+              <strong>
+                {q.number ?? i + 1}. {q.prompt}
+              </strong>
+              {edit && (
+                <button
+                  type="button"
+                  className="meaning-edit"
+                  aria-label={"Sửa câu " + (i + 1)}
+                  onClick={() => edit(q.id)}
+                >
+                  ✎
+                </button>
+              )}
+              <button
+                className="meaning-target"
+                type="button"
+                disabled={keys}
+                aria-label={q.prompt + " · " + (choice?.text ?? "Chọn nghĩa")}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  assign(q.id, e.dataTransfer.getData("text/plain"));
+                }}
+                onClick={() => {
+                  if (picked) assign(q.id, picked);
+                  else if (choice) change(q.id, "");
+                }}
+              >
+                {choice?.text ?? (keys ? "Thiếu đáp án" : "Thả nghĩa vào đây")}
+                {choice && !keys && <span aria-hidden="true"> ×</span>}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
   const [picked, setPicked] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<

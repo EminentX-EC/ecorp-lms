@@ -284,3 +284,19 @@
 .worksheet-divider {display:block;position:absolute;inset-block:0;left:var(--source-width,50%);transform:translateX(-50%);width:14px;cursor:col-resize;touch-action:none;z-index:2;}
 .worksheet-divider::before {content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:8px;height:34px;border:1px solid #ae9b77;border-radius:5px;background:#eee1c5;}
 }
+
+.long-match {container-type:inline-size;}
+.meaning-bank,.meaning-slots {display:grid;gap:8px;}
+.meaning-bank {grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;background:#eef4ff;border-radius:10px;}
+.meaning-slots {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;}
+.meaning-slots > div {position:relative;border:1px solid #d9e4f4;padding:10px;border-radius:9px;}
+.meaning-slots strong {display:block;padding-right:22px;}
+.long-match button {font:inherit;border:1px solid #c5d8ef;border-radius:7px;padding:6px 8px;overflow-wrap:anywhere;min-width:0;background:white;color:#174782;}
+.meaning-bank button[aria-pressed=true]{outline:2px solid #2164c6;}
+.meaning-bank button:disabled {opacity:.55;}
+.long-match button.meaning-target {width:100%;margin-top:7px;justify-content:space-between;border-style:dashed;min-height:34px;background:#f6f9ff;}
+.long-match .meaning-target:disabled {opacity:1;color:#165d51;}
+.long-match .meaning-edit {position:absolute;right:5px;top:4px;border:0;background:transparent;}
+@container (max-width:490px){.meaning-bank {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:350px){.meaning-slots {grid-template-columns:1fr;}}
+@container (max-width:220px){.meaning-bank {grid-template-columns:1fr;}}

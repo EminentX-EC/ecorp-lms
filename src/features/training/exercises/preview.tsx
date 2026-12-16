@@ -102,7 +102,7 @@ export function ExercisePreview({
     issues.filter((issue) => issue.question).map((issue) => issue.question),
   );
   const totals = {
-    selected: task.questions.filter((q) => answers[q.id] !== undefined).length,
+    selected: task.questions.filter((q) => answers[q.id] !== undefined && answers[q.id] !== "").length,
     all: task.questions.length,
   };
   const change = (q: Question, value: Answer) => {
