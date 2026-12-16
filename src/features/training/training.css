@@ -577,3 +577,51 @@ body.lms-theme .live-portal .training-delete-confirm {
     clip-path: inset(50%);
   }
 }
+.training-summary {
+  margin-right: auto;
+}
+.training-preview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #e7f0ff;
+  color: #0c4fb3;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 20px;
+  min-height: 36px;
+}
+.training-preview-link:hover {
+  background: #d7e8ff;
+}
+.training-dialog.training-order-dialog {
+  width: min(480px, calc(100vw - 28px));
+}
+.training-order-dialog ol {
+  padding: 0;
+  margin: 12px 0;
+}
+.training-order-dialog li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 7px 10px;
+  margin: 6px 0;
+  background: white;
+  font-size: 13px;
+}
+.training-order-dialog li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.training-order-dialog li b {
+  color: #0c4fb3;
+  padding-right: 6px;
+}
+.training-page .training-order-dialog li button {
+  padding: 8px;
+  background: #edf4ff;
+}
+body.lms-theme .live-portal .training-order-dialog .care-dialog-header h2 { color: white; }

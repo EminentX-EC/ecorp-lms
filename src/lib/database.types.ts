@@ -949,6 +949,7 @@ export type Database = {
       care_class_panel: {Args:{cid:string};Returns:Json};
       delete_training_lessons: {Args:{vid:string;numbers:number[]};Returns:number};
       training_access: { Args: Record<PropertyKey, never>; Returns: boolean };
+      reorder_training_courses: { Args: { track: string; previous_ids: string[]; ordered_ids: string[] }; Returns: boolean };
       training_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
       create_training_courses: { Args: {payload: Json}; Returns: Json };
       class_management_options:{Args:Record<PropertyKey,never>;Returns:Json};

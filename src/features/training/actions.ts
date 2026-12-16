@@ -45,3 +45,22 @@ export async function deleteLessons(input: unknown) {
   revalidatePath("/admin/training/assignments");
   return { success: true, count: result.data };
 }
+
+export async function reorderCourses(
+  track: string,
+  previous: string[],
+  ordered: string[],
+) {
+  const { db } = await portalViewer();
+  const result = await db.rpc("reorder_training_courses", {
+    track,
+    previous_ids: previous,
+    ordered_ids: ordered,
+  });
+  if (result.error || !result.data)
+    return result.error?.code === "22023"
+      ? "Danh sách đã thay đổi. Tải lại trang rồi thử lại."
+      : "Không thể lưu thứ tự. Kiểm tra quyền quản lý khóa học và thử lại.";
+  revalidatePath("/admin/training/assignments");
+  return "";
+}

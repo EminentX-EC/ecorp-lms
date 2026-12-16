@@ -32,12 +32,14 @@ export function LessonOutline({
   lessons,
   reading,
   assignmentId,
+  previewBase,
 }: {
   courseId: string;
   sessionId: string;
   lessons: OutlineLesson[];
   reading: boolean;
   assignmentId?: string;
+  previewBase?: string;
 }) {
   const [wide, setWide] = useState(reading);
   const [peek, setPeek] = useState(false);
@@ -186,7 +188,11 @@ export function LessonOutline({
               {open && selected && (
                 <div className="outline-links">
                   <PortalLink
-                    href={`/courses/${courseId}/lessons/${lesson.id}`}
+                    href={
+                      previewBase
+                        ? `${previewBase}&preview=${lesson.id}`
+                        : `/courses/${courseId}/lessons/${lesson.id}`
+                    }
                     aria-current={current && reading ? "page" : undefined}
                   >
                     <BookOpen size={15} />
@@ -203,7 +209,11 @@ export function LessonOutline({
                     ) : (
                       <PortalLink
                         key={task.id}
-                        href={`/assignments/${task.id}`}
+                        href={
+                          previewBase
+                            ? `${previewBase}&preview=${lesson.id}&exercise=1`
+                            : `/assignments/${task.id}`
+                        }
                         aria-current={
                           !reading && task.id === assignmentId
                             ? "page"

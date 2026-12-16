@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   BookOpen,
-  ArrowDown01,
-  ArrowDown10,
+  ExternalLink,
   ClipboardList,
   Plus,
   X,
@@ -19,7 +18,7 @@ import {
   type TrainingCatalog,
   type CourseDraft,
 } from "./model";
-import { compareCourses } from "./course-order";
+import { CourseOrderDialog } from "./course-order-dialog";
 import "./training.css";
 const empty = (): CourseDraft => ({
   name: "",
@@ -35,7 +34,6 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
       catalog.paths[0]?.id ??
       "",
   );
-  const [descending, setDescending] = useState(false);
   const [selected, setSelected] = useState(initialCourse ?? "");
   const [drafts, setDrafts] = useState([empty()]);
   const [error, setError] = useState("");
@@ -53,8 +51,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
     lessons: { number: number; title: string }[];
   } | null>(null);
   const router = useRouter();
-  const courses = catalog.courses.filter((c) => c.path === path).sort(compareCourses);
-  const sortLabel = descending ? "Xếp từ cơ bản đến nâng cao" : "Xếp từ nâng cao đến cơ bản";
+  const courses = catalog.courses.filter((c) => c.path === path);
   const course = courses.find((c) => c.version === selected) ?? courses[0];
   const checked =
     selection.version === course?.version
@@ -168,19 +165,16 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
         <aside className="teacher-card training-courses">
           <header>
             <h2>Khóa học</h2>
-            <button
-              type="button"
-              className="training-sort"
-              aria-label={sortLabel}
-              title={sortLabel}
-              disabled={courses.length < 2}
-              onClick={() => setDescending(!descending)}
-            >
-              {descending ? <ArrowDown10 size={18} /> : <ArrowDown01 size={18} />}
-            </button>
+            {catalog.canCreate && courses.length > 0 && (
+              <CourseOrderDialog courses={courses} onSave={() => {
+                setSelected(course.version);
+                setMessage("Đã lưu thứ tự khóa học.");
+                router.refresh();
+              }} />
+            )}
           </header>
           <div className="training-course-options">
-            {(descending ? [...courses].reverse() : courses).map((c, index) => (
+            {courses.map((c, index) => (
               <button
                 type="button"
                 key={c.version}
@@ -191,7 +185,7 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                 }}
               >
                 <span className="training-order">
-                  {String(descending ? courses.length - index : index + 1).padStart(2, "0")}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
                 <span>{c.name}</span>
               </button>
@@ -211,6 +205,12 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                     {course.lessons.filter((l) => l.vlog).length} Vlog
                   </p>
                 </div>
+                {(course.canWrite || course.canWriteExercise) && course.lessons.length > 0 && (
+                  <a className="training-preview-link" target="_blank" rel="noopener noreferrer"
+                    href={`/admin/training/assignments?course=${course.version}&preview=${course.lessons[0].number}${!course.canWrite && course.canWriteExercise ? "&exercise=1" : ""}`}>
+                    <ExternalLink size={15} /> Xem như học viên
+                  </a>
+                )}
                 {course.canDelete && course.lessons.length > 0 && (
                   <div className="training-bulk-actions">
                     <label>
@@ -234,15 +234,17 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                       />
                       Chọn tất cả
                     </label>
-                    <button
-                      type="button"
-                      className="training-delete"
-                      disabled={!checked.length || pending}
-                      onClick={() => confirmDelete(checked)}
-                    >
-                      <Trash2 size={15} />
-                      Xóa đã chọn{checked.length ? ` (${checked.length})` : ""}
-                    </button>
+                    {checked.length > 0 && (
+                      <button
+                        type="button"
+                        className="training-delete"
+                        disabled={pending}
+                        onClick={() => confirmDelete(checked)}
+                      >
+                        <Trash2 size={15} />
+                        Xóa đã chọn ({checked.length})
+                      </button>
+                    )}
                   </div>
                 )}
               </header>

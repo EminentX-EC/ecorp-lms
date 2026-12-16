@@ -22,6 +22,7 @@ export function AssignmentNavigation({
   active = "exercise",
   assignmentId,
   answerKey = false,
+  previewBase,
 }: {
   courseId: string;
   courseTitle: string;
@@ -34,13 +35,16 @@ export function AssignmentNavigation({
   active?: "content" | "exercise";
   assignmentId?: string;
   answerKey?: boolean;
+  previewBase?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const teacher = mode === "teacher";
   const classHref = teacher
     ? `/teacher/classes/${courseId}?tab=assignments`
     : `/courses/${courseId}`;
-  const content = `/courses/${courseId}/lessons/${sessionId}`;
+  const content = previewBase
+    ? `${previewBase}&preview=${sessionId}`
+    : `/courses/${courseId}/lessons/${sessionId}`;
   return (
     <>
       <div className="assignment-navigation">
@@ -49,11 +53,17 @@ export function AssignmentNavigation({
           className="assignment-breadcrumb"
           aria-label="Đường dẫn bài học"
         >
-          <PortalLink href={teacher ? "/teacher/classes" : "/courses"}>
-            {courseTitle}
+          <PortalLink
+            href={previewBase ?? (teacher ? "/teacher/classes" : "/courses")}
+          >
+            {previewBase ? "Đào tạo" : courseTitle}
           </PortalLink>
           <ChevronRight size={12} />
-          <PortalLink href={classHref}>{className}</PortalLink>
+          {previewBase ? (
+            <span>{courseTitle} · Xem như học viên</span>
+          ) : (
+            <PortalLink href={classHref}>{className}</PortalLink>
+          )}
           <ChevronRight size={12} />
           <h1 className="lesson-breadcrumb-title" aria-current="page">
             Lesson {number}: {title}
@@ -83,7 +93,13 @@ export function AssignmentNavigation({
                 Bài tập
               </span>
             ) : assignmentId ? (
-              <PortalLink href={`/assignments/${assignmentId}`}>
+              <PortalLink
+                href={
+                  previewBase
+                    ? `${content}&exercise=1`
+                    : `/assignments/${assignmentId}`
+                }
+              >
                 <ClipboardList size={17} />
                 Bài tập
               </PortalLink>
@@ -107,7 +123,7 @@ export function AssignmentNavigation({
       </div>
       {!teacher ? (
         <LessonOutline
-          {...{ courseId, sessionId, lessons, assignmentId }}
+          {...{ courseId, sessionId, lessons, assignmentId, previewBase }}
           reading={active === "content"}
         />
       ) : (
@@ -199,7 +215,7 @@ export function StudentPlayer({
           : "assignment-page assignment-player"
       }
     >
-      <RememberClass id={nav.courseId} />
+      {!nav.previewBase && <RememberClass id={nav.courseId} />}
       <AssignmentNavigation
         {...nav}
         {...current}
