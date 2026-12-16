@@ -163,6 +163,7 @@ body.lms-theme
   gap: 12px;
 }
 .training-lesson {
+  container-type: inline-size;
   padding: 14px;
   border: 1px solid #d5e4fa;
   border-radius: 16px;
@@ -185,13 +186,24 @@ body.lms-theme
   padding: 5px 9px;
   border-radius: 8px;
 }
-.training-lesson h3 small {
+.training-lesson-tools {
   display: flex;
   align-items: center;
+  flex: none;
   gap: 4px;
-  font-size: 11px;
+}
+.training-lesson-tools > span {
   color: #16796c;
-  margin-left: auto;
+  background: #e0f6ef;
+  border-radius: 9px;
+}
+body.lms-theme .live-portal .training-lesson-tools > :is(button, a, span) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
 }
 /* Lesson content and exercises always share a single row. */
 .training-lesson-content {
@@ -507,9 +519,6 @@ body.lms-theme .live-portal .training-plan-chips button:hover {
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.training-lesson-heading h3 small {
-  white-space: nowrap;
-}
 .training-page input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -607,19 +616,9 @@ body.lms-theme .live-portal .training-delete-confirm {
 .training-summary {
   margin-right: auto;
 }
-.training-lesson-heading .training-preview-link {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 32px;
-  height: 32px;
-  margin-inline: -6px -4px;
-  line-height: 1;
+.training-lesson-tools .training-preview-link {
   color: #175dbb;
   border-radius: 9px;
-}
-.training-lesson-heading .training-preview-link svg {
-  display: block;
-  transform: translateY(-1px);
 }
 .training-lesson-heading .training-preview-link:is(:hover, :focus-visible) {
   background: #dfecff;
@@ -750,11 +749,33 @@ body.lms-theme .live-portal .training-create-lesson .care-dialog-header h2 {
   min-width: 0;
 }
 .training-lesson-title { min-width: 0; }
+.training-course-title .training-pencil {
+  margin-inline: -5px;
+}
+@container (max-width: 325px) {
+  .training-lesson-heading {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .training-lesson-heading h3 {
+    display: contents;
+  }
+  .training-lesson-heading h3 > span:first-child {
+    justify-self: start;
+  }
+  .training-lesson-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .training-lesson-tools {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
 body.lms-theme .live-portal button.training-pencil {
   min-height: 32px;
   padding: 0;
   flex: 0 0 32px;
-  margin-inline: -5px;
   border: none;
   background: transparent;
   box-shadow: none;

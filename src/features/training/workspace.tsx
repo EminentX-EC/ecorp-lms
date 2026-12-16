@@ -301,11 +301,18 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                       <h3>
                         <span>{String(l.number).padStart(2, "0")}</span>
                         <span className="training-lesson-title">{l.title}</span>
+                      </h3>
+                      <div className="training-lesson-tools">
+                        {l.vlog && (
+                          <span title="Vlog" role="img" aria-label="Vlog">
+                            <Video size={16} aria-hidden="true" />
+                          </span>
+                        )}
                         {course.canWrite && (
                           <button type="button" className="training-pencil" title="Đổi tên Lesson"
                             aria-label={`Đổi tên Lesson ${l.number}`}
                             onClick={() => setRename({version:course.version, number:l.number, title:l.title})}>
-                            <Pencil size={14} />
+                            <Pencil size={16} />
                           </button>
                         )}
                         {(course.canWrite || course.canWriteExercise) && (
@@ -320,23 +327,17 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                             <ExternalLink size={16} aria-hidden="true" />
                           </a>
                         )}
-                        {l.vlog && (
-                          <small>
-                            <Video size={13} />
-                            Vlog
-                          </small>
-                        )}
-                      </h3>
-                      <button
-                        type="button"
-                        className="training-delete training-delete-lesson"
-                        title="Xóa Lesson"
-                        aria-label={`Xóa Lesson ${l.number}`}
-                        disabled={pending || !course.canDelete}
-                        onClick={() => confirmDelete([l.number])}
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                        <button
+                          type="button"
+                          className="training-delete training-delete-lesson"
+                          title="Xóa Lesson"
+                          aria-label={`Xóa Lesson ${l.number}`}
+                          disabled={pending || !course.canDelete}
+                          onClick={() => confirmDelete([l.number])}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </div>
                     <div className="training-lesson-content">
                       {course.canWrite ? (
