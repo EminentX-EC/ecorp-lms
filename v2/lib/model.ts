@@ -156,17 +156,28 @@ export function countWords(value: string) {
 }
 // Only for minimum-length writing tasks. Keep gap-fill word limits unchanged.
 export function writingWordCount(value: string) {
-  const words = normalizeAnswer(value).match(wordPattern) ?? [];
-  const valid = words.filter(word => !/^(.)\1{2,}$/u.test(word) && !/^(.{2,})\1{3,}$/u.test(word));
+  const words = value.normalize("NFC").match(wordPattern) ?? [];
+  // A typo or an emphatic spelling alone is not evidence of padding.
+  const normalized = words.map(normalizeAnswer);
+  const suspicious = normalized.map((word, i) => {
+    if (/(\p{L})\1{2,}/u.test(word) || /^([a-z]{2,6})\1{3,}$/.test(word))
+      return true;
+    // Keep numbers, proper names and initialisms out of the keyboard-mash check.
+    if (!/^[a-z]{4,}$/.test(words[i])) return false;
+    return /^(?:[bcdfghjklmnpqrstvwxz]{5,}|(?:qwer|asdf|zxcv|hjkl)[a-z]*)$/.test(word);
+  });
+  const valid = suspicious.filter(Boolean).length >= 3
+    ? normalized.filter((_, i) => !suspicious[i])
+    : normalized;
   let total = 0;
   for (let i = 0; i < valid.length;) {
     let advance = 1, credit = 1;
-    // Collapse three or more consecutive copies of a word or short phrase.
-    for (let size = 1; size <= 12 && i + 3 * size <= valid.length; size++) {
+    // Reserve duplicate-block detection for sustained copy/paste, not ordinary emphasis.
+    for (let size = 1; size <= 12 && i + 5 * size <= valid.length; size++) {
       let end = i + size;
       while (end < valid.length && valid[end] === valid[end - size]) end++;
       const repeats = Math.floor((end - i) / size);
-      if (repeats >= 3) {
+      if (repeats >= 5) {
         advance = repeats * size;
         credit = size;
         break;

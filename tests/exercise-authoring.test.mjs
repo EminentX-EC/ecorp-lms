@@ -155,3 +155,14 @@ test("minimum writing length excludes repeated characters and repeated runs", ()
   assert.equal(model.checkAnswer(task, q, "I like music. ".repeat(50)), false);
   assert.equal(model.writingWordCount("I think that that book is well-known."), 7);
 });
+
+test("writing tolerates occasional emphasis but discounts batches of filler", () => {
+  const count = model.writingWordCount;
+  assert.equal(count("I likeeee this righttt now"), 5);
+  assert.equal(count("I likeeee this righttt now sooo"), 3);
+  assert.equal(count("I likeeee this righttt now sooo muchhhh"), 3);
+  assert.equal(count("My name is Lan. asdfgh qwerty zxcvbn"), 4);
+  assert.equal(count("I like I like I like music"), 7);
+  assert.equal(count("I really love my school in 2026. BBC HTML HTTPS"), 10);
+  assert.equal(count("She likes books and coffee and swimming."), 7);
+});

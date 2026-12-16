@@ -309,7 +309,7 @@ export function QuestionEditor({
             <option value="rubric">Rubric</option>
             <option value="manual">Thủ công</option>
           </select>
-          <small>{q.grading === "word_count" ? "Đạt khi đủ số từ tối thiểu. Bỏ qua chuỗi ký tự và cụm từ lặp liên tiếp." : "Bản nháp chỉ lưu cấu hình, không chấm tự luận."}</small>
+          <small>{q.grading === "word_count" ? "Đạt khi đủ số từ tối thiểu. Từ 3 lần kéo dài chữ hoặc gõ chuỗi bất thường, các từ đó không được tính. Đoạn lặp liên tiếp từ 5 lần chỉ tính một lần." : "Bản nháp chỉ lưu cấu hình, không chấm tự luận."}</small>
         </label>
       )}
       {q.kind === "writing" && (
@@ -667,7 +667,7 @@ export function WritingAnswer({
       <small aria-live="polite">
         {total}
         {question.minWords ? ` / ${question.minWords}` : ""} từ
-        {raw > total && ` · Đã loại ${raw - total} từ lặp`}
+        {raw > total && ` · Không tính ${raw - total} từ do lặp hoặc gõ chuỗi bất thường`}
         {question.minWords > 0 && total >= question.minWords
           ? " · Đạt yêu cầu số từ"
           : ""}
