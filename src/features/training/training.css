@@ -193,11 +193,17 @@ body.lms-theme
   gap: 0;
 }
 .training-lesson-tools > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
   color: #16796c;
   background: #e0f6ef;
   border-radius: 9px;
 }
-body.lms-theme .live-portal .training-lesson-tools > :is(button, a, span) {
+body.lms-theme .live-portal .training-lesson-tools > :is(button, a) {
   display: grid;
   place-items: center;
   width: 32px;

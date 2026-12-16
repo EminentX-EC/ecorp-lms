@@ -304,8 +304,9 @@ export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin
                       </h3>
                       <div className="training-lesson-tools">
                         {l.vlog && (
-                          <span title="Vlog" role="img" aria-label="Vlog">
-                            <Video size={16} aria-hidden="true" />
+                          <span>
+                            <Video size={14} aria-hidden="true" />
+                            Vlog
                           </span>
                         )}
                         {course.canWrite && (
