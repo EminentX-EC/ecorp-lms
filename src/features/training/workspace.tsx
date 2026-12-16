@@ -9,7 +9,6 @@ import {
   X,
   Trash2,
   Video,
-  Layers3,
 } from "lucide-react";
 import { createCourses, deleteLessons } from "./actions";
 import {
@@ -129,17 +128,8 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
   }
   return (
     <div className="profile-page training-page">
-      <div className="student-page-heading">
-        <span className="student-page-symbol">
-          <BookOpen />
-        </span>
-        <div>
-          <h1>Đào tạo</h1>
-          <p>Quản lý bài học và bài tập</p>
-        </div>
-      </div>
       <section className="teacher-card training-paths">
-        <strong>Lộ trình</strong>
+        <h1><BookOpen size={21} aria-hidden="true" />Đào tạo</h1>
         <div role="tablist" aria-label="Lộ trình">
           {catalog.paths.map((p) => (
             <button
@@ -196,12 +186,6 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
           {!courses.length && <p className="live-empty">Chưa có khóa học.</p>}
         </aside>
         <section className="teacher-card training-lessons">
-          <div className="training-trail">
-            <Layers3 size={16} />
-            {catalog.paths.find((p) => p.id === path)?.name}
-            <span>/</span>
-            {course?.name ?? "Khóa học"}
-          </div>
           {course ? (
             <>
               <header>
@@ -213,49 +197,41 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                     {course.lessons.filter((l) => l.vlog).length} Vlog
                   </p>
                 </div>
-                <button type="button" disabled>
-                  <Plus size={16} />
-                  Thêm bài học
-                </button>
+                {course.canDelete && course.lessons.length > 0 && (
+                  <div className="training-bulk-actions">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={checked.length === course.lessons.length}
+                        ref={(node) => {
+                          if (node)
+                            node.indeterminate =
+                              checked.length > 0 &&
+                              checked.length < course.lessons.length;
+                        }}
+                        onChange={(e) =>
+                          setSelection({
+                            version: course.version,
+                            numbers: e.target.checked
+                              ? course.lessons.map((l) => l.number)
+                              : [],
+                          })
+                        }
+                      />
+                      Chọn tất cả
+                    </label>
+                    <button
+                      type="button"
+                      className="training-delete"
+                      disabled={!checked.length || pending}
+                      onClick={() => confirmDelete(checked)}
+                    >
+                      <Trash2 size={15} />
+                      Xóa đã chọn{checked.length ? ` (${checked.length})` : ""}
+                    </button>
+                  </div>
+                )}
               </header>
-              {course.lessons.length > 0 && (
-                <div className="training-bulk-actions">
-                  <label>
-                    <input
-                      type="checkbox"
-                      disabled={!course.canDelete}
-                      checked={checked.length === course.lessons.length}
-                      ref={(node) => {
-                        if (node)
-                          node.indeterminate =
-                            checked.length > 0 &&
-                            checked.length < course.lessons.length;
-                      }}
-                      onChange={(e) =>
-                        setSelection({
-                          version: course.version,
-                          numbers: e.target.checked
-                            ? course.lessons.map((l) => l.number)
-                            : [],
-                        })
-                      }
-                    />
-                    Chọn tất cả
-                  </label>
-                  <span>
-                    {checked.length ? `Đã chọn ${checked.length} Lesson` : ""}
-                  </span>
-                  <button
-                    type="button"
-                    className="training-delete"
-                    disabled={!checked.length || pending || !course.canDelete}
-                    onClick={() => confirmDelete(checked)}
-                  >
-                    <Trash2 size={15} />
-                    Xóa đã chọn{checked.length ? ` (${checked.length})` : ""}
-                  </button>
-                </div>
-              )}
               <div className="training-lesson-list">
                 {course.lessons.map((l) => (
                   <article className="training-lesson" key={l.number}>

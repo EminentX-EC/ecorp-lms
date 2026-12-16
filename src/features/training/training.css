@@ -11,12 +11,20 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 18px;
-  margin-bottom: 16px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
 }
-.training-paths > strong {
-  font-size: 14px;
+.training-paths > h1 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.training-paths > h1 svg {
+  color: #0c4fb3;
 }
 .training-paths [role="tablist"] {
   display: flex;
@@ -24,7 +32,7 @@
   flex-wrap: wrap;
 }
 body.lms-theme .live-portal .training-paths [role="tab"] {
-  padding: 10px 22px;
+  padding: 8px 18px;
   background: var(--class-surface);
   color: var(--track-ink);
   border: 1px solid var(--track-badge);
@@ -110,24 +118,19 @@ body.lms-theme
   font-weight: 700;
 }
 .training-lessons {
-  padding: 20px;
+  padding: 16px;
   min-width: 0;
-}
-.training-trail {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: #5276a4;
-  margin-bottom: 16px;
 }
 .training-lessons > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.training-lessons > header h2 {
+  overflow-wrap: anywhere;
 }
 .training-lessons > header p {
   font-size: 12px;
@@ -389,8 +392,20 @@ body.lms-theme .live-portal .training-content-button {
     gap: 12px;
     padding: 12px;
   }
-  .training-paths > .training-add {
-    margin-left: 0;
+  .training-paths > h1 {
+    font-size: 17px;
+  }
+  .training-paths [role="tablist"] {
+    order: 1;
+    flex-basis: 100%;
+    gap: 6px;
+  }
+  body.lms-theme .live-portal .training-paths [role="tab"] {
+    flex: 1;
+    padding-inline: 6px;
+  }
+  .training-page .training-add {
+    padding-inline: 9px;
   }
   .training-lessons {
     padding: 14px;
@@ -420,7 +435,6 @@ body.lms-theme .live-portal .training-content-button {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 12px;
   font-size: 12px;
   color: #527195;
 }
@@ -505,6 +519,25 @@ body.lms-theme .live-portal .training-delete-confirm {
   }
   .training-courses {
     min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+  }
+  .training-courses header {
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .training-courses header h2 {
+    font-size: 14px;
+  }
+  .training-page .training-courses header button {
+    display: none;
+  }
+  body.lms-theme .live-portal .training-course-options button {
+    max-width: min(100%, 230px);
+    padding: 9px;
+
   }
   .training-course-options {
     flex-direction: row;
