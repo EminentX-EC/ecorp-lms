@@ -190,7 +190,7 @@ body.lms-theme
   display: flex;
   align-items: center;
   flex: none;
-  gap: 4px;
+  gap: 0;
 }
 .training-lesson-tools > span {
   color: #16796c;
