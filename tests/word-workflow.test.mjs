@@ -194,3 +194,19 @@ test("Review confirms individual notes but cannot dismiss a missing answer or ch
   assert.throws(()=>applyFindings(doc,{findings:[{...note,id:crypto.randomUUID()}]}));
   assert.throws(()=>applyFindings(doc,{findings:[{...note,correct:["B"]}]}));
 });
+
+test("Writing reads the requested minimum from each prompt and respects explicit settings", () => {
+  const parse = (prompt, settings = "") =>
+    parseStandard(
+      "PART 1 – Writing\nTASK 1 – Introductions\nType: Writing\n" + settings + "1. " + prompt,
+      "ANSWER KEY\nPART 1\nTASK 1\n1. word_count",
+    ).parts[0].tasks[0].questions[0];
+  const q = parse("Write 80–120 words about your family.");
+  assert.equal(q.minWords, 80);
+  assert.equal(q.maxWords, 120);
+  assert.equal(q.grading, "word_count");
+  assert.equal(parse("Write at least 65 words.").minWords, 65);
+  assert.equal(parse("Viết tối thiểu 50 từ.").minWords, 50);
+  assert.equal(parse("Write at most 80 words.").minWords, 0);
+  assert.equal(parse("Write 100–140 words.", "Minimum words: 90\n").minWords, 90);
+});

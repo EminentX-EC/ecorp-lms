@@ -1,3 +1,4 @@
+import { writingLimits } from "./writing-limits";
 import {
   exerciseSchema,
   formats,
@@ -183,6 +184,9 @@ function parseTask(
   for (const item of task.questions) {
     const id = part + "." + item.number;
     answer(task, item, keys.get(id) ?? "");
+    if (item.kind === "writing" && !item.minWords && !item.maxWords) {
+      Object.assign(item, writingLimits([item.prompt, task.instructions, task.title].join("\n")));
+    }
     keys.delete(id);
   }
   return task;

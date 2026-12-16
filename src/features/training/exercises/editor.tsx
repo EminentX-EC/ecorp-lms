@@ -279,19 +279,8 @@ export function ExerciseEditor({
         throw Error("File đáp án cần là .docx.");
       if (file.size + (answerFile?.size ?? 0) > 4 * 1024 * 1024)
         throw Error("Tổng dung lượng tối đa 4 MB.");
-      const body = new FormData();
-      body.append("worksheet", file);
-      if (answerFile) body.append("answers", answerFile);
-      const query = new URLSearchParams({
-        version: scope.version,
-        number: String(scope.number),
-        mode: useAI ? "ai" : "standard",
-      });
-      const response = await (
-        await import("@v2/session")
-      ).teacherRequest("/.netlify/functions/exercise-import?" + query, body);
-      const result = await response.json();
-      if (!response.ok) throw Error(result.error || "Chưa đọc được đề.");
+      const { importWorksheet } = await import("./import-worksheet");
+      const result = await importWorksheet(file, answerFile, scope, useAI);
       const parsed = exerciseSchema.parse(result.draft);
       if (!parsed.parts.some((p) => p.tasks.length))
         throw Error("File chưa có nhóm câu hỏi.");
@@ -312,9 +301,9 @@ export function ExerciseEditor({
       setFile(null);
       setAnswerFile(null);
       setMessage(
-        (useAI
+        (result.fallback || (useAI
           ? "AI đã nhập và rà soát đề. Hãy đối chiếu đáp án trước khi lưu."
-          : "Đã nhập Word và kiểm tra cấu trúc. Chọn AI Review nếu cần rà soát nội dung.") +
+          : "Đã nhập Word và kiểm tra cấu trúc. Chọn AI Review nếu cần rà soát nội dung.")) +
           (result.images ? " Cần chèn lại " + result.images + " ảnh." : ""),
       );
     } catch (e) {
