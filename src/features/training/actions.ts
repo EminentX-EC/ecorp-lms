@@ -64,3 +64,18 @@ export async function reorderCourses(
   revalidatePath("/admin/training/assignments");
   return "";
 }
+
+export async function archiveTrainingCourse(version: string) {
+  const { db } = await portalViewer();
+  const { error, data } = await db.rpc("archive_training_course", {
+    vid: version,
+  });
+  if (error || !data)
+    return error?.code === "22023"
+      ? error.message
+      : error?.code === "42501"
+        ? "Bạn không có quyền xóa khóa học."
+        : "Không thể xóa khóa học. Vui lòng thử lại.";
+  revalidatePath("/admin/training/assignments");
+  return "";
+}

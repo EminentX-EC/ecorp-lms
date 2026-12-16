@@ -1,8 +1,16 @@
-export function moveCourse<T>(courses: T[], index: number, offset: -1 | 1) {
+export function moveCourse<T>(courses: T[], index: number, offset: number) {
   const next = index + offset;
-  if (index < 0 || index >= courses.length || next < 0 || next >= courses.length)
+  if (
+    !Number.isInteger(next) ||
+    next === index ||
+    index < 0 ||
+    index >= courses.length ||
+    next < 0 ||
+    next >= courses.length
+  )
     return courses;
   const result = courses.slice();
-  [result[index], result[next]] = [result[next], result[index]];
+  const [item] = result.splice(index, 1);
+  result.splice(next, 0, item);
   return result;
 }

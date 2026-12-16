@@ -9,3 +9,11 @@ test("manual course order preserves the original until saved and respects bounds
   assert.equal(moveCourse(next, 0, -1), next);
   assert.equal(moveCourse(next, 2, 1), next);
 });
+
+test("dropping across several rows shifts the intervening courses in order", () => {
+  const items = ["A", "B", "C", "D"];
+  const next = moveCourse(items, 0, 3);
+  assert.deepEqual(next, ["B", "C", "D", "A"]);
+  assert.deepEqual(moveCourse(next, 3, -3), items);
+  assert.equal(moveCourse(items, 1, 0), items);
+});

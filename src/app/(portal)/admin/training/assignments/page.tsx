@@ -26,5 +26,5 @@ export default async function Training({
       await import("@/features/training/course-preview");
     return coursePreview(v.db, selected, lesson, exercise === "1");
   }
-  return <TrainingWorkspace catalog={catalog} initialCourse={course} />;
+  return <TrainingWorkspace isAdmin={v.isAdmin} catalog={catalog} initialCourse={course} />;
 }

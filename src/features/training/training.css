@@ -80,7 +80,7 @@ body.lms-theme .live-portal .training-add {
 .training-courses {
   padding: 16px 12px;
 }
-.training-courses header {
+.training-courses > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -571,11 +571,11 @@ body.lms-theme .live-portal .training-delete-confirm {
     gap: 12px;
     padding: 9px 12px;
   }
-  .training-courses header {
+  .training-courses > header {
     flex-shrink: 0;
     padding: 0;
   }
-  .training-courses header h2 {
+  .training-courses > header > h2 {
     font-size: 14px;
   }
 
@@ -599,7 +599,7 @@ body.lms-theme .live-portal .training-delete-confirm {
 }
 
 @media (max-width: 520px) {
-  .training-courses header h2 {
+  .training-courses > header > h2 {
     position: absolute;
     clip-path: inset(50%);
   }
@@ -629,16 +629,40 @@ body.lms-theme .live-portal .training-delete-confirm {
   width: min(480px, calc(100vw - 28px));
 }
 .training-order-dialog ol {
-  padding: 0;
+  list-style: none;
+  max-height: 48dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
   margin: 12px 0;
 }
-.training-order-dialog li {
+.training-order-dialog li { margin: 6px 0; }
+.training-order-dialog li[data-drop="before"] { box-shadow: 0 -3px #1876e5; }
+.training-order-dialog li[data-drop="after"] { box-shadow: 0 3px #1876e5; }
+.training-grip {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  color: #446898;
+  width: 34px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.training-order-row[data-dragging="true"] {
+  position: relative;
+  z-index: 1;
+  background: #dcecff;
+  box-shadow: 0 3px 10px #1257ae35;
+  opacity: .9;
+}
+.training-order-row {
   display: flex;
   align-items: center;
   gap: 6px;
   border-radius: 12px;
-  padding: 7px 10px;
-  margin: 6px 0;
+  padding: 6px 8px 6px 0;
   background: white;
   font-size: 13px;
 }
@@ -654,4 +678,9 @@ body.lms-theme .live-portal .training-delete-confirm {
   padding: 8px;
   background: #edf4ff;
 }
-body.lms-theme .live-portal .training-order-dialog .care-dialog-header h2 { color: white; }
+body.lms-theme .live-portal .training-order-dialog .care-dialog-header h2,
+body.lms-theme .live-portal .training-delete-dialog .care-dialog-header h2 { color: white; }
+
+.training-delete-dialog p { overflow-wrap: anywhere; }
+.training-delete-dialog footer { flex-wrap: wrap; }
+.training-page .training-delete-course { font-size: 12px; padding-inline: 10px; }

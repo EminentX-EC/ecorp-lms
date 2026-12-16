@@ -19,6 +19,7 @@ import {
   type TrainingCatalog,
   type CourseDraft,
 } from "./model";
+import { CourseDeleteDialog } from "./course-delete-dialog";
 import { CourseOrderDialog } from "./course-order-dialog";
 import "./training.css";
 const empty = (): CourseDraft => ({
@@ -28,7 +29,7 @@ const empty = (): CourseDraft => ({
   maximum: 0,
   policy: "standard-v1",
 });
-export function TrainingWorkspace({ catalog, initialCourse }: { catalog: TrainingCatalog; initialCourse?: string }) {
+export function TrainingWorkspace({ catalog, initialCourse, isAdmin }: { isAdmin: boolean; catalog: TrainingCatalog; initialCourse?: string }) {
   const initialPath = catalog.courses.find((course) => course.version === initialCourse)?.path;
   const [path, setPath] = useState(
     initialPath ?? catalog.paths.find((p) => p.id === "ielts")?.id ??
@@ -241,6 +242,18 @@ export function TrainingWorkspace({ catalog, initialCourse }: { catalog: Trainin
                       </button>
                     )}
                   </div>
+                )}
+                {isAdmin && course.canDelete && (
+                  <CourseDeleteDialog
+                    key={course.version}
+                    course={course}
+                    onDeleted={() => {
+                      setMessage(`Đã xóa khóa học ${course.name}.`);
+                      setSelected(courses.find(c => c.version !== course.version)?.version ?? "");
+                      setSelection({ version: "", numbers: [] });
+                      router.refresh();
+                    }}
+                  />
                 )}
               </header>
               <div className="training-lesson-list">
