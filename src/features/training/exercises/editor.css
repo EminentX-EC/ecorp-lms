@@ -337,3 +337,8 @@
 @media (max-width: 480px) {
   .worksheet-result dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.worksheet-writing-feedback { display: grid; justify-items: start; gap: 8px; margin: 12px 0 0; padding: 12px; border: 1px solid #d4e4fa; border-radius: 10px; background: #f5f9ff; }
+.worksheet-writing-feedback p, .worksheet-writing-feedback ul { margin: 0; }
+.worksheet-writing-feedback ul { display: grid; gap: 8px; list-style: none; padding: 0; width: 100%; }
+.worksheet-writing-feedback li { padding: 8px 10px; border-inline-start: 2px solid #94b6e7; background: #fff; }

@@ -43,7 +43,7 @@ export default async function AssignmentPage({
       db
         .from("submissions")
         .select(
-          "submitted_at,submission_answers(question_id,response,earned_points)",
+          "id,submitted_at,submission_answers(question_id,response,earned_points)",
         )
         .eq("assignment_id", id)
         .eq("enrollment_id", enrollment.id)
@@ -95,7 +95,7 @@ export default async function AssignmentPage({
           <ClassWorksheet key={attemptKey} assignmentId={id}
             title={`Lesson ${assignment.class_sessions.number} · ${assignment.class_sessions.title}`}
             document={worksheet} questions={questions} editable={canSubmit && !submission}
-            responses={submission?.submission_answers ?? undefined} />
+            responses={submission?.submission_answers ?? undefined} submissionId={submission?.id} />
         ) : fullLesson ? (
           <PersistedLesson
             key={`${id}:${attemptKey}`}

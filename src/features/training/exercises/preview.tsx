@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useRef, useState, useEffect } from "react";
+import { Fragment, useId, useRef, useState, useEffect, type ReactNode } from "react";
 import { List, X } from "lucide-react";
 import "../../learning/question-drawer.css";
 import { RichContent } from "@/features/learning/embedded-media";
@@ -22,6 +22,7 @@ export function ExercisePreview({
   document,
   attempt,
   answerKey = false,
+  writingFeedback,
   lessonTitle = "Danh sách câu hỏi",
   target,
   onEdit,
@@ -32,6 +33,7 @@ export function ExercisePreview({
   document: ExerciseDocument;
   lessonTitle?: string;
   answerKey?: boolean;
+  writingFeedback?: (questionId: string) => ReactNode;
   attempt?: {
     results?: Record<string, boolean | null>;
     savedAnswers?: Record<string, Answer>;
@@ -724,6 +726,7 @@ export function ExercisePreview({
                 </legend>
                 {control(q)}
                 {status(q)} {keyFor(q)}
+                {q.kind === "writing" && writingFeedback?.(q.id)}
                 {onEdit && (
                   <button
                     type="button"

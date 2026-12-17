@@ -3,16 +3,18 @@
 import { submitAssignment } from "@/app/actions";
 import { ExercisePreview } from "@/features/training/exercises/preview";
 import { useState } from "react";
+import { WritingFeedback } from "./writing-feedback";
 import { displayScore } from "@/lib/score";
 import type { Answer, ExerciseDocument } from "@/features/training/exercises/model";
 import "@/features/training/exercises/editor.css";
 
-export function ClassWorksheet({ assignmentId, title, document, questions, responses, editable, teacher, answerKey }: {
+export function ClassWorksheet({ assignmentId, title, document, questions, responses, editable, teacher, answerKey, submissionId }: {
   assignmentId: string;
   title: string;
   document: ExerciseDocument;
   questions: { id: string; ui_key: string | null; max_points: number }[];
   responses?: { question_id: string; response: string; earned_points: number | null }[];
+  submissionId?: string;
   editable?: boolean;
   teacher?: boolean;
   answerKey?: boolean;
@@ -61,7 +63,13 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
       <div id="worksheet-review" hidden={Boolean(responses && !review)}>
         {(!responses || review) && (
           <ExercisePreview document={document} lessonTitle={title} answerKey={answerKey}
-            attempt={teacher ? undefined : { savedAnswers, submit, results: responses ? results : undefined }} />
+            attempt={teacher ? undefined : { savedAnswers, submit, results: responses ? results : undefined }}
+            writingFeedback={submissionId && responses ? questionId => {
+              const question = questions.find(item => item.ui_key === questionId);
+              return question && byQuestion.has(question.id)
+                ? <WritingFeedback submissionId={submissionId} questionId={question.id} />
+                : null;
+            } : undefined} />
         )}
       </div>
     </div>
