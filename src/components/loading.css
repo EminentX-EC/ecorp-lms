@@ -18,7 +18,7 @@
 .ec-load-card {
   --size: 144px;
   width: min(390px, 100%);
-  padding: 48px 16px;
+  padding: 28px 16px;
   border: 1px solid white;
   border-radius: 28px;
   background: linear-gradient(145deg, #ffffffef, #f2f8ffef);
@@ -124,7 +124,7 @@
 @media (max-width: 480px), (max-height: 450px) {
   .ec-load-card {
     --size: 120px;
-    padding-block: 32px;
+    padding-block: 22px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
