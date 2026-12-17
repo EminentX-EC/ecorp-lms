@@ -36,7 +36,7 @@ export default async function AssignmentPage({
       .maybeSingle(),
   );
   if (!enrollment) notFound();
-  const [material, progressResult, submissionResult, resetResult, worksheet] =
+  const [material, progressResult, submissionResult, resetResult] =
     await Promise.all([
       loadAssignmentMaterial(id, { assignment, group: classRow }),
       db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
@@ -56,7 +56,6 @@ export default async function AssignmentPage({
         .order("reset_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
-      assignment.opened_at ? loadClassWorksheet(id) : null,
     ]);
   const { questions, lessons: lessonList, courseTitle, fullLesson } = material;
   const progress = z
@@ -71,6 +70,9 @@ export default async function AssignmentPage({
   const pending = submission?.submission_answers.some(
     (a) => a.earned_points === null,
   );
+  const worksheet = assignment.opened_at && (submission || canSubmit)
+    ? await loadClassWorksheet(id, Boolean(submission))
+    : null;
   return (
     <StudentPlayer
       courseId={assignment.class_id}

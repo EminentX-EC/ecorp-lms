@@ -33,6 +33,7 @@ export function ExercisePreview({
   lessonTitle?: string;
   answerKey?: boolean;
   attempt?: {
+    results?: Record<string, boolean | null>;
     savedAnswers?: Record<string, Answer>;
     submit?: (answers: Record<string, Answer>) => Promise<{ error?: string; success?: string }>;
   };
@@ -154,12 +155,12 @@ export function ExercisePreview({
         answers[other.id] === value,
     );
   const status = (q: Question) => {
-    if (!checked) return null;
-    if (invalid.has(q.id))
+    if (!checked && !attempt?.results) return null;
+    if (!attempt?.results && invalid.has(q.id))
       return (
         <small className="exercise-answer-status">Cần kiểm tra câu hỏi</small>
       );
-    const result = checkAnswer(task, q, answers[q.id]);
+    const result = attempt?.results ? attempt.results[q.id] ?? null : checkAnswer(task, q, answers[q.id]);
     return (
       <small
         className="exercise-answer-status"
@@ -178,7 +179,7 @@ export function ExercisePreview({
     );
   };
   function keyFor(q: Question) {
-    if (!showAnswers) return null;
+    if (!showAnswers && !attempt?.results) return null;
     const items =
       q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
     const key =
@@ -193,7 +194,7 @@ export function ExercisePreview({
               .join(q.kind === "order" ? " → " : ", ");
     return (
       <small className="exercise-inline-key">
-        Đáp án · {key || "Thiếu đáp án"}
+        {q.grading === "word_count" ? key : q.kind !== "writing" && q.kind !== "speaking" ? "Đáp án · " + (key || "Thiếu đáp án") : null}
       </small>
     );
   }
@@ -696,7 +697,10 @@ export function ExercisePreview({
               task={task}
               answers={answers}
               keys={showAnswers}
+              readOnly={submitted}
+              feedback={attempt?.results ? q => <>{status(q)} {keyFor(q)}</> : undefined}
               change={(id, value) => {
+                if (submitted || submitting) return;
                 setAnswers((prev) => ({ ...prev, [id]: value }));
                 setChecked(false);
               }}

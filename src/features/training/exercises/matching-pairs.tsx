@@ -1,11 +1,13 @@
 import { matchingColor } from "../../learning/matching-colors";
-import { useLayoutEffect, useRef, useState } from "react";
-import type { Task, Answer } from "./model";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { Task, Answer, Question } from "./model";
 
 type MatchingProps = {
   task: Task;
   answers: Record<string, Answer>;
   keys: boolean;
+  readOnly?: boolean;
+  feedback?: (question: Question) => ReactNode;
   change: (id: string, value: string) => void;
   edit?: (id: string) => void;
 };
@@ -18,7 +20,7 @@ export function MatchingPairs(props: MatchingProps) {
   );
 }
 
-function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
+function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }: MatchingProps) {
   const [picked, setPicked] = useState("");
   // Choice UUIDs give each bank a stable shuffled order across edits and resizes.
   const choices = [...task.bank].sort((left, right) =>
@@ -27,7 +29,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
   const used = new Set(task.questions.map((q) => answers[q.id]));
   function assign(question: string, choice: string) {
     if (
-      keys ||
+      keys || readOnly ||
       !choices.some((c) => c.id === choice) ||
       (!task.reuse && used.has(choice))
     )
@@ -37,14 +39,14 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
   }
   return (
     <section className="long-match" aria-label="Matching">
-      <p>Kéo hoặc chọn một thẻ rồi chạm vào ô tương ứng.</p>
+      {!readOnly && <p>Kéo hoặc chọn một thẻ rồi chạm vào ô tương ứng.</p>}
       <div className="meaning-bank">
         {choices.map((c) => (
           <button
             key={c.id}
             type="button"
-            disabled={keys || (!task.reuse && used.has(c.id))}
-            draggable={!keys && (task.reuse || !used.has(c.id))}
+            disabled={keys || readOnly || (!task.reuse && used.has(c.id))}
+            draggable={!keys && !readOnly && (task.reuse || !used.has(c.id))}
             aria-pressed={!keys && picked === c.id}
             onDragStart={(e) => {
               e.dataTransfer.setData("text/plain", c.id);
@@ -66,6 +68,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
               <strong>
                 {q.number ?? i + 1}. {q.prompt}
               </strong>
+              {feedback?.(q)}
               {edit && (
                 <button
                   type="button"
@@ -79,7 +82,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
               <button
                 className="meaning-target"
                 type="button"
-                disabled={keys}
+                disabled={keys || readOnly}
                 aria-label={q.prompt + " · " + (choice?.text ?? "Chọn nghĩa")}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
@@ -92,8 +95,9 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
                 }}
               >
                 {choice?.text ?? (keys ? "Thiếu đáp án" : "Drop here")}
-                {choice && !keys && <span aria-hidden="true"> ×</span>}
+                {choice && !keys && !readOnly && <span aria-hidden="true"> ×</span>}
               </button>
+              {feedback?.(q)}
             </div>
           );
         })}
@@ -102,7 +106,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
   );
 }
 
-function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
+function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback }: MatchingProps) {
   const [picked, setPicked] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<
@@ -116,7 +120,7 @@ function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
     }[]
   >([]);
   const pair = (q: string, id: string) => {
-    if (keys || !task.questions.some((item) => item.id === q)) return;
+    if (keys || readOnly || !task.questions.some((item) => item.id === q)) return;
     if (!task.reuse)
       for (const item of task.questions)
         if (item.id !== q && answers[item.id] === id) change(item.id, "");
@@ -190,7 +194,8 @@ function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
                   } as React.CSSProperties
                 }
                 type="button"
-                draggable={!keys}
+                draggable={!keys && !readOnly}
+                disabled={readOnly}
                 aria-pressed={picked === q.id}
                 aria-label={q.prompt + (target ? " · " + target.text : "")}
                 onDragStart={(e) => {
@@ -201,6 +206,7 @@ function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
               >
                 {q.number ?? i + 1}. {q.prompt}
               </button>
+              {feedback?.(q)}
               {edit && (
                 <button
                   type="button"
@@ -225,6 +231,7 @@ function ConnectedPairs({ task, answers, keys, change, edit }: MatchingProps) {
               type="button"
               key={v.id}
               data-to={v.id}
+              disabled={readOnly}
               style={
                 idx >= 0
                   ? ({

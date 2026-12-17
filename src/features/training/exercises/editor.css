@@ -325,3 +325,15 @@
     .exercise-author .meaning-slots .meaning-edit {min-height:24px;padding:1px 3px;right:0;top:50%;transform:translateY(-50%);}
   }
 }
+
+.worksheet-result { display: grid; gap: 12px; margin-bottom: 14px; }
+.worksheet-result dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.worksheet-result dl > div { padding: 8px 12px; border-radius: 8px; background: #eef4ff; }
+.worksheet-result dt { font-size: 12px; }
+.worksheet-result dd { margin: 2px 0 0; font-size: 21px; font-weight: 700; }
+.worksheet-result [data-result="correct"] { background: #e6f4ed; color: #15573d; }
+.worksheet-result [data-result="incorrect"] { background: #fbecee; color: #93283c; }
+.worksheet-result > button { justify-self: start; }
+@media (max-width: 480px) {
+  .worksheet-result dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
