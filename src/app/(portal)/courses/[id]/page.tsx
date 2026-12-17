@@ -43,9 +43,6 @@ export default async function CoursePage({
               {course.sessions.length} Lesson
             </span>
           </div>
-          <p className="course-curriculum-intro">
-            Chọn bài học để đọc kiến thức và thực hành bài tập.
-          </p>
           <div className="course-lesson-list">
             {course.sessions.map((s) => {
               const tasks = data.tasks.filter((t) => t.sessionId === s.id);

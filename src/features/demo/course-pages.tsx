@@ -274,9 +274,6 @@ export function CourseDetail({
             </div>
             <span className="student-chip">15 bài đã mở</span>
           </div>
-          <p className="course-curriculum-intro">
-            Chọn bài học để đọc kiến thức và thực hành bài tập.
-          </p>
           <div className="course-demo-banner">
             <BookOpen size={17} />
             <p>
