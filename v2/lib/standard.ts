@@ -157,10 +157,9 @@ function parseTask(
       continue;
     }
     if (/^bank:/i.test(line)) {
-      task.bank = line
-        .slice(5)
-        .split("|")
-        .map((x) => newChoice(x.trim()));
+      const items = line.slice(5).split("|").map(item => item.trim());
+      const labeled = items.every((item, index) => index < 26 && item.startsWith(String.fromCharCode(65 + index) + ". "));
+      task.bank = items.map(item => newChoice(labeled ? item.slice(3) : item));
       continue;
     }
     const description = line.match(
@@ -199,6 +198,12 @@ function parseTask(
   }
   if ((kind === "match" || kind === "bank") && !task.bank.length)
     task.needsReview = "Bổ sung Bank dùng chung.";
+  if (!task.instructions && task.questions.some(question => !question.prompt.trim()) &&
+      ["single", "multiple"].includes(kind)) {
+    const direction = task.title.replace(/^(?:exercise|task)\s+\d+\s*[:.–—-]\s*/i, "");
+    if (/^(?:odd one out|listen\b|choose\b|select\b|identify\b)/i.test(direction))
+      task.instructions = direction;
+  }
   if (!task.questions.length && kind === "writing" && task.title && minWords > 0) {
     const candidates = [...keys].filter(([id, value]) => id.startsWith(part + ".") && value === "word_count");
     if (candidates.length === 1) {
@@ -256,22 +261,32 @@ export function parseStandard(text: string, separate?: string) {
         || questionPattern.test(line) || /\(\d+\)\s*_{2,}/.test(line));
     }
     if (first < 0) throw Error("Cần Type hoặc câu hỏi cho " + p.title);
-    p.html = rows
-      .slice(0, first)
-      .map(
-        (x) =>
-          "<p>" +
-          escapeText(x).replace(/\[GẠCH CHÂN: ([^\]]+)\]/g, "<u>$1</u>") +
-          "</p>",
-      )
-      .join("");
-    if (/listening|bài nghe/i.test(p.title) || rows.some(x => /listen to/i.test(x))) p.html = embedListeningAudio(p.html);
+    const source = rows.slice(0, first);
     const implicit = !taskPattern.test(rows[first]);
     if (implicit && rows.some((x) => taskPattern.test(x)))
       throw Error("Chọn Type ở từng Task khi Part có nhiều Task.");
-    p.tasks = (
-      implicit ? [rows.slice(first)] : groups(rows.slice(first), taskPattern)
-    ).map((block) => parseTask(block, implicit, id, keys, seen));
+    const blocks = implicit ? [rows.slice(first)] : groups(rows.slice(first), taskPattern);
+    // Reading documents often put the shared passage after the Task heading
+    // and Type. Only move prose for a single list-format block.
+    if (blocks.length === 1 && /reading|bài đọc/i.test(p.title)) {
+      const block = blocks[0];
+      const firstQuestion = block.findIndex(line => questionPattern.test(line));
+      const declared = block.find(line => /^type\s*:/i.test(line));
+      const listChoice = declared && /^(?:Single Choice|Multiple Choice|True False Not Given|Yes No Not Given)$/i.test(declared.split(":")[1]?.trim() ?? "");
+      if (firstQuestion > 0 && listChoice) {
+        const prose = block.slice(implicit ? 0 : 1, firstQuestion).filter(line =>
+          !/^(?:type|description|instructions?|mô tả|hướng dẫn)\s*:/i.test(line));
+        if (prose.some(line => line.length >= 100)) {
+          source.push(...prose);
+          blocks[0] = block.filter((line, index) => index >= firstQuestion || !prose.includes(line));
+        }
+      }
+    }
+    p.html = source.map(line =>
+      "<p>" + escapeText(line).replace(/\[GẠCH CHÂN: ([^\]]+)\]/g, "<u>$1</u>") + "</p>",
+    ).join("");
+    if (/listening|bài nghe/i.test(p.title) || rows.some(x => /listen to/i.test(x))) p.html = embedListeningAudio(p.html);
+    p.tasks = blocks.map(block => parseTask(block, implicit, id, keys, seen));
     return p;
   });
   if (keys.size)

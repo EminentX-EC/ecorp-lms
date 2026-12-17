@@ -190,3 +190,14 @@ test("a single keyed Writing task can use its heading as the prompt", () => {
   assert.equal(question.prompt, "Write a paragraph about yourself");
   assert.deepEqual([question.number, question.minWords, question.maxWords, question.grading], [1, 100, 140, "word_count"]);
 });
+
+test("imports a Reading passage after Type and uses a shared choice direction", () => {
+  const passage = "Long reading material stays available in the Part panel while the learner moves between numbered questions and their choices.";
+  const doc = standard.parseStandard([
+    "PART 1 – READING", "[Heading 3] Exercise 1: Choose the correct answer",
+    "Type: Single Choice", passage, "1.", "A. First", "B. Second",
+  ].join("\n"), "ANSWER KEY\nPART 1\n1. B");
+  assert.match(doc.parts[0].html, /Long reading material/);
+  assert.equal(doc.parts[0].tasks[0].instructions, "Choose the correct answer");
+  assert.deepEqual(model.validateDraft(doc), []);
+});
