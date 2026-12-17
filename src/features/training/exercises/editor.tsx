@@ -755,7 +755,7 @@ export function ExerciseEditor({
             <small>
               Giới hạn tổng 4 MB. Bỏ trống nếu cuối đề đã có Answer Key.
             </small>
-            <small>Word tự do sẽ được gửi cùng đáp án tới AI để nhận diện cấu trúc.</small>
+            <small>LMS đọc nội dung đề trước. Nếu cấu trúc chưa rõ, AI phân tích đề và đáp án để tạo bản xem trước.</small>
             <button
               className="exercise-primary"
               type="button"
@@ -777,8 +777,8 @@ export function ExerciseEditor({
               <div>A. …<br />B. …<br />C. …</div>
             </div>
             <p>
-              <strong>Đề bài.</strong> Có thể dùng Heading 2 cho Part và Heading 3 cho toàn bộ tên Task.
-              Nếu không có Task, đặt Type ngay trước câu đầu tiên. Có thể bỏ qua Description.
+              <strong>Đề bài.</strong> LMS nhận diện Part, Task và câu hỏi từ nội dung. Heading trong Word là gợi ý.
+              Giữ dạng bài gốc và chỉ ghi Task khi đề có Task. Type và Description giúp nhận diện nhanh hơn.
             </p>
             <p>
               <strong>Đánh số.</strong> Gõ trực tiếp 1., 2. hoặc (1) ______ trong bảng.

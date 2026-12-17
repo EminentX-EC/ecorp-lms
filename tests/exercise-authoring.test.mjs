@@ -201,3 +201,27 @@ test("imports a Reading passage after Type and uses a shared choice direction", 
   assert.equal(doc.parts[0].tasks[0].instructions, "Choose the correct answer");
   assert.deepEqual(model.validateDraft(doc), []);
 });
+
+test("recognizes Vietnamese part and question labels and an Exercise line without Word styles", () => {
+  const doc = standard.parseStandard([
+    "Phần 1 – Ngữ pháp",
+    "Exercise 1: Choose the correct answer",
+    "Type: Single Choice",
+    "Câu 1: She is here.",
+    "A. Yes",
+    "B. No",
+    "Phần 2 – Grammar",
+    "Type: Single Choice",
+    "Question 1. Are you ready?",
+    "A. Yes",
+    "B. No",
+  ].join("\n"), [
+    "ĐÁP ÁN", "Phần 1 – Ngữ pháp", "Exercise 1: Choose the correct answer", "1. A",
+    "Phần 2 – Grammar", "1. B",
+  ].join("\n"));
+  assert.equal(doc.parts[0].tasks[0].title, "Exercise 1: Choose the correct answer");
+  assert.equal(doc.parts[0].tasks[0].questions[0].prompt, "She is here.");
+  assert.equal(doc.parts[1].tasks[0].implicit, true);
+  assert.equal(doc.parts[1].tasks[0].title, "");
+  assert.deepEqual(model.validateDraft(doc), []);
+});

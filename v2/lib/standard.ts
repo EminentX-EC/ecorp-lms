@@ -1,3 +1,4 @@
+import { partPattern, isTaskLine, keyPattern, questionPattern, taskPattern, explicitTaskPattern } from "./word-structure";
 import { embedListeningAudio } from "./listening-media";
 import { writingLimits } from "./writing-limits";
 import {
@@ -16,19 +17,15 @@ type Format = keyof typeof formats;
 export const escapeText = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const normalize = (s: string) => s.toLowerCase().replace(/[\s/–-]+/g, "");
-const partPattern = /^part\s+(\d+)\b/i;
-const taskPattern = /^(?:\[Heading 3\] |task\s+\d+\b)/i;
-const keyPattern = /^answer\s*key\s*:?$/i;
-const questionPattern = /^(?:question\s*)?(\d+)[.):]\s*(.*)$/i;
 const lines = (s: string) =>
   s
     .split(/\r?\n/)
     .map((x) => x.trim())
     .filter(Boolean);
-function groups(data: string[], pattern: RegExp) {
+function groups(data: string[], startsGroup: (line: string) => boolean) {
   const out: string[][] = [];
   for (const line of data) {
-    if (pattern.test(line)) out.push([]);
+    if (startsGroup(line)) out.push([]);
     if (!out.length)
       throw Error("Cần tiêu đề PART trước dòng “" + line.slice(0, 60) + "”.");
     out.at(-1)!.push(line);
@@ -44,7 +41,7 @@ function keyMap(data: string[]) {
       part = match[1];
       continue;
     }
-    if (keyPattern.test(line) || taskPattern.test(line)) continue;
+    if (keyPattern.test(line) || isTaskLine(line)) continue;
     const m = line.match(questionPattern);
     if (!part || !m)
       throw Error(
@@ -245,7 +242,7 @@ export function parseStandard(text: string, separate?: string) {
   const ids = new Set<string>();
   const parts: Part[] = groups(
     all.slice(start, split < 0 ? undefined : split),
-    partPattern,
+    line => partPattern.test(line),
   ).map((rows) => {
     const p = newPart();
     p.title = rows.shift()!;
@@ -253,8 +250,14 @@ export function parseStandard(text: string, separate?: string) {
     if (ids.has(id)) throw Error("Trùng PART " + id);
     ids.add(id);
     const seen = new Set<number>();
+    for (const [index, line] of rows.entries()) {
+      if (!taskPattern.test(line)) continue;
+      const title = line.replace(taskPattern, "");
+      if (!explicitTaskPattern.test(title) && !/^type\s*:/i.test(rows[index + 1] ?? "") &&
+          !/\b(?:task|exercise|bài tập)\b/i.test(title)) rows[index] = title;
+    }
     let first = rows.findIndex(
-      (x) => taskPattern.test(x) || /^type\s*:/i.test(x),
+      (x) => isTaskLine(x) || /^type\s*:/i.test(x),
     );
     if (first < 0) {
       first = rows.findIndex(line => /^(?:description|instructions?|bank|minimum words|maximum words)\s*:/i.test(line)
@@ -262,10 +265,10 @@ export function parseStandard(text: string, separate?: string) {
     }
     if (first < 0) throw Error("Cần Type hoặc câu hỏi cho " + p.title);
     const source = rows.slice(0, first);
-    const implicit = !taskPattern.test(rows[first]);
-    if (implicit && rows.some((x) => taskPattern.test(x)))
+    const implicit = !isTaskLine(rows[first]);
+    if (implicit && rows.some((x) => isTaskLine(x)))
       throw Error("Chọn Type ở từng Task khi Part có nhiều Task.");
-    const blocks = implicit ? [rows.slice(first)] : groups(rows.slice(first), taskPattern);
+    const blocks = implicit ? [rows.slice(first)] : groups(rows.slice(first), isTaskLine);
     // Reading documents often put the shared passage after the Task heading
     // and Type. Only move prose for a single list-format block.
     if (blocks.length === 1 && /reading|bài đọc/i.test(p.title)) {
