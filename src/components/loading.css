@@ -16,7 +16,7 @@
   justify-content: center;
 }
 .ec-load-card {
-  --size: 128px;
+  --size: 144px;
   width: min(390px, 100%);
   padding: 48px 16px;
   border: 1px solid white;
@@ -59,6 +59,7 @@
     inset 0 2px 3px #ffffff77,
     0 6px 16px #0e5cbd45;
 }
+.ec-load-card .ec-load-tile { width: 66%; }
 .ec-load-tile img {
   width: 56%;
   height: auto;
@@ -122,7 +123,7 @@
 }
 @media (max-width: 480px), (max-height: 450px) {
   .ec-load-card {
-    --size: 106px;
+    --size: 120px;
     padding-block: 32px;
   }
 }
