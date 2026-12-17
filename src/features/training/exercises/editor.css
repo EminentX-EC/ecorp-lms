@@ -342,3 +342,5 @@
 .worksheet-writing-feedback p, .worksheet-writing-feedback ul { margin: 0; }
 .worksheet-writing-feedback ul { display: grid; gap: 8px; list-style: none; padding: 0; width: 100%; }
 .worksheet-writing-feedback li { padding: 8px 10px; border-inline-start: 2px solid #94b6e7; background: #fff; }
+.meaning-linked { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.meaning-linked > span { display: inline-block; background: #eef5ff; border-radius: 6px; padding: 4px 7px; }

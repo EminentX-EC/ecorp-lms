@@ -117,7 +117,7 @@ export function ExercisePreview({
     issues.filter((issue) => issue.question).map((issue) => issue.question),
   );
   const totals = {
-    selected: task.questions.filter((q) => answers[q.id] !== undefined && answers[q.id] !== "").length,
+    selected: task.questions.filter(q => Array.isArray(answers[q.id]) ? answers[q.id].length > 0 : Boolean(answers[q.id])).length,
     all: task.questions.length,
   };
   const change = (q: Question, value: Answer) => {
@@ -702,7 +702,7 @@ export function ExercisePreview({
               answers={answers}
               keys={showAnswers}
               readOnly={submitted}
-              feedback={attempt?.results ? q => <>{status(q)} {keyFor(q)}</> : undefined}
+              feedback={checked || attempt?.results ? q => <>{status(q)} {keyFor(q)}</> : undefined}
               change={(id, value) => {
                 if (submitted || submitting) return;
                 setAnswers((prev) => ({ ...prev, [id]: value }));

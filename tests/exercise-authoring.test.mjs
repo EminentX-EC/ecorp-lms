@@ -268,3 +268,18 @@ test("recognizes Activity and Practice as Task labels without heading styles", (
   ].join("\n"), "ANSWER KEY\nPART 1\n1. A\n2. B");
   assert.deepEqual(doc.parts[0].tasks.map(task => task.questions[0].number), [1, 2]);
 });
+
+test("matching keys can require several connections in any order", () => {
+  const doc = standard.parseStandard([
+    "PART 1 – MATCHING", "Type: Matching",
+    "Bank: clean the house | buy warm clothes | ancestor worship | eat hot pot | go to the beach | go celebrate Tet | eat icecream | watch the leaves fall",
+    "1. Spring", "2. Summer", "3. Autumn", "4. Winter",
+  ].join("\n"), "ANSWER KEY\nPART 1\n1. F, C, A\n2. G, E\n3. H\n4. B, D");
+  const [task] = doc.parts[0].tasks;
+  const [spring] = task.questions;
+  assert.deepEqual(model.validateDraft(doc), []);
+  assert.deepEqual(spring.correct, [5, 2, 0].map(index => task.bank[index].id));
+  assert.equal(model.checkAnswer(task, spring, [...spring.correct].reverse()), true);
+  assert.equal(model.checkAnswer(task, spring, spring.correct.slice(0, 2)), false);
+  assert.equal(model.checkAnswer(task, spring, [...spring.correct, task.bank[1].id]), false);
+});

@@ -8,9 +8,17 @@ type MatchingProps = {
   keys: boolean;
   readOnly?: boolean;
   feedback?: (question: Question) => ReactNode;
-  change: (id: string, value: string) => void;
+  change: (id: string, value: Answer) => void;
   edit?: (id: string) => void;
 };
+
+function selectedChoices(answer: Answer | undefined) {
+  return Array.isArray(answer) ? answer : answer ? [answer] : [];
+}
+
+function allowsMultiple(task: Task) {
+  return task.multipleMatches || task.questions.some(q => q.correct.length > 1);
+}
 
 export function MatchingPairs(props: MatchingProps) {
   return props.task.questions.length > 6 ? (
@@ -26,7 +34,8 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
   const choices = [...task.bank].sort((left, right) =>
     left.id.localeCompare(right.id),
   );
-  const used = new Set(task.questions.map((q) => answers[q.id]));
+  const multiple = allowsMultiple(task);
+  const used = new Set(task.questions.flatMap(q => selectedChoices(answers[q.id])));
   function assign(question: string, choice: string) {
     if (
       keys || readOnly ||
@@ -34,12 +43,14 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
       (!task.reuse && used.has(choice))
     )
       return;
-    change(question, choice);
+    const previous = selectedChoices(answers[question]);
+    if (multiple && previous.includes(choice)) return;
+    change(question, multiple ? [...previous, choice] : choice);
     setPicked("");
   }
   return (
     <section className="long-match" aria-label="Matching">
-      {!readOnly && <p>Kéo hoặc chọn một thẻ rồi chạm vào ô tương ứng.</p>}
+      {!readOnly && !keys && <p>{multiple ? "Một ô có thể nhận nhiều thẻ." : "Kéo hoặc chọn một thẻ rồi chạm vào ô tương ứng."}</p>}
       <div className="meaning-bank">
         {choices.map((c) => (
           <button
@@ -60,15 +71,14 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
       </div>
       <div className="meaning-slots">
         {task.questions.map((q, i) => {
-          const choice = task.bank.find(
-            (c) => c.id === (keys ? q.correct[0] : answers[q.id]),
-          );
+          const selected = keys ? q.correct : selectedChoices(answers[q.id]);
+          const selections = selected.flatMap(id => task.bank.find(c => c.id === id) ?? []);
+          const choice = selections[0];
           return (
             <div data-question={q.id} key={q.id}>
               <strong>
                 {q.number ?? i + 1}. {q.prompt}
               </strong>
-              {feedback?.(q)}
               {edit && (
                 <button
                   type="button"
@@ -79,11 +89,11 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
                   ✎
                 </button>
               )}
-              <button
+              {(!multiple || (!keys && !readOnly)) && <button
                 className="meaning-target"
                 type="button"
                 disabled={keys || readOnly}
-                aria-label={q.prompt + " · " + (choice?.text ?? "Chọn nghĩa")}
+                aria-label={q.prompt + " · " + (multiple ? "Thả thẻ" : choice?.text ?? "Thả thẻ")}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                   e.preventDefault();
@@ -91,12 +101,22 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
                 }}
                 onClick={() => {
                   if (picked) assign(q.id, picked);
-                  else if (choice) change(q.id, "");
+                  else if (!multiple && choice) change(q.id, "");
                 }}
               >
-                {choice?.text ?? (keys ? "Thiếu đáp án" : "Drop here")}
-                {choice && !keys && !readOnly && <span aria-hidden="true"> ×</span>}
-              </button>
+                {multiple ? "Drop here" : choice?.text ?? (keys ? "Thiếu đáp án" : "Drop here")}
+                {choice && !multiple && !keys && !readOnly && <span aria-hidden="true"> ×</span>}
+              </button>}
+              {multiple && selections.length > 0 && (
+                <div className="meaning-linked">
+                  {selections.map(option => keys || readOnly
+                    ? <span key={option.id}>{option.text}</span>
+                    : <button key={option.id} type="button" aria-label={"Bỏ " + option.text}
+                        onClick={() => change(q.id, selected.filter(id => id !== option.id))}>
+                        {option.text} ×
+                      </button>)}
+                </div>
+              )}
               {feedback?.(q)}
             </div>
           );
@@ -119,13 +139,20 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
       y2: number;
     }[]
   >([]);
+  const multiple = allowsMultiple(task);
   const pair = (q: string, id: string) => {
-    if (keys || readOnly || !task.questions.some((item) => item.id === q)) return;
-    if (!task.reuse)
-      for (const item of task.questions)
-        if (item.id !== q && answers[item.id] === id) change(item.id, "");
-    change(q, id);
-    setPicked("");
+    if (keys || readOnly || !task.questions.some(item => item.id === q) || !task.bank.some(choice => choice.id === id)) return;
+    const previous = selectedChoices(answers[q]);
+    const removing = multiple && previous.includes(id);
+    if (!removing && !task.reuse) {
+      for (const item of task.questions) {
+        const values = selectedChoices(answers[item.id]);
+        if (item.id !== q && values.includes(id))
+          change(item.id, multiple ? values.filter(value => value !== id) : "");
+      }
+    }
+    change(q, multiple ? removing ? previous.filter(value => value !== id) : [...previous, id] : id);
+    if (!multiple) setPicked("");
   };
   useLayoutEffect(() => {
     const area = root.current;
@@ -134,25 +161,20 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
       const bounds = area.getBoundingClientRect();
       setLines(
         task.questions.flatMap((q, i) => {
-          const end = keys ? q.correct[0] : answers[q.id];
-          const a = area
-            .querySelector('[data-from="' + q.id + '"]')
-            ?.getBoundingClientRect();
-          const b = area
-            .querySelector('[data-to="' + end + '"]')
-            ?.getBoundingClientRect();
-          return a && b
-            ? [
-                {
-                  id: q.id,
-                  color: matchingColor(i),
-                  x1: a.right - bounds.left,
-                  y1: a.top + a.height / 2 - bounds.top,
-                  x2: b.left - bounds.left,
-                  y2: b.top + b.height / 2 - bounds.top,
-                },
-              ]
-            : [];
+          const ends = keys ? q.correct : selectedChoices(answers[q.id]);
+          const a = area.querySelector('[data-from="' + q.id + '"]')?.getBoundingClientRect();
+          if (!a) return [];
+          return ends.flatMap(end => {
+            const b = area.querySelector('[data-to="' + end + '"]')?.getBoundingClientRect();
+            return b ? [{
+              id: q.id + ":" + end,
+              color: matchingColor(i),
+              x1: a.right - bounds.left,
+              y1: a.top + a.height / 2 - bounds.top,
+              x2: b.left - bounds.left,
+              y2: b.top + b.height / 2 - bounds.top,
+            }] : [];
+          });
         }),
       );
     };
@@ -179,9 +201,8 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
       <div>
         <strong>Questions</strong>
         {task.questions.map((q, i) => {
-          const target = task.bank.find(
-            (v) => v.id === (keys ? q.correct[0] : answers[q.id]),
-          );
+          const targets = keys ? q.correct : selectedChoices(answers[q.id]);
+          const labels = task.bank.filter(choice => targets.includes(choice.id)).map(choice => choice.text);
           return (
             <div key={q.id} data-question={q.id}>
               <button
@@ -190,14 +211,14 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
                   {
                     "--pair": matchingColor(i),
                     borderColor:
-                      target || picked === q.id ? matchingColor(i) : undefined,
+                      targets.length || picked === q.id ? matchingColor(i) : undefined,
                   } as React.CSSProperties
                 }
                 type="button"
                 draggable={!keys && !readOnly}
                 disabled={readOnly}
                 aria-pressed={picked === q.id}
-                aria-label={q.prompt + (target ? " · " + target.text : "")}
+                aria-label={q.prompt + (labels.length ? " · " + labels.join(", ") : "")}
                 onDragStart={(e) => {
                   e.dataTransfer.setData("text/plain", q.id);
                   setPicked(q.id);
@@ -224,7 +245,7 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
         <strong>Responses</strong>
         {task.bank.map((v, i) => {
           const idx = task.questions.findIndex(
-            (q) => (keys ? q.correct[0] : answers[q.id]) === v.id,
+            q => (keys ? q.correct : selectedChoices(answers[q.id])).includes(v.id),
           );
           return (
             <button

@@ -58,6 +58,7 @@ const taskSchema = z.object({
     )
     .optional(),
   implicit: z.boolean().optional(),
+  multipleMatches: z.boolean().optional(),
   id: databaseId,
   title: z.string().max(180),
   instructions: z.string().max(6000),
@@ -203,7 +204,7 @@ export function slotIds(body: string) {
 export type Answer = string | string[];
 
 export function checkAnswer(
-  task: Task,
+  _task: Task,
   question: Question,
   answer: Answer | undefined,
 ): boolean | null {
@@ -236,9 +237,7 @@ export function checkAnswer(
   return (
     values.size === question.correct.length &&
     question.correct.every((id) => values.has(id)) &&
-    (task.reuse ||
-      (question.kind !== "bank" && question.kind !== "match") ||
-      values.size === 1)
+    (question.kind !== "bank" || values.size === 1)
   );
 }
 
@@ -360,16 +359,18 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
         )
           add("review", "Có đáp án vượt số từ tối đa.", q.id);
         if (q.kind === "bank" || q.kind === "match") {
-          const answer = q.correct[0];
           if (
-            !answer ||
-            q.correct.length !== 1 ||
-            !task.bank.some((c) => c.id === answer && c.text.trim())
-          )
+            !q.correct.length ||
+            (q.kind === "bank" && q.correct.length !== 1) ||
+            new Set(q.correct).size !== q.correct.length ||
+            q.correct.some(id => !task.bank.some(c => c.id === id && c.text.trim()))
+          ) {
             add("answer", "Chọn đáp án từ danh sách dùng chung.", q.id);
-          else if (!task.reuse && assigned.has(answer))
-            add("review", "Đáp án này đã được dùng trong Task.", q.id);
-          else assigned.add(answer);
+          } else {
+            if (!task.reuse && q.correct.some(id => assigned.has(id)))
+              add("review", "Đáp án này đã được dùng trong Task.", q.id);
+            q.correct.forEach(id => assigned.add(id));
+          }
         }
         if (q.grading === "word_count" && (q.kind !== "writing" || !q.minWords))
           add("review", "Cần đặt số từ tối thiểu cho bài viết.", q.id);

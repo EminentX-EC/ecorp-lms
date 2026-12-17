@@ -103,7 +103,7 @@ export function QuestionEditor({
   const patch = (data: Partial<Question>) => onChange({ ...q, ...data });
   const hasChoices =
     q.kind === "single" || q.kind === "multiple" || q.kind === "order";
-  const bankChoice = q.kind === "bank" || q.kind === "match";
+  const bankChoice = q.kind === "bank";
 
   return (
     <div className="exercise-fields">
@@ -239,6 +239,22 @@ export function QuestionEditor({
             .map((id) => q.choices.find((c) => c.id === id)?.text)
             .join(" → ")}
         </p>
+      )}
+      {q.kind === "match" && (
+        <fieldset>
+          <legend>Đáp án nối đúng</legend>
+          {task.bank.map(choice => (
+            <label key={choice.id} className="exercise-checkbox">
+              <input type="checkbox" checked={q.correct.includes(choice.id)} disabled={!choice.text.trim()}
+                onChange={event => patch({
+                  correct: event.target.checked
+                    ? [...q.correct, choice.id]
+                    : q.correct.filter(id => id !== choice.id),
+                })} />
+              {choice.text || "Chưa nhập nội dung"}
+            </label>
+          ))}
+        </fieldset>
       )}
       {bankChoice && (
         <label>

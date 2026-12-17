@@ -21,7 +21,12 @@ export async function saveExerciseDraft(input: unknown, approve = false) {
     return { error: "Hãy xử lý các cảnh báo trước khi lưu bài tập." };
   if (approve && document.parts.some(part => part.tasks.some(task => task.questions.some(q => q.kind === "speaking"))))
     return { error: "Câu Speaking hiện chỉ ghi âm thử. Chưa thể lưu bài có câu Speaking để giao cho lớp." };
-  for (const part of document.parts) part.html = cleanLessonHtml(part.html, { audio: true });
+  for (const part of document.parts) {
+    part.html = cleanLessonHtml(part.html, { audio: true });
+    for (const task of part.tasks) {
+      task.multipleMatches = task.questions.some(q => q.kind === "match" && q.correct.length > 1) || undefined;
+    }
+  }
   if (new TextEncoder().encode(JSON.stringify(document)).length > 400000)
     return { error: "Bản nháp quá lớn. Hãy rút gọn nội dung trong Part." };
   const { db } = await portalViewer();
