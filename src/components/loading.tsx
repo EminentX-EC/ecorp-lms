@@ -16,10 +16,7 @@ export function LoadingScreen() {
     <main className="ec-load-screen" lang="vi">
       <div className="ec-load-card" role="status">
         <Emblem />
-        <strong>
-          ECORP <span>LMS</span>
-        </strong>
-        <span>Đang tải không gian làm việc…</span>
+        <strong lang="en">Ecorp Learning Management System</strong>
         <span className="ec-load-track" aria-hidden="true" />
       </div>
     </main>
