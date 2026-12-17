@@ -18,7 +18,7 @@
 .ec-load-card {
   --size: 152px;
   box-sizing: border-box;
-  width: min(224px, 100%);
+  width: min(234px, 100%);
   aspect-ratio: 1;
   padding: 12px;
   border: 1px solid white;
@@ -38,7 +38,7 @@
   font-weight: 800;
   line-height: 1.3;
   text-wrap: balance;
-  margin: 9px 0 7px;
+  margin: 9px 0 3.5px;
   color: #1254ba;
 }
 .ec-load-emblem {
@@ -96,6 +96,7 @@
   overflow: hidden;
   background: #dceafa;
 }
+.ec-load-card .ec-load-track { margin-top: 12px; }
 .ec-load-track::before {
   content: "";
   display: block;
@@ -128,7 +129,7 @@
 @media (max-width: 480px), (max-height: 450px) {
   .ec-load-card {
     --size: 132px;
-    width: min(198px, 100%);
+    width: min(208px, 100%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
