@@ -1,1 +1,2 @@
-@import "@fontsource-variable/ibm-plex-sans";
+@font-face { font-family: "Inter"; src: url("/fonts/inter/Inter-Variable.woff2") format("woff2"); font-style: normal; font-weight: 100 900; font-display: swap; }
+/* Previous Be Vietnam Pro and SVN-Poppins assets remain in public/fonts for rollback. */

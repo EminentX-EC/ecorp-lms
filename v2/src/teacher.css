@@ -28,9 +28,9 @@
   background: none;
   padding: 0;
   overflow: visible;
-  font-family: "IBM Plex Sans Variable", sans-serif;
-  --font-body: "IBM Plex Sans Variable", sans-serif;
-  --font-heading: "IBM Plex Sans Variable", sans-serif;
+  font-family: "Inter Variable", sans-serif;
+  --font-body: "Inter Variable", sans-serif;
+  --font-heading: "Montserrat Variable", sans-serif;
 }
 .workspace #portal-content {
   margin: 0;
@@ -56,7 +56,7 @@
 .workspace h1,
 .workspace h2,
 .workspace h3 {
-  font-family: "IBM Plex Sans Variable", sans-serif;
+  font-family: "Montserrat Variable", sans-serif;
 }
 .workspace button {
   cursor: pointer;
@@ -71,8 +71,8 @@
 }
 
 body.lms-theme {
-  --lms-font-body: "IBM Plex Sans Variable", sans-serif;
-  --lms-font-heading: "IBM Plex Sans Variable", sans-serif;
+  --lms-font-body: "Inter Variable", sans-serif;
+  --lms-font-heading: "Montserrat Variable", sans-serif;
 }
 .workspace .teacher-layout {
   display: grid;
@@ -169,7 +169,7 @@ body.lms-theme .workspace.live-portal .main-shell > main#portal-content {
   color: white;
 }
 .workspace .reportScope .tabs button {
-  font-family: "IBM Plex Sans Variable", sans-serif;
+  font-family: "Inter Variable", sans-serif;
 }
 .workspace .class-overview {
   margin-top: 16px;

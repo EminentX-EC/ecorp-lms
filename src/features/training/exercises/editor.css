@@ -178,7 +178,7 @@
 .exercise-key-list button {text-align:left; color:#125440; padding:6px 9px; border-radius:8px; background:white;overflow-wrap:anywhere;}
 
 .exercise-author .exercise-ai-grid {
-  font-family: "IBM Plex Sans Variable", sans-serif;
+  font-family: "Inter Variable", Inter, sans-serif;
   font-size: 13px;
   line-height: 1.55;
 }
@@ -240,7 +240,7 @@
   padding: 8px 0 14px;
 }
 
-.exercise-author .exercise-preview {padding:0;background:#fffefa;border:1px solid #e4e6e8;border-radius:11px;overflow:hidden;font-family:"IBM Plex Sans Variable",sans-serif;font-size:13.5px;}
+.exercise-author .exercise-preview {padding:0;background:#fffefa;border:1px solid #e4e6e8;border-radius:11px;overflow:hidden;font-family:"Inter Variable",Inter,sans-serif;font-size:13.5px;}
 .exercise-preview .foundation-tools,.exercise-preview .exercise-preview-actions,.exercise-preview > footer {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:8px 14px;border-bottom:1px solid #e4e8f1;background:white;}
 .foundation-tools .question-list-trigger {margin-left:auto;}
 .foundation-tools button {border:1px solid #cadcf8;background:#eff5ff;color:#114cad;border-radius:6px;padding:5px 8px;}

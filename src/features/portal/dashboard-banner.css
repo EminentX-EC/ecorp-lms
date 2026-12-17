@@ -18,7 +18,7 @@ body.lms-theme header.dashboard-banner {
   display: flex;
   align-items: center;
   gap: 16px;
-  font-family: "IBM Plex Sans Variable", sans-serif;
+  font-family: "Inter Variable", sans-serif;
 }
 .v2-content .dashboard-banner-inner {
   max-width: none;
@@ -69,7 +69,7 @@ body.lms-theme header.dashboard-banner {
 }
 .dashboard-banner .dashboard-welcome h1 {
   font:
-    750 clamp(22px, 1.74vw, 30px)/1.25 "IBM Plex Sans Variable",
+    750 clamp(22px, 1.74vw, 30px)/1.25 "Montserrat Variable",
     sans-serif;
   letter-spacing: -0.035em;
   margin: 5px 0;

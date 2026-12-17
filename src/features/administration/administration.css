@@ -192,7 +192,7 @@ body.lms-theme .live-portal .administration-primary {
   border-radius: 10px;
   background: linear-gradient(#fff, #f1f6ff);
   font:
-    400 13px "IBM Plex Sans Variable",
+    400 13px Inter,
     sans-serif;
   color: #173357;
 }
