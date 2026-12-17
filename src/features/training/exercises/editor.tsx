@@ -6,7 +6,6 @@ import {
   ArrowUp,
   BookOpen,
   ChevronRight,
-  ClipboardList,
   Eye,
   Plus,
   Save,
@@ -159,8 +158,8 @@ export function ExerciseEditor({
     }));
 
   const [approved, setApproved] = useState<ExerciseDocument | null>(null);
-  function save(approve = false) {
-    if (approve && issues.length) { setError("Hãy xử lý các cảnh báo trước khi lưu bài chính thức."); return; }
+  function save() {
+    if (issues.length) { setError("Hãy xử lý các cảnh báo trước khi lưu bài chính thức."); return; }
     setError("");
     setMessage("");
     start(async () => {
@@ -169,13 +168,13 @@ export function ExerciseEditor({
           ...scope,
           revision,
           document: draft,
-        }, approve);
+        }, true);
         if (result.error) setError(result.error);
         else if (typeof result.revision === "number") {
           setRevision(result.revision);
           setSaved(draft);
-          if (approve) setApproved(draft);
-          setMessage(approve ? "Đã lưu bài tập chính thức vào Lesson." : "Đã lưu bản nháp.");
+          setApproved(draft);
+          setMessage("Đã lưu bài tập vào Lesson.");
         }
       } catch {
         setError("Kết nối bị gián đoạn. Nội dung đang sửa vẫn ở đây.");
@@ -320,14 +319,6 @@ export function ExerciseEditor({
     }
   }
 
-  function switchTab(next: "manual" | "ai") {
-    setPreview(null);
-    setTab(next);
-    setError("");
-    setFile(null);
-    setAnswerFile(null);
-    setMessage("");
-  }
   const activeId = question?.id || task?.id || part?.id;
   const siblings = question
     ? task?.questions
@@ -357,35 +348,9 @@ export function ExerciseEditor({
             Lesson {scope.number}: {title}
           </span>
         </div>
-        <PortalLink
-          className="exercise-secondary"
-          href={`/admin/training/lessons/${scope.version}/${scope.number}`}
-        >
-          Bài học
-        </PortalLink>
       </div>
       <div className="exercise-author-toolbar">
-        <h1>Soạn bài tập</h1>
-        <div className="exercise-mode" aria-label="Cách tạo bài tập">
-          {draft.parts.length > 0 && (
-            <button
-              type="button"
-              disabled={loading}
-              aria-pressed={tab === "manual" && !preview}
-              onClick={() => switchTab("manual")}
-            >
-              <ClipboardList size={16} /> Sửa thủ công
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={loading || pending}
-            aria-pressed={tab === "ai"}
-            onClick={() => switchTab("ai")}
-          >
-            <Upload size={16} /> Nhập Word
-          </button>
-        </div>
+        <h1>{tab === "manual" ? "Chỉnh sửa bài tập" : "Soạn bài tập"}</h1>
         {tab === "manual" && (
           <div className="exercise-inline-actions exercise-author-actions">
             {undo && (
@@ -426,10 +391,10 @@ export function ExerciseEditor({
             <button
               type="button"
               className="exercise-primary"
-              disabled={pending || !dirty}
+              disabled={pending || !draft.parts.length || approved === draft}
               onClick={() => save()}
             >
-              <Save size={16} /> Lưu bản nháp
+              <Save size={16} /> {pending ? "Đang xử lý…" : approved === draft ? "Đã lưu bài tập" : "Lưu bài tập"}
             </button>
           </div>
         )}
@@ -456,7 +421,7 @@ export function ExerciseEditor({
             setDraft(update(draft));
             setReviewTarget(null);
             if (preview) setPreview(update(preview));
-            setMessage("Đã cập nhật rà soát. Lưu bản nháp để giữ thay đổi.");
+            setMessage("Đã cập nhật rà soát. Chọn Lưu bài tập để áp dụng thay đổi.");
           }}
           jump={(issue) => setReviewTarget({ ...issue })}
           edit={(issue) => {
@@ -497,9 +462,6 @@ export function ExerciseEditor({
             setSelected({ part, task, question });
             setPreview(null);
           }}
-          onSave={() => save(true)}
-          saveLabel={pending ? "Đang lưu…" : approved !== draft ? "Lưu bài tập vào Lesson" : "Đã lưu vào Lesson"}
-          saveDisabled={pending || approved === draft}
           onEditPart={part => {setSelected({part});setPreview(null);}}
           onSelect={selectPreview}
         />

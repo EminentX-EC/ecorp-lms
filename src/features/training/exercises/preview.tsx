@@ -25,14 +25,8 @@ export function ExercisePreview({
   onEdit,
   onEditPart,
   onSelect,
-  onSave,
-  saveLabel,
-  saveDisabled,
 }: {
   onEditPart?: (id: string) => void;
-  onSave?: () => void;
-  saveLabel?: string;
-  saveDisabled?: boolean;
   document: ExerciseDocument;
   lessonTitle?: string;
   target?: { task?: string; question?: string } | null;
@@ -728,29 +722,18 @@ export function ExercisePreview({
         >
           Kiểm tra thử
         </button>
-        {onSave && index === steps.length - 1 ? (
-          <button
-            className="exercise-primary"
-            type="button"
-            onClick={onSave}
-            disabled={saveDisabled}
-          >
-            {saveLabel}
-          </button>
-        ) : (
-          <button
-            className="exercise-secondary"
-            type="button"
-            disabled={index >= steps.length - 1}
-            onClick={() => {
-              setIndex(index + 1);
-              setChecked(false);
-              setPicked("");
-            }}
-          >
-            Tiếp
-          </button>
-        )}
+        <button
+          className="exercise-secondary"
+          type="button"
+          disabled={index >= steps.length - 1}
+          onClick={() => {
+            setIndex(index + 1);
+            setChecked(false);
+            setPicked("");
+          }}
+        >
+          Tiếp
+        </button>
       </footer>
     </section>
   );
