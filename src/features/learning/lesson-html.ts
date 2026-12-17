@@ -1,6 +1,6 @@
 
 import sanitizeHtml from "sanitize-html";
-import { audioPathPattern, youtubeIdPattern } from "./rich-media";
+import { hostedMp3, audioPathPattern, youtubeIdPattern } from "./rich-media";
 
 // RPC clients can submit HTML directly, so sanitize every render as well as saves.
 export function cleanLessonHtml(html: string, { audio = false } = {}) {
@@ -23,7 +23,7 @@ export function cleanLessonHtml(html: string, { audio = false } = {}) {
     ],
     allowedAttributes: {
       a: ["href", "target", "rel"],
-      div: ["data-drive-video", "data-youtube-video", ...(audio ? ["data-drive-audio", "data-exercise-audio"] : [])],
+      div: ["data-drive-video", "data-youtube-video", ...(audio ? ["data-mp3", "data-drive-audio", "data-exercise-audio"] : [])],
       img: ["src", "alt", "title"],
       span: ["style"],
     },
@@ -45,7 +45,7 @@ export function cleanLessonHtml(html: string, { audio = false } = {}) {
       const sound = audio && audioPathPattern.test(frame.attribs["data-exercise-audio"] ?? "");
       const driveAudio = audio && /^[A-Za-z0-9_-]{10,150}$/.test(frame.attribs["data-drive-audio"] ?? "");
       const youtube = youtubeIdPattern.test(frame.attribs["data-youtube-video"] ?? "");
-      return video || youtube || sound || driveAudio ? false : "excludeTag";
+      return (audio && hostedMp3(frame.attribs["data-mp3"] ?? "")) || video || youtube || sound || driveAudio ? false : "excludeTag";
     },
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", {

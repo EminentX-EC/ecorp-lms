@@ -15,6 +15,8 @@ import { prepareExerciseAudio } from "./exercises/actions";
 import type { ExerciseScope } from "./exercises/model";
 import "../learning/lesson-content.css";
 
+import { hostedMp3 } from "../learning/rich-media";
+
 const MediaNode = Node.create({
   name: "inlineMedia",
   group: "block",
@@ -30,6 +32,7 @@ const MediaNode = Node.create({
         default: null, parseHTML: (el) => el.getAttribute("data-drive-video"),
         renderHTML: ({ video }) => video ? { "data-drive-video": video } : {},
       },
+      mp3: { default: null, parseHTML: el => hostedMp3(el.getAttribute("data-mp3") ?? ""), renderHTML: ({mp3}) => mp3 ? {"data-mp3": mp3} : {} },
       driveAudio: {
         default: null, parseHTML: (el) => el.getAttribute("data-drive-audio"),
         renderHTML: ({ driveAudio }) => driveAudio ? { "data-drive-audio": driveAudio } : {},
@@ -44,6 +47,7 @@ const MediaNode = Node.create({
     return [
       { tag: "div[data-youtube-video]", getAttrs: (el) => youtubeIdPattern.test(el.getAttribute("data-youtube-video") ?? "") ? null : false },
       { tag: "div[data-drive-video]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-video") ?? "") ? null : false },
+      { tag: "div[data-mp3]" },
       { tag: "div[data-drive-audio]", getAttrs: (el) => /^[A-Za-z0-9_-]{10,150}$/.test(el.getAttribute("data-drive-audio") ?? "") ? null : false },
       { tag: "div[data-exercise-audio]", getAttrs: (el) => audioPathPattern.test(el.getAttribute("data-exercise-audio") ?? "") ? null : false },
     ];
@@ -52,7 +56,7 @@ const MediaNode = Node.create({
   addNodeView() {
     return ReactNodeViewRenderer(({ node, deleteNode, selected }) => (
       <NodeViewWrapper contentEditable={false} className="author-media-block" data-selected={selected}>
-        <EmbeddedMedia youtube={node.attrs.youtube} driveAudio={node.attrs.driveAudio} video={node.attrs.video} audio={node.attrs.audio} />
+        <EmbeddedMedia mp3={node.attrs.mp3} youtube={node.attrs.youtube} driveAudio={node.attrs.driveAudio} video={node.attrs.video} audio={node.attrs.audio} />
         <button type="button" aria-label="Xóa media khỏi nội dung" onClick={deleteNode}><X size={16} /></button>
       </NodeViewWrapper>
     ));
@@ -93,12 +97,13 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
 
   function insertDriveAudio() {
     const driveAudio = driveVideoId(audioLink ?? "");
-    if (!driveAudio || !editor) {
-      setStatus("Dán liên kết tệp Google Drive dạng /file/d/…/view hoặc /preview.");
+    const mp3 = hostedMp3(audioLink ?? "");
+    if ((!driveAudio && !mp3) || !editor) {
+      setStatus("Dán link MP3 trực tiếp hoặc link Google Drive.");
       return;
     }
     editor.chain().focus().insertContentAt(editor.state.selection.to, {
-      type: "inlineMedia", attrs: { driveAudio },
+      type: "inlineMedia", attrs: { driveAudio, mp3 },
     }).run();
     setAudioLink(null);
     setStatus("");
@@ -180,7 +185,7 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
       {scope && <>
         <button type="button" className="drive-audio-trigger" aria-expanded={audioLink !== null}
           onClick={() => { setStatus(""); setAudioLink(audioLink === null ? "" : null); }}>
-          <Headphones size={16} /> Audio Drive
+          <Headphones size={16} /> Link audio
         </button>
         <input ref={fileInput} hidden type="file" accept=".mp3,audio/mpeg" onChange={(e) => {
           const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; void upload(file);
@@ -190,14 +195,14 @@ export function RichEditor({ initialHtml, label, scope, onChange }: {
     </div>
     {scope && audioLink !== null && (
       <div className="drive-audio-input">
-        <input autoFocus aria-label="Liên kết audio Google Drive" placeholder="Dán link Google Drive của file nghe"
+        <input autoFocus aria-label="Liên kết audio" placeholder="Dán link MP3 hoặc Google Drive"
           value={audioLink} onChange={e => { setStatus(""); setAudioLink(e.target.value); }}
           onKeyDown={e => {
             if (e.key === "Enter") { e.preventDefault(); insertDriveAudio(); }
             if (e.key === "Escape") { e.stopPropagation(); setAudioLink(null); setStatus(""); }
           }} />
         <button type="button" className="exercise-secondary" onClick={insertDriveAudio}>Chèn audio</button>
-        <small>Đặt quyền xem trên Drive cho học viên trước khi chia sẻ bài.</small>
+        <small>Dùng link HTTPS trực tiếp tới file MP3 để bật điều chỉnh tốc độ.</small>
       </div>
     )}
     {uploading && <ContentLoader label="Đang tải audio" compact />}

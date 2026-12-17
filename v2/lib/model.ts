@@ -260,7 +260,7 @@ export function validateDraft(document: ExerciseDocument): Issue[] {
         message: "Bổ sung tên Part và ít nhất một Task.",
       });
     const listening = part.tasks.find(t => /\blisten(?:ing)?\b/i.test([part.title,t.title,t.instructions].join(" ")));
-    if (listening && !/data-(?:drive-audio|exercise-audio|youtube-video|drive-video)=/.test(part.html)) {
+    if (listening && !/data-(?:mp3|drive-audio|exercise-audio|youtube-video|drive-video)=/.test(part.html)) {
       const track = listening.instructions.match(/\bL\d+_R\d+\b/i)?.[0];
       issues.push({part:part.id, task:listening.id, kind:"review", message: "Thiếu audio" + (track ? " " + track : "") + ". Gắn bản ghi vào Part."});
     }

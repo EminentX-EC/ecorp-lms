@@ -4,9 +4,9 @@ import { memo, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink, Headphones, Play } from "lucide-react";
 import { playExerciseAudio } from "@/features/training/exercises/actions";
-import { audioPathPattern, youtubeIdPattern } from "./rich-media";
+import { hostedMp3, audioPathPattern, youtubeIdPattern } from "./rich-media";
 
-export function EmbeddedMedia({ video, audio, driveAudio, youtube }: { youtube?: string; video?: string; audio?: string; driveAudio?: string }) {
+export function EmbeddedMedia({ mp3, video, audio, driveAudio, youtube }: { mp3?: string; youtube?: string; video?: string; audio?: string; driveAudio?: string }) {
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState("");
   const [error, setError] = useState("");
@@ -33,6 +33,8 @@ export function EmbeddedMedia({ video, audio, driveAudio, youtube }: { youtube?:
       </div>
     );
   }
+  const source = hostedMp3(mp3 ?? "");
+  if (source) return <ListeningPlayer key={source} source={source} />;
   if (driveAudio && /^[A-Za-z0-9_-]{10,150}$/.test(driveAudio)) {
     const base = `https://drive.google.com/file/d/${driveAudio}`;
     return (
@@ -90,12 +92,30 @@ export const RichContent = memo(function RichContent({ html }: { html: string })
   const container = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState<HTMLElement[]>([]);
   useEffect(() => {
-    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-drive-video], div[data-youtube-video], div[data-drive-audio], div[data-exercise-audio]") ?? []));
+    setSlots(Array.from(container.current?.querySelectorAll<HTMLElement>("div[data-mp3], div[data-drive-video], div[data-youtube-video], div[data-drive-audio], div[data-exercise-audio]") ?? []));
   }, [html]);
   return <>
     <div ref={container} className="lesson-rich-text" dangerouslySetInnerHTML={{ __html: html }} />
     {slots.map((slot, index) => createPortal(
-      <EmbeddedMedia youtube={slot.dataset.youtubeVideo} driveAudio={slot.dataset.driveAudio} video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
+      <EmbeddedMedia mp3={slot.dataset.mp3} youtube={slot.dataset.youtubeVideo} driveAudio={slot.dataset.driveAudio} video={slot.dataset.driveVideo} audio={slot.dataset.exerciseAudio} />, slot, String(index),
     ))}
   </>;
 });
+
+function ListeningPlayer({ source }: { source: string }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [rate, setRate] = useState(1);
+  const [failed, setFailed] = useState(false);
+  return <section className="hosted-listening" aria-label="Bài nghe">
+    <strong><Headphones size={18} aria-hidden /> Bài nghe</strong>
+    <audio ref={audio} src={source} controls preload="metadata" aria-label="Phát và tua bài nghe"
+      onError={() => setFailed(true)} onRateChange={e => setRate(e.currentTarget.playbackRate)} />
+    <div className="listening-speeds" role="group" aria-label="Tốc độ phát">
+      {[[0.75,"Slow"],[1,"Normal"],[1.25,"Fast"]].map(([speed,label]) =>
+        <button key={speed} type="button" aria-pressed={rate === speed} onClick={() => {
+          if (audio.current) audio.current.playbackRate = Number(speed);
+        }}>{label} <small>{speed}×</small></button>)}
+    </div>
+    {failed && <small role="alert">Không tải được bài nghe. <a href={source} target="_blank" rel="noreferrer">Mở file MP3</a></small>}
+  </section>;
+}

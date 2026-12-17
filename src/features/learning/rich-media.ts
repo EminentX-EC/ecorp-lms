@@ -32,3 +32,12 @@ export function youtubeVideoId(value: string) {
     return null;
   }
 }
+
+export function hostedMp3(value: string) {
+  try {
+    const url = new URL(value);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || !/\.mp3$/i.test(url.pathname)) return null;
+    url.protocol = "https:";
+    return url.href;
+  } catch { return null; }
+}

@@ -467,7 +467,7 @@ export function ExercisePreview({
             }
           }}
         >
-          {part.html?.replace(/<[^>]+>|&nbsp;/g, "").trim() || /<(?:img|audio|video|iframe)\b|data-(?:drive|youtube|exercise)-/i.test(part.html ?? "") ? <RichContent html={part.html} /> : <p><strong>Hoàn thành các câu hỏi trong phần bên cạnh.</strong></p>}
+          {part.html?.replace(/<[^>]+>|&nbsp;/g, "").trim() || /<(?:img|audio|video|iframe)\b|data-(?:mp3=|drive-|youtube-|exercise-)/i.test(part.html ?? "") ? <RichContent html={part.html} /> : <p><strong>Hoàn thành các câu hỏi trong phần bên cạnh.</strong></p>}
           {issues
             .filter(
               (i) => i.part === part.id && i.message.startsWith("Thiếu audio"),
