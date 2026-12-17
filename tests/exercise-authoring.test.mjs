@@ -248,3 +248,21 @@ test("reads tab-aligned choice columns and pairs in a Word matching table", () =
   assert.deepEqual(matching.bank.map(option => option.text), ["Đạp xe", "Sở thích"]);
   assert.equal(matching.questions[0].correct[0], matching.bank[1].id);
 });
+
+test("recognizes Activity and Practice as Task labels without heading styles", () => {
+  const doc = standard.parseStandard([
+    "PART 1 – GRAMMAR",
+    "Activity 1: Choose the correct answer",
+    "Description: Choose one answer.",
+    "Type: Single Choice",
+    "1. Pick one.",
+    "A. Yes",
+    "B. No",
+    "Practice 2: Choose the correct answer",
+    "Type: Single Choice",
+    "2. Pick one.",
+    "A. Yes",
+    "B. No",
+  ].join("\n"), "ANSWER KEY\nPART 1\n1. A\n2. B");
+  assert.deepEqual(doc.parts[0].tasks.map(task => task.questions[0].number), [1, 2]);
+});
