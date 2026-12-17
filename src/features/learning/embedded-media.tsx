@@ -107,14 +107,13 @@ function ListeningPlayer({ source }: { source: string }) {
   const [rate, setRate] = useState(1);
   const [failed, setFailed] = useState(false);
   return <section className="hosted-listening" aria-label="Bài nghe">
-    <strong><Headphones size={18} aria-hidden /> Bài nghe</strong>
     <audio ref={audio} src={source} controls preload="metadata" aria-label="Phát và tua bài nghe"
       onError={() => setFailed(true)} onRateChange={e => setRate(e.currentTarget.playbackRate)} />
     <div className="listening-speeds" role="group" aria-label="Tốc độ phát">
       {[[0.75,"Slow"],[1,"Normal"],[1.25,"Fast"]].map(([speed,label]) =>
-        <button key={speed} type="button" aria-pressed={rate === speed} onClick={() => {
+        <button key={speed} className={rate === speed ? "exercise-primary" : "exercise-secondary"} type="button" aria-pressed={rate === speed} onClick={() => {
           if (audio.current) audio.current.playbackRate = Number(speed);
-        }}>{label} <small>{speed}×</small></button>)}
+        }}>{label} <span>{speed}×</span></button>)}
     </div>
     {failed && <small role="alert">Không tải được bài nghe. <a href={source} target="_blank" rel="noreferrer">Mở file MP3</a></small>}
   </section>;
