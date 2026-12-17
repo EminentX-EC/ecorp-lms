@@ -31,13 +31,13 @@ body
   --worksheet-title-weight: 700;
 }
 .worksheet-title[data-worksheet-title="task"] {
-  --worksheet-title-size: 14px;
-  --worksheet-title-leading: 1.4;
+  --worksheet-title-size: 13px;
+  --worksheet-title-leading: 1.5;
   --worksheet-title-weight: 650;
 }
 .worksheet-title[data-worksheet-title="question"] {
-  --worksheet-title-size: 13.5px;
-  --worksheet-title-leading: 1.55;
+  --worksheet-title-size: 13px;
+  --worksheet-title-leading: 1.5;
   --worksheet-title-weight: 600;
 }
 .worksheet-question-label {
@@ -87,4 +87,12 @@ body .exercise-types-demo .ed-task-drawer-question.worksheet-title {
   line-height: 1.65;
   border: 1px solid #bfd3eb;
   border-radius: 10px;
+}
+
+/* Task and Question typography is independent of reading-pane size controls. */
+body :is(.exercise-preview .exercise-preview-content, .assignment-workspace .question, .exercise-types-demo .ed-answers),
+body :is(.exercise-preview .exercise-preview-content, .assignment-workspace .question, .exercise-types-demo .ed-answers)
+  :is(h2, h3, h4, h5, h6, p, span, small, strong, b, em, a, label, legend, input, textarea, select, button, caption, th, td, li, summary) {
+  font-size: 13px !important;
+  line-height: 1.5 !important;
 }
