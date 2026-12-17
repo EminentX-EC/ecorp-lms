@@ -1,3 +1,4 @@
+import { worksheetTaskHeading } from "../learning/worksheet-task-heading";
 import { writingTask } from "./lesson-two-source";
 
 const ids = (prefix: string, start: number, end: number) =>
@@ -84,12 +85,12 @@ export const lessonTwoParts = [
 
 // Preserve the stored field IDs while counting guided writing as one response.
 export const lessonTwoViews = lessonTwoParts.flatMap((part) =>
-  part.tasks.map((task) => ({
+  part.tasks.map((task, taskIndex) => ({
     ...task,
     partId: part.id,
     partTitle: part.title,
     source: part.source,
-    taskTitle: part.source === "writing" ? task.title : `${task.title} · ${task.type}`,
+    taskTitle: worksheetTaskHeading(part.source === "writing" ? task.title : `${task.title} · ${task.type}`, taskIndex),
     questionGroups:
       part.source === "writing"
         ? [task.quizzes]

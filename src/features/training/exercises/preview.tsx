@@ -3,6 +3,7 @@
 import { Fragment, useId, useRef, useState, useEffect, type ReactNode } from "react";
 import { List, X } from "lucide-react";
 import "../../learning/question-drawer.css";
+import { worksheetTaskHeading } from "@/features/learning/worksheet-task-heading";
 import { RichContent } from "@/features/learning/embedded-media";
 import {
   checkAnswer,
@@ -110,6 +111,7 @@ export function ExercisePreview({
       </div>
     );
   const { part, task } = current;
+  const instructions = task.instructions.replace(/^\s*(?:description|instructions?)\s*:\s*/gim, "").trim();
   const issues = validateDraft(document);
   const invalid = new Set(
     issues.filter((issue) => issue.question).map((issue) => issue.question),
@@ -452,7 +454,7 @@ export function ExercisePreview({
         {document.parts.filter(p => p.tasks.length).map(p => (
           <section key={p.id} className="ed-task-drawer-group">
             <h3 className="worksheet-title" data-worksheet-title="part">{p.title}</h3>
-            {p.tasks.map(t => {
+            {p.tasks.map((t, taskIndex) => {
               const step = steps.findIndex(entry => entry.part.id === p.id && entry.task.id === t.id);
               function navigate(question?: string) {
                 questionDrawer.current?.close();
@@ -466,7 +468,7 @@ export function ExercisePreview({
                   <button type="button" className="ed-task-drawer-question worksheet-title"
                     data-worksheet-title="task" aria-current={step === index ? "step" : undefined}
                     onClick={() => navigate()}>
-                    {t.title || t.format}
+                    {t.implicit ? t.format : worksheetTaskHeading(t.title, taskIndex)}
                   </button>
                   <div className="ed-task-drawer-quizzes">
                     {t.questions.map((q, j) => {
@@ -597,14 +599,14 @@ export function ExercisePreview({
         >
           {!task.implicit && task.title.trim() && (
             <h3 className="worksheet-title" data-worksheet-title="task">
-              {task.title}
+              {worksheetTaskHeading(task.title, part.tasks.indexOf(task))}
             </h3>
           )}
-          {!task.instructions.trim() && !task.title.trim() && (
+          {!instructions && !task.title.trim() && (
             <p>Trả lời các câu hỏi dưới đây.</p>
           )}
-          {task.instructions.trim() && (
-            <p className="exercise-keep-lines">{task.instructions}</p>
+          {instructions && (
+            <p className="exercise-keep-lines">{instructions}</p>
           )}
           {task.bank.length > 0 &&
             task.questions.some((q) => q.kind === "bank") && (
