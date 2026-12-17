@@ -174,8 +174,7 @@ export async function readWord(file: ArrayBuffer, lesson?: number, markBold = fa
   if (!text.trim()) throw Error("Tệp Word chưa có nội dung văn bản.");
   if (lesson !== undefined && sections.length) {
     const index = sections.findIndex((section) => section.number === lesson);
-    if (index < 0)
-      throw Error(`Không tìm thấy Lesson ${lesson} trong tệp Word.`);
+    if (index < 0) return { text: text.trim(), images };
     const first = sections[index];
     const next = sections[index + 1];
     return {

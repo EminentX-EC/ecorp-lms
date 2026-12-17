@@ -82,7 +82,7 @@ test("Word extraction uses heading styles to split Lessons and preserves table c
   assert.match(parsed.text, /^Lesson 14 - City/);
   assert.match(parsed.text, /\[GẠCH CHÂN: traffic\]\n \| jam/);
   assert.doesNotMatch(parsed.text, /Fashion|unstyled/);
-  await assert.rejects(() => word.readWord(file, 15), /Không tìm thấy Lesson/);
+  assert.deepEqual(await word.readWord(file, 15), await word.readWord(file));
   await assert.rejects(() => word.readWord(new ArrayBuffer(40)), /không hợp lệ/);
 });
 
