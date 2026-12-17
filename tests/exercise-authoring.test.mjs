@@ -226,7 +226,7 @@ test("recognizes Vietnamese part and question labels and an Exercise line withou
   assert.deepEqual(model.validateDraft(doc), []);
 });
 
-test("reads tab-aligned choice columns and pairs in a Word matching table", () => {
+test("reads tab-aligned choices and retains unused options in a Word matching table", () => {
   const doc = standard.parseStandard([
     "PART 1 – GRAMMAR",
     "Type: Single Choice",
@@ -238,14 +238,16 @@ test("reads tab-aligned choice columns and pairs in a Word matching table", () =
     "Type: Matching",
     "New Words\n | Definitions\n |",
     "1. Hobby\n2. Cycle",
-    " | a. Đạp xe\nb. Sở thích\n |",
+    " | a. Đạp xe\nb. Sở thích\nc. Đọc sách\n |",
   ].join("\n"), "ANSWER KEY\nPART 1\n1. C\n2. B\nPART 2\n1. B\n2. A");
   const [first, second] = doc.parts[0].tasks[0].questions;
   assert.deepEqual(first.choices.map(choice => choice.text), ["first", "second", "third", "fourth"]);
   assert.equal(first.correct[0], first.choices[2].id);
   assert.equal(second.correct[0], second.choices[1].id);
   const [matching] = doc.parts[1].tasks;
-  assert.deepEqual(matching.bank.map(option => option.text), ["Đạp xe", "Sở thích"]);
+  assert.deepEqual(matching.bank.map(option => option.text), ["Đạp xe", "Sở thích", "Đọc sách"]);
+  assert.equal(matching.questions.length, 2);
+  assert.deepEqual(model.validateDraft(doc).filter(issue => issue.part === doc.parts[1].id), []);
   assert.equal(matching.questions[0].correct[0], matching.bank[1].id);
 });
 
