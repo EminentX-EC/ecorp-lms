@@ -259,7 +259,7 @@
 .worksheet-question-list strong {display:block;}
 .worksheet-question-list button {margin:3px;}
 .worksheet-match {display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,72px);position:relative;margin-block:14px;}
-.worksheet-match > div {display:grid;align-content:start;gap:8px;}
+.worksheet-match > div {display:grid;align-content:start;gap:15px;}
 .worksheet-match button {min-height:36px;text-align:left;background:#f4f8ff;border:1px solid #c5d8f6;border-radius:7px;padding:6px;width:100%;}
 .worksheet-match [aria-pressed=true] {outline:2px solid #215cca;}
 .worksheet-match [data-question] {position:relative;}
@@ -267,7 +267,7 @@
 .worksheet-match button[data-from] {padding-right:22px;}
 .worksheet-match svg {pointer-events:none;position:absolute;inset:0;width:100%;height:100%;stroke:#377bc5;stroke-width:1.6;}
 @media(max-width:720px){
-.exercise-author .exercise-preview .exercise-preview-grid {grid-template-columns:minmax(0,1fr);}
+.exercise-author .exercise-preview .exercise-preview-grid {grid-template-columns:minmax(0,1fr);height:66dvh;overflow:auto;align-content:start;}
 .exercise-preview .worksheet-part-source,.exercise-preview .exercise-preview-content {height:auto;max-height:none;padding:12px;}
 .exercise-preview .worksheet-part-source:empty {padding:0;}
 }
@@ -286,9 +286,9 @@
 }
 
 .long-match {container-type:inline-size;}
-.meaning-bank,.meaning-slots {display:grid;gap:8px;}
+.meaning-bank,.meaning-slots {display:grid;gap:15px 8px;}
 .meaning-bank {grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;background:#eef4ff;border-radius:10px;}
-.meaning-slots {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;}
+.meaning-slots {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px;}
 .meaning-slots > div {position:relative;border:1px solid #d9e4f4;padding:10px;border-radius:9px;}
 .meaning-slots strong {display:block;padding-right:22px;}
 .long-match button {font:inherit;border:1px solid #c5d8ef;border-radius:7px;padding:6px 8px;overflow-wrap:anywhere;min-width:0;background:white;color:#174782;}
@@ -305,15 +305,7 @@
 
 /* Keep the vocabulary and its drop targets in view together on laptops. */
 @media (min-width: 1000px) {
-  .exercise-author .exercise-preview:has(.long-match) :is(.worksheet-part-source,.exercise-preview-content) {
-    height: auto;
-    min-height: 0;
-    padding: 10px 12px;
-  }
-  .exercise-preview:has(.long-match) .worksheet-part-source {max-height: 62dvh;}
-  .long-match :is(.meaning-bank,.meaning-slots) {gap: 4px 6px;}
   .long-match .meaning-bank {padding: 6px;}
-  .long-match .meaning-slots {margin-top: 8px;}
   .exercise-author .long-match .meaning-bank button,
   .exercise-author .long-match .meaning-target {
     min-height: 28px;
@@ -334,10 +326,5 @@
     .meaning-slots > div:has(.meaning-edit) {padding-right:22px;}
     .long-match button.meaning-target {margin:0;}
     .exercise-author .meaning-slots .meaning-edit {min-height:24px;padding:1px 3px;right:0;top:50%;transform:translateY(-50%);}
-  }
-}
-@media (min-width: 1000px) {
-  @container (min-width: 640px) {
-    .meaning-slots {grid-template-columns: repeat(3,minmax(0,1fr));}
   }
 }
