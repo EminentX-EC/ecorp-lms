@@ -651,7 +651,7 @@ export function WritingAnswer({
         <label key={i}>
           {label}
           <textarea
-            rows={3}
+            rows={6}
             maxLength={10000}
             value={value[i] ?? ""}
             onChange={(e) =>

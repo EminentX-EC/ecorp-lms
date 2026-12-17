@@ -37,7 +37,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
   }
   return (
     <section className="long-match" aria-label="Matching">
-      <p>Kéo nghĩa vào ô tương ứng, hoặc chọn một nghĩa rồi chạm vào ô.</p>
+      <p>Kéo hoặc chọn một thẻ rồi chạm vào ô tương ứng.</p>
       <div className="meaning-bank">
         {choices.map((c) => (
           <button
@@ -91,7 +91,7 @@ function MatchingBank({ task, answers, keys, change, edit }: MatchingProps) {
                   else if (choice) change(q.id, "");
                 }}
               >
-                {choice?.text ?? (keys ? "Thiếu đáp án" : "Thả nghĩa vào đây")}
+                {choice?.text ?? (keys ? "Thiếu đáp án" : "Drop here")}
                 {choice && !keys && <span aria-hidden="true"> ×</span>}
               </button>
             </div>

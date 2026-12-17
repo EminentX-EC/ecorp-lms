@@ -467,7 +467,7 @@ export function ExercisePreview({
             }
           }}
         >
-          {part.html && <RichContent html={part.html} />}
+          {part.html?.replace(/<[^>]+>|&nbsp;/g, "").trim() || /<(?:img|audio|video|iframe)\b|data-(?:drive|youtube|exercise)-/i.test(part.html ?? "") ? <RichContent html={part.html} /> : <p>Hoàn thành các câu hỏi trong phần bên cạnh.</p>}
           {issues
             .filter(
               (i) => i.part === part.id && i.message.startsWith("Thiếu audio"),

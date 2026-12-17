@@ -780,8 +780,8 @@ export function ExerciseEditor({
                 }}
               />
             </label>
-            <label>
-              File đáp án riêng (tùy chọn)
+            <label className="exercise-upload">
+              <Upload size={24} /> File đáp án riêng (tùy chọn) · .docx
               <input
                 type="file"
                 accept=".docx"
