@@ -82,3 +82,18 @@ export const loadAssignmentMaterial = cache(
     };
   },
 );
+
+
+export async function loadClassWorksheet(id: string, includeKey = false) {
+  const { db } = await authenticated();
+  const result = await db.rpc("read_class_worksheet", { aid: id, include_key: includeKey });
+  const data = requireData(result);
+  if (data === null) return null;
+  const [{ exerciseSchema }, { cleanLessonHtml }] = await Promise.all([
+    import("@/features/training/exercises/model"),
+    import("./lesson-html"),
+  ]);
+  const document = exerciseSchema.parse(data);
+  for (const part of document.parts) part.html = cleanLessonHtml(part.html, { audio: true });
+  return document;
+}

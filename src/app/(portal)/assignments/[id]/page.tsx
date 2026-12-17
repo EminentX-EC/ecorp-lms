@@ -1,3 +1,4 @@
+import { ClassWorksheet } from "@/features/learning/class-worksheet";
 import { StudentPlayer } from "@/features/learning/assignment-navigation";
 import { QuestionFields } from "@/features/learning/question-fields";
 import { WorksheetQuestionLabel } from "@/features/learning/worksheet-question-label";
@@ -5,6 +6,7 @@ import { PersistedLesson } from "@/features/learning/persisted-lesson";
 import {
   loadAssignmentHeader,
   loadAssignmentMaterial,
+  loadClassWorksheet,
 } from "@/features/learning/assignment-data";
 import { z } from "zod";
 import { notFound } from "next/navigation";
@@ -34,7 +36,7 @@ export default async function AssignmentPage({
       .maybeSingle(),
   );
   if (!enrollment) notFound();
-  const [material, progressResult, submissionResult, resetResult] =
+  const [material, progressResult, submissionResult, resetResult, worksheet] =
     await Promise.all([
       loadAssignmentMaterial(id, { assignment, group: classRow }),
       db.rpc("assignment_progress", { aid: id, eid: enrollment.id }),
@@ -54,6 +56,7 @@ export default async function AssignmentPage({
         .order("reset_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      assignment.opened_at ? loadClassWorksheet(id) : null,
     ]);
   const { questions, lessons: lessonList, courseTitle, fullLesson } = material;
   const progress = z
@@ -86,6 +89,11 @@ export default async function AssignmentPage({
               ? "Locked"
               : "Lớp hoặc học viên không còn hoạt động."}
           </p>
+        ) : worksheet ? (
+          <ClassWorksheet key={attemptKey} assignmentId={id}
+            title={`Lesson ${assignment.class_sessions.number} · ${assignment.class_sessions.title}`}
+            document={worksheet} questions={questions} editable={canSubmit && !submission}
+            responses={submission?.submission_answers ?? undefined} />
         ) : fullLesson ? (
           <PersistedLesson
             key={`${id}:${attemptKey}`}

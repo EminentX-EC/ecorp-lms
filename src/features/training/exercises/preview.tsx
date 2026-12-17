@@ -20,6 +20,8 @@ import "../../learning/worksheet-titles.css";
 
 export function ExercisePreview({
   document,
+  attempt,
+  answerKey = false,
   lessonTitle = "Danh sách câu hỏi",
   target,
   onEdit,
@@ -29,6 +31,11 @@ export function ExercisePreview({
   onEditPart?: (id: string) => void;
   document: ExerciseDocument;
   lessonTitle?: string;
+  answerKey?: boolean;
+  attempt?: {
+    savedAnswers?: Record<string, Answer>;
+    submit?: (answers: Record<string, Answer>) => Promise<{ error?: string; success?: string }>;
+  };
   target?: { task?: string; question?: string } | null;
   onEdit?: (part: string, task: string, question?: string) => void;
   onSelect?: (part: string, task: string) => void;
@@ -37,9 +44,13 @@ export function ExercisePreview({
     part.tasks.map((task) => ({ part, task })),
   );
   const [index, setIndex] = useState(0);
-  const [showKey, toggleKey] = useState(Boolean(onEdit));
+  const [showKey, toggleKey] = useState(Boolean(onEdit) || answerKey);
   const [checked, setChecked] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const [answers, setAnswers] = useState<Record<string, Answer>>(attempt?.savedAnswers ?? {});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState(Boolean(attempt?.savedAnswers));
+  const showAnswers = showKey && Boolean(onEdit || answerKey);
   const [picked, setPicked] = useState("");
   const questionDrawer = useRef<HTMLDialogElement>(null);
   const drawerTitle = useId();
@@ -105,10 +116,34 @@ export function ExercisePreview({
     all: task.questions.length,
   };
   const change = (q: Question, value: Answer) => {
-    if (onEdit && showKey) return;
+    if (showAnswers || submitted || submitting) return;
     setAnswers((previous) => ({ ...previous, [q.id]: value }));
     setChecked(false);
   };
+  async function submitWorksheet() {
+    if (!attempt?.submit || submitting || submitted) return;
+    const missing = steps.findIndex(({ task }) => task.questions.some(q => {
+      const answer = answers[q.id];
+      return !(Array.isArray(answer) ? answer : [answer]).some(value => value?.trim());
+    }));
+    if (missing >= 0) {
+      setIndex(missing);
+      setPicked("");
+      setSubmitError("Vui lòng trả lời đủ các câu hỏi trước khi nộp.");
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const result = await attempt.submit(answers);
+      if (result.success) setSubmitted(true);
+      else setSubmitError(result.error ?? "Chưa nộp được bài tập.");
+    } catch {
+      setSubmitError("Kết nối bị gián đoạn. Vui lòng thử lại.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
   const placed = new Set<string>();
   const blocked = (q: Question, value: string) =>
     !task.reuse &&
@@ -143,7 +178,7 @@ export function ExercisePreview({
     );
   };
   function keyFor(q: Question) {
-    if (!onEdit || !showKey) return null;
+    if (!showAnswers) return null;
     const items =
       q.kind === "bank" || q.kind === "match" ? task.bank : q.choices;
     const key =
@@ -163,7 +198,7 @@ export function ExercisePreview({
     );
   }
   function control(q: Question, compact = false) {
-    const keys = Boolean(onEdit && showKey);
+    const keys = showAnswers;
     const answer = !keys
       ? answers[q.id]
       : q.kind === "gap"
@@ -283,7 +318,7 @@ export function ExercisePreview({
           <label
             className="exercise-checkbox"
             data-answer-key={Boolean(
-              onEdit && showKey && q.correct.includes(choice.id),
+              showAnswers && q.correct.includes(choice.id),
             )}
             key={choice.id}
           >
@@ -660,7 +695,7 @@ export function ExercisePreview({
               key={task.id}
               task={task}
               answers={answers}
-              keys={Boolean(onEdit && showKey)}
+              keys={showAnswers}
               change={(id, value) => {
                 setAnswers((prev) => ({ ...prev, [id]: value }));
                 setChecked(false);
@@ -715,13 +750,18 @@ export function ExercisePreview({
         <span>
           {totals.selected}/{totals.all} đã trả lời
         </span>
-        <button
-          className="exercise-secondary"
-          type="button"
-          onClick={() => setChecked(true)}
-        >
-          Kiểm tra thử
-        </button>
+        {attempt ? (
+          submitted ? <span role="status">Đã nộp bài</span> :
+          attempt.submit && (
+            <button className="exercise-primary" type="button" disabled={submitting} onClick={submitWorksheet}>
+              {submitting ? "Đang nộp…" : "Nộp bài"}
+            </button>
+          )
+        ) : !answerKey && (
+          <button className="exercise-secondary" type="button" onClick={() => setChecked(true)}>
+            Kiểm tra thử
+          </button>
+        )}
         <button
           className="exercise-secondary"
           type="button"
@@ -735,6 +775,7 @@ export function ExercisePreview({
           Tiếp
         </button>
       </footer>
+      {submitError && <p className="exercise-alert" role="alert">{submitError}</p>}
     </section>
   );
 }

@@ -1,9 +1,11 @@
+import { ClassWorksheet } from "@/features/learning/class-worksheet";
 import { z } from "zod";
 import { notFound } from "next/navigation";
 import { portalViewer } from "@/lib/data";
 import {
   loadAssignmentHeader,
   loadAssignmentMaterial,
+  loadClassWorksheet,
 } from "@/features/learning/assignment-data";
 import { AssignmentNavigation } from "@/features/learning/assignment-navigation";
 import { AssignmentPreview } from "@/features/teaching/assignment-preview";
@@ -40,10 +42,11 @@ export default async function TeacherAssignmentPreview({
     )
   )
     notFound();
-  const [material, response] = await Promise.all([
+  const [material, worksheet] = await Promise.all([
     loadAssignmentMaterial(id,{assignment,group}),
-    answerKey ? db.rpc("teacher_assignment_answer_key", { aid: id }) : null,
+    loadClassWorksheet(id, answerKey),
   ]);
+  const response = answerKey && !worksheet ? await db.rpc("teacher_assignment_answer_key", { aid: id }) : null;
   if (response?.error?.code === "42501") notFound();
   if (response?.error) throw new Error("Không thể tải đáp án.");
   const keys = response ? keyRows.parse(response.data) : [];
@@ -63,7 +66,9 @@ export default async function TeacherAssignmentPreview({
         answerKey={answerKey}
       />
       <section className="assignment-workspace">
-        {questions.length ? (
+        {worksheet ? (
+          <ClassWorksheet assignmentId={id} title={lessonTitle} document={worksheet} questions={questions} teacher answerKey={answerKey} />
+        ) : questions.length ? (
           answerKey ? (
             fullLesson ? (
               <AssignmentKeyWorksheet

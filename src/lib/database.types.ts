@@ -1006,6 +1006,7 @@ export type Database = {
       };
       training_exercise_document: { Args: { vid: string; lesson: number }; Returns: Json };
       approve_training_exercise: { Args: { vid: string; lesson: number; draft: Json; expected_revision: number }; Returns: number };
+      read_class_worksheet: { Args: { aid: string; include_key?: boolean }; Returns: Json };
       approved_training_exercise: { Args: { vid: string; lesson: number }; Returns: Json };
       save_training_exercise_document: { Args: { vid: string; lesson: number; draft: Json; expected_revision: number }; Returns: number };
       training_lesson_document: { Args: { vid: string; lesson_number: number }; Returns: Json };

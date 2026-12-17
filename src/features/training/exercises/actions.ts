@@ -1,11 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { cleanLessonHtml } from "@/features/learning/lesson-html";
 import { audioPathPattern } from "@/features/learning/rich-media";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { authenticated, portalViewer } from "@/lib/data";
-import { exerciseSchema, exerciseScope } from "./model";
+import { exerciseSchema, exerciseScope, validateDraft } from "./model";
 
 const saveInput = exerciseScope.extend({
   document: exerciseSchema,
@@ -16,6 +17,10 @@ export async function saveExerciseDraft(input: unknown, approve = false) {
   const parsed = saveInput.safeParse(input);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message || "Bản nháp không hợp lệ." };
   const { version, number, revision, document } = parsed.data;
+  if (approve && (!document.parts.length || validateDraft(document).length))
+    return { error: "Hãy xử lý các cảnh báo trước khi lưu bài tập." };
+  if (approve && document.parts.some(part => part.tasks.some(task => task.questions.some(q => q.kind === "speaking"))))
+    return { error: "Câu Speaking hiện chỉ ghi âm thử. Chưa thể lưu bài có câu Speaking để giao cho lớp." };
   for (const part of document.parts) part.html = cleanLessonHtml(part.html, { audio: true });
   if (new TextEncoder().encode(JSON.stringify(document)).length > 400000)
     return { error: "Bản nháp quá lớn. Hãy rút gọn nội dung trong Part." };
@@ -26,6 +31,7 @@ export async function saveExerciseDraft(input: unknown, approve = false) {
   if (result.error) return { error: result.error.code === "40001"
     ? "Bản nháp đã được lưu ở nơi khác. Nội dung đang sửa vẫn ở đây. Hãy sao chép nội dung cần giữ trước khi tải lại."
     : "Chưa lưu được bản nháp. Kiểm tra quyền hoặc thử lại." };
+  if (approve) revalidatePath("/", "layout");
   return { revision: result.data };
 }
 
