@@ -9,19 +9,20 @@ import JSZip from "jszip";
 
 const temp = mkdtempSync(join(tmpdir(), "ecorp-exercise-test-"));
 const require = createRequire(import.meta.url);
-let model, word, media, html;
+let model, word, media, html, standard;
 try {
   buildSync({
     entryPoints: {
       model: "src/features/training/exercises/model.ts",
       word: "src/features/training/exercises/word-import.ts",
+      standard: "v2/lib/standard.ts",
       media: "src/features/learning/rich-media.ts",
       html: "src/features/learning/lesson-html.ts",
     },
     bundle: true, platform: "node", format: "cjs", outExtension: { ".js": ".cjs" },
     outdir: temp, conditions: ["react-server"],
   });
-  [model, word, media, html] = ["model", "word", "media", "html"].map((name) => require(join(temp, name + ".cjs")));
+  [model, word, media, html, standard] = ["model", "word", "media", "html", "standard"].map((name) => require(join(temp, name + ".cjs")));
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
@@ -165,4 +166,16 @@ test("writing tolerates occasional emphasis but discounts batches of filler", ()
   assert.equal(count("I like I like I like music"), 7);
   assert.equal(count("I really love my school in 2026. BBC HTML HTTPS"), 10);
   assert.equal(count("She likes books and coffee and swimming."), 7);
+});
+
+test("structured Word can omit Type when the existing instructions identify the format", () => {
+  const document = standard.parseStandard(
+    "PART 1 – LANGUAGE PRACTICE\nDescription: Choose the correct answer.\n1. She ___ here.\nA. is\nB. are",
+    "ANSWER KEY\nPART 1 – LANGUAGE PRACTICE\n1. A",
+  );
+  const [task] = document.parts[0].tasks;
+  assert.equal(task.implicit, true);
+  assert.equal(task.format, "Single Choice");
+  assert.deepEqual(task.questions[0].correct, [task.questions[0].choices[0].id]);
+  assert.throws(() => standard.parseStandard("PART 1\n1. Choose.\nA. A\nB. B"), /thiếu Type/);
 });

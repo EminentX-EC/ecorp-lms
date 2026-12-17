@@ -82,6 +82,27 @@ function answer(t: Task, q: Question, raw: string) {
     q.correct.push(item.id);
   }
 }
+function inferFormat(rows: string[]): Format | undefined {
+  const instruction = rows
+    .filter(line => /^(?:description|instructions?)\s*:/i.test(line))
+    .join(" ");
+  const text = rows.join("\n");
+  const inlineGap = /\(\d+\)\s*_{2,}/.test(text);
+  const bank = rows.some(line => /^bank\s*:/i.test(line));
+  if (bank && inlineGap && !/correct form|change the form|word formation/i.test(instruction))
+    return "Word Bank";
+  if (bank && !inlineGap && /\bmatch(?:ing)?\b/i.test(instruction))
+    return "Matching";
+  if (inlineGap && !bank) return / \| /.test(text) ? "Table Completion" : "Gap Filling";
+  if (/^(?:Minimum|Maximum) words:\s*\d+$/im.test(text) || /\bwrite\b.{0,100}\b\d+.{0,16}\bwords\b/i.test(instruction))
+    return "Writing";
+  if (/\btrue\b.*\bfalse\b.*\bnot given\b/i.test(instruction)) return "True False Not Given";
+  if (/\byes\b.*\bno\b.*\bnot given\b/i.test(instruction)) return "Yes No Not Given";
+  if (/^B[.)]\s+\S/m.test(text)) {
+    if (/choose\s+(?:two|three|four|[2-4]|all)\b/i.test(instruction)) return "Multiple Choice";
+    if (/choose\s+(?:one|the\s+(?:correct|best)\s+(?:answer|option))\b/i.test(instruction)) return "Single Choice";
+  }
+}
 function parseTask(
   rows: string[],
   implicit: boolean,
@@ -92,12 +113,12 @@ function parseTask(
   const task = newTask();
   task.implicit = implicit;
   task.title = implicit ? "" : rows.shift()!.replace(/^\[Heading 3\] /i, "");
-  if (rows.filter((x) => /^type\s*:/i.test(x)).length !== 1)
-    throw Error("Mỗi Task hoặc Part độc lập cần đúng một dòng Type.");
+  if (rows.filter((x) => /^type\s*:/i.test(x)).length > 1)
+    throw Error("Mỗi Task hoặc Part độc lập chỉ có một dòng Type.");
   const typeRow = rows.find((x) => /^type\s*:/i.test(x));
-  const format = (Object.keys(formats) as Format[]).find(
+  const format = typeRow ? (Object.keys(formats) as Format[]).find(
     (k) => normalize(k) === normalize(typeRow?.split(":")[1] ?? ""),
-  );
+  ) : inferFormat(rows);
   if (!format)
     throw Error(
       "Part " +
@@ -220,10 +241,14 @@ export function parseStandard(text: string, separate?: string) {
     if (ids.has(id)) throw Error("Trùng PART " + id);
     ids.add(id);
     const seen = new Set<number>();
-    const first = rows.findIndex(
+    let first = rows.findIndex(
       (x) => taskPattern.test(x) || /^type\s*:/i.test(x),
     );
-    if (first < 0) throw Error("Cần Type hoặc Task cho " + p.title);
+    if (first < 0) {
+      first = rows.findIndex(line => /^(?:description|instructions?|bank|minimum words|maximum words)\s*:/i.test(line)
+        || questionPattern.test(line) || /\(\d+\)\s*_{2,}/.test(line));
+    }
+    if (first < 0) throw Error("Cần Type hoặc câu hỏi cho " + p.title);
     p.html = rows
       .slice(0, first)
       .map(

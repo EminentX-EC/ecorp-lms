@@ -20,6 +20,7 @@ export async function importWorksheet(
   const key = answers
     ? (await readFile(answers, scope.number)).text
     : undefined;
+  let formatIssue = "";
   try {
     const draft = parseStandard(text, key);
     const first = draft.parts[0]?.tasks[0];
@@ -35,7 +36,10 @@ export async function importWorksheet(
     return { draft, images, usedAI: false };
   } catch (error) {
     // Clearly structured documents with invalid keys need correction, not guessed keys.
-    if (error instanceof Error && /đáp án|Answer Key|nguồn đáp án/i.test(error.message)) throw error;
+    if (error instanceof Error) {
+      if (/đáp án|Answer Key|nguồn đáp án/i.test(error.message)) throw error;
+      formatIssue = error.message;
+    }
   }
   const body = new FormData();
   body.append("worksheet", file);
@@ -46,14 +50,18 @@ export async function importWorksheet(
     mode: "ai",
   });
   const { teacherRequest } = await import("@v2/session");
-  const response = await teacherRequest(
-    "/.netlify/functions/exercise-import?" + query,
-    body,
-  );
+  const unavailable = "Dịch vụ AI chưa xử lý được tệp.";
+  const explanation = formatIssue ? " Đọc theo mẫu Word: " + formatIssue : "";
+  let response: Response;
+  try {
+    response = await teacherRequest("/.netlify/functions/exercise-import?" + query, body);
+  } catch {
+    throw new Error(unavailable + explanation + " Vui lòng thử lại.");
+  }
   const result = await response.json().catch(() => null);
   if (response.ok && result?.draft)
     return { draft: result.draft, images: result.images, usedAI: true };
   throw new Error(
-    result?.error || "Dịch vụ phân tích Word chưa phản hồi. Vui lòng thử lại.",
+    (result?.error || unavailable) + explanation,
   );
 }
