@@ -1,5 +1,5 @@
 .live-portal {
-  font-family: var(--lms-font-body, "Source Sans 3 Variable", Arial, sans-serif);
+  font-family: var(--lms-font-body, "IBM Plex Sans Variable", Arial, sans-serif);
   color: #101449;
   background: #f1f6ff;
   min-height: 100dvh;

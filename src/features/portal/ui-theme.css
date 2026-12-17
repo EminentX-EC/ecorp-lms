@@ -1,7 +1,7 @@
 /* Shared ECORP control and typography tokens. */
 body.lms-theme {
-  --lms-font-heading: "Source Sans 3 Variable", Arial, sans-serif;
-  --lms-font-body: "Source Sans 3 Variable", Arial, sans-serif;
+  --lms-font-heading: "IBM Plex Sans Variable", Arial, sans-serif;
+  --lms-font-body: "IBM Plex Sans Variable", Arial, sans-serif;
   --lms-control-radius: 999px;
   --lms-control-padding-inline: 14px;
   --lms-control-blue: linear-gradient(160deg, #2999ff 0%, #0869e8 48%, #0648ad 100%);

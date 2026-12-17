@@ -10,7 +10,7 @@
   background: #f2f6fc url("../../../public/images/login-background.png")
     center / cover no-repeat;
   color: #122447;
-  font-family: var(--lms-font-body, "Source Sans 3 Variable", Arial, sans-serif);
+  font-family: var(--lms-font-body, "IBM Plex Sans Variable", Arial, sans-serif);
   line-height: 1.6;
 }
 .ecorp-login button,
