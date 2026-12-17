@@ -179,3 +179,14 @@ test("structured Word can omit Type when the existing instructions identify the 
   assert.deepEqual(task.questions[0].correct, [task.questions[0].choices[0].id]);
   assert.throws(() => standard.parseStandard("PART 1\n1. Choose.\nA. A\nB. B"), /thiếu Type/);
 });
+
+test("a single keyed Writing task can use its heading as the prompt", () => {
+  const document = standard.parseStandard(
+    "PART 1 – LISTENING\nLink bài nghe http://media.example.com/audio.mp3\nType: Single Choice\n1. Which word do you hear?\nA. heat\nB. hit\nPART 2 – WRITING\n[Heading 3] Exercise 8: Write a paragraph about yourself\nType: Writing\nMinimum words: 100\nMaximum words: 140\nInstruction: Mention your hobbies.",
+    "ANSWER KEY\nPART 1\n1. A\nPART 2\n1. word_count",
+  );
+  assert.match(document.parts[0].html, /data-mp3="https:\/\/media.example.com\/audio.mp3"/);
+  const [question] = document.parts[1].tasks[0].questions;
+  assert.equal(question.prompt, "Write a paragraph about yourself");
+  assert.deepEqual([question.number, question.minWords, question.maxWords, question.grading], [1, 100, 140, "word_count"]);
+});

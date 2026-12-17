@@ -199,6 +199,13 @@ function parseTask(
   }
   if ((kind === "match" || kind === "bank") && !task.bank.length)
     task.needsReview = "Bổ sung Bank dùng chung.";
+  if (!task.questions.length && kind === "writing" && task.title && minWords > 0) {
+    const candidates = [...keys].filter(([id, value]) => id.startsWith(part + ".") && value === "word_count");
+    if (candidates.length === 1) {
+      const number = Number(candidates[0][0].split(".")[1]);
+      if (!seen.has(number)) add(number, task.title.replace(/^(?:exercise|task)\s+\d+\s*[:.–—-]\s*/i, ""));
+    }
+  }
   if (!task.questions.length)
     throw Error(
       "Part " + part + " · " + task.title + " chưa nhận diện được câu hỏi.",
