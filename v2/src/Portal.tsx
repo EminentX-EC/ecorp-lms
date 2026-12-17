@@ -22,6 +22,16 @@ function isStudyPath(path: string) {
     path,
   );
 }
+function pageQueryAddress(address: string) {
+  const url = new URL(address, window.location.origin);
+  if (/^\/(?:teacher|care)\/classes\/[\da-f-]{36}$/i.test(url.pathname) &&
+      url.searchParams.get("tab") !== "notices") {
+    // ClassTabs owns panel fetches and history for ordinary tab switches.
+    url.searchParams.delete("tab");
+    return url.pathname + url.search;
+  }
+  return address;
+}
 async function page(address: string) {
   const url = new URL(address, location.origin);
   const path = url.pathname;
@@ -119,7 +129,7 @@ export default function Portal({
       student && (path === "/" || /^\/courses\/[^/]+$/.test(path))
         ? 60000
         : false,
-    queryKey: ["page", id, role, address],
+    queryKey: ["page", id, role, pageQueryAddress(address)],
     queryFn: () => page(address),
     structuralSharing: false,
     retry: false,
