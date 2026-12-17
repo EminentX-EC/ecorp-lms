@@ -55,7 +55,7 @@ function keyMap(data: string[]) {
   }
   return map;
 }
-function answer(t: Task, q: Question, raw: string) {
+function answer(t: Task, q: Question, raw: string, part: string) {
   if (!raw || raw === "—") return;
   if (q.kind === "writing" || q.kind === "speaking") {
     if (/^(ai|self|manual|rubric)$/i.test(raw) || (q.kind === "writing" && raw === "word_count"))
@@ -75,7 +75,7 @@ function answer(t: Task, q: Question, raw: string) {
         ? options[label.toUpperCase().charCodeAt(0) - 65]
         : undefined);
     if (!item || q.correct.includes(item.id))
-      throw Error("Đáp án không khớp ở câu " + q.number + ".");
+      throw Error(`Đáp án không khớp ở Part ${part}, câu ${q.number} (mục ${label}).`);
     q.correct.push(item.id);
   }
 }
@@ -100,6 +100,29 @@ function inferFormat(rows: string[]): Format | undefined {
     if (/choose\s+(?:one|the\s+(?:correct|best)\s+(?:answer|option))\b/i.test(instruction)) return "Single Choice";
   }
 }
+function splitChoiceLine(line: string): string[] {
+  const question = questionPattern.exec(line);
+  const value = question ? question[2] : line;
+  if (!/^[A-Z][.)]\s+/i.test(value)) return [line];
+  const choices = value.split(/(?:\t+| {2,})(?=[A-Z][.)]\s+)/i);
+  if (choices.length < 2 || new Set(choices.map(choice => choice[0].toUpperCase())).size !== choices.length)
+    return [line];
+  return question ? [question[1] + ".", ...choices] : choices;
+}
+
+function matchingTable(rows: string[]) {
+  if (!rows.some(line => /\s\||^\|/.test(line)) || rows.some(line => /^bank:/i.test(line))) return null;
+  const items = rows.flatMap(line => line.split(/\s*\|\s*/)).map(line => line.trim()).filter(Boolean);
+  const options = items.flatMap(line => {
+    const match = /^([A-Z])[.)]\s+(.+)$/i.exec(line);
+    return match ? [{ line, label: match[1].toUpperCase(), text: match[2] }] : [];
+  });
+  if (!items.some(line => questionPattern.test(line)) || options.length < 2 ||
+      !options.every((option, i) => option.label.charCodeAt(0) === 65 + i)) return null;
+  const labels = new Set(options.map(option => option.line));
+  return { rows: items.filter(line => !labels.has(line)), bank: options.map(option => newChoice(option.text)) };
+}
+
 function parseTask(
   rows: string[],
   implicit: boolean,
@@ -128,6 +151,7 @@ function parseTask(
   const [kind, layout, ...fixed] = formats[format];
   task.layout = layout as Task["layout"];
   let q: Question | undefined;
+  const labeledOptions = new Map<Question, Map<string, string>>();
   let minWords = 0,
     maxWords = 0;
   function add(n: number, prompt: string) {
@@ -145,7 +169,10 @@ function parseTask(
     task.questions.push(question);
     return question;
   }
-  for (const line of rows) {
+  const tableMatch = kind === "match" ? matchingTable(rows) : null;
+  if (tableMatch) task.bank = tableMatch.bank;
+  const input = tableMatch?.rows ?? (["single", "multiple", "order"].includes(kind) ? rows.flatMap(splitChoiceLine) : rows);
+  for (const line of input) {
     if (/^type\s*:/i.test(line)) continue;
     const words = line.match(/^(Minimum|Maximum) words:\s*(\d+)$/i);
     if (words) {
@@ -183,11 +210,14 @@ function parseTask(
       q = add(+m[1], m[2]);
       continue;
     }
-    const choice = line.match(/^([A-Z])[.)]\s+(.+)$/);
+    const choice = line.match(/^([A-Z])[.)]\s+(.+)$/i);
     if (q && choice && ["single", "multiple", "order"].includes(kind)) {
-      if (choice[1].charCodeAt(0) !== 65 + q.choices.length)
-        throw Error("Kiểm tra thứ tự A, B, C ở câu " + q.number + ".");
-      q.choices.push(newChoice(choice[2]));
+      const options = labeledOptions.get(q) ?? new Map<string, string>();
+      const label = choice[1].toUpperCase();
+      if (options.has(label))
+        throw Error(`Part ${part}, câu ${q.number} lặp lựa chọn ${label}.`);
+      options.set(label, choice[2]);
+      labeledOptions.set(q, options);
       continue;
     }
     if (q) q.prompt += "\n" + line;
@@ -213,8 +243,15 @@ function parseTask(
       "Part " + part + " · " + task.title + " chưa nhận diện được câu hỏi.",
     );
   for (const item of task.questions) {
+    const options = labeledOptions.get(item);
+    if (options) {
+      const ordered = [...options].sort(([a], [b]) => a.localeCompare(b));
+      if (item.choices.length || !ordered.every(([label], index) => label.charCodeAt(0) === 65 + index))
+        throw Error(`Kiểm tra các nhãn lựa chọn ở Part ${part}, câu ${item.number}.`);
+      item.choices = ordered.map(([, value]) => newChoice(value));
+    }
     const id = part + "." + item.number;
-    answer(task, item, keys.get(id) ?? "");
+    answer(task, item, keys.get(id) ?? "", part);
     if (item.kind === "writing" && !item.minWords && !item.maxWords) {
       Object.assign(item, writingLimits([item.prompt, task.instructions, task.title].join("\n")));
     }
@@ -226,22 +263,26 @@ export function parseStandard(text: string, separate?: string) {
   const all = lines(
     text.replace(/\n \| /g, " | ").replace(/ \| (?=\n|$)/g, ""),
   );
-  const start = all.findIndex((s) => partPattern.test(s));
+  const markedTitles = new Set(all.flatMap(line =>
+    taskPattern.test(line) ? [line.replace(taskPattern, "")] : [],
+  ));
+  const content = all.filter(line => !markedTitles.has(line));
+  const start = content.findIndex((s) => partPattern.test(s));
   if (start < 0) throw Error("Không tìm thấy PART trong Word.");
-  const split = all.findIndex((s) => keyPattern.test(s));
+  const split = content.findIndex((s) => keyPattern.test(s));
   if (
     split < 0 &&
-    all.some((s) => /^(answer[s]?\s*key|answers|đáp án)\b/i.test(s))
+    content.some((s) => /^(answer[s]?\s*key|answers|đáp án)\b/i.test(s))
   )
     throw Error("Ghi ANSWER KEY trên một dòng riêng.");
   if (separate && split >= 0)
     throw Error("Đề đã có Answer Key. Chỉ dùng một nguồn đáp án.");
   const keys = keyMap(
-    separate ? lines(separate) : split < 0 ? [] : all.slice(split + 1),
+    separate ? lines(separate) : split < 0 ? [] : content.slice(split + 1),
   );
   const ids = new Set<string>();
   const parts: Part[] = groups(
-    all.slice(start, split < 0 ? undefined : split),
+    content.slice(start, split < 0 ? undefined : split),
     line => partPattern.test(line),
   ).map((rows) => {
     const p = newPart();
