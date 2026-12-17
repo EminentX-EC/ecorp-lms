@@ -241,9 +241,9 @@
 }
 
 .exercise-author .exercise-preview {padding:0;background:#fffefa;border:1px solid #e4e6e8;border-radius:11px;overflow:hidden;font-family:"Inter Variable",Inter,sans-serif;font-size:13.5px;}
-.exercise-preview .foundation-tools,.exercise-preview .exercise-preview-actions,.exercise-preview > footer,.worksheet-question-list {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:8px 14px;border-bottom:1px solid #e4e8f1;background:white;}
+.exercise-preview .foundation-tools,.exercise-preview .exercise-preview-actions,.exercise-preview > footer {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:8px 14px;border-bottom:1px solid #e4e8f1;background:white;}
 .foundation-tools .question-list-trigger {margin-left:auto;}
-.foundation-tools button,.worksheet-question-list button {border:1px solid #cadcf8;background:#eff5ff;color:#114cad;border-radius:6px;padding:5px 8px;}
+.foundation-tools button {border:1px solid #cadcf8;background:#eff5ff;color:#114cad;border-radius:6px;padding:5px 8px;}
 .exercise-author .exercise-preview .exercise-preview-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;}
 .exercise-preview .worksheet-part-source,.exercise-preview .exercise-preview-content {display:block;min-width:0;height:clamp(350px,66vh,850px);overflow:auto;padding:16px 18px;}
 .exercise-preview .worksheet-part-source {border-right:1px solid #d4deeb;}
@@ -255,9 +255,6 @@
 .exercise-preview .exercise-checkbox:has(:checked),.exercise-preview .exercise-checkbox:focus-within {outline:2px solid #165cc9;outline-offset:-2px;background:#eaf2ff;}
 .exercise-preview .exercise-checkbox:has(:checked) b {background:#175ac3;color:white;}
 .exercise-preview .exercise-checkbox:has(:checked)::after {content:"✓";color:#175ac3;margin-left:auto;}
-.worksheet-question-list {max-height:230px;overflow:auto;display:grid;}
-.worksheet-question-list strong {display:block;}
-.worksheet-question-list button {margin:3px;}
 .worksheet-match {display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,72px);position:relative;margin-block:14px;}
 .worksheet-match > div {display:grid;align-content:start;gap:15px;}
 .worksheet-match button {min-height:36px;text-align:left;background:#f4f8ff;border:1px solid #c5d8f6;border-radius:7px;padding:6px;width:100%;}

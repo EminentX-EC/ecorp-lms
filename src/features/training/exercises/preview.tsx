@@ -1,6 +1,8 @@
 "use client";
 
-import { Fragment, useRef, useState, useEffect } from "react";
+import { Fragment, useId, useRef, useState, useEffect } from "react";
+import { List, X } from "lucide-react";
+import "../../learning/question-drawer.css";
 import { RichContent } from "@/features/learning/embedded-media";
 import {
   checkAnswer,
@@ -18,6 +20,7 @@ import "../../learning/worksheet-titles.css";
 
 export function ExercisePreview({
   document,
+  lessonTitle = "Danh sách câu hỏi",
   target,
   onEdit,
   onEditPart,
@@ -31,6 +34,7 @@ export function ExercisePreview({
   saveLabel?: string;
   saveDisabled?: boolean;
   document: ExerciseDocument;
+  lessonTitle?: string;
   target?: { task?: string; question?: string } | null;
   onEdit?: (part: string, task: string, question?: string) => void;
   onSelect?: (part: string, task: string) => void;
@@ -43,7 +47,8 @@ export function ExercisePreview({
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [picked, setPicked] = useState("");
-  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const questionDrawer = useRef<HTMLDialogElement>(null);
+  const drawerTitle = useId();
   const [jump, setJump] = useState("");
   const [split, setSplit] = useState(50);
   const resizeSplit = (n: number) =>
@@ -389,39 +394,69 @@ export function ExercisePreview({
         <button
           className="question-list-trigger"
           type="button"
-          aria-expanded={questionsOpen}
-          onClick={() => setQuestionsOpen(!questionsOpen)}
+          aria-haspopup="dialog"
+          onClick={() => questionDrawer.current?.showModal()}
         >
-          ☷ Questions
+          <List size={15} aria-hidden /> Questions
         </button>
       </header>
-      {questionsOpen && (
-        <nav className="worksheet-question-list" aria-label="Danh sách câu hỏi">
-          {steps.map(({ part: p, task: t }, i) => (
-            <div key={t.id}>
-              <strong>
-                {p.title}
-                {t.title ? " · " + t.title : ""}
-              </strong>
-              {t.questions.map((q, j) => (
-                <button
-                  key={q.id}
-                  type="button"
-                  onClick={() => {
-                    setIndex(i);
-                    setPicked("");
-                    setChecked(false);
-                    setJump(q.id);
-                    setQuestionsOpen(false);
-                  }}
-                >
-                  {q.number ?? j + 1}
-                </button>
-              ))}
-            </div>
-          ))}
-        </nav>
-      )}
+      <dialog
+        ref={questionDrawer}
+        className="ed-task-drawer"
+        aria-labelledby={drawerTitle}
+        onClick={(event) => {
+          if (event.target === event.currentTarget &&
+              event.clientX < event.currentTarget.getBoundingClientRect().left)
+            event.currentTarget.close();
+        }}
+      >
+        <header className="ed-task-drawer-header">
+          <h2 id={drawerTitle}>{lessonTitle}</h2>
+          <button type="button" aria-label="Đóng danh sách câu hỏi" onClick={() => questionDrawer.current?.close()}>
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+        <p className="ed-task-drawer-key">Blue: answered. Red: still required.</p>
+        {document.parts.filter(p => p.tasks.length).map(p => (
+          <section key={p.id} className="ed-task-drawer-group">
+            <h3 className="worksheet-title" data-worksheet-title="part">{p.title}</h3>
+            {p.tasks.map(t => {
+              const step = steps.findIndex(entry => entry.part.id === p.id && entry.task.id === t.id);
+              function navigate(question?: string) {
+                questionDrawer.current?.close();
+                setIndex(step);
+                setPicked("");
+                setChecked(false);
+                setJump(question ?? "");
+              }
+              return (
+                <div key={t.id} className="ed-task-drawer-part" data-current={step === index}>
+                  <button type="button" className="ed-task-drawer-question worksheet-title"
+                    data-worksheet-title="task" aria-current={step === index ? "step" : undefined}
+                    onClick={() => navigate()}>
+                    {t.title || t.format}
+                  </button>
+                  <div className="ed-task-drawer-quizzes">
+                    {t.questions.map((q, j) => {
+                      const answer = answers[q.id];
+                      const answered = (Array.isArray(answer) ? answer : [answer]).some(value => value?.trim());
+                      const label = t.format === "Writing" ? "Response" : q.number ?? j + 1;
+                      return (
+                        <button key={q.id} type="button" className="ed-task-drawer-quiz worksheet-title"
+                          data-worksheet-title="question" data-answered={answered} data-missing={checked && !answered}
+                          aria-label={`${p.title}, ${label}, ${answered ? "đã trả lời" : "chưa trả lời"}`}
+                          onClick={() => navigate(q.id)}>
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        ))}
+      </dialog>
       {onEdit && (
         <div className="exercise-inline-actions exercise-preview-actions">
           <button

@@ -491,6 +491,7 @@ export function ExerciseEditor({
         <ExercisePreview
           key={editorKey}
           document={preview}
+          lessonTitle={title}
           target={reviewTarget}
           onEdit={(part, task, question) => {
             setSelected({ part, task, question });

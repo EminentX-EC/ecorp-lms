@@ -364,7 +364,7 @@ export function CourseDetail({
             </div>
           </section>
           <section className="student-card course-class-card">
-            <h2>Thông tin lớp học</h2>
+            <h2 className="course-class-heading"><span className="student-page-symbol"><GraduationCap aria-hidden /></span>Thông tin lớp học</h2>
             <dl>
               <div>
                 <dt>Lớp</dt>

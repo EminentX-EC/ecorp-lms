@@ -1,3 +1,4 @@
+import "../learning/question-drawer.css";
 import { useId, useRef, useState } from "react";
 import { List, X } from "lucide-react";
 import { lessonTwoViews, lessonTwoParts } from "./lesson-two-data";

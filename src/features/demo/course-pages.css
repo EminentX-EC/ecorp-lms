@@ -1103,3 +1103,19 @@
  .course-detail-page .course-hero-meta > span:not(.course-status) { font-size: 12px; }
  .course-detail-page .course-lesson-parts button { font-size: 10.5px; }
 }
+
+.course-class-card .course-class-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.course-class-heading .student-page-symbol {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+.course-class-heading .student-page-symbol svg { width: 18px; height: 18px; }
+.course-class-card .course-class-heading + dl { margin-top: 10px; border-top: 0; }

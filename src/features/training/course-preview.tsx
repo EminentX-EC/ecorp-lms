@@ -39,7 +39,7 @@ export async function coursePreview(
         return <p>Chưa có bài tập.</p>;
       for (const part of parsed.data.parts)
         part.html = cleanLessonHtml(part.html, { audio: true });
-      return <ExercisePreview document={parsed.data} />;
+      return <ExercisePreview document={parsed.data} lessonTitle={`Lesson ${lesson.number} · ${lesson.title}`} />;
     }
     const result = await db.rpc("training_lesson_document", {
       vid,

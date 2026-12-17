@@ -1,0 +1,82 @@
+.ed-task-navigation-toggle,
+.ed-task-drawer-header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid #cadcf7;
+  border-radius: 8px;
+  background: #eef4ff;
+  color: #0c4fb3;
+  font-size: var(--ed-font-size, 13.5px);
+  font-weight: 500;
+}
+.ed-task-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(380px, 92vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px 18px 24px;
+  border: 0;
+  border-inline-start: 1px solid #dce6f3;
+  background: #fff;
+  color: #101449;
+  box-shadow: -10px 0 28px #10144926;
+  font-size: var(--ed-font-size, 13.5px);
+  line-height: var(--ed-line-height, 1.5);
+  overflow-y: auto;
+}
+.ed-task-drawer::backdrop { background: #10144938; }
+.ed-task-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.ed-task-drawer-header h2 { font-size: 16px; font-weight: 650; }
+.ed-task-drawer-key { color: #526585; margin: 8px 0 14px; }
+.ed-task-drawer-group { margin-top: 14px; }
+.ed-task-drawer-group h3 { margin-bottom: 6px; font-weight: 650; color: #0c4fb3; }
+.ed-task-drawer-part {
+  padding: 6px 8px;
+  margin-bottom: 3px;
+  border-inline-start: 2px solid transparent;
+  border-radius: 5px;
+}
+.ed-task-drawer-part[data-current="true"] {
+  background: #f4f8ff;
+  border-color: #0c4fb3;
+}
+.ed-task-drawer-question {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.ed-task-drawer-quizzes { display: flex; flex-wrap: wrap; gap: 5px; }
+.ed-task-drawer-quiz {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 2px 8px;
+  border: 1px solid #cbdcf7;
+  border-radius: 7px;
+  background: #fff;
+  color: #0c4fb3;
+}
+.ed-task-drawer-quiz[data-answered="true"] { background: #0c4fb3; color: #fff; }
+.ed-task-drawer-quiz[data-missing="true"] { background: #fff1f2; border-color: #f3a8af; color: #9f1239; }
+.ed-task-drawer button:focus-visible,
+.ed-task-navigation-toggle:focus-visible,
+.exercise-types-demo [data-quiz-id]:focus-visible {
+  outline: 2px solid #0c4fb3;
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .ed-task-drawer-quiz { min-width: 44px; min-height: 44px; }
+}
