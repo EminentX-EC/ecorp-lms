@@ -39,8 +39,7 @@
   border: 1px solid #dbe8fa;
   box-shadow: 0 4px 14px #2254930d;
   font:
-    500 13px/1.45 "Inter Variable",
-    Inter,
+    500 13px/1.45 "Source Sans 3 Variable",
     sans-serif;
   transition:
     width var(--outline-motion),

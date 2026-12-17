@@ -212,7 +212,7 @@ body.lms-theme .live-portal .lesson-editor-actions .lesson-save {
   color: #0c4fb3;
 }
 
-.hosted-listening {display:grid;gap:14px;padding:18px;border:1px solid #cadbf0;border-radius:14px;background:linear-gradient(135deg,#fff,#edf5ff);color:#18365c;font-family:Inter,sans-serif;}
+.hosted-listening {display:grid;gap:14px;padding:18px;border:1px solid #cadbf0;border-radius:14px;background:linear-gradient(135deg,#fff,#edf5ff);color:#18365c;font-family:"Source Sans 3 Variable",sans-serif;}
 .hosted-listening audio { width: 100%; min-width: 0; }
 .listening-speeds { display: flex; flex-wrap: wrap; gap: 8px; }
 .hosted-listening .listening-speeds button {

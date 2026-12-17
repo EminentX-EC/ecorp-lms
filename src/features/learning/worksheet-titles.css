@@ -1,6 +1,6 @@
 /* Keep the worksheet independent of the portal display typeface. */
 body :is(.exercise-types-demo, .assignment-workspace, .exercise-preview, .exercise-author) {
-  --lms-font-body: "Inter Variable", Inter, Arial, sans-serif;
+  --lms-font-body: "Source Sans 3 Variable", Arial, sans-serif;
   --lms-font-heading: var(--lms-font-body);
   --worksheet-copy: 13.5px;
   font-family: var(--lms-font-body);
@@ -18,7 +18,7 @@ body :is(.exercise-preview, .exercise-author, .assignment-workspace) .lesson-ric
 body
   :is(.exercise-types-demo, .assignment-workspace, .exercise-preview)
   .worksheet-title[data-worksheet-title] {
-  font-family: var(--lms-font-heading, Inter, Arial, sans-serif);
+  font-family: var(--lms-font-heading, "Source Sans 3 Variable", Arial, sans-serif);
   line-height: var(--worksheet-title-leading);
   font-size: var(--worksheet-title-size);
   font-weight: var(--worksheet-title-weight);

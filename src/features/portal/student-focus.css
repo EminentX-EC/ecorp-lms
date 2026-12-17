@@ -35,7 +35,7 @@ body.lms-theme .live-dashboard .reference-right .reference-notification-row:last
   display: block;
   color: #496181;
   font:
-    500 12px/1.5 "Inter Variable",
+    500 12px/1.5 "Source Sans 3 Variable",
     sans-serif;
   margin-top: 3px;
 }
@@ -227,7 +227,7 @@ body.lms-theme .live-dashboard .focus-actions > :is(a, button) {
 body.lms-theme .live-dashboard .trend-head h2 {
   margin: 0 auto 0 0;
   font:
-    700 16px/1.4 "Montserrat Variable",
+    700 16px/1.4 "Source Sans 3 Variable",
     sans-serif;
   letter-spacing: -0.4px;
 }
@@ -247,7 +247,7 @@ body.lms-theme .live-dashboard .trend-head h2 {
   width: 100%;
   display: block;
   font:
-    14px "Inter Variable",
+    14px "Source Sans 3 Variable",
     sans-serif;
   fill: #465d80;
 }
