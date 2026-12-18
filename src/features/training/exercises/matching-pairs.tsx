@@ -21,7 +21,7 @@ function allowsMultiple(task: Task) {
 }
 
 export function MatchingPairs(props: MatchingProps) {
-  return props.task.questions.length > 6 ? (
+  return props.task.questions.length >= 8 ? (
     <MatchingBank {...props} />
   ) : (
     <ConnectedPairs {...props} />
