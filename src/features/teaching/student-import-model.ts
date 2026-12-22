@@ -86,21 +86,26 @@ export function normalizeImportRows(
   raw: unknown[][],
   allowParentContacts = true,
 ) {
-  const nonempty = raw.filter((row) => row.some((v) => String(v ?? "").trim()));
+  const nonempty = raw.flatMap((cells, index) => {
+    let last = cells.length;
+    while (last && !String(cells[last - 1] ?? "").trim()) last--;
+    return last ? [{ cells: cells.slice(0, last), line: index + 1 }] : [];
+  });
   if (nonempty.length < 2) throw Error("File chưa có học viên.");
   if (nonempty.length > 101) throw Error("Mỗi lần nhập tối đa 100 học viên.");
-  const header = nonempty[0].map((v) => String(v ?? "").trim());
+  const header = Array.from(nonempty[0].cells, (v) => String(v ?? "").normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase());
   const hasParents =
     allowParentContacts && header.length === studentImportHeaders.length;
   const expectedHeaders = hasParents ? studentImportHeaders : importHeaders;
   if (
-    expectedHeaders.some((h, i) => header[i] !== h) ||
+    expectedHeaders.some((h, i) => header[i] !== h.toLowerCase()) ||
     header.length !== expectedHeaders.length
   )
     throw Error("Các cột không đúng mẫu. Vui lòng tải file mẫu.");
   const rows: StudentInput[] = [],
     errors: string[] = [];
-  nonempty.slice(1).forEach((r, i) => {
+  const seen = new Set<string>();
+  nonempty.slice(1).forEach(({ cells: r, line }) => {
     const year = String(r[1] ?? "").trim(),
       gender = String(r[2] ?? "")
         .trim()
@@ -131,16 +136,13 @@ export function normalizeImportRows(
     });
     if (!parsed.success || r.length > expectedHeaders.length)
       errors.push(
-        `Dòng ${i + 2}: ${parsed.success ? "Thừa cột" : parsed.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`,
+        `Dòng ${line}: ${parsed.success ? "Thừa cột" : parsed.error.issues.map((e) => `${e.path.join(".")}: ${e.message}`).join("; ")}`,
       );
-    else rows.push(parsed.data);
+    else {
+      if (seen.has(parsed.data.email)) errors.push(`Dòng ${line}: Email trùng trong file`);
+      seen.add(parsed.data.email);
+      rows.push(parsed.data);
+    }
   });
-  const batch = studentBatch.safeParse(rows);
-  if (!batch.success)
-    errors.push(
-      ...batch.error.issues.map(
-        (e) => `Dòng ${Number(e.path[0]) + 2}: ${e.message}`,
-      ),
-    );
   return { rows, errors };
 }
