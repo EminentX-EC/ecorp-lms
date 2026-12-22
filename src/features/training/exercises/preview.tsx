@@ -15,7 +15,7 @@ import {
   type Question,
 } from "./model";
 import { InlineExerciseText } from "./inline-text";
-import { plainExerciseText } from "./underline";
+import { isPronunciationExercise, plainExerciseText, restorePronunciationUnderline } from "./underline";
 import { MatchingPairs } from "./matching-pairs";
 import { SpeakingPreview } from "./speaking";
 import { WritingAnswer } from "./task-editor";
@@ -114,6 +114,8 @@ export function ExercisePreview({
     );
   const { part, task } = current;
   const instructions = task.instructions.replace(/^\s*(?:description|instructions?)\s*:\s*/gim, "").trim();
+  const pronunciation = isPronunciationExercise(part.title, task.title, instructions);
+  const choiceText = (value: string) => pronunciation ? restorePronunciationUnderline(value) : value;
   const issues = validateDraft(document);
   const invalid = new Set(
     issues.filter((issue) => issue.question).map((issue) => issue.question),
@@ -196,7 +198,10 @@ export function ExercisePreview({
             ? `Tối thiểu ${q.minWords} từ hợp lệ`
             : (q.grading ?? "Chưa cấu hình chấm")
           : q.correct
-              .map((id) => items.find((c) => c.id === id)?.text)
+              .map((id) => {
+                const value = items.find((c) => c.id === id)?.text;
+                return value && ["single", "multiple"].includes(q.kind) ? choiceText(value) : value;
+              })
               .join(q.kind === "order" ? " → " : ", ");
     return (
       <small className="exercise-inline-key">
@@ -314,7 +319,7 @@ export function ExercisePreview({
           <option value="">Chọn đáp án</option>
           {q.choices.map((choice) => (
             <option key={choice.id} value={choice.id}>
-              {plainExerciseText(choice.text)}
+              {plainExerciseText(choiceText(choice.text))}
             </option>
           ))}
         </select>
@@ -350,7 +355,7 @@ export function ExercisePreview({
                 );
               }}
             />
-            <b>{String.fromCharCode(65 + i)}</b> <InlineExerciseText value={choice.text} />
+            <b>{String.fromCharCode(65 + i)}</b> <InlineExerciseText value={choiceText(choice.text)} />
           </label>
         ))}
       </div>

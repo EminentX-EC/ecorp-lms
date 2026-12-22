@@ -6,7 +6,7 @@ import JSZip from "jszip";
 const b = buildSync({
   stdin: {
     contents:
-      "export * from './v2/lib/review';export * from './v2/lib/standard';export * from './v2/lib/model';export * from './v2/lib/revision';export * from './v2/lib/word-import'",
+      "export * from './v2/lib/review';export * from './v2/lib/standard';export * from './v2/lib/model';export * from './v2/lib/revision';export * from './v2/lib/word-import';export * from './src/features/training/exercises/underline'",
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -209,4 +209,18 @@ test("Writing reads the requested minimum from each prompt and respects explicit
   assert.equal(parse("Viết tối thiểu 50 từ.").minWords, 50);
   assert.equal(parse("Write at most 80 words.").minWords, 0);
   assert.equal(parse("Write 100–140 words.", "Minimum words: 90\n").minWords, 90);
+});
+
+test("legacy pronunciation markup restores only the marked letters without changing normal capitalization", () => {
+  const { restorePronunciationUnderline, underlineSegments, isPronunciationExercise } = mod.exports;
+  assert.equal(isPronunciationExercise("PART 6 – PRONUNCIATION", "", "Odd one out"), true);
+  assert.equal(isPronunciationExercise("READING", "Main ideas", "Choose one answer"), false);
+  for (const [value, span] of [["fEEt", "ee"], ["hEAt", "ea"], ["bIt", "i"], ["bEE", "ee"]]) {
+    const segments = underlineSegments(restorePronunciationUnderline(value));
+    assert.equal(segments.map(item => item.text).join(""), value.toLowerCase());
+    assert.deepEqual(segments.filter(item => item.underlined).map(item => item.text), [span]);
+  }
+  for (const word of ["London", "IELTS", "f[GẠCH CHÂN: ee]t"]) {
+    assert.equal(restorePronunciationUnderline(word), word);
+  }
 });
