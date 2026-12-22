@@ -1,3 +1,4 @@
+import { underlineSegments } from "../../src/features/training/exercises/underline";
 import { partPattern, isTaskLine, keyPattern, questionPattern, taskPattern, explicitTaskPattern } from "./word-structure";
 import { embedListeningAudio } from "./listening-media";
 import { writingLimits } from "./writing-limits";
@@ -327,7 +328,9 @@ export function parseStandard(text: string, separate?: string) {
       }
     }
     p.html = source.map(line =>
-      "<p>" + escapeText(line).replace(/\[GẠCH CHÂN: ([^\]]+)\]/g, "<u>$1</u>") + "</p>",
+      "<p>" + underlineSegments(line).map(({ text, underlined }) =>
+        underlined ? "<u>" + escapeText(text) + "</u>" : escapeText(text),
+      ).join("") + "</p>",
     ).join("");
     if (/listening|bài nghe/i.test(p.title) || rows.some(x => /listen to/i.test(x))) p.html = embedListeningAudio(p.html);
     p.tasks = blocks.map(block => parseTask(block, implicit, id, keys, seen));

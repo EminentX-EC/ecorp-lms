@@ -1,3 +1,4 @@
+import { InlineExerciseText } from "./inline-text";
 import { matchingColor } from "../../learning/matching-colors";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Task, Answer, Question } from "./model";
@@ -65,7 +66,7 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
             }}
             onClick={() => setPicked(picked === c.id ? "" : c.id)}
           >
-            {c.text}
+            <InlineExerciseText value={c.text} />
           </button>
         ))}
       </div>
@@ -77,7 +78,7 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
           return (
             <div data-question={q.id} key={q.id}>
               <strong>
-                {q.number ?? i + 1}. {q.prompt}
+                {q.number ?? i + 1}. <InlineExerciseText value={q.prompt} />
               </strong>
               {edit && (
                 <button
@@ -110,10 +111,10 @@ function MatchingBank({ task, answers, keys, change, edit, readOnly, feedback }:
               {multiple && selections.length > 0 && (
                 <div className="meaning-linked">
                   {selections.map(option => keys || readOnly
-                    ? <span key={option.id}>{option.text}</span>
+                    ? <span key={option.id}><InlineExerciseText value={option.text} /></span>
                     : <button key={option.id} type="button" aria-label={"Bỏ " + option.text}
                         onClick={() => change(q.id, selected.filter(id => id !== option.id))}>
-                        {option.text} ×
+                        <InlineExerciseText value={option.text} /> ×
                       </button>)}
                 </div>
               )}
@@ -225,7 +226,7 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
                 }}
                 onClick={() => !keys && setPicked(q.id)}
               >
-                {q.number ?? i + 1}. {q.prompt}
+                {q.number ?? i + 1}. <InlineExerciseText value={q.prompt} />
               </button>
               {feedback?.(q)}
               {edit && (
@@ -268,7 +269,7 @@ function ConnectedPairs({ task, answers, keys, change, edit, readOnly, feedback 
               }}
               onClick={() => pair(picked, v.id)}
             >
-              {String.fromCharCode(65 + i)}. {v.text}
+              {String.fromCharCode(65 + i)}. <InlineExerciseText value={v.text} />
             </button>
           );
         })}

@@ -111,12 +111,12 @@ export async function readWord(file: ArrayBuffer, lesson?: number, markBold = fa
   parser.on("closetag", (tag) => {
     if (tag.uri !== namespace) return;
     if (tag.local === "t") {
-      if (bold && !/^heading/i.test(paragraphStyle)) text += "**";
       reading = false;
       if (openUnderline) {
         text += "]";
         openUnderline = false;
       }
+      if (bold && !/^heading/i.test(paragraphStyle)) text += "**";
     }
     if (tag.local === "p") {
       // Preserve the Word boundary for free-form Task names without "TASK 1".

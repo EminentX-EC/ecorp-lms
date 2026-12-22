@@ -14,6 +14,8 @@ import {
   type ExerciseDocument,
   type Question,
 } from "./model";
+import { InlineExerciseText } from "./inline-text";
+import { plainExerciseText } from "./underline";
 import { MatchingPairs } from "./matching-pairs";
 import { SpeakingPreview } from "./speaking";
 import { WritingAnswer } from "./task-editor";
@@ -198,7 +200,7 @@ export function ExercisePreview({
               .join(q.kind === "order" ? " → " : ", ");
     return (
       <small className="exercise-inline-key">
-        {q.grading === "word_count" ? key : q.kind !== "writing" && q.kind !== "speaking" ? "Đáp án · " + (key || "Thiếu đáp án") : null}
+        {q.grading === "word_count" ? key : q.kind !== "writing" && q.kind !== "speaking" ? <InlineExerciseText value={"Đáp án · " + (key || "Thiếu đáp án")} /> : null}
       </small>
     );
   }
@@ -232,7 +234,7 @@ export function ExercisePreview({
                 disabled={order.includes(c.id)}
                 onClick={() => change(q, [...order, c.id])}
               >
-                {c.text}
+                <InlineExerciseText value={c.text} />
               </button>
             ))}
             <button type="button" onClick={() => change(q, [])}>
@@ -286,8 +288,8 @@ export function ExercisePreview({
               }
             }}
           >
-            {task.bank.find((c) => c.id === answer)?.text ||
-              (q.kind === "match" ? "Ghép nghĩa" : `Ô ${number}`)}
+            <InlineExerciseText value={task.bank.find((c) => c.id === answer)?.text ||
+              (q.kind === "match" ? "Ghép nghĩa" : `Ô ${number}`)} />
           </button>
           {answer && !keys && (
             <button
@@ -312,7 +314,7 @@ export function ExercisePreview({
           <option value="">Chọn đáp án</option>
           {q.choices.map((choice) => (
             <option key={choice.id} value={choice.id}>
-              {choice.text}
+              {plainExerciseText(choice.text)}
             </option>
           ))}
         </select>
@@ -348,7 +350,7 @@ export function ExercisePreview({
                 );
               }}
             />
-            <b>{String.fromCharCode(65 + i)}</b> {choice.text}
+            <b>{String.fromCharCode(65 + i)}</b> <InlineExerciseText value={choice.text} />
           </label>
         ))}
       </div>
@@ -366,7 +368,7 @@ export function ExercisePreview({
       if (q) placed.add(q.id);
       return (
         <Fragment key={match.index}>
-          {preceding}
+          <InlineExerciseText value={preceding} />
           {q ? (
             <span
               data-question={q?.id}
@@ -386,7 +388,7 @@ export function ExercisePreview({
     return (
       <>
         {segments}
-        {value.slice(cursor)}
+        <InlineExerciseText value={value.slice(cursor)} />
       </>
     );
   }
@@ -606,7 +608,7 @@ export function ExercisePreview({
             <p>Trả lời các câu hỏi dưới đây.</p>
           )}
           {instructions && (
-            <p className="exercise-keep-lines">{instructions}</p>
+            <p className="exercise-keep-lines"><InlineExerciseText value={instructions} /></p>
           )}
           {task.bank.length > 0 &&
             task.questions.some((q) => q.kind === "bank") && (
@@ -631,7 +633,7 @@ export function ExercisePreview({
                         setPicked(picked === item.id ? "" : item.id)
                       }
                     >
-                      {item.text}
+                      <InlineExerciseText value={item.text} />
                     </button>
                   );
                 })}
@@ -724,7 +726,7 @@ export function ExercisePreview({
                   className="worksheet-title"
                   data-worksheet-title="question"
                 >
-                  {q.number ?? position + 1}. {q.prompt || "Câu hỏi"}
+                  {q.number ?? position + 1}. <InlineExerciseText value={q.prompt || "Câu hỏi"} />
                 </legend>
                 {control(q)}
                 {status(q)} {keyFor(q)}
