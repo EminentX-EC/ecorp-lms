@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, type UseQueryResult } from "@tanstack/react-query";
 
 type Feedback = {
   summary: string;
@@ -12,16 +12,13 @@ type Feedback = {
   }[];
 };
 
-export function WritingFeedback({ submissionId, questionId }: {
-  submissionId: string;
-  questionId: string;
-}) {
-  const feedback = useQuery<Feedback>({
+export function writingFeedbackQuery(submissionId: string, questionId: string) {
+  return queryOptions({
     queryKey: ["writing-feedback", submissionId, questionId],
-    enabled: false,
     staleTime: Infinity,
+    gcTime: 30 * 60 * 1000,
     retry: false,
-    queryFn: async () => {
+    queryFn: async (): Promise<Feedback> => {
       const params = new URLSearchParams({ submission: submissionId, question: questionId });
       const { teacherRequest } = await import("@v2/session");
       const response = await teacherRequest("/.netlify/functions/writing-feedback?" + params, "");
@@ -30,7 +27,9 @@ export function WritingFeedback({ submissionId, questionId }: {
       return data;
     },
   });
+}
 
+export function WritingFeedback({ feedback }: { feedback: UseQueryResult<Feedback> }) {
   return (
     <section className="worksheet-writing-feedback" aria-label="Nhận xét Writing">
       <strong>Nhận xét Writing</strong>
@@ -48,14 +47,15 @@ export function WritingFeedback({ submissionId, questionId }: {
             ))}
           </ul>}
         </>
+      ) : feedback.isFetching || !feedback.error ? (
+        <p role="status">Đang tạo nhận xét về ngữ pháp và cách dùng từ…</p>
       ) : (
         <>
-          <p>AI góp ý về ngữ pháp và cách dùng từ dựa trên đoạn viết đã nộp.</p>
-          <button className="exercise-secondary" type="button" disabled={feedback.isFetching}
+          <p role="alert">{feedback.error.message}</p>
+          <button className="exercise-secondary" type="button"
             onClick={() => void feedback.refetch({ cancelRefetch: false })}>
-            {feedback.isFetching ? "Đang lấy nhận xét…" : feedback.error ? "Thử lại" : "Nhận xét bằng AI"}
+            Thử lại
           </button>
-          {feedback.error && <p role="alert">{feedback.error.message}</p>}
         </>
       )}
     </section>

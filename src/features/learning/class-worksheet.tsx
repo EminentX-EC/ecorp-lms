@@ -3,7 +3,8 @@
 import { submitAssignment } from "@/app/actions";
 import { ExercisePreview } from "@/features/training/exercises/preview";
 import { useState } from "react";
-import { WritingFeedback } from "./writing-feedback";
+import { useQueries } from "@tanstack/react-query";
+import { WritingFeedback, writingFeedbackQuery } from "./writing-feedback";
 import { displayScore } from "@/lib/score";
 import type { Answer, ExerciseDocument } from "@/features/training/exercises/model";
 import "@/features/training/exercises/editor.css";
@@ -21,6 +22,18 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
 }) {
   const [review, setReview] = useState(false);
   const byQuestion = new Map(responses?.map(response => [response.question_id, response]));
+  const submittedWriting = !teacher && submissionId && responses
+    ? document.parts.flatMap(part => part.tasks).flatMap(task => task.questions)
+        .filter(question => question.kind === "writing")
+        .flatMap(question => {
+          const item = questions.find(row => row.ui_key === question.id);
+          return item && byQuestion.has(item.id)
+            ? [{ key: question.id, query: writingFeedbackQuery(submissionId, item.id) }]
+            : [];
+        })
+    : [];
+  const feedbackQueries = useQueries({ queries: submittedWriting.map(item => item.query) });
+  const feedbackByQuestion = new Map(submittedWriting.map((item, index) => [item.key, feedbackQueries[index]]));
   const savedAnswers = responses && Object.fromEntries(questions.flatMap(({ id, ui_key }) => {
     const response = byQuestion.get(id);
     return ui_key && response ? [[ui_key, JSON.parse(response.response) as Answer]] : [];
@@ -64,12 +77,10 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
         {(!responses || review) && (
           <ExercisePreview document={document} lessonTitle={title} answerKey={answerKey}
             attempt={teacher ? undefined : { savedAnswers, submit, results: responses ? results : undefined }}
-            writingFeedback={submissionId && responses ? questionId => {
-              const question = questions.find(item => item.ui_key === questionId);
-              return question && byQuestion.has(question.id)
-                ? <WritingFeedback submissionId={submissionId} questionId={question.id} />
-                : null;
-            } : undefined} />
+            writingFeedback={questionId => {
+              const feedback = feedbackByQuestion.get(questionId);
+              return feedback ? <WritingFeedback feedback={feedback} /> : null;
+            }} />
         )}
       </div>
     </div>
