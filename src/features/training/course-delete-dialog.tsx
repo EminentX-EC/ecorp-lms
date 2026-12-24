@@ -70,7 +70,7 @@ export function CourseDeleteDialog({
             gỡ khỏi Đào tạo và danh sách tạo lớp. Nội dung và bản nháp được lưu
             trữ.
           </p>
-          <p>Chỉ có thể xóa khóa chưa gắn với lớp nào.</p>
+          <p>Các lớp đã gắn với khóa và dữ liệu học viên vẫn được giữ.</p>
           {error && (
             <p className="training-error" role="alert">
               {error}
