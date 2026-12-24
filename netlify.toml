@@ -14,3 +14,7 @@
 [functions]
   directory = "functions"
   node_bundler = "esbuild"
+
+[functions."writing-feedback"]
+  # Ship the SDK and its transitive runtime modules together.
+  external_node_modules = ["@supabase/supabase-js"]
