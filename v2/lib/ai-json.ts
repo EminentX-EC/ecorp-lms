@@ -1,3 +1,9 @@
+export class AiHttpError extends Error {
+  constructor(readonly status: number) {
+    super("Dịch vụ AI chưa phân tích được tệp. Kiểm tra cấu hình hoặc thử lại.");
+  }
+}
+
 export function aiConfigured() {
   return Boolean(
     process.env.ECORP_AI_ENDPOINT &&
@@ -29,10 +35,7 @@ export async function requestJson(system: string, text: string): Promise<unknown
       ],
     }),
   });
-  if (!response.ok)
-    throw Error(
-      "Dịch vụ AI chưa phân tích được tệp. Kiểm tra cấu hình hoặc thử lại.",
-    );
+  if (!response.ok) throw new AiHttpError(response.status);
   const result = await response.json();
   const raw = result?.choices?.[0]?.message?.content;
   if (typeof raw !== "string" || raw.length > 400000)
