@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { aiConfigured, requestJson } from "../lib/ai-json";
 import { exerciseSchema } from "../lib/model";
@@ -20,38 +19,49 @@ export default async function POST(request: Request) {
   const config = settings(request);
   if (!config.auth || !config.key || !config.url)
     return Response.json({ error: "Phiên đăng nhập không hợp lệ." }, { status: 401 });
-  const db = createClient(config.url, config.key, {
-    global: { headers: { Authorization: config.auth } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: { user } } = await db.auth.getUser(config.auth.slice(7));
-  if (!user) return Response.json({ error: "Hãy đăng nhập lại." }, { status: 401 });
+  const headers = { apikey: config.key, Authorization: config.auth };
+  const read = async (table: string, filters: Record<string, string>) => {
+    const response = await fetch(new URL("/rest/v1/" + table + "?" + new URLSearchParams(filters), config.url), { headers });
+    if (!response.ok) throw Error("Supabase lookup failed");
+    const rows = await response.json();
+    return rows.length === 1 ? rows[0] : null;
+  };
+  const auth = await fetch(new URL("/auth/v1/user", config.url), { headers }).catch(() => null);
+  if (!auth)
+    return Response.json({ error: "Chưa kết nối được dịch vụ đăng nhập." }, { status: 502 });
+  if (!auth.ok)
+    return Response.json({ error: "Hãy đăng nhập lại." }, { status: 401 });
+  const user = await auth.json();
+  if (!user?.id) return Response.json({ error: "Hãy đăng nhập lại." }, { status: 401 });
 
-  const { data: submitted } = await db.from("submissions")
-    .select("assignment_id,enrollments!inner(student_id)")
-    .eq("id", submission.data)
-    .eq("enrollments.student_id", user.id)
-    .maybeSingle();
-  if (!submitted)
-    return Response.json({ error: "Chỉ xem được nhận xét cho bài Writing bạn đã nộp." }, { status: 404 });
-
-  const [response, item, worksheet] = await Promise.all([
-    db.from("submission_answers").select("response").eq("submission_id", submission.data)
-      .eq("question_id", question.data).maybeSingle(),
-    db.from("assignment_questions").select("ui_key").eq("id", question.data)
-      .eq("assignment_id", submitted.assignment_id).maybeSingle(),
-    db.rpc("read_class_worksheet", { aid: submitted.assignment_id, include_key: false }),
-  ]);
-  const doc = exerciseSchema.safeParse(worksheet.data);
-  const task = doc.success && doc.data.parts.flatMap(part => part.tasks)
-    .find(task => task.questions.some(q => q.kind === "writing" && q.id === item.data?.ui_key));
-  const writing = task && task.questions.find(q => q.id === item.data?.ui_key);
-  if (!task || !writing || !response.data)
-    return Response.json({ error: "Không tìm thấy câu Writing trong bài đã nộp." }, { status: 404 });
-  if (!aiConfigured())
-    return Response.json({ error: "Dịch vụ nhận xét AI chưa được cấu hình." }, { status: 503 });
   try {
-    const value = answer.parse(JSON.parse(response.data.response));
+    const submitted = await read("submissions", {
+      select: "assignment_id,enrollments!inner(student_id)",
+      id: "eq." + submission.data,
+      "enrollments.student_id": "eq." + user.id,
+    });
+    if (!submitted)
+      return Response.json({ error: "Chỉ xem được nhận xét cho bài Writing bạn đã nộp." }, { status: 404 });
+
+    const [response, item, worksheet] = await Promise.all([
+      read("submission_answers", { select: "response", submission_id: "eq." + submission.data, question_id: "eq." + question.data }),
+      read("assignment_questions", { select: "ui_key", id: "eq." + question.data, assignment_id: "eq." + submitted.assignment_id }),
+      fetch(new URL("/rest/v1/rpc/read_class_worksheet", config.url), {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ aid: submitted.assignment_id, include_key: false }),
+      }),
+    ]);
+    if (!worksheet.ok) throw Error("Worksheet lookup failed");
+    const doc = exerciseSchema.safeParse(await worksheet.json());
+    const task = doc.success && doc.data.parts.flatMap(part => part.tasks)
+      .find(task => task.questions.some(q => q.kind === "writing" && q.id === item?.ui_key));
+    const writing = task && task.questions.find(q => q.id === item?.ui_key);
+    if (!task || !writing || !response)
+      return Response.json({ error: "Không tìm thấy câu Writing trong bài đã nộp." }, { status: 404 });
+    if (!aiConfigured())
+      return Response.json({ error: "Dịch vụ nhận xét AI chưa được cấu hình." }, { status: 503 });
+    const value = answer.parse(JSON.parse(response.response));
     const text = Array.isArray(value) ? value.join("\n\n") : value;
     if (!text.trim() || text.length > 10000)
       return Response.json({ error: "Đoạn viết trống hoặc quá dài." }, { status: 422 });
