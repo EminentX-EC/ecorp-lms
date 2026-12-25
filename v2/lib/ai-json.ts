@@ -1,5 +1,5 @@
 export class AiHttpError extends Error {
-  constructor(readonly status: number) {
+  constructor(readonly status: number, readonly quotaExhausted = false) {
     super("Dịch vụ AI chưa phân tích được tệp. Kiểm tra cấu hình hoặc thử lại.");
   }
 }
@@ -35,7 +35,10 @@ export async function requestJson(system: string, text: string): Promise<unknown
       ],
     }),
   });
-  if (!response.ok) throw new AiHttpError(response.status);
+  if (!response.ok) {
+    const details = response.status === 429 ? await response.json().catch(() => null) : null;
+    throw new AiHttpError(response.status, details?.error?.code === "insufficient_quota");
+  }
   const result = await response.json();
   const raw = result?.choices?.[0]?.message?.content;
   if (typeof raw !== "string" || raw.length > 400000)

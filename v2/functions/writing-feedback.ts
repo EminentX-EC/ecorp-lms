@@ -89,6 +89,12 @@ export default async function POST(request: Request) {
         : error instanceof z.ZodError ? "invalid schema"
         : error instanceof Error && error.name === "TimeoutError" ? "timeout"
         : "request failed");
+    if (error instanceof AiHttpError && error.status === 429)
+      return Response.json({
+        error: error.quotaExhausted
+          ? "Dịch vụ AI đã hết hạn mức API. Vui lòng báo quản trị viên."
+          : "Dịch vụ AI đang giới hạn lượt gọi. Vui lòng thử lại sau.",
+      }, { status: 429 });
     return Response.json({ error: "Chưa lấy được nhận xét Writing. Vui lòng thử lại." }, { status: 502 });
   }
 }
