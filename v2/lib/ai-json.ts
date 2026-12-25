@@ -12,9 +12,16 @@ export function aiConfigured() {
   );
 }
 
-export async function requestJson(system: string, text: string): Promise<unknown> {
-  const endpoint = process.env.ECORP_AI_ENDPOINT!;
-  const address = new URL(endpoint);
+export async function requestJson(
+  system: string,
+  text: string,
+  config = {
+    endpoint: process.env.ECORP_AI_ENDPOINT!,
+    key: process.env.ECORP_AI_KEY!,
+    model: process.env.ECORP_AI_MODEL!,
+  },
+): Promise<unknown> {
+  const address = new URL(config.endpoint);
   if (address.protocol !== "https:" || address.username || address.password)
     throw Error("Địa chỉ dịch vụ AI phải dùng HTTPS.");
   const response = await fetch(address, {
@@ -24,10 +31,10 @@ export async function requestJson(system: string, text: string): Promise<unknown
     signal: AbortSignal.timeout(23000),
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.ECORP_AI_KEY}`,
+      Authorization: `Bearer ${config.key}`,
     },
     body: JSON.stringify({
-      model: process.env.ECORP_AI_MODEL,
+      model: config.model,
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: system },
