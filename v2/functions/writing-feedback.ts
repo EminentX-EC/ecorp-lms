@@ -59,8 +59,12 @@ export default async function POST(request: Request) {
     const writing = task && task.questions.find(q => q.id === item?.ui_key);
     if (!task || !writing || !response)
       return Response.json({ error: "Không tìm thấy câu Writing trong bài đã nộp." }, { status: 404 });
-    if (!aiConfigured())
+    if (!aiConfigured()) {
+      const missing = ["ECORP_AI_ENDPOINT", "ECORP_AI_KEY", "ECORP_AI_MODEL"]
+        .filter(name => !process.env[name]);
+      console.warn("[writing-feedback] Missing function configuration:", missing.join(", "));
       return Response.json({ error: "Dịch vụ nhận xét AI chưa được cấu hình." }, { status: 503 });
+    }
     const value = answer.parse(JSON.parse(response.response));
     const text = Array.isArray(value) ? value.join("\n\n") : value;
     if (!text.trim() || text.length > 10000)
