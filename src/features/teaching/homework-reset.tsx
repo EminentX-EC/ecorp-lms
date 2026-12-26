@@ -1,4 +1,5 @@
 "use client";
+import { displayScore } from "@/lib/score";
 import { ContentLoader } from "@/components/loading";
 import { useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
@@ -66,9 +67,9 @@ export function HomeworkReset({
   }
   const label =
     state?.status === "completed"
-      ? "Đã làm — 1"
+      ? "Đã hoàn thành"
       : state?.status === "not_completed"
-        ? "Chưa đạt / Chưa làm — 0"
+        ? state.has_submission ? "Chưa đạt" : "Chưa làm"
         : state?.status === "pending_grading"
           ? "Chờ chấm"
           : state?.status === "locked"
@@ -82,13 +83,7 @@ export function HomeworkReset({
         aria-label={`Bài tập ${name}, ${lesson}`}
         onClick={() => void open()}
       >
-        {done
-          ? state?.status === "not_completed"
-            ? 0
-            : state?.status === "completed"
-              ? 1
-              : "—"
-          : (value ?? "—")}
+        {displayScore(value)}
       </button>
       <dialog
         ref={ref}
@@ -113,7 +108,9 @@ export function HomeworkReset({
           </button>
         </header>
         <div className="attendance-detail-body">
-          {state ? <p>{label}</p> : <ContentLoader label="Đang tải" compact />}
+          {state ? (
+            <p>{label}{value !== null && !done ? ` · Điểm ${displayScore(value)}/10` : ""}</p>
+          ) : <ContentLoader label="Đang tải" compact />}
           {done ? (
             <p role="status">Đã reset. Học viên có thể làm lại bài tập.</p>
           ) : (

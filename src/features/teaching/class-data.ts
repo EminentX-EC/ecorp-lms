@@ -36,6 +36,7 @@ export type TeacherClassData = {
     parent_name?: string | null;
     parent_phone?: string | null;
   })[];
+  submittedLessonScores?: Pick<Tables<"lesson_results">, "enrollment_id" | "session_id" | "score">[];
   lessonCompletions?: {
     enrollment_id: string;
     session_id: string;
@@ -67,6 +68,7 @@ const array = z.array(z.unknown());
 const snapshotSchema = z.object({
   permissions: z.array(z.string()).optional(),
   overview: overviewSchema.optional(),
+  submittedLessonScores: array.optional(),
   lessonCompletions: array.optional(),
   attendanceFeedback: array.optional(),
   assignmentCounts: z

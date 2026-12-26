@@ -76,6 +76,9 @@ export function ClassPanel({
     "Final",
     "Tổng kết",
   ];
+  const lessonScores = new Map((data.submittedLessonScores ?? data.lessons).map(
+    (lesson) => [`${lesson.enrollment_id}:${lesson.session_id}`, lesson.score] as const,
+  ));
   const summaryScores = (eid: string) => {
     const published = data.published.find((p) => p.enrollment_id === eid),
       ass = data.assessments.find((a) => a.enrollment_id === eid);
@@ -139,7 +142,7 @@ export function ClassPanel({
                     ? "Chuyên cần"
                     : "Bài tập"}
             </h3>
-            {tab === "grades" && <span>Lesson · 0/1</span>}
+            {tab === "grades" && <span>Điểm Lesson / 10</span>}
             {tab === "roster" && has("roster.manage") && (
               <StudentImport classId={id} />
             )}
@@ -266,13 +269,7 @@ export function ClassPanel({
                                   )?.displayName ?? "Học viên"
                                 }
                                 lesson={`Lesson ${s.number} · ${s.title}`}
-                                value={
-                                  data.lessonCompletions?.find(
-                                    (l) =>
-                                      l.enrollment_id === e.id &&
-                                      l.session_id === s.id,
-                                  )?.value ?? null
-                                }
+                                value={lessonScores.get(`${e.id}:${s.id}`) ?? null}
                                 available={
                                   has("assignment.reset") &&
                                   assignments.some((a) => a.session_id === s.id)
