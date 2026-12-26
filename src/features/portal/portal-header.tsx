@@ -12,11 +12,13 @@ export function PortalHeader({
   profileHref,
   banner,
   menu,
+  dateAction,
 }: {
   name: string;
   profileHref: string;
   banner: boolean;
   menu?: ReactNode;
+  dateAction?: ReactNode;
 }) {
   const { clock, Icon } = useBannerClock();
   const date = (
@@ -48,7 +50,12 @@ export function PortalHeader({
             <h1>{name}!</h1>
             <em>With ECORP, be your better version.</em>
           </div>
-          <div className="dashboard-day">{date}</div>
+          {dateAction ? (
+            <div className="dashboard-date-actions">
+              <div className="dashboard-day">{date}</div>
+              {dateAction}
+            </div>
+          ) : <div className="dashboard-day">{date}</div>}
         </div>
       </header>
     );

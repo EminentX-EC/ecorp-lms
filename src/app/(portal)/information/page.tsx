@@ -3,7 +3,6 @@ import {
   ProfilePersonal,
 } from "@/features/account/profile-sections";
 import { profileRole } from "@/features/account/profile-role";
-import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { PortalLink } from "@/features/portal/portal-link";
 import { redirect } from "next/navigation";
 import { portalViewer } from "@/lib/data";
@@ -53,9 +52,7 @@ export default async function InformationPage() {
           phone={info.phone}
           role={role}
           status={data.courses.length ? "Đang học" : undefined}
-        >
-          <StudentAttendance />
-        </ProfileIdentity>
+        />
         <section className="student-card profile-progress">
           <h2>
             <span className="reference-heading-icon">

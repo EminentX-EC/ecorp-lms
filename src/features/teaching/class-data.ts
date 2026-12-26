@@ -156,12 +156,13 @@ export async function loadTeacherClassTab(
   classId: string,
   tab: ClassTab | "grading",
   enrollmentId?: string,
+  fresh = false,
 ) {
   const v = await portalViewer();
   return client.fetchQuery({
     queryKey: ["class", v.user.id, classId, tab, enrollmentId],
     queryFn: () => readPanel(classId, tab, enrollmentId),
     retry: false,
-    staleTime: tab === "attendance" ? 0 : 45000,
+    staleTime: fresh || tab === "attendance" ? 0 : 45000,
   });
 }

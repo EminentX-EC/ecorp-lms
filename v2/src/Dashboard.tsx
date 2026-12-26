@@ -1,4 +1,5 @@
 import { useBannerClock } from "@/features/demo/use-banner-clock";
+import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { ContentLoader } from "@/components/loading";
 import { createContext, useContext } from "react";
@@ -599,6 +600,7 @@ export function DashboardFrame({
           <PortalHeader
             name={name}
             banner
+            dateAction={student && !demo && path === "/" ? <StudentAttendance /> : undefined}
             profileHref={
               demo ? "/" : student ? "/information" : "/teacher/information"
             }

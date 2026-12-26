@@ -18,6 +18,7 @@ import {
   HeartHandshake,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { db } from "@v2/session";
 import { classTab, type ClassTab } from "./class-tab-state";
 type Panels = Partial<Record<ClassTab, ReactNode>>;
 type TabContext = {
@@ -54,7 +55,7 @@ export function ClassTabs({
   classId: string;
   initialTab: ClassTab;
   initialContent: ReactNode;
-  loadPanel: (tab: ClassTab) => Promise<ReactNode>;
+  loadPanel: (tab: ClassTab, fresh?: boolean) => Promise<ReactNode>;
   children: ReactNode;
   attendanceUntil?: string;
   allowedTabs?: ClassTab[];
@@ -117,7 +118,7 @@ export function ClassTabs({
     };
   }, [tab, panels, retry, loadPanel]);
   useEffect(() => {
-    if (!attendanceUntil || !["overview", "grades", "attendance"].includes(tab))
+    if (!attendanceUntil || !["overview", "attendance"].includes(tab))
       return;
     const version = generation.current;
     const refresh = () => {
@@ -156,6 +157,61 @@ export function ClassTabs({
       document.removeEventListener("visibilitychange", visible);
     };
   }, [attendanceUntil, tab, loadPanel, retry]);
+  useEffect(() => {
+    if (tab !== "grades") return;
+    let active = true;
+    let connected = false;
+    let busy = false;
+    let queued = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const refresh = async () => {
+      if (!active || document.visibilityState !== "visible") return;
+      if (busy || requests.current.has("grades") || document.querySelector("dialog[open]")) {
+        schedule();
+        return;
+      }
+      busy = true;
+      queued = false;
+      const version = generation.current;
+      try {
+        const content = await loadPanel("grades", true);
+        if (active && generation.current === version)
+          setPanels(previous => ({ ...previous, grades: content }));
+      } catch {
+        // Keep the last valid gradebook and retry on reconnect or polling.
+      } finally {
+        busy = false;
+        if (queued) schedule();
+      }
+    };
+    function schedule() {
+      if (!active) return;
+      queued = true;
+      clearTimeout(timer);
+      if (!busy) timer = setTimeout(() => void refresh(), 250);
+    }
+    const channel = db?.channel(`gradebook:${classId}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "gradebook_changes",
+        filter: `class_id=eq.${classId}`,
+      }, schedule)
+      .subscribe(status => {
+        connected = status === "SUBSCRIBED";
+        if (connected) schedule();
+      });
+    const fallback = setInterval(() => { if (!connected) schedule(); }, 10000);
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      clearInterval(fallback);
+      document.removeEventListener("visibilitychange", schedule);
+      if (channel) void db?.removeChannel(channel);
+    };
+  }, [classId, tab, loadPanel]);
   useEffect(() => {
     const reset = () => {
       generation.current++;
