@@ -452,3 +452,15 @@ body.lms-theme
 /* Attendance labels inherit the common header foreground, across every staff role. */
 body.lms-theme .live-portal .teacher-attendance-grid thead {background:var(--portal-table-header, #0c4fb3);color:#fff;}
 body.lms-theme .live-portal .teacher-attendance-grid thead :is(.teacher-grade-lesson-label,.teacher-grade-lesson-date) {color:inherit;}
+
+.live-portal .grade-explainer, .live-portal .grade-name-full {
+  margin: 10px 0; font-size:12px; line-height:1.55; color:#47608c;
+}
+.live-portal .grade-name-full { overflow-wrap:anywhere; font-weight:650; color:#154fa7 }
+.live-portal button.grade-name { font:inherit; text-align:left; color:inherit; padding:0 }
+@media(max-width:500px) {
+  body.lms-theme .live-portal .teacher-grade-grid[data-view=grades] {
+    --portal-table-name-width:clamp(114px,36vw,152px);
+    --portal-table-absence-width:44px;
+  }
+}

@@ -985,3 +985,30 @@ body.lms-theme .live-portal .ecorp-rail .demo-nav{color:white}
   .shell { transition: padding-left var(--portal-motion-duration) var(--portal-motion-ease); }
   .shell > nav { transition: width var(--portal-motion-duration) var(--portal-motion-ease); overflow-x:hidden; white-space:nowrap; }
 }
+
+.lms-dock { display:none }
+#dashboard-rail { overscroll-behavior:contain }
+#dashboard.drawer > #dashboard-rail { z-index:102 }
+#dashboard.drawer > .scrim { z-index:101; touch-action:none }
+@media (max-width:900px) {
+  #dashboard:has(> .lms-dock) .v2-content { padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) }
+  #dashboard > .lms-dock {
+    display:flex; position:fixed; inset:auto 0 0; z-index:60; padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));
+    border-top:1px solid #d6e3f7; background:#fffffffa; box-shadow:0 -4px 16px #12386b0d;
+    justify-content:space-evenly; gap:3px;
+  }
+  #dashboard .lms-dock > :is(a,button) {
+    flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    gap:4px; min-width:0; max-width:132px; min-height:52px; padding:3px 0;
+    border-radius:15px; color:#435d86; font:600 clamp(9px,2.55vw,12px)/1.2 "Inter Variable",sans-serif;
+  }
+  #dashboard .lms-dock > :is([aria-current=page],[data-selected=true]) {
+    background:linear-gradient(150deg,#1987ff,#0755bd); color:white; box-shadow:0 3px 8px #104ebb32;
+  }
+  #dashboard:has(.lms-dock) .v2-content button[aria-label=Menu] {display:none}
+  html:has(.lms-dock) { scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)) }
+  #dashboard .lms-dock span { white-space:nowrap }
+  #dashboard:has(.lms-dock) .assignment-workspace .exercise-preview-grid {
+    height:clamp(210px,calc(100dvh - 360px - env(safe-area-inset-bottom,0px)),680px);
+  }
+}

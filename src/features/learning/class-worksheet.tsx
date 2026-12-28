@@ -2,14 +2,18 @@
 
 import { submitAssignment } from "@/app/actions";
 import { ExercisePreview } from "@/features/training/exercises/preview";
-import { useState } from "react";
+import { worksheetScore } from "./worksheet-progress";
+import { lessonDraftKey } from "./draft-progress";
+import { useMemo, useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { WritingFeedback, writingFeedbackQuery } from "./writing-feedback";
 import { displayScore } from "@/lib/score";
 import type { Answer, ExerciseDocument } from "@/features/training/exercises/model";
 import "@/features/training/exercises/editor.css";
 
-export function ClassWorksheet({ assignmentId, title, document, questions, responses, editable, teacher, answerKey, submissionId }: {
+export function ClassWorksheet({ userId, attemptKey, assignmentId, title, document, questions, responses, editable, teacher, answerKey, submissionId }: {
+  userId?: string;
+  attemptKey?: string;
   assignmentId: string;
   title: string;
   document: ExerciseDocument;
@@ -20,6 +24,12 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
   teacher?: boolean;
   answerKey?: boolean;
 }) {
+  const draft = useMemo(() => editable && userId && !teacher && !responses ? {
+    key: lessonDraftKey(userId, assignmentId, attemptKey),
+    // Replacing a worksheet creates new question rows.
+    version: JSON.stringify(questions.map(q => [q.id, q.ui_key])),
+    ids: questions.flatMap(q => q.ui_key ? [q.ui_key] : []),
+  } : undefined, [assignmentId, userId, attemptKey, editable, teacher, responses, questions]);
   const [review, setReview] = useState(false);
   const byQuestion = new Map(responses?.map(response => [response.question_id, response]));
   const submittedWriting = !teacher && submissionId && responses
@@ -46,7 +56,7 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
   const correct = verdicts.filter(value => value === true).length;
   const incorrect = verdicts.filter(value => value === false).length;
   const pending = questions.length - correct - incorrect;
-  const score = questions.length && !pending ? displayScore(correct / questions.length * 10) : "—";
+  const score = displayScore(worksheetScore(questions, byQuestion));
   const submit = editable ? (answers: Record<string, Answer>) => {
     const form = new FormData();
     for (const { id, ui_key } of questions) {
@@ -76,7 +86,7 @@ export function ClassWorksheet({ assignmentId, title, document, questions, respo
       <div id="worksheet-review" hidden={Boolean(responses && !review)}>
         {(!responses || review) && (
           <ExercisePreview document={document} lessonTitle={title} answerKey={answerKey}
-            attempt={teacher ? undefined : { savedAnswers, submit, results: responses ? results : undefined }}
+            attempt={teacher ? undefined : { draft, savedAnswers, submit, results: responses ? results : undefined }}
             writingFeedback={questionId => {
               const feedback = feedbackByQuestion.get(questionId);
               return feedback ? <WritingFeedback feedback={feedback} /> : null;

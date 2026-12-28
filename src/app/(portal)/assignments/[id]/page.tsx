@@ -70,7 +70,7 @@ export default async function AssignmentPage({
   const pending = submission?.submission_answers.some(
     (a) => a.earned_points === null,
   );
-  const worksheet = assignment.opened_at && (submission || canSubmit)
+  const worksheet = !fullLesson && assignment.opened_at && (submission || canSubmit)
     ? await loadClassWorksheet(id, Boolean(submission))
     : null;
   return (
@@ -88,11 +88,11 @@ export default async function AssignmentPage({
         {!submission && !canSubmit ? (
           <p className="mt-4">
             {progress.status === "locked"
-              ? "Locked"
+              ? "Chưa mở"
               : "Lớp hoặc học viên không còn hoạt động."}
           </p>
         ) : worksheet ? (
-          <ClassWorksheet key={attemptKey} assignmentId={id}
+          <ClassWorksheet key={id + ":" + attemptKey} userId={user.id} attemptKey={attemptKey} assignmentId={id}
             title={`Lesson ${assignment.class_sessions.number} · ${assignment.class_sessions.title}`}
             document={worksheet} questions={questions} editable={canSubmit && !submission}
             responses={submission?.submission_answers ?? undefined} submissionId={submission?.id} />
@@ -156,13 +156,13 @@ export default async function AssignmentPage({
         )}
         <div className="assignment-summary" role="status">
           {progress.status === "completed"
-            ? "Đã làm — 1"
+            ? "Đã hoàn thành"
             : progress.status === "pending_grading"
               ? "Đã nộp · Chờ giáo viên chấm"
               : progress.status === "not_completed"
-                ? "Chưa làm / Chưa đạt — 0"
+                ? submission ? "Chưa đạt" : "Chưa nộp bài"
                 : progress.status === "locked"
-                  ? "Locked"
+                  ? "Chưa mở"
                   : "Chưa nộp bài"}
           {submission && (
             <span> · Đã nộp {displayDate(submission.submitted_at)}</span>

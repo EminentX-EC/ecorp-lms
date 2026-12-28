@@ -112,7 +112,7 @@ function Home() {
   const role = account.data?.access.role;
   const state = useQuery({
     ...dashboard(id || ""),
-    enabled: !!id && role === "teacher",
+    enabled: !!id && role === "teacher" && (address.split("?")[0] === "/teacher" || address.startsWith("/teacher/classes")),
     refetchInterval: 120000,
   });
   const avatar = useQuery({
@@ -161,6 +161,11 @@ function Home() {
       />
     );
   if (role && id && account.data) {
+    const url = new URL(address, window.location.origin);
+    const notices = url.pathname.match(/^\/teacher\/classes\/([\da-f-]{36})$/i);
+    if (notices && url.searchParams.get("tab") === "notices" && ["teacher","qlcl","admin"].includes(role)) {
+      return <Navigate to="/teacher/notifications" search={{ class: notices[1] }} replace />;
+    }
     const target = destination(
       role,
       address.split("?")[0],

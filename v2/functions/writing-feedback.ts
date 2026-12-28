@@ -1,3 +1,4 @@
+import { getStore } from "@netlify/blobs";
 import { z } from "zod";
 import { AiHttpError, aiConfigured, requestJson } from "../lib/ai-json";
 import { exerciseSchema } from "../lib/model";
@@ -44,6 +45,18 @@ export default async function POST(request: Request) {
     if (!submitted)
       return Response.json({ error: "Chỉ xem được nhận xét cho bài Writing bạn đã nộp." }, { status: 404 });
 
+    // Never reuse feedback across users, submissions, projects or rubric revisions.
+    // Check ownership above even on a cache hit, including after a teacher reset.
+    const cacheKey = [new URL(config.url).hostname, "v2", user.id, submission.data, question.data].join("/");
+    const feedback = (value: unknown) => Response.json(value, { headers: { "Cache-Control": "no-store" } });
+    let store: ReturnType<typeof getStore> | undefined;
+    try {
+      store = getStore({ name: "lms-writing-feedback", consistency: "strong" });
+      const cached = writingFeedbackSchema.safeParse(await store.get(cacheKey, { type: "json" }));
+      if (cached.success) return feedback(cached.data);
+    } catch {
+      console.warn("[writing-feedback] Cache unavailable");
+    }
     const [response, item, worksheet] = await Promise.all([
       read("submission_answers", { select: "response", submission_id: "eq." + submission.data, question_id: "eq." + question.data }),
       read("assignment_questions", { select: "ui_key", id: "eq." + question.data, assignment_id: "eq." + submitted.assignment_id }),
@@ -85,10 +98,16 @@ export default async function POST(request: Request) {
     );
     stage = "feedback_schema";
     const result = writingFeedbackSchema.parse(raw);
-    return Response.json({
+    const validated = {
       ...result,
       grammarErrors: result.grammarErrors.filter(error => text.includes(error.original)),
-    }, { headers: { "Cache-Control": "no-store" } });
+    };
+    try {
+      await store?.setJSON(cacheKey, validated);
+    } catch {
+      console.warn("[writing-feedback] Cache write failed");
+    }
+    return feedback(validated);
   } catch (error) {
     console.warn("[writing-feedback] Failure stage:", stage,
       error instanceof AiHttpError ? "upstream HTTP " + error.status

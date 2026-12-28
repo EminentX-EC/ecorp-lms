@@ -2,7 +2,7 @@ import { useBannerClock } from "@/features/demo/use-banner-clock";
 import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { PortalHeader } from "@/features/portal/portal-header";
 import { ContentLoader } from "@/components/loading";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useRef, useEffect } from "react";
 import { PortalLink, useAddress, useRouter } from "./navigation";
 import { AccountAvatar } from "@/features/account/account-context";
 import { UserRound } from "lucide-react";
@@ -24,6 +24,7 @@ import {
   PanelLeftOpen,
   LogOut,
   Menu,
+  Ellipsis,
   X,
   RefreshCw,
   ClipboardList,
@@ -303,7 +304,7 @@ export function Dashboard({
                 label="Chăm sóc tuần này"
               >
                 {current.visits}
-                <small> / {current.taught * 2}</small>
+                <small>{current.taught ? ` / ${current.taught * 2}` : " lượt"}</small>
               </Stat>
               <Stat icon={Trophy} tone="gold" label="Thưởng tuần này">
                 {current.hasRewardResults ? money(current.reward) : "–"}
@@ -511,6 +512,24 @@ export function DashboardFrame({
         (href.startsWith("/admin") && path.startsWith("/admin/")),
     ) ?? menus[0];
 
+  const rail = useRef<HTMLElement>(null);
+  const mobileItems = menus.filter(([href]) => training || !href.startsWith("/admin")).slice(0, 4);
+  useEffect(() => { setDrawer(false); }, [path]);
+  useEffect(() => {
+    if (!drawer) return;
+    const opener = document.activeElement;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width:1261px)");
+    const close = () => setDrawer(false);
+    desktop.addEventListener("change", close);
+    rail.current?.querySelector("button")?.focus({preventScroll:true});
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener("change", close);
+      if (opener instanceof HTMLElement) opener.focus({preventScroll:true});
+    };
+  }, [drawer]);
   const jump = (id: string) => {
     setDrawer(false);
     setActive?.(id);
@@ -529,12 +548,20 @@ export function DashboardFrame({
     >
       {drawer && (
         <button
-          className="scrim"
+          className="scrim" tabIndex={-1}
           aria-label="Đóng menu"
           onClick={() => setDrawer(false)}
         />
       )}
-      <nav aria-label={student ? "Dashboard học viên" : "Dashboard giáo viên"}>
+      <nav ref={rail} id="dashboard-rail" onKeyDown={event => {
+        if (!drawer || event.key !== "Tab") return;
+        const controls = [...event.currentTarget.querySelectorAll<HTMLElement>("a,button")].filter(node=>node.offsetWidth);
+        const first = controls[0], last = controls.at(-1);
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }} aria-label={student ? "Dashboard học viên" : "Dashboard giáo viên"}>
         <div className="brand">
           <img src={slim ? symbol : logo} alt="ECORP" />
           <button
@@ -595,7 +622,21 @@ export function DashboardFrame({
           </button>
         )}
       </nav>
-      <div className="v2-content">
+      {!demo && (
+        <div className="lms-dock" role="navigation" aria-label="Menu điện thoại" inert={drawer}>
+          {mobileItems.map(([href, title, Icon]) => (
+            <PortalLink key={href} href={href} aria-current={href === currentMenu[0] ? "page" : undefined}>
+              <Icon size={20} /><span>{title}</span>
+            </PortalLink>
+          ))}
+          <button aria-label="Thêm" aria-controls="dashboard-rail" aria-expanded={drawer}
+            data-selected={!mobileItems.some(([href]) => href === currentMenu[0])}
+            onClick={() => setDrawer(true)}>
+            <Ellipsis size={20} /><span>Thêm</span>
+          </button>
+        </div>
+      )}
+      <div className="v2-content" inert={drawer}>
         {!compact ? (
           <PortalHeader
             name={name}
@@ -607,7 +648,7 @@ export function DashboardFrame({
             menu={
               <button
                 className="mobile"
-                aria-label="Menu"
+                aria-label="Menu" aria-controls="dashboard-rail" aria-expanded={drawer}
                 onClick={() => setDrawer(true)}
               >
                 <Menu />
@@ -619,7 +660,7 @@ export function DashboardFrame({
             <div className="wrap flex items-center gap-4">
               <button
                 className="mobile"
-                aria-label="Menu"
+                aria-label="Menu" aria-controls="dashboard-rail" aria-expanded={drawer}
                 onClick={() => setDrawer(true)}
               >
                 <Menu />

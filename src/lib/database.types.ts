@@ -1017,6 +1017,8 @@ export type Database = {
         Args: { cid: string; sid: string; eid: string; nonce: string; answers: number[]; comment_text: string };
         Returns: string;
       };
+      teacher_missing_homework: { Args: { class_ids: string[] }; Returns: { enrollment_id: string }[] };
+      student_assignment_counts: { Args: { cid: string }; Returns: { assignment_id: string; parts: number | null; questions: number }[] };
       teacher_class_panel: {
         Args: { cid: string; view_name: string; target_enrollment?: string };
         Returns: Json;

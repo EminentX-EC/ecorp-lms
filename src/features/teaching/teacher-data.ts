@@ -1,6 +1,5 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { loadTeacherClassTab } from "./class-data";
 import { portalViewer, requireData } from "@/lib/data";
 import {
   studentDisplayName,
@@ -83,15 +82,9 @@ async function readTeacherWorkspace(
     showActivity &&
     viewer.permissions.includes("grades.view") &&
     viewer.permissions.includes("report.view")
-      ? Promise.all(
-          classes
-            .filter((c) => !c.archived_at)
-            .map(
-              async (c) =>
-                (await loadTeacherClassTab(c.id, "overview")).overview
-                  ?.followUp ?? [],
-            ),
-        )
+      ? db.rpc("teacher_missing_homework", {
+          class_ids: classes.filter(c => !c.archived_at).map(c => c.id),
+        }).then(requireData)
       : [],
     showActivity
       ? db
@@ -113,10 +106,8 @@ async function readTeacherWorkspace(
     showActivity ? db.rpc("teacher_attendance_summary").then(requireData) : [],
   ]);
   const outcomes: LearningStatus[] = overviewRows
-    .flat()
-    .filter((row) => row.missing > 0)
     .map((row) => ({
-      enrollmentId: row.id,
+      enrollmentId: row.enrollment_id,
       assignmentId: "aggregate",
       status: "not_completed",
     }));

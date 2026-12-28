@@ -172,7 +172,13 @@ export default function Portal({
                     path.startsWith("/assignments/") ? "flat" : "clay"
                   }
                 >
-                  {state.isError ? (
+                  {state.isRefetchError && path === "/" && state.data && (
+                    <div role="status" className="student-card student-error">
+                      Chưa cập nhật được dữ liệu. Đang hiển thị lần tải gần nhất.{" "}
+                      <button disabled={state.isFetching} onClick={() => state.refetch()}>Thử lại</button>
+                    </div>
+                  )}
+                  {state.isError && !(path === "/" && state.data) ? (
                     <div role="alert" className="student-card student-error">
                       Không thể tải nội dung.{" "}
                       <button onClick={() => state.refetch()}>Thử lại</button>

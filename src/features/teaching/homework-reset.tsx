@@ -1,7 +1,7 @@
 "use client";
 import { displayScore } from "@/lib/score";
 import { ContentLoader } from "@/components/loading";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loadHomeworkState, resetHomework } from "./homework-reset-action";
@@ -20,6 +20,22 @@ export function HomeworkReset({
   value: number | null;
   available?: boolean;
 }) {
+  const [opened, setOpened] = useState(false);
+  return (
+    <>
+      <button type="button" className="homework-cell" disabled={!available}
+        aria-label={`Bài tập ${name}, ${lesson}`} onClick={() => setOpened(true)}>
+        {displayScore(value)}
+      </button>
+      {opened && <ResetDialog eid={eid} sid={sid} name={name} lesson={lesson}
+        value={value} dismiss={() => setOpened(false)} />}
+    </>
+  );
+}
+
+function ResetDialog({eid,sid,name,lesson,value,dismiss}: {
+  eid:string; sid:string; name:string; lesson:string; value:number|null; dismiss:()=>void;
+}) {
   const ref = useRef<HTMLDialogElement>(null),
     nonce = useRef("");
   const [state, setState] = useState<{
@@ -30,6 +46,7 @@ export function HomeworkReset({
     [error, setError] = useState(""),
     [confirm, setConfirm] = useState(false),
     [done, setDone] = useState(false);
+  useEffect(() => { void open(); }, []);
   async function open() {
     ref.current?.showModal();
     nonce.current = crypto.randomUUID();
@@ -77,15 +94,7 @@ export function HomeworkReset({
             : "Chưa làm";
   return (
     <>
-      <button
-        className="homework-cell"
-        disabled={!available}
-        aria-label={`Bài tập ${name}, ${lesson}`}
-        onClick={() => void open()}
-      >
-        {displayScore(value)}
-      </button>
-      <dialog
+      <dialog onClose={dismiss}
         ref={ref}
         className="care-dialog attendance-dialog"
         aria-label="Reset Homework"
@@ -110,7 +119,7 @@ export function HomeworkReset({
         <div className="attendance-detail-body">
           {state ? (
             <p>{label}{value !== null && !done ? ` · Điểm ${displayScore(value)}/10` : ""}</p>
-          ) : <ContentLoader label="Đang tải" compact />}
+          ) : error ? null : <ContentLoader label="Đang tải" compact />}
           {done ? (
             <p role="status">Đã reset. Học viên có thể làm lại bài tập.</p>
           ) : (

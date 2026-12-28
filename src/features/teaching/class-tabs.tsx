@@ -68,6 +68,7 @@ export function ClassTabs({
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const generation = useRef(0);
+  const visitedGrades = useRef(false);
   const requests = useRef(new Map<ClassTab, Promise<ReactNode>>());
   const serverContent = useRef(initialContent);
   useEffect(() => {
@@ -161,6 +162,8 @@ export function ClassTabs({
     if (tab !== "grades") return;
     let active = true;
     let connected = false;
+    const cached = Object.hasOwn(panels, "grades");
+    let firstConnection = true;
     let busy = false;
     let queued = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -199,11 +202,17 @@ export function ClassTabs({
       }, schedule)
       .subscribe(status => {
         connected = status === "SUBSCRIBED";
-        if (connected) schedule();
+        if (connected) {
+          if (!firstConnection) schedule();
+          firstConnection = false;
+        }
       });
-    const fallback = setInterval(() => { if (!connected) schedule(); }, 10000);
+    // Reconcile on reconnect and periodically in case a signal was missed.
+    let ticks = 0;
+    const fallback = setInterval(() => { if (!connected || ++ticks % 6 === 0) schedule(); }, 10000);
     document.addEventListener("visibilitychange", schedule);
-    schedule();
+    if (cached && visitedGrades.current) schedule();
+    visitedGrades.current = true;
     return () => {
       active = false;
       clearTimeout(timer);

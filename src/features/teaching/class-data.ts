@@ -163,6 +163,6 @@ export async function loadTeacherClassTab(
     queryKey: ["class", v.user.id, classId, tab, enrollmentId],
     queryFn: () => readPanel(classId, tab, enrollmentId),
     retry: false,
-    staleTime: fresh || tab === "attendance" ? 0 : 45000,
+    staleTime: fresh || tab === "grades" || tab === "attendance" ? 0 : 45000,
   });
 }

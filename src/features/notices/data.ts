@@ -25,6 +25,16 @@ export const loadClassNotices = cache(async function loadClassNotices(
   }));
 });
 
+export async function studentNoticeFeed(
+  rows: Awaited<ReturnType<typeof loadClassNotices>>,
+  ids: Set<string>,
+  classId?: string,
+) {
+  const { noticeFeed } = await import("./feed");
+  const { newestNotices } = await import("@/features/portal/sample-notices");
+  return noticeFeed("student", newestNotices, rows.filter(n => ids.has(n.classId)), classId);
+}
+
 /** Same role-scoped feed drives dashboard summaries and their notification menu. */
 export const loadNoticeFeed = cache(async function loadNoticeFeed(
   audience: "student" | "teacher",
@@ -72,8 +82,5 @@ export const loadNoticeFeed = cache(async function loadNoticeFeed(
       .eq("student_id", viewer.user.id),
   );
   const ids = new Set(memberships.map((e) => e.class_id));
-  const notices = (await loadClassNotices(classId)).filter((n) =>
-    ids.has(n.classId),
-  );
-  return noticeFeed("student", newestNotices, notices, classId);
+  return studentNoticeFeed(await loadClassNotices(classId), ids, classId);
 });

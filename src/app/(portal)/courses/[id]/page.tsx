@@ -2,6 +2,7 @@ import { learningPathColor } from "@/features/portal/presentation";
 import { RememberClass } from "@/features/portal/student-class";
 import {loadStudentClassDetails} from "@/features/portal/student-class-details";
 import { PortalLink } from "@/features/portal/portal-link";
+import { authenticated } from "@/lib/data";
 import { notFound } from "next/navigation";
 import {
   BookOpen,
@@ -18,7 +19,17 @@ export default async function CoursePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [data,classInfo] = await Promise.all([loadStudentDashboard("courses", id),loadStudentClassDetails(id)]);
+  const { db } = await authenticated();
+  const [data,classInfo,counts] = await Promise.all([
+    loadStudentDashboard("courses", id), loadStudentClassDetails(id),
+    db.rpc("student_assignment_counts", { cid: id }),
+  ]);
+  const sizes = new Map((counts.data ?? []).map(row => [row.assignment_id, row]));
+  function describe(aid: string) {
+    const row = sizes.get(aid);
+    if (!row?.questions) return null;
+    return <small>{row.parts ? row.parts + " Part · " : ""}{row.questions} câu hỏi</small>;
+  }
   const course = data.courses.find((c) => c.id === id);
   if (!course || !classInfo) notFound();
   return (
@@ -63,9 +74,7 @@ export default async function CoursePage({
                       <strong>{s.title}</strong>
                       <span>
                         Lesson {s.number} ·{" "}
-                        {tasks.length
-                          ? "Reading, Listening & Writing"
-                          : "Nội dung & bài tập"}
+                        {tasks.length ? "Nội dung & bài tập" : "Nội dung bài học"}
                       </span>
                     </span>
                     <span className="course-lesson-access">
@@ -100,9 +109,7 @@ export default async function CoursePage({
                           <ClipboardList size={17} />
                           <span>
                             Bài tập{" "}
-                            {s.number === 1 && (
-                              <small>3 Part · 31 câu hỏi</small>
-                            )}
+                            {describe(t.id)}
                           </span>
                           {t.status === "locked" ? (
                             <span className="portal-locked">

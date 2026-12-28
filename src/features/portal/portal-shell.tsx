@@ -1,7 +1,7 @@
 "use client";
 import { PortalLink } from "@/features/portal/portal-link";
 
-import { useState, memo, type ReactNode } from "react";
+import { useEffect, useState, memo, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Bell,
@@ -65,7 +65,15 @@ export function PortalShell({
     path.startsWith("/assignments/") ||
     /^\/teacher\/assignments\/[^/]+\/preview$/.test(path);
   const isAssignmentEditor = path.startsWith("/admin/training/assignments/");
-  const [manualExpanded, setManualExpanded] = useState(true);
+  const [manualExpanded, setManualExpanded] = useState(
+    () => typeof window === "undefined" || window.matchMedia("(min-width: 1081px)").matches,
+  );
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1081px)");
+    const resize = () => setManualExpanded(desktop.matches);
+    desktop.addEventListener("change", resize);
+    return () => desktop.removeEventListener("change", resize);
+  }, []);
   const [exerciseExpanded, setExerciseExpanded] = useState(false);
   const [wasExercise, setWasExercise] = useState(isExercise);
   if (isExercise !== wasExercise) {
@@ -101,11 +109,6 @@ export function PortalShell({
     ? [
         { href: "/admin", label: "Dashboard", icon: House },
         { href: "/teacher/classes", label: "Lớp học", icon: GraduationCap },
-        {
-          href: "/admin/information",
-          label: "Hồ sơ",
-          icon: UserRound,
-        },
         {
           href: "/admin/training/assignments",
           label: "Đào tạo",

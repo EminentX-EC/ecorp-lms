@@ -16,6 +16,7 @@ import {
 } from "./model";
 import { InlineExerciseText } from "./inline-text";
 import { isPronunciationExercise, plainExerciseText, restorePronunciationUnderline } from "./underline";
+import { useWorksheetAnswers, type WorksheetDraft } from "@/features/learning/worksheet-draft";
 import { MatchingPairs } from "./matching-pairs";
 import { SpeakingPreview } from "./speaking";
 import { WritingAnswer } from "./task-editor";
@@ -39,6 +40,7 @@ export function ExercisePreview({
   writingFeedback?: (questionId: string) => ReactNode;
   attempt?: {
     results?: Record<string, boolean | null>;
+    draft?: WorksheetDraft;
     savedAnswers?: Record<string, Answer>;
     submit?: (answers: Record<string, Answer>) => Promise<{ error?: string; success?: string }>;
   };
@@ -52,7 +54,7 @@ export function ExercisePreview({
   const [index, setIndex] = useState(0);
   const [showKey, toggleKey] = useState(Boolean(onEdit) || answerKey);
   const [checked, setChecked] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, Answer>>(attempt?.savedAnswers ?? {});
+  const { answers, setAnswers, saveFailed, clearDraft } = useWorksheetAnswers(attempt?.draft, attempt?.savedAnswers);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [submitted, setSubmitted] = useState(Boolean(attempt?.savedAnswers));
@@ -145,7 +147,7 @@ export function ExercisePreview({
     setSubmitError("");
     try {
       const result = await attempt.submit(answers);
-      if (result.success) setSubmitted(true);
+      if (result.success) { clearDraft(); setSubmitted(true); }
       else setSubmitError(result.error ?? "Chưa nộp được bài tập.");
     } catch {
       setSubmitError("Kết nối bị gián đoạn. Vui lòng thử lại.");
@@ -543,7 +545,7 @@ export function ExercisePreview({
             }
           }}
         >
-          {part.html?.replace(/<[^>]+>|&nbsp;/g, "").trim() || /<(?:img|audio|video|iframe)\b|data-(?:mp3=|drive-|youtube-|exercise-)/i.test(part.html ?? "") ? <RichContent html={part.html} /> : <p><strong>Hoàn thành các câu hỏi trong phần bên cạnh.</strong></p>}
+          {part.html?.replace(/<[^>]+>|&nbsp;/g, "").trim() || /<(?:img|audio|video|iframe)\b|data-(?:mp3=|drive-|youtube-|exercise-)/i.test(part.html ?? "") ? <RichContent html={part.html} /> : <p><strong>Hoàn thành các câu hỏi <span className="worksheet-side">trong phần bên cạnh.</span><span className="worksheet-below">bên dưới.</span></strong></p>}
           {issues
             .filter(
               (i) => i.part === part.id && i.message.startsWith("Thiếu audio"),
@@ -791,6 +793,7 @@ export function ExercisePreview({
           Tiếp
         </button>
       </footer>
+      {saveFailed && <p className="exercise-alert" role="alert">Chưa lưu được bản nháp trên thiết bị. Hãy giữ trang này mở.</p>}
       {submitError && <p className="exercise-alert" role="alert">{submitError}</p>}
     </section>
   );

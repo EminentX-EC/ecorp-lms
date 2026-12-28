@@ -120,3 +120,13 @@ body.lms-theme .live-portal .ecorp-rail button.demo-nav:disabled {
   background: none;
   box-shadow: none;
 }
+
+/* The compact rail is 76px. Keep the active highlight centered on the icon. */
+body.lms-theme .live-portal.sidebar-collapsed .sidebar.ecorp-rail:not(.is-wide) {
+  padding-inline: 0;
+}
+body.lms-theme .live-portal.sidebar-collapsed .sidebar.ecorp-rail:not(.is-wide) :is(nav, .live-sidebar-controls) {
+  width: 50px;
+  margin-inline: auto;
+  padding-inline: 0;
+}

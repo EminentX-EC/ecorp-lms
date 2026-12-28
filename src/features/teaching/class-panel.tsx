@@ -1,6 +1,6 @@
 import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { ClassReportView } from "@v2/Dashboard";
 import { StudentImport } from "./student-import";
 import { HomeworkReset } from "./homework-reset";
@@ -37,6 +37,7 @@ export function ClassPanel({
   selectedCareEnrollment?: string;
   careSessionId?: string;
 }) {
+  const [visibleName, setVisibleName] = useState("");
   const has = (cap: string) => data.permissions?.includes(cap) ?? false;
   if (tab === "overview")
     return (
@@ -150,6 +151,9 @@ export function ClassPanel({
         )}
         {tab === "grades" ? (
           <>
+            {visibleName && <p role="status" className="grade-name-full">
+              {careStudents.find(s => s.enrollmentId === visibleName)?.name}
+            </p>}
             <div className="teacher-grade-viewport">
               <div className="teacher-grade-grid" data-view="grades">
                 <div className="teacher-grade-names">
@@ -168,20 +172,13 @@ export function ClassPanel({
                         >
                           <th scope="row">
                             <span className="care-student-name">
-                              <span
-                                className="care-learner-label"
-                                title={
-                                  careStudents.find(
-                                    (s) => s.enrollmentId === e.id,
-                                  )?.name
-                                }
-                              >
-                                {
-                                  careStudents.find(
-                                    (s) => s.enrollmentId === e.id,
-                                  )?.name
-                                }
-                              </span>
+                              <button type="button" className="care-learner-label grade-name"
+                                title={careStudents.find(s => s.enrollmentId === e.id)?.name}
+                                aria-expanded={visibleName === e.id}
+                                onBlur={() => setVisibleName("")}
+                                onClick={() => setVisibleName(visibleName === e.id ? "" : e.id)}>
+                                {careStudents.find(s => s.enrollmentId === e.id)?.name}
+                              </button>
                               <CareDialog
                                 disabled={!has("care.create")}
                                 classId={id}
@@ -336,6 +333,9 @@ export function ClassPanel({
                 </div>
               </div>
             </div>
+            <p className="grade-explainer"><span>↔ Cuộn ngang để xem các Lesson. </span>
+              Điểm từng Lesson tính trên thang 10. HW là trung bình điểm tổng kết các Lesson có bài tập. Bài đúng dưới 50% số câu hoặc quá hạn chưa nộp được tính 0.
+            </p>
             <details className="teacher-mobile-totals">
               <summary>Điểm tổng hợp</summary>
               {students.map((e) => (

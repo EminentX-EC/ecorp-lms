@@ -335,3 +335,7 @@ body.lms-theme .live-portal .admin-sidebar .teacher-panel h2 {
 .live-admin.reference-home .main-shell > main {
   padding-top: 12px;
 }
+
+@media (min-width:751px) and (max-width:1080px) {
+  .live-admin .admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)) !important }
+}

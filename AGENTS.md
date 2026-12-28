@@ -123,3 +123,9 @@ Always keep space between a compact topbar and the entire content region, includ
 - `node_modules/.bin/tsc --noEmit --incremental false` at the repository root reports the same diagnostics as 10a2109. Use the V2 build for the deployed app.
 
 For imported course exercises, use Foundation Lesson 1 as the learner and author-preview UI reference. Keep Part content on the left (empty if absent), optional Task and questions on the right, a draggable 30–70% desktop divider, Reading size and highlight controls, and Questions navigation. Matching tasks with up to six pairs use two visible columns with click or drag pairing. Use the same distinct color on each connection and both endpoints, including Answer Key view. For seven or more pairs, keep one Task and show a draggable or tappable response bank above numbered drop slots, with four bank items per row when space permits. Check listening references per Part and flag missing audio before approval.
+
+## LMS test2 review follow-up
+
+- Keep the Admin profile out of the menu for now. The avatar and direct profile URL still work. Retain the sample notice feed.
+- For imported exercises, scope local drafts to the learner, assignment, reset attempt and question version. Clear only on a successful submission. Keep the learner's weighted score separate from homework completion. Recheck submission ownership before reading cached Writing feedback.
+- Checks run from the repository root included `node --test tests/*.test.mjs` and `(cd v2 && node --test tests/*.test.mjs && npm run build)`. Chromium exercised demo accounts against the local V2 production build, including drawer navigation, profile, retry after a simulated statistics failure and gradebook dialog mounting. Imported worksheets, reset attempts, care staff and AI cache behavior used fixtures. Compared the class summary RPC against the previous per-class reads with the demo teacher.

@@ -4,6 +4,23 @@ import { studentDisplayName } from "@/features/portal/presentation";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { portalViewer, requireData } from "@/lib/data";
+import { client } from "@v2/session";
+
+export async function loadStudentStats() {
+  const { db } = await portalViewer();
+  return z
+    .array(
+      z.object({
+        classId: z.string(),
+        missed: z.number().nullable(),
+        averageMissed: z.number().nullable(),
+        lessons: z.record(z.string(), z.number()).nullable(),
+        averages: z.array(z.number().nullable()).nullable(),
+      }),
+    )
+    .parse(requireData(await db.rpc("student_dashboard_stats")));
+}
+
 export async function loadStudentDashboard(
   view: "dashboard" | "courses" | "profile" = "dashboard",
   classId?: string,
@@ -13,13 +30,26 @@ export async function loadStudentDashboard(
   if (isCareStaff) redirect("/care/information");
   // Course detail/review only needs the requested class. Keep RLS and membership
   // checks in place, and never fetch response bodies/answer scores for navigation.
+  // Cache reference data only. Recheck membership, attempts, grades and attendance every refresh.
+  function reference<T extends { error: unknown }>(key: string, query: PromiseLike<T>) {
+    return client.fetchQuery({
+      queryKey: ["summary", user.id, "student", key, classId ?? null],
+      queryFn: async () => {
+        const result = await query;
+        if (result.error) throw result.error;
+        return result;
+      },
+      staleTime: 180000,
+      retry: false,
+    });
+  }
   const classesQuery = db
     .from("classes")
     .select("id,name,archived_at,course_versions(title)")
     .is("deleted_at", null);
   const enrollmentsQuery = db
     .from("enrollments")
-    .select("id,class_id")
+    .select("id,class_id,status")
     .eq("student_id", user.id);
   const assignmentsQuery = db
     .from("class_assignments")
@@ -45,32 +75,26 @@ export async function loadStudentDashboard(
     assignmentsResult,
     submissionsResult,
     publishedResult,
-    infoResult,
     catalogResult,
     sessionsResult,
     progressResult,
-    statsResult,
     attendanceResult,
     resets,
   ] = await Promise.all([
-    classesQuery,
+    reference("classes", classesQuery),
     enrollmentsQuery,
     needsTasks ? assignmentsQuery : { data: [], error: null },
     needsTasks ? submissionsQuery : { data: [], error: null },
     view === "dashboard"
       ? db.from("published_results").select("*")
       : Promise.resolve({ data: [], error: null }),
-    db.rpc("my_student_information"),
-    db.rpc("class_course_catalog"),
-    sessionsQuery,
+    reference("catalog", db.rpc("class_course_catalog")),
+    reference("sessions", sessionsQuery),
     view === "courses"
       ? { data: { statuses: {}, rates: {} }, error: null }
       : db.rpc("student_lesson_progress", {
           include_rates: false,
         }),
-    view === "dashboard"
-      ? db.rpc("student_dashboard_stats")
-      : { data: [], error: null },
     view === "dashboard" ? db.rpc("student_attendance_options") : null,
     view === "dashboard"
       ? db
@@ -86,17 +110,6 @@ export async function loadStudentDashboard(
   const classes = requireData(classesResult).filter((c) =>
     enrollments.some((e) => e.class_id === c.id),
   );
-  const stats = z
-    .array(
-      z.object({
-        classId: z.string(),
-        missed: z.number().nullable(),
-        averageMissed: z.number().nullable(),
-        lessons: z.record(z.string(), z.number()).nullable(),
-        averages: z.array(z.number().nullable()).nullable(),
-      }),
-    )
-    .parse(requireData(statsResult));
   const progress = z
     .object({
       statuses: z.record(z.string(), z.string()),
@@ -106,35 +119,18 @@ export async function loadStudentDashboard(
   const name = teacher
     ? profile.full_name
     : studentDisplayName(profile?.full_name ?? "bạn");
-  const info = z
-    .object({
-      classes: z.array(
-        z.object({
-          id: z.string(),
-          name: z.string(),
-          status: z.string(),
-          course: z.string(),
-          learning_path: z.string().nullable().optional(),
-        }),
-      ),
-    })
-    .parse(requireData(infoResult));
-  // An archived class is read-only even if an older enrollment still says active.
-  info.classes = info.classes.map((item) => {
-    const enrollment = enrollments.find((e) => e.id === item.id);
-    const archived = classes.find(
-      (c) => c.id === enrollment?.class_id,
-    )?.archived_at;
-    return archived && item.status === "active"
-      ? { ...item, status: "completed" }
-      : item;
-  });
   const catalog = requireData(catalogResult);
-  info.classes = info.classes.filter((c) =>
-    enrollments.some(
-      (e) => e.id === c.id && classes.some((group) => group.id === e.class_id),
-    ),
-  );
+  const info = { classes: enrollments.flatMap(e => {
+    const group = classes.find(c => c.id === e.class_id);
+    if (!group) return [];
+    const entry = catalog.find(v => v.class_id === e.class_id);
+    return [{
+      id: e.id, name: group.name,
+      course: entry?.course_name ?? group.course_versions.title,
+      learning_path: entry?.learning_path,
+      status: group.archived_at && e.status === "active" ? "completed" : e.status,
+    }];
+  }) };
   const activeClasses = classes.filter((c) =>
     enrollments.some(
       (e) =>
@@ -191,7 +187,7 @@ export async function loadStudentDashboard(
   return {
     name,
     attendance: attendance.success ? attendance.data : null,
-    stats,
+    userId: user.id,
     teacher,
     email: user.email ?? "",
     phone: profile.phone,

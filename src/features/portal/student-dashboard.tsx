@@ -19,7 +19,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import type { loadStudentDashboard } from "./dashboard-data";
+import { useQuery } from "@tanstack/react-query";
+import { loadStudentStats, type loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
 import type { NoticeItem } from "@/features/notices/feed";
 import { NoticeIcon } from "@/features/notices/notice-icon";
@@ -75,7 +76,13 @@ export function StudentDashboard(
   }, []);
   const sample = minhDucDemo(data.email, course?.name, now);
   const demo = real ? null : sample;
-  const stats = demo?.stats ?? data.stats.find((s) => s.classId === course?.id);
+  const report = useQuery({
+    queryKey: ["summary", data.userId, "student-stats"],
+    queryFn: loadStudentStats,
+    refetchInterval: 60000,
+    retry: false,
+  });
+  const stats = demo?.stats ?? report.data?.find((s) => s.classId === course?.id);
   const tasks = data.tasks.filter((t) => t.classId === course?.id);
   const result = demo?.result ?? scores.find((s) => s.classId === course?.id);
   const opened = tasks.filter((t) => t.status !== "locked");
@@ -217,6 +224,12 @@ export function StudentDashboard(
   return (
     <>
       {course && <RememberClass id={course.id} />}
+      {report.isError && !demo && (
+        <div role="status" className="student-card student-error">
+          Chưa cập nhật được thống kê.{report.data && " Đang hiển thị lần tải gần nhất."}{" "}
+          <button disabled={report.isFetching} onClick={() => report.refetch()}>Thử lại</button>
+        </div>
+      )}
       <div className="reference-grid live-dashboard">
         <div className="reference-left">
           <div className="reference-stats">
