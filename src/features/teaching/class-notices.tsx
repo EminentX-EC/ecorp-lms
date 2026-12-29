@@ -43,7 +43,7 @@ export function ClassNotices({
       const reasons = [
         c.absenceCount && `${c.absenceCount} học viên nghỉ từ 2 buổi`,
         c.homeworkCount &&
-          `${c.homeworkCount} học viên chưa hoàn thành bài tập`,
+          `${c.homeworkCount} học viên chưa xong bài`,
       ].filter(Boolean);
       system.push({
         alert: true,

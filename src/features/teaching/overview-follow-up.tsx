@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { ClassOverviewData } from "./overview-model";
 import type { CareStudent } from "./care-model";
+import { careReasons } from "./care-summary";
 import { CareDialog } from "./care-dialog";
 import { avatarInitials } from "@/features/portal/presentation";
 export function OverviewFollowUp({
@@ -36,7 +37,6 @@ export function OverviewFollowUp({
         </span>
         <div>
           <h3>Học viên cần chú ý</h3>
-          <p>Theo dõi và hỗ trợ từng học viên</p>
         </div>
         <span className="overview-follow-total">{records.length} học viên</span>
       </header>
@@ -63,19 +63,12 @@ export function OverviewFollowUp({
                   <strong>{r.name}</strong>
                 </div>
                 <div className="overview-follow-reasons">
-                  {r.absences >= 2 && (
-                    <span className="overview-reason-absence">
-                      Nghỉ {r.absences} buổi
+                  {careReasons(r).map(({ key, label, count }) => (
+                    <span key={key} className={`overview-reason-${key}`}>
+                      {label}: <b>{count}</b>
                     </span>
-                  )}
-                  {r.missing > 0 && (
-                    <span className="overview-reason-missing">
-                      Thiếu {r.missing} bài tập
-                    </span>
-                  )}
-                  {r.care_flags > 0 && <span>Chăm sóc</span>}
-                  {r.teacher_flags > 0 && <span>Giáo viên</span>}
-                  {r.ecorp_flags > 0 && <span>Ecorp</span>}
+                  ))}
+                  {!r.missing && r.absences < 2 && !r.low && "—"}
                 </div>
                 <div className="follow-stat" data-label="Số lần CS">
                   {r.care_count}

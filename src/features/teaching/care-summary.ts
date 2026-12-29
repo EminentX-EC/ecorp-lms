@@ -31,3 +31,19 @@ export function groupCare(entries: Entry[]) {
       a.name.localeCompare(b.name, "vi"),
   );
 }
+
+export function careReasons({
+  missing,
+  absences,
+  low,
+}: Pick<Entry, "missing" | "absences" | "low">) {
+  return [
+    { key: "missing", label: "Chưa xong bài", count: missing },
+    {
+      key: "absence",
+      label: "Nghỉ nhiều",
+      count: absences >= 2 ? absences : 0,
+    },
+    { key: "low", label: "Điểm dưới 6", count: low },
+  ].filter((reason) => reason.count > 0);
+}

@@ -86,8 +86,8 @@ function issues(sessions: Session[]) {
 
 function issueText(value: ReturnType<typeof issues>) {
   return [
-    value.missing ? `Thiếu bài: ${value.missing} HV` : "",
-    value.absent ? `Nghỉ học: ${value.absent} HV` : "",
+    value.missing ? `Chưa xong bài: ${value.missing} HV` : "",
+    value.absent ? `Nghỉ nhiều: ${value.absent} HV` : "",
     value.feedback ? `Phản hồi không hài lòng: ${value.feedback}` : "",
   ].filter(Boolean);
 }

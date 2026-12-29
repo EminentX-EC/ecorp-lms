@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronRight, Users } from "lucide-react";
 import { avatarInitials } from "@/features/portal/presentation";
 import { PortalLink } from "@/features/portal/portal-link";
-import type { groupCare } from "./care-summary";
+import { careReasons, type groupCare } from "./care-summary";
 import "@/features/notices/notice-stack.css";
 
 export function CareSummary({
@@ -50,21 +50,11 @@ export function CareSummary({
             <span className="teacher-initials">{avatarInitials(c.name)}</span>
             <div>
               <strong>{c.name}</strong>
-              {c.missing > 0 && (
-                <small>
-                  Chưa hoàn thành bài: <b>{c.missing}</b>
+              {careReasons(c).map(({ key, label, count }) => (
+                <small key={key}>
+                  {label}: <b>{count}</b>
                 </small>
-              )}
-              {c.absences > 0 && (
-                <small>
-                  Nghỉ nhiều: <b>{c.absences}</b>
-                </small>
-              )}
-              {c.low > 0 && (
-                <small>
-                  Điểm dưới 6: <b>{c.low}</b>
-                </small>
-              )}
+              ))}
               {!action && (
                 <div className="care-class-links">
                   {c.rows.map((e) => (
