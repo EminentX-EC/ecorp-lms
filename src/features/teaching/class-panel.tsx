@@ -9,14 +9,15 @@ import { PortalLink } from "@/features/portal/portal-link";
 import {
   CalendarDays,
   ClipboardList,
-  Info,
-  Users,
+
 
   KeyRound,
 } from "lucide-react";
 import { CarePanel } from "./care-panel";
 import { CareDialog } from "./care-dialog";
-import { ClassTabLink } from "./class-tabs";
+import { CareSummary } from "./care-summary-list";
+import { groupCare } from "./care-summary";
+import { routeProgress } from "./overview-model";
 import { RosterTable } from "./roster-table";
 import { AttendanceTable } from "./attendance-table";
 import { ActionForm } from "@/components/action-form";
@@ -429,59 +430,45 @@ export function ClassPanel({
       </section>
       {tab === "grades" && (
         <div className="teacher-class-insights">
-          <section className="teacher-card teacher-panel teacher-monthly-lessons">
-            <h3>
-              <CalendarDays size={18} />
-              Số buổi dạy theo tháng
-            </h3>
-            <select disabled aria-label="Tháng thống kê">
-              <option>
-                {new Date().toLocaleDateString("vi-VN", {
-                  timeZone: "Asia/Ho_Chi_Minh",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </option>
-            </select>
-            <p className="teacher-disabled-value">—</p>
-          </section>
-          <section className="teacher-card teacher-panel">
-            <h3>
-              <Info size={18} />
-              Học viên cần chú ý
-            </h3>
-            {ownCare.length ? (
-              ownCare.map((c) => (
-                <p className="teacher-disabled-value" key={c.id}>
-                  {c.name} · {c.note}{" "}
-                  <CareDialog
-                    disabled={!has("care.create")}
-                    classId={id}
-                    className={group.code}
-                    students={careStudents}
-                    selected={c.id}
-                    iconOnly
-                  />
-                </p>
-              ))
-            ) : (
-              <p className="teacher-disabled-value">—</p>
-            )}
-          </section>
-          <section className="teacher-card teacher-panel teacher-homework-summary">
-            <h3>
-              <Users size={18} />
-              Tình hình bài tập
-            </h3>
-            <p>
-              {data.assignmentCounts?.submitted ?? "—"} /{" "}
-              {data.assignmentCounts?.total ?? "—"} lượt bài đã nộp
-            </p>
-            <p>{data.assignmentCounts?.pending ?? "—"} bài chờ chấm</p>
-            <ClassTabLink tab="assignments">Xem bài tập →</ClassTabLink>
-          </section>
+          <MonthlyTeaching sessions={sessions} windows={data.attendanceWindows} />
+          <CareSummary title="Học viên cần chú ý" care={groupCare(students.flatMap((e,i) => {
+            if (e.status !== "active") return [];
+            return [{
+              id:e.id, studentId:e.student_id, classId:id, code:group.code,
+              name:careStudents[i].name,
+              missing:data.lessonCompletions?.filter(l=>l.enrollment_id===e.id && l.value===0).length ?? 0,
+              low:data.submittedLessonScores?.filter(l=>l.enrollment_id===e.id && l.score!=null && l.score<6).length ?? 0,
+              absences:data.attendance.filter(a=>a.enrollment_id===e.id && a.status==="absent").length,
+            }];
+          }))} action={selected=><CareDialog disabled={!has("care.create")} classId={id}
+            className={group.code} students={careStudents} selected={selected} iconOnly />} />
         </div>
       )}
     </>
   );
+}
+
+const monthFormat = new Intl.DateTimeFormat("sv-SE", {
+  timeZone:"Asia/Ho_Chi_Minh", year:"numeric", month:"2-digit"
+});
+function MonthlyTeaching({sessions,windows}:{
+  sessions:TeacherClassData["sessions"];windows:TeacherClassData["attendanceWindows"];
+}) {
+  const [selectedMonth, setMonth] = useState("");
+  const current = monthFormat.format(new Date());
+  const lessons = sessions.filter(s=>!s.is_vlog && s.starts_at);
+  const key = (s:typeof lessons[number])=>monthFormat.format(new Date(s.starts_at));
+  const months = [...new Set(lessons.map(key))].sort();
+  if (!months.length) months.push(current);
+  const month = months.includes(selectedMonth) ? selectedMonth :
+    months.find(m => m >= current) ?? months[months.length - 1];
+  const {taught, teaching} = routeProgress(lessons.filter(s=>key(s)===month),windows);
+  return <section className="teacher-card teacher-panel teacher-monthly-lessons">
+    <h2><CalendarDays size={18}/>Số buổi dạy trong tháng</h2>
+    <select aria-label="Tháng thống kê" value={month} onChange={e=>setMonth(e.target.value)}>
+      {months.map(m=><option key={m} value={m}>Tháng {m.slice(5)}/{m.slice(0,4)}</option>)}
+    </select>
+    <p className="month-count"><strong>{taught}</strong> / {teaching} buổi đã dạy</p>
+    <progress aria-label="Tiến độ giảng dạy" value={taught} max={teaching || 1}/>
+  </section>
 }

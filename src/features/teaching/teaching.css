@@ -269,7 +269,7 @@
 /* Class insights belong below the gradebook, never in its sidebar. */
 .live-teacher .teacher-class-insights {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0,1fr) minmax(0,2fr);
   gap: 16px;
   margin-top: 18px;
 }
@@ -438,7 +438,7 @@
     --tile-tint: #fff0e0;
   }
 }
-@media (max-width: 1100px) {
+@media (max-width: 750px) {
   .live-teacher .teacher-class-insights {
     grid-template-columns: 1fr;
   }
@@ -998,3 +998,20 @@ body.lms-theme .live-portal .profile-class-actions a svg {width:17px;height:17px
     display: none;
   }
 }
+
+.live-teacher .teacher-class-insights .teacher-panel h2 {
+  display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;
+  padding-bottom:10px;margin:0 0 12px;border-bottom:1px solid #e1eafa;
+}
+.teacher-class-insights .teacher-monthly-lessons select {width:100%;max-width:100%}
+.teacher-class-insights .month-count {margin:18px 0 8px}
+.teacher-class-insights .month-count strong {font-size:32px}
+.teacher-class-insights progress {width:100%;height:9px;accent-color:#1262d7}
+.care-summary-list[data-actions=true] .teacher-care-row {
+  grid-template-columns:32px minmax(0,1fr) auto;align-items:center;padding-right:8px;
+}
+.care-summary-list[data-actions=true] .teacher-care-row strong {font-size:13px}
+.care-summary-list[data-actions=true] .teacher-care-row small {display:inline-block;margin-right:12px}
+.teacher-class-insights progress {appearance:none;border:0;overflow:hidden;border-radius:9px;background:#e4efff}
+.teacher-class-insights progress::-webkit-progress-bar {background:#e4efff}
+.teacher-class-insights progress::-webkit-progress-value {background:#1262d7;border-radius:9px}
