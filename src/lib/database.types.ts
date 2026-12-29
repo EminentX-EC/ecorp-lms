@@ -1012,11 +1012,13 @@ export type Database = {
       training_lesson_document: { Args: { vid: string; lesson_number: number }; Returns: Json };
       save_training_lesson_document: { Args: { vid: string; lesson_number: number; body_html: string; expected_revision: number }; Returns: number };
       student_lesson_document: { Args: { cid: string; sid: string }; Returns: string | null };
+      teacher_course_report: { Args: { full_course: boolean; group_ids: string[] | null }; Returns: Json };
       teacher_dashboard_report: { Args: never; Returns: Json };
       record_teacher_session_care: {
         Args: { cid: string; sid: string; eid: string; nonce: string; answers: number[]; comment_text: string };
         Returns: string;
       };
+      teacher_care_counts: { Args: { class_ids: string[] }; Returns: { enrollment_id: string; missing: number; low_scores: number }[] };
       teacher_missing_homework: { Args: { class_ids: string[] }; Returns: { enrollment_id: string }[] };
       student_assignment_counts: { Args: { cid: string }; Returns: { assignment_id: string; parts: number | null; questions: number }[] };
       teacher_class_panel: {

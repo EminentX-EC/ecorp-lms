@@ -1,7 +1,8 @@
 "use client";
+import { NoticePanel } from "@/features/notices/notice-panel";
 import { displayScore as score } from "@/lib/score";
 import { useStudentClass, RememberClass } from "./student-class";
-import { noticeHref } from "@/features/notices/sender";
+
 import { PortalLink } from "@/features/portal/portal-link";
 import {
   BookOpen,
@@ -23,8 +24,8 @@ import { useQuery } from "@tanstack/react-query";
 import { loadStudentStats, type loadStudentDashboard } from "./dashboard-data";
 import { learningPathColor } from "./presentation";
 import type { NoticeItem } from "@/features/notices/feed";
-import { NoticeIcon } from "@/features/notices/notice-icon";
-import { NoticeSource } from "@/features/portal/notice-source";
+
+
 import "./student-dashboard.css";
 import "./student-focus.css";
 import { minhDucDemo } from "./student-demo";
@@ -744,35 +745,7 @@ export function StudentDashboard(
               <p>Chưa có lịch học tiếp theo.</p>
             )}
           </section>
-          <section className="card reference-notifications">
-            <Heading
-              icon={Megaphone}
-              action={
-                <Arrow href="/notifications" label="Xem tất cả thông báo" />
-              }
-            >
-              Thông báo
-            </Heading>
-
-            {!data.notices.length && <p>Chưa có thông báo.</p>}
-            {data.notices.slice(0, 3).map((n) => (
-              <PortalLink
-                href={
-                  noticeHref(n, "student") +
-                  "&notice=" +
-                  encodeURIComponent(n.id ?? "system:" + n.publishedAt)
-                }
-                key={n.id ?? n.title}
-                className="reference-notification-row"
-              >
-                <NoticeIcon title={n.title} />
-                <span className="reference-notice-copy">
-                  <strong>{n.title}</strong>
-                  <NoticeSource source={n.source} />
-                </span>
-              </PortalLink>
-            ))}
-          </section>
+          <NoticePanel notices={data.notices} student />
         </aside>
       </div>
     </>

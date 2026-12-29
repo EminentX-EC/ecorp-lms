@@ -1,3 +1,7 @@
+import { NoticePanel } from "@/features/notices/notice-panel";
+import { useQuery } from "@tanstack/react-query";
+import { authenticated } from "./session";
+import { teacherDashboardSchema } from "@/features/teaching/teacher-dashboard-model";
 import { useBannerClock } from "@/features/demo/use-banner-clock";
 import { StudentAttendance } from "@/features/attendance/student-attendance";
 import { PortalHeader } from "@/features/portal/portal-header";
@@ -6,10 +10,10 @@ import { createContext, useContext, useRef, useEffect } from "react";
 import { PortalLink, useAddress, useRouter } from "./navigation";
 import { AccountAvatar } from "@/features/account/account-context";
 import { UserRound } from "lucide-react";
-import { useState, useMemo, Fragment, type ReactNode } from "react";
+import { useId, useState, useMemo, Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Fade } from "@animate-ui/react/primitives/effects/fade";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   FolderOpen,
   Headphones,
@@ -45,7 +49,7 @@ import {
   type DashboardRow,
 } from "@/features/teaching/teacher-dashboard-model";
 import { newestNotices } from "@/features/portal/sample-notices";
-type Period = "current" | "previous" | "month";
+type Period = "current" | "previous" | "month" | "all";
 type Props = {
   training?: boolean;
   children?: ReactNode;
@@ -58,7 +62,7 @@ type Props = {
   failed?: boolean;
 };
 const money = (n: number) => n.toLocaleString("vi-VN") + " ₫";
-const periods: Period[] = ["current", "previous", "month"];
+const periods: Period[] = ["current", "previous", "month", "all"];
 const nav = [
   ["dashboard", "Dashboard", LayoutDashboard],
   ["classes", "Lớp học", GraduationCap],
@@ -110,6 +114,7 @@ function Metrics({
   classId?: string;
   row: DashboardRow | DashboardRow["sessions"][number];
 }) {
+  const noticeId = useId();
   return (
     <>
       <td>{row.attendance ?? "–"}</td>
@@ -130,8 +135,19 @@ function Metrics({
         )}
       </td>
       <td>
+        <button className="issueCount" type="button" popoverTarget={noticeId}
+          disabled={!row.issues.length && !("reward" in row && row.reward)}
+          aria-label={row.issues.length + " nhóm cảnh báo, xem chi tiết"} onClick={e=>e.stopPropagation()}>
+          {row.issues.length || ("showStable" in row && row.showStable ? "✓" : "–")}
+        </button>
+        <div id={noticeId} popover="auto" className="issueDetail" onClick={e=>e.stopPropagation()}>
+          <strong>Cần chú ý</strong>
+          {row.issues.length ? row.issues.map(text => <p key={text}>{text}</p>) : <p>{"showStable" in row && row.showStable ? "Ổn định" : "Chưa có cảnh báo."}</p>}
+          {"reward" in row && row.reward === 50000 && <p>+50.000 ₫</p>}
+        </div>
+        <span className="desktopIssues">
         {row.issues.length ? (
-          <span className="issue">{row.issues.join(" · ")}</span>
+          <span className="issue">{row.issues.map(text => <span key={text}>{text}</span>)}</span>
         ) : "showStable" in row && row.showStable ? (
           <span className="stable">Ổn định</span>
         ) : (
@@ -140,6 +156,7 @@ function Metrics({
         {"reward" in row && row.reward === 50000 && (
           <span className="stable">+50.000 ₫</span>
         )}
+        </span>
       </td>
     </>
   );
@@ -154,11 +171,11 @@ function Trend({
   const sessions = source.sessions.filter(
     (s) =>
       s.taught &&
-      (period === "month"
+      (period === "all" || (period === "month"
         ? s.day.startsWith(source.month.slice(0, 7))
         : Math.floor(
             (Date.parse(s.day) - Date.parse(source.week)) / 604800000,
-          ) === (period === "current" ? 0 : -1)),
+          ) === (period === "current" ? 0 : -1))),
   );
   const days = [...new Set(sessions.map((s) => s.day))].sort();
   return (
@@ -233,6 +250,8 @@ export function Dashboard({
   const [active, setActive] = useState("dashboard");
   const reduced = useReducedMotion();
   const { month, current } = data;
+  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+  const lessonsToday = source.sessions.filter(s=>s.day===today);
   const actions = current.rows
     .flatMap((r, i) => {
       const prior = data.previous.rows[i];
@@ -435,30 +454,13 @@ export function Dashboard({
                 <b>{month.hasRewardResults ? money(month.reward) : "–"}</b>
               </div>
             </section>
-            <section id="notices" className="panel blockPanel">
-              <h2>
-                <Bell />
-                Thông báo
-              </h2>
-              {demo ? (
-                newestNotices.map((n) => (
-                  <details key={n.title}>
-                    <summary>
-                      {n.title}
-                      <small>{n.source}</small>
-                    </summary>
-                    <p>{n.text}</p>
-                  </details>
-                ))
-              ) : (
-                <PortalLink
-                  href="/teacher/notifications"
-                  className="block mt-4 text-blue-700"
-                >
-                  Xem thông báo
-                </PortalLink>
-              )}
-            </section>
+            <NoticePanel notices={newestNotices} dashboard system={demo || failed || busy ? [] : [
+              ...(lessonsToday.length ? lessonsToday.map(s => {
+                const c=source.classes.find(c=>c.id===s.class_id);
+                return {title:"Lịch dạy hôm nay",text:`Lớp ${c?.code} · Buổi ${s.number}. Thầy cô vui lòng kiểm tra danh sách học viên, tài liệu và bài tập trước giờ dạy.`,href:"/teacher/classes/"+s.class_id};
+              }) : [{title:"Lịch dạy hôm nay",text:"Hôm nay thầy cô không có buổi dạy theo lịch. Thầy cô có thể xem lại tiến độ và hỗ trợ học viên cần chăm sóc.",href:"/teacher/classes"}]),
+              ...actions.filter(a=>a.priority>=2).map(a=>({alert:true,title:`Lớp ${a.r.code} cần chú ý`,text:`${a.last?"Tuần trước":"Tuần này"} có ${a.n} ${a.label}. Thầy cô vui lòng xem lại danh sách và liên hệ học viên để hỗ trợ kịp thời.`,href:"/teacher/classes/"+a.r.id})),
+            ]} />
           </aside>
         </div>
       )}
@@ -668,7 +670,7 @@ export function DashboardFrame({
               <div className="grow">
                 <div className="greeting">
                   <GreetingIcon size={18} aria-hidden="true" />
-                  {clock?.greeting ?? "Chào bạn,"} {name}
+                  <span>{clock?.greeting ?? "Chào bạn,"} <strong>{name}</strong></span>
                 </div>
                 <h1 className="sr-only">{currentMenu[1]}</h1>
               </div>
@@ -784,7 +786,20 @@ function Report({
   open: (ids: string[]) => void;
   detail?: string;
 }) {
-  const report = data[period];
+  const pillId = useId();
+  const ids = source.classes.map(c => c.id).sort();
+  const course = useQuery({
+    queryKey: ["dashboard", "full-course", ids],
+    enabled: period === "all" && !demo && ids.length > 0,
+    queryFn: async () => {
+      const { db } = await authenticated();
+      const response = await db.rpc("teacher_course_report", {full_course:true, group_ids:ids}).throwOnError();
+      return teacherDashboardSchema.parse(response.data);
+    },
+  });
+  const full = period === "all" && !demo && ids.length > 0;
+  const selected = full ? course.data : source;
+  const report = full && selected ? teacherDashboardPeriods(selected).all : data[period];
   const reduced = useReducedMotion();
   return (
     <>
@@ -795,6 +810,22 @@ function Report({
             <GraduationCap />
             {detail ? "Báo cáo lớp học" : "Tình hình lớp học"}
           </h2>
+        <div className="period">
+          <CalendarDays size={15} />
+          {selected ? report.label : "Toàn khóa"}
+          {selected && <span className="taughtCount">· {report.taught}/{report.scheduled} buổi đã dạy</span>}
+          {refresh && (
+            <button
+              className="ml-auto p-1"
+              title="Cập nhật báo cáo"
+              aria-label="Cập nhật báo cáo"
+              disabled={full ? course.isFetching : busy}
+              onClick={full ? () => course.refetch() : refresh}
+            >
+              <RefreshCw size={16} className={(full ? course.isFetching : busy) ? "animate-spin" : ""} />
+            </button>
+          )}
+        </div>
           <div className="tabs">
             {periods.map((p) => (
               <button
@@ -805,29 +836,21 @@ function Report({
                   open(detail ? [detail] : []);
                 }}
               >
-                {p === "month" ? "Tháng này" : data[p].title}
+                {period === p && (
+                  <motion.span
+                    aria-hidden="true"
+                    className="periodPill"
+                    layoutId={pillId}
+                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 470, damping: 36 }}
+                  />
+                )}
+                <span>{p === "month" ? "Tháng này" : data[p].title}</span>
               </button>
             ))}
           </div>
         </div>
-        <div className="period">
-          <CalendarDays size={15} />
-          {report.label}
-          <span>·</span>
-          {report.taught}/{report.scheduled} buổi đã dạy
-          {refresh && (
-            <button
-              className="ml-auto p-1"
-              title="Cập nhật báo cáo"
-              aria-label="Cập nhật báo cáo"
-              disabled={busy}
-              onClick={refresh}
-            >
-              <RefreshCw size={16} className={busy ? "animate-spin" : ""} />
-            </button>
-          )}
-        </div>
-        {failed && (
+        {!selected ? (course.isError ? <button onClick={() => course.refetch()}>Chưa tải được báo cáo. Thử lại</button> : <ContentLoader label="Đang tải toàn khóa" />) : <>
+        {(full ? course.isError : failed) && (
           <p role="alert">
             Cập nhật thất bại. Đang hiển thị dữ liệu lần trước.
           </p>
@@ -892,6 +915,7 @@ function Report({
                             ) : (
                               <span className={badge(r.track)}>{r.code}</span>
                             )}
+                            {r.course && <span className="courseTitle" title={r.course}>{r.course}</span>}
                           </div>
                         </th>
                         <td>
@@ -934,8 +958,9 @@ function Report({
             Thưởng <b>{report.hasRewardResults ? money(report.reward) : "–"}</b>
           </span>
         </div>
+        </>}
       </section>
-      <Trend source={source} period={period} />
+      {selected && <Trend source={selected} period={period} />}
     </>
   );
 }

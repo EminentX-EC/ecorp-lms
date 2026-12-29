@@ -541,7 +541,10 @@
   color: #92283d;
 }
 /* Track colors are supplied by portal/track-colors.css. */
-.live-portal.live-teacher .teacher-class,
+.live-portal.live-teacher .teacher-class {
+  --class-surface: linear-gradient(140deg, white 10%, color-mix(in srgb, var(--track-end, #e6edf7) 45%, white));
+  background: var(--class-surface);
+}
 .live-portal.live-teacher .teacher-profile-course {
   background: var(--class-surface, linear-gradient(140deg, #f2f5fb, #e6edf7));
 }

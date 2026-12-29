@@ -8,7 +8,7 @@ import { loadClassReport } from "@/features/classes/data";
 import type { ClassOptions, ClassReport } from "@/features/classes/model";
 import { PortalLink } from "@/features/portal/portal-link";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   BookOpen,
   CalendarDays,
@@ -33,11 +33,11 @@ import {
 } from "@/features/portal/presentation";
 import { classIssueLabel } from "./attention";
 import type { NoticeItem } from "@/features/notices/feed";
-import { NoticePanel } from "@/features/notices/notice-panel";
+import { ClassNotices } from "./class-notices";
 export function TeacherHome({
   classes,
   care,
-  upcoming,
+  teachingDates,
   assignmentView = false,
   management = false,
   notices,
@@ -48,7 +48,7 @@ export function TeacherHome({
 }: {
   classes: TeacherClassSummary[];
   care: TeacherWorkspace["care"];
-  upcoming: TeacherWorkspace["upcoming"];
+  teachingDates: TeacherWorkspace["teachingDates"];
   assignmentView?: boolean;
   management?: boolean;
   notices: NoticeItem[];
@@ -63,6 +63,23 @@ export function TeacherHome({
     [listView, setListView] = useState(false),
     [attention, setAttention] = useState(false),
     [branch, setBranch] = useState("");
+  const careList = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = careList.current;
+    if (!list || list.children.length <= 3) return;
+    const rows = Array.from(list.children).slice(0, 3);
+    const measure = () => {
+      const height = rows[2].getBoundingClientRect().bottom - rows[0].getBoundingClientRect().top;
+      list.style.maxHeight = Math.ceil(height) + "px";
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    rows.forEach(row => observer.observe(row));
+    return () => {
+      observer.disconnect();
+      list.style.removeProperty("max-height");
+    };
+  }, [care, management]);
   const history = useQuery({
     queryKey: ["summary", viewerId],
     queryFn: loadClassReport,
@@ -373,60 +390,28 @@ export function TeacherHome({
             </div>
           </section>
         )}
-        <NoticePanel notices={notices} />
+        <ClassNotices notices={notices} classes={current} dates={management ? [] : teachingDates} management={management} />
         {!management && (
           <>
-            <section className="teacher-card teacher-panel teacher-schedule">
-              <h2>
-                <CalendarDays size={20} />
-                Lịch giảng dạy
-              </h2>
-              {current.slice(0, 3).map((c) => (
-                <PortalLink
-                  className="teacher-panel-row"
-                  href={`/teacher/classes/${c.id}`}
-                  key={c.id}
-                  aria-label={`Lịch lớp ${c.code}`}
-                >
-                  <span className="teacher-icon">
-                    <Clock3 size={17} />
-                  </span>
-                  <span className="teacher-schedule-copy">
-                    <strong>
-                      {c.code} - {c.course}
-                    </strong>
-                    <small>
-                      {c.days} | {c.time}
-                    </small>
-                  </span>
-                  <span className="portal-round-arrow" aria-hidden="true">
-                    <ChevronRight size={15} />
-                  </span>
-                </PortalLink>
-              ))}
-              {!current.length && <p className="teacher-empty">—</p>}
-            </section>
-            <section className="teacher-card teacher-panel">
-              <h2>
-                <Users size={20} />
-                Học viên cần chăm sóc
-              </h2>
-              {care.map((c) => (
-                <PortalLink
-                  key={c.id}
-                  className="teacher-panel-row teacher-care-row"
-                  href={`/teacher/classes/${c.classId}?tab=care&student=${c.id}`}
-                >
-                  <span className="teacher-initials">
-                    {avatarInitials(c.name)}
-                  </span>
-                  <span>
+            <section className="teacher-card teacher-panel care-summary">
+              <h2><Users size={20} />Học viên cần chăm sóc</h2>
+              <div ref={careList} className="care-summary-list" tabIndex={care.length > 3 ? 0 : undefined}>
+              {care.map(c => (
+                <div key={c.studentId} className="teacher-panel-row teacher-care-row">
+                  <span className="teacher-initials">{avatarInitials(c.name)}</span>
+                  <div>
                     <strong>{c.name}</strong>
-                    <small>{c.note}</small>
-                  </span>
-                  <ChevronRight size={15} />
-                </PortalLink>
+                    {c.missing > 0 && <small>Chưa hoàn thành bài: <b>{c.missing}</b></small>}
+                    {c.absences > 0 && <small>Nghỉ nhiều: <b>{c.absences}</b></small>}
+                    {c.low > 0 && <small>Điểm dưới 6: <b>{c.low}</b></small>}
+                    <div className="care-class-links">
+                      {c.rows.map(e => <PortalLink key={e.id} href={`/teacher/classes/${e.classId}?tab=care&student=${e.id}`}
+                        aria-label={`Chăm sóc ${c.name} lớp ${e.code}`}>{e.code}<ChevronRight size={12}/></PortalLink>)}
+                    </div>
+                  </div>
+                </div>
               ))}
+              </div>
               {!care.length && <p className="teacher-empty">—</p>}
             </section>
           </>

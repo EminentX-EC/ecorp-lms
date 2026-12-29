@@ -102,10 +102,10 @@ body.lms-theme .live-portal .course-class-card dd { font-size: 13px; font-weight
   }
 }
 /* One native scrollbar treatment for every class table and import preview. */
-body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll) {scrollbar-width:thin;scrollbar-color:#a3bfe9 #eef3fc;}
-body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar {height:6px;width:6px;}
-body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar-track {background:#eef3fc;border-radius:999px;}
-body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll)::-webkit-scrollbar-thumb {background:#a3bfe9;border-radius:999px;}
+body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll,.care-summary-list) {scrollbar-width:thin;scrollbar-color:#a3bfe9 #eef3fc;}
+body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll,.care-summary-list)::-webkit-scrollbar {height:6px;width:6px;}
+body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll,.care-summary-list)::-webkit-scrollbar-track {background:#eef3fc;border-radius:999px;}
+body.lms-theme .live-portal :is(.teacher-grade-scroll,.teacher-attendance-grid,.teacher-roster,.care-table-scroll,.portal-table-scroll,.live-grade-scroll,.care-summary-list)::-webkit-scrollbar-thumb {background:#a3bfe9;border-radius:999px;}
 
 /* Shared topbar clearance: move the whole content area, including right-hand cards. */
 body.lms-theme .live-portal {--portal-content-top-gap:20px;}

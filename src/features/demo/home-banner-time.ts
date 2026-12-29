@@ -16,10 +16,10 @@ export function getHomeBannerTime(now: Date) {
           ? "noon"
           : "afternoon";
   const greeting = {
-    morning: "Xin chào buổi sáng,",
-    noon: "Xin chào buổi trưa,",
-    afternoon: "Xin chào buổi chiều,",
-    evening: "Xin chào buổi tối,",
+    morning: "Chào buổi sáng,",
+    noon: "Chào buổi trưa,",
+    afternoon: "Chào buổi chiều,",
+    evening: "Chào buổi tối,",
   }[period];
   const dateLabel = new Intl.DateTimeFormat("vi-VN", {
     timeZone: vietnamTimeZone,

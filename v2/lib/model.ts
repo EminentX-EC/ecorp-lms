@@ -1,3 +1,4 @@
+import { normalizeTaskTitle } from "./task-heading";
 import { z } from "zod";
 import { databaseId } from "./identifiers";
 
@@ -69,7 +70,10 @@ const taskSchema = z.object({
   reuse: z.boolean(),
   questions: z.array(questionSchema).max(120),
   needsReview: z.string().max(500).optional(),
-});
+}).transform(task => ({
+  ...task,
+  title: normalizeTaskTitle(task.title, task.questions.length),
+}));
 const partSchema = z.object({
   id: databaseId,
   title: z.string().max(180),

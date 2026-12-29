@@ -30,6 +30,7 @@ export const teacherDashboardSchema = z.object({
     z.object({
       id: databaseId,
       code: z.string(),
+      course: z.string().nullable().optional(),
       track: z.string().nullable(),
       can_attend: z.boolean(),
       can_assignments: z.boolean(),
@@ -85,13 +86,9 @@ function issues(sessions: Session[]) {
 
 function issueText(value: ReturnType<typeof issues>) {
   return [
-    value.recurring
-      ? `${value.recurring} học viên nghỉ nhiều`
-      : value.absent
-        ? `${value.absent} học viên nghỉ`
-        : "",
-    value.missing ? `${value.missing} học viên thiếu bài` : "",
-    value.feedback ? `${value.feedback} phản hồi không hài lòng` : "",
+    value.missing ? `Thiếu bài: ${value.missing} HV` : "",
+    value.absent ? `Nghỉ học: ${value.absent} HV` : "",
+    value.feedback ? `Phản hồi không hài lòng: ${value.feedback}` : "",
   ].filter(Boolean);
 }
 
@@ -121,6 +118,7 @@ function summarizeClass(group: Class, sessions: Session[]) {
   return {
     id: group.id,
     code: group.code,
+    course: group.course,
     track: group.track,
     planned: sessions.length,
     taught: taught.length,
@@ -194,7 +192,12 @@ export function teacherDashboardPeriods(source: TeacherDashboardSource) {
     };
   }
 
+  const days = source.sessions.map(s => s.day).sort();
+  const first = days[0], last = days[days.length - 1];
+  const acrossYears = first?.slice(0, 4) !== last?.slice(0, 4);
+  const label = (day: string) => dateLabel(day) + (acrossYears ? "/" + day.slice(2, 4) : "");
   return {
+    all: period("Toàn khóa", first ? label(first) + " – " + label(last) : "Toàn khóa", "", "9999-12-31"),
     current: period(
       "Tuần này",
       `${dateLabel(source.week)} – ${dateLabel(addDays(weekEnd, -1))}`,

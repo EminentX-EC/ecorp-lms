@@ -61,7 +61,7 @@ export const dashboard = (id: string) => ({
     return teacherDashboardSchema.parse(
       (
         await supabase
-          .rpc("teacher_dashboard_report")
+          .rpc("teacher_course_report", {full_course:false,group_ids:null})
           .abortSignal(signal)
           .throwOnError()
       ).data,

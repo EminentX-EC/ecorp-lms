@@ -32,3 +32,7 @@ Dùng cấu trúc của Lesson 2 cho cả hai bài mẫu. Một bài tập gồm
 | writing-1 | guided | response | viet_doan | Một bài viết chia bốn ô hướng dẫn |
 
 Đây là đặc tả để đối chiếu mẫu Excel với Phòng Sản phẩm. Mẫu chưa xác định bảng quy đổi điểm, quy tắc chấm biến thể hoặc cách nhập định dạng Word.
+
+### Tiêu đề Task khi nhập Word
+
+Dùng **Question** khi Task có một câu và **Questions** khi có từ hai câu trở lên, ví dụ `Task 1 – Questions 1–5` và `Task 2 – Question 6`. Giữ nguyên số câu và nội dung đề.

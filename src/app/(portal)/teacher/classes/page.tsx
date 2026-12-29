@@ -30,7 +30,7 @@ export default async function TeacherClasses({
       notices={notices}
       classes={data.summaries}
       care={data.care}
-      upcoming={data.upcoming}
+      teachingDates={data.teachingDates}
     />
   );
 }

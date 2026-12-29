@@ -89,7 +89,7 @@ h2 em {
   margin-left: auto;
 }
 .shell {
-  --workspace-width: min(89%, 1580px);
+  --workspace-width: min(calc(89% + 30px), 1610px);
   --rail: 218px;
   padding-left: var(--rail);
   min-height: 100dvh;
@@ -132,7 +132,7 @@ nav svg {
 }
 nav .active,
 .primary,
-.tabs [aria-pressed="true"] {
+.tabs .periodPill {
   background: linear-gradient(160deg, #258dff, #004ed6 80%);
   color: white;
   box-shadow:
@@ -221,7 +221,7 @@ header > .wrap {
   grid-template-columns: minmax(0, 1fr);
 }
 .layout {
-  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, 23%);
+  grid-template-columns: minmax(0, 1fr) var(--portal-right-sidebar-width, 25%);
   padding: 22px 0 36px;
 }
 .stats {
@@ -576,7 +576,7 @@ p {
   .shell {
     --rail: 190px;
     --gap: 14px;
-    --workspace-width: 90%;
+    --workspace-width: calc(90% + var(--desktop-extra, 0px));
   }
   .stat i {
     height: 34px;
@@ -1011,4 +1011,88 @@ body.lms-theme .live-portal .ecorp-rail .demo-nav{color:white}
   #dashboard:has(.lms-dock) .assignment-workspace .exercise-preview-grid {
     height:clamp(210px,calc(100dvh - 360px - env(safe-area-inset-bottom,0px)),680px);
   }
+}
+
+#classes {container-type:inline-size}
+#classes .heading {margin-bottom:14px;gap:10px;justify-content:flex-start}
+#classes .period {margin:0;gap:6px;white-space:nowrap}
+#classes .tabs {margin-left:auto}
+#classes .tabs button {padding-inline:10px;white-space:nowrap}
+#classes thead th:first-child {width:24%}
+#classes thead th:last-child {width:18%}
+#classes .classCode {justify-content:flex-start;padding-left:6px;gap:6px}
+#classes .courseTitle {min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;font-weight:500;color:#495f82}
+#classes .issueCount {display:none}
+#classes .issueDetail {margin:auto;padding:18px;border:1px solid #cee0fb;background:white;color:#122c56;border-radius:16px;box-shadow:0 14px 50px #10295830;max-width:90vw;text-align:left}
+#classes .issueDetail::backdrop {background:#09224b44}
+#classes .issueDetail p {margin:8px 0 0}
+@container (max-width:880px){
+  #classes .period {margin-left:auto}
+  #classes .tabs {width:100%}
+  #classes .tabs button {flex:1;padding-inline:0}
+}
+@container (max-width:550px){
+  #classes .heading {gap:8px 3px}
+  #classes .heading h2 {font-size:15px;gap:5px}
+  #classes .period {font-size:11px;gap:3px}
+  #classes .period > svg,#classes .taughtCount {display:none}
+  #classes .tabs button {font-size:clamp(10px,3.55cqi,12px)}
+}
+@media(max-width:755px){
+  #classes tbody tr {grid-template-columns:1.2fr .92fr 1fr .74fr 1.1fr;padding-inline:5px}
+  #classes tbody tr > :first-child {grid-column:span 4;min-width:0}
+  #classes tbody tr > :nth-child(2) {grid-column:span 1;white-space:nowrap;font-size:12px;padding:0}
+  #classes tbody tr > :last-child {grid-column:auto}
+  #classes tbody td:nth-child(7)::before {content:"Cần chú ý"}
+  #classes tbody td::before {white-space:nowrap;font-size:clamp(9px,3.1cqi,11px)}
+  #classes .classCode {padding:0;gap:4px}
+  #classes .classCode button {min-width:23px}
+  #classes .desktopIssues {display:none}
+  #classes .issueCount {display:flex;justify-content:center;min-height:0;line-height:inherit;color:#a54905}
+  #classes tbody tr.detail td:last-child {padding:5px 0}
+  #classes tbody tr > td[colspan] {grid-column:1/-1}
+}
+@container (max-width:310px){
+  #classes .heading h2 {font-size:14px}
+  #classes .heading h2 svg {display:none}
+  #classes tbody tr:not(.detail)>:nth-child(2):after {content:""}
+}
+@media(min-width:756px) {
+  #classes thead th:first-child {width:30%}
+  #classes .courseTitle {white-space:normal;text-align:left;overflow-wrap:anywhere}
+}
+#classes .issueCount:not(:disabled) {background:#fff0dc;border-radius:9px;width:30px;margin:auto;font-weight:700}
+#classes .issueCount:disabled {color:inherit}
+
+#classes .tabs button {position:relative;isolation:isolate;transition:color .16s ease}
+#classes .tabs button[aria-pressed=true] {color:white}
+#classes .periodPill {position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none}
+@media (min-width:756px) {
+  #classes .classCode {display:grid;grid-template-columns:22px 76px minmax(0,1fr);text-align:left}
+  #classes .classCode > .badge {justify-self:start}
+  #classes .classCode .courseTitle {font-size:11.5px;line-height:1.4}
+  #classes tbody tr:not(.detail) {height:73px}
+  #classes .desktopIssues .issue {display:inline-grid;text-align:left;min-width:min(112px,100%);line-height:1.5}
+}
+#dashboard aside #notices > h2 {
+  border-bottom: 1px solid #e1eafa;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+}
+#dashboard aside #notices > a { margin-top: 10px }
+
+#dashboard header.compact .avatar,
+#dashboard header.compact .avatar img,
+body.lms-theme .compact-home-banner :is(.portal-avatar,.account-compact-avatar,.portal-avatar img) {
+  border-radius:12px;
+  overflow:hidden;
+}
+#dashboard header.compact .greeting strong,
+body.lms-theme .compact-home-banner .compact-welcome strong {font-weight:750}
+#dashboard header.compact .avatar {display:grid;place-items:center}
+@media(max-width:750px) {
+  #dashboard header.compact .avatar {width:38px;height:38px;font-size:13px}
+}
+@media (min-width:1111px) {
+  .shell { --desktop-extra:30px }
 }

@@ -13,7 +13,7 @@ body.lms-theme header.dashboard-banner {
 .dashboard-banner-inner {
   width: var(--workspace-width, 100%);
   max-width: 1440px;
-  padding: 22px calc(28px + 3%) 32px;
+  padding: 22px calc(var(--portal-gutter-base, 28px) + 3%) 32px;
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -258,5 +258,35 @@ body.lms-theme .main-shell:has(> .dashboard-banner) {
   .dashboard-date-actions {
     flex-basis: 100%;
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-banner-inner:has(.dashboard-date-actions) .dashboard-welcome {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 6px;
+  }
+  .dashboard-banner-inner:has(.dashboard-date-actions) .dashboard-welcome h1 {
+    font-size: 17.5px;
+    margin: 0;
+  }
+  .dashboard-banner .dashboard-date-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-banner .dashboard-date-actions :is(.dashboard-day, .profile-attendance) {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    justify-content: center;
+    padding: 0 3px;
+    gap: 5px;
+  }
+  .dashboard-date-actions .dashboard-day time {
+    white-space: nowrap;
+    font-size: clamp(10px, 3.1vw, 12px);
   }
 }

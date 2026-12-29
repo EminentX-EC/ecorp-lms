@@ -1,6 +1,6 @@
 /* One right-side information width for all authenticated portal roles. */
 .live-portal {
-  --portal-right-sidebar-width: 23%;
+  --portal-right-sidebar-width: 25%;
 }
 body.lms-theme
   .live-portal
@@ -45,7 +45,7 @@ body.lms-theme
 }
 /* Equal outer gutters make the sidebar's percentage resolve to the same pixels. */
 body.lms-theme .live-portal .main-shell > main {
-  padding-inline: calc(28px + 3%);
+  padding-inline: calc(var(--portal-gutter-base, 28px) + 3%);
 }
 @media (max-width: 750px) {
   body.lms-theme .live-portal .main-shell > main {
@@ -74,6 +74,17 @@ body.lms-theme .live-portal .main-shell > main {
 }
 @media (min-width: 751px) {
   body.lms-theme .live-portal.reference-inner .compact-banner-inner {
-    padding-inline: calc(28px + 3%);
+    padding-inline: calc(var(--portal-gutter-base, 28px) + 3%);
   }
+}
+
+body.lms-theme .live-portal .portal-notice-panel > h2,
+body.lms-theme .live-portal .teacher-class-announcements > h3,
+body.lms-theme .live-portal .reference-notifications > .reference-card-heading {
+  border-bottom: 1px solid #e1eafa;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
+}
+@media (min-width:1111px) {
+  .live-portal { --portal-gutter-base:13px }
 }

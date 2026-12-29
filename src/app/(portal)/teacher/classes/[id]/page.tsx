@@ -1,8 +1,10 @@
+
+import { NoticePanel } from "@/features/notices/notice-panel";
 import "@/features/teaching/class-density.css";
 import { loadClassOptions } from "@/features/classes/data";
 import { ClassControls } from "@/features/classes/controls";
 import { portalViewer } from "@/lib/data";
-import { noticeSender, noticeHref } from "@/features/notices/sender";
+import { noticeSender } from "@/features/notices/sender";
 import { redirect } from "next/navigation";
 import { loadNoticeFeed } from "@/features/notices/data";
 import { ComposeClassNotice } from "@/features/notices/compose";
@@ -28,7 +30,7 @@ import {
 } from "@/features/teaching/class-tabs";
 import { loadClassPanel } from "@/features/teaching/class-panel-action";
 import { AttendanceControl } from "@/features/teaching/attendance-control";
-import { NoticeSource } from "@/features/portal/notice-source";
+
 export const dynamic = "force-dynamic";
 export default async function TeacherClass({
   params,
@@ -190,24 +192,7 @@ export default async function TeacherClass({
                 )}
               </div>
             </section>
-            <section className="teacher-card teacher-panel teacher-class-announcements">
-              <h3>
-                <Bell size={18} />
-                Thông báo
-              </h3>
-
-              {notices.map((n) => (
-                <article
-                  className="teacher-class-notice"
-                  key={n.title + n.publishedAt}
-                >
-                  <PortalLink href={noticeHref(n, "teacher")}>
-                    <h4>{n.title}</h4>
-                    <NoticeSource source={n.source} />
-                  </PortalLink>
-                </article>
-              ))}
-            </section>
+            <NoticePanel notices={notices} />
           </aside>
         </div>
       </div>

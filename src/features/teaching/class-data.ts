@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireData, portalViewer } from "@/lib/data";
 import type { Tables } from "@/lib/database.types";
-import type { TeacherClassSummary, TeacherWorkspace } from "./teacher-data";
+import type { TeacherClassSummary } from "./teacher-data";
 import type { ClassTab } from "./class-tab-state";
 export type TeacherClassData = {
   classes: (Tables<"classes"> & {
@@ -24,7 +24,7 @@ export type TeacherClassData = {
   submissions: (Tables<"submissions"> & {
     submission_answers: Tables<"submission_answers">[];
   })[];
-  care: TeacherWorkspace["care"];
+  care: { id: string; classId: string; name: string; note: string }[];
   permissions?: string[];
   overview?: ClassOverviewData;
   students: (Pick<

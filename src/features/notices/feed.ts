@@ -30,3 +30,7 @@ export function noticeFeed(
     ...(audience === "student" || classId ? lessons : []),
   ].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
+
+export function sidebarNoticeTitle(notice: NoticeItem) {
+  return notice.classId ? notice.title : notice.title.replace(/^\[Mẫu\]\s*/i, "");
+}

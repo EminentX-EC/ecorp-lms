@@ -477,7 +477,7 @@ export function ExercisePreview({
                   <button type="button" className="ed-task-drawer-question worksheet-title"
                     data-worksheet-title="task" aria-current={step === index ? "step" : undefined}
                     onClick={() => navigate()}>
-                    {t.implicit ? t.format : worksheetTaskHeading(t.title, taskIndex)}
+                    {t.implicit ? t.format : worksheetTaskHeading(t.title, taskIndex, t.questions.length)}
                   </button>
                   <div className="ed-task-drawer-quizzes">
                     {t.questions.map((q, j) => {
@@ -608,7 +608,7 @@ export function ExercisePreview({
         >
           {!task.implicit && task.title.trim() && (
             <h3 className="worksheet-title" data-worksheet-title="task">
-              {worksheetTaskHeading(task.title, part.tasks.indexOf(task))}
+              {worksheetTaskHeading(task.title, part.tasks.indexOf(task), task.questions.length)}
             </h3>
           )}
           {!instructions && !task.title.trim() && (

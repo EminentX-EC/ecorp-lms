@@ -1,3 +1,4 @@
+import { groupCare } from "./care-summary";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { portalViewer, requireData } from "@/lib/data";
@@ -82,14 +83,14 @@ async function readTeacherWorkspace(
     showActivity &&
     viewer.permissions.includes("grades.view") &&
     viewer.permissions.includes("report.view")
-      ? db.rpc("teacher_missing_homework", {
+      ? db.rpc("teacher_care_counts", {
           class_ids: classes.filter(c => !c.archived_at).map(c => c.id),
         }).then(requireData)
       : [],
     showActivity
       ? db
           .from("class_sessions")
-          .select("id,class_id,starts_at,title")
+          .select("id,class_id,starts_at,title,is_vlog")
           .in("class_id", ids)
           .order("number")
           .then(requireData)
@@ -106,6 +107,7 @@ async function readTeacherWorkspace(
     showActivity ? db.rpc("teacher_attendance_summary").then(requireData) : [],
   ]);
   const outcomes: LearningStatus[] = overviewRows
+    .filter(row => row.missing > 0)
     .map((row) => ({
       enrollmentId: row.enrollment_id,
       assignmentId: "aggregate",
@@ -169,28 +171,22 @@ async function readTeacherWorkspace(
       absenceCount: attention.absentIds.length,
     };
   });
-  const care = enrollments
-    .filter(
-      (e) =>
-        e.status === "active" &&
-        (outcomes.some(
-          (o) => o.enrollmentId === e.id && o.status === "not_completed",
-        ) ||
-          (attendanceSummary.find((a) => a.enrollment_id === e.id)
-            ?.absence_count ?? 0) >= 2),
-    )
-    .map((e) => ({
-      id: e.id,
-      classId: e.class_id,
-      name: studentDisplayName(
-        students.find((s) => s.id === e.student_id)?.full_name ?? "Học viên",
-      ),
-      note:
-        (attendanceSummary.find((a) => a.enrollment_id === e.id)
-          ?.absence_count ?? 0) >= 2
-          ? "Nghỉ từ 2 buổi"
-          : "Bài tập chưa hoàn thành",
-    }));
+  const active = new Map(summaries.filter(c => !c.ended).map(c => [c.id,c]));
+  const counts = new Map(overviewRows.map(row => [row.enrollment_id,row]));
+  const missed = new Map(attendanceSummary.map(a => [a.enrollment_id,a.absence_count]));
+  const names = new Map(students.map(s => [s.id,s.full_name]));
+  const care = groupCare(enrollments.flatMap(e => {
+    const group = active.get(e.class_id);
+    if (e.status !== "active" || !group) return [];
+    const row = counts.get(e.id);
+    return [{
+      id:e.id, studentId:e.student_id, classId:e.class_id, code:group.code,
+      name:studentDisplayName(names.get(e.student_id) ?? "Học viên"),
+      missing:row?.missing ?? 0, low:row?.low_scores ?? 0, absences:missed.get(e.id) ?? 0,
+    }];
+  }));
+  const teachingDates = sessions.filter(s => !s.is_vlog && active.has(s.class_id) && s.starts_at)
+    .map(s => ({classId:s.class_id, startsAt:s.starts_at, time:time(s.starts_at)}));
   const upcoming = sessions
     .filter(
       (s) =>
@@ -215,6 +211,7 @@ async function readTeacherWorkspace(
     enrollments,
     care,
     upcoming,
+    teachingDates,
   };
 }
 export type TeacherWorkspace = Awaited<ReturnType<typeof loadTeacherWorkspace>>;

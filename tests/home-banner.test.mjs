@@ -21,7 +21,7 @@ test("banner date follows Vietnam midnight rather than host/browser timezone", (
   assert.match(before.dateLabel, /10\/11\/2026/);
   assert.equal(after.dateTime, "2026-11-11");
   assert.match(after.dateLabel, /11\/11\/2026/);
-  assert.equal(after.greeting, "Xin chào buổi tối,");
+  assert.equal(after.greeting, "Chào buổi tối,");
 });
 test("Vietnamese greeting includes the time of day", () => {
   for (const [hour, label] of [
@@ -32,7 +32,7 @@ test("Vietnamese greeting includes the time of day", () => {
   ]) {
     assert.equal(
       getHomeBannerTime(new Date(`2026-11-10T${hour}:00:00+07:00`)).greeting,
-      `Xin chào buổi ${label},`,
+      `Chào buổi ${label},`,
     );
   }
 });
