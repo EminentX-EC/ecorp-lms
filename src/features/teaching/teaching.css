@@ -1038,3 +1038,56 @@ body.lms-theme .live-portal .profile-class-actions a svg {width:17px;height:17px
   .teacher-checkin .teacher-dialog-date {margin-bottom:12px}
   .teacher-checkin form > button {padding-inline:8px}
 }
+
+.live-teacher .teaching-index .teacher-class {
+  padding: 13px 16px;
+  gap: 9px;
+  min-height: 192px;
+  height: 100%;
+}
+.live-teacher .teaching-index .teacher-class-facts {gap: 8px;}
+@media(min-width:1111px) {
+  .teaching-index:has(.class-card-shell) .lms-notices .notice-stack-card {
+    min-height: 236px;
+  }
+}
+.teaching-index .care-summary-list .teacher-care-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  align-items: center;
+  gap: 7px 8px;
+  padding: 10px 0;
+}
+.teaching-index .teacher-care-row .teacher-initials {width:30px;height:30px;}
+.teaching-index .care-details {display:contents;}
+.teaching-index .care-details strong {overflow-wrap:anywhere;}
+.teaching-index .care-class-links {
+  grid-column: 1 / -1;
+  margin:0;
+}
+.teaching-index .care-reasons {
+  grid-column: 1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px 10px;
+}
+.teaching-index .care-summary-list .care-reasons small {
+  white-space:nowrap;
+  margin:0;
+  font-size:12px;
+  line-height:1.45;
+}
+.teaching-index .care-reasons small[data-reason="absence"] {color:#a5354b;}
+.teaching-index .care-reasons small[data-reason="low"] {color:#245590;}
+.teaching-index .care-summary-list {container-type:inline-size;}
+.teaching-index .teacher-care-row:has(.care-class-links a:only-child) {
+  grid-template-columns:30px minmax(0,1fr) auto;
+}
+.teaching-index .care-class-links:has(a:only-child) {grid-area:1 / 3;}
+@container (max-width: 285px) {
+  .teaching-index .care-reasons {column-gap:6px;}
+  body.lms-theme .live-portal .teaching-index .care-summary-list .care-reasons small {font-size:11.5px;letter-spacing:-0.12px;}
+}
+@media(max-width: 560px) {
+  .live-teacher .teaching-index .teacher-class-grid {grid-template-columns:minmax(0,1fr);}
+}

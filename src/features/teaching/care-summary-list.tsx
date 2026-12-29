@@ -48,13 +48,15 @@ export function CareSummary({
         {care.map((c) => (
           <div key={c.studentId} className="teacher-panel-row teacher-care-row">
             <span className="teacher-initials">{avatarInitials(c.name)}</span>
-            <div>
+            <div className="care-details">
               <strong>{c.name}</strong>
-              {careReasons(c).map(({ key, label, count }) => (
-                <small key={key}>
-                  {label}: <b>{count}</b>
-                </small>
-              ))}
+              <div className="care-reasons">
+                {careReasons(c).map(({ key, label, count }) => (
+                  <small key={key} data-reason={key}>
+                    {label}: <b>{count}</b>
+                  </small>
+                ))}
+              </div>
               {!action && (
                 <div className="care-class-links">
                   {c.rows.map((e) => (

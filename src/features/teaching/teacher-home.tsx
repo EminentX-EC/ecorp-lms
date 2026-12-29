@@ -89,7 +89,7 @@ export function TeacherHome({
     setAttention(false);
   }
   return (
-    <div className={`teacher-layout ${management ? "teacher-management" : ""}`}>
+    <div className={`teacher-layout ${management ? "teacher-management" : "teaching-index"}`}>
       <div className="teacher-primary">
         <div className="class-index-heading">
           <h1>Lớp học</h1>
