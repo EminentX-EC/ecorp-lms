@@ -13,6 +13,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronRight,
+  ChevronDown,
   CircleCheck,
   Clock3,
   Layers,
@@ -181,8 +182,7 @@ export function TeacherHome({
               role="group"
               aria-label="Lọc lộ trình"
             >
-              <strong>Lộ trình</strong>
-              {["Tất cả", "IELTS", "Giao tiếp", "TOEIC"].map((t) => (
+              {["Tất cả", "Giao tiếp", "TOEIC", "IELTS"].map((t) => (
                 <button
                   key={t}
                   aria-pressed={track === t}
@@ -209,20 +209,8 @@ export function TeacherHome({
                 </select>
               </label>
             )}
-            <label>
-              Khóa học
-              <select
-                value={course}
-                onChange={(e) => setCourse(e.target.value)}
-              >
-                <option value="">Tất cả khóa học</option>
-                {courses.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="teacher-class-toolbar">
+            <CoursePicker courses={courses} value={course} onChange={setCourse} />
+
             <div
               role="group"
               aria-label="Trạng thái lớp"
@@ -417,6 +405,40 @@ export function TeacherHome({
           </>
         )}
       </aside>
+    </div>
+  );
+}
+
+function CoursePicker({courses, value, onChange}: {
+  courses: string[]; value: string; onChange: (course: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const panel = useRef<HTMLDivElement>(null);
+  return (
+    <div className="course-picker" data-filled={!!value}>
+      <button type="button" popoverTarget="class-course-options" aria-label={`Khóa học: ${value || "Tất cả"}`}
+        onClick={event => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const style = panel.current!.style;
+          style.width = Math.max(210, rect.width) + "px";
+          style.left = Math.min(rect.left, innerWidth - Math.max(210, rect.width) - 8) + "px";
+          const above = innerHeight - rect.bottom < 190 && rect.top > innerHeight / 2;
+          style.top = above ? "auto" : rect.bottom + 5 + "px";
+          style.bottom = above ? innerHeight - rect.top + 5 + "px" : "auto";
+          style.maxHeight = Math.min(285, (above ? rect.top : innerHeight - rect.bottom) - 12) + "px";
+          setQuery("");
+        }}>
+        <span>Khóa học</span><strong>{value || "Chưa chọn"}</strong><ChevronDown size={15}/>
+      </button>
+      <div popover="auto" id="class-course-options" ref={panel}
+        onToggle={e => { if (e.newState === "open") panel.current?.querySelector("input")?.focus(); }}>
+        <input aria-label="Tìm khóa học" placeholder="Tìm khóa học" value={query} onChange={e => setQuery(e.target.value)}/>
+        {["", ...courses].filter(c => !c || c.toLowerCase().includes(query.trim().toLowerCase())).map(c =>
+          <button type="button" key={c} aria-pressed={c === value} onClick={() => {
+            onChange(c);
+            panel.current?.hidePopover();
+          }}>{c || "Tất cả khóa học"}</button>)}
+      </div>
     </div>
   );
 }

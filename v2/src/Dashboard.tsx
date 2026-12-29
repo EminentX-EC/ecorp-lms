@@ -8,6 +8,7 @@ import { PortalHeader } from "@/features/portal/portal-header";
 import { ContentLoader } from "@/components/loading";
 import { createContext, useContext, useRef, useEffect } from "react";
 import { PortalLink, useAddress, useRouter } from "./navigation";
+import { AccountMenu } from "@/features/account/account-menu";
 import { AccountAvatar } from "@/features/account/account-context";
 import { UserRound } from "lucide-react";
 import { useId, useState, useMemo, Fragment, type ReactNode } from "react";
@@ -641,6 +642,7 @@ export function DashboardFrame({
       <div className="v2-content" inert={drawer}>
         {!compact ? (
           <PortalHeader
+            role={student ? "Học viên" : "Giáo viên"}
             name={name}
             banner
             dateAction={student && !demo && path === "/" ? <StudentAttendance /> : undefined}
@@ -689,15 +691,15 @@ export function DashboardFrame({
                   className="avatar grid place-items-center"
                 />
               ) : (
-                <PortalLink
-                  href={student ? "/information" : "/teacher/information"}
-                  title="Thông tin tài khoản"
+                <AccountMenu
+                  profileHref={student ? "/information" : "/teacher/information"}
+                  name={name} role={student ? "Học viên" : "Giáo viên"}
                 >
                   <AccountAvatar
                     name={name}
                     className="avatar grid place-items-center"
                   />
-                </PortalLink>
+                </AccountMenu>
               )}
             </div>
           </header>

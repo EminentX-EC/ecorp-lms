@@ -5,17 +5,19 @@ import { type ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { AccountAvatar } from "@/features/account/account-context";
 import { useBannerClock } from "@/features/demo/use-banner-clock";
-import { PortalLink } from "@/features/portal/portal-link";
+import { AccountMenu } from "@/features/account/account-menu";
 
 export function PortalHeader({
   name,
   profileHref,
+  role,
   banner,
   menu,
   dateAction,
 }: {
   name: string;
   profileHref: string;
+  role: string;
   banner: boolean;
   menu?: ReactNode;
   dateAction?: ReactNode;
@@ -35,13 +37,14 @@ export function PortalHeader({
       <header className="dashboard-banner">
         <div className="dashboard-banner-inner">
           {menu}
-          <PortalLink
+          <AccountMenu
+            name={name}
+            profileHref={profileHref}
+            role={role}
             className="dashboard-portrait"
-            href={profileHref}
-            aria-label={`Hồ sơ ${name}`}
           >
             <AccountAvatar className="dashboard-photo" name={name} />
-          </PortalLink>
+          </AccountMenu>
           <div className="dashboard-welcome">
             <p>
               <Icon size={21} aria-hidden="true" />
@@ -55,7 +58,9 @@ export function PortalHeader({
               <div className="dashboard-day">{date}</div>
               {dateAction}
             </div>
-          ) : <div className="dashboard-day">{date}</div>}
+          ) : (
+            <div className="dashboard-day">{date}</div>
+          )}
         </div>
       </header>
     );
@@ -71,13 +76,14 @@ export function PortalHeader({
         </div>
         <div className="compact-account">
           <div className="compact-date">{date}</div>
-          <PortalLink
-            href={profileHref}
+          <AccountMenu
+            name={name}
+            profileHref={profileHref}
+            role={role}
             className="portal-avatar"
-            aria-label={`Hồ sơ ${name}`}
           >
-            <AccountAvatar name={name} className="account-compact-avatar" />
-          </PortalLink>
+            <AccountAvatar className="account-compact-avatar" name={name} />
+          </AccountMenu>
         </div>
       </div>
     </header>

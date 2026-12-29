@@ -209,6 +209,7 @@ export function PortalShell({
             <StablePortalHeader
               name={name}
               profileHref={profileHref}
+              role={admin ? "Admin" : care ? "CSHV" : teachingStaff ? "Giáo viên" : teacher ? "QLCL" : "Học viên"}
               banner={banner}
               menu={
                 banner && (

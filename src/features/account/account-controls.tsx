@@ -1,12 +1,28 @@
 "use client";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Camera, LockKeyhole, X, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { saveAvatar, changePassword } from "./actions";
 import { MAX_AVATAR_BYTES, passwordIssue } from "./avatar";
-import { useAccountAvatar } from "./account-context";
+import { AccountAvatar, useAccountAvatar } from "./account-context";
 
-export function AccountControls({ children }: { children?: ReactNode }) {
+export function AccountControls({
+  children,
+  trigger,
+  name = "",
+}: {
+  children?: ReactNode;
+  name?: string;
+  trigger?: (open: (mode: "avatar" | "password") => void) => ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
@@ -18,6 +34,11 @@ export function AccountControls({ children }: { children?: ReactNode }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  useEffect(() => {
+    if (!success) return;
+    const timer = setTimeout(() => setSuccess(""), 4200);
+    return () => clearTimeout(timer);
+  }, [success]);
   const selection = useRef(0);
   const { setUrl } = useAccountAvatar();
   function open(next: "avatar" | "password") {
@@ -155,131 +176,152 @@ export function AccountControls({ children }: { children?: ReactNode }) {
   }
   return (
     <>
-      <div className="profile-actions">
-        <button type="button" onClick={() => open("avatar")}>
-          <Camera size={18} />
-          Đổi ảnh đại diện
-        </button>
-        <button type="button" onClick={() => open("password")}>
-          <LockKeyhole size={18} />
-          Đổi mật khẩu
-        </button>
-        {children}
-      </div>
+      {trigger ? (
+        trigger(open)
+      ) : (
+        <div className="profile-actions">
+          <button type="button" onClick={() => open("avatar")}>
+            <Camera size={18} />
+            Đổi ảnh đại diện
+          </button>
+          <button type="button" onClick={() => open("password")}>
+            <LockKeyhole size={18} />
+            Đổi mật khẩu
+          </button>
+          {children}
+        </div>
+      )}
       {success && (
-        <p className="account-success" role="status">
+        <p
+          className={trigger ? "account-toast" : "account-success"}
+          role="status"
+        >
           {success}
         </p>
       )}
-      <dialog
-        className="account-dialog"
-        ref={ref}
-        aria-labelledby={titleId}
-        onCancel={(e) => {
-          if (busy) e.preventDefault();
-          else close();
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
-        <header>
-          {mode === "avatar" ? <Camera /> : <LockKeyhole />}
-          <h2 id={titleId}>
-            {mode === "avatar" ? "Đổi ảnh đại diện" : "Đổi mật khẩu"}
-          </h2>
-          <button
-            type="button"
-            aria-label="Đóng"
-            onClick={close}
-            disabled={busy}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <dialog
+            className="account-dialog"
+            ref={ref}
+            aria-labelledby={titleId}
+            onCancel={(e) => {
+              if (busy) e.preventDefault();
+              else close();
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) close();
+            }}
           >
-            <X />
-          </button>
-        </header>
-        <form ref={formRef} onSubmit={submit} aria-busy={busy || preparing}>
-          <fieldset disabled={busy}>
-            {mode === "avatar" ? (
-              <>
-                <p>
-                  Chọn ảnh JPG, PNG hoặc WebP, tối đa 10 MB. Ảnh sẽ được cắt
-                  vuông ở giữa.
-                </p>
-                <label className="account-upload">
-                  Ảnh đại diện
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={(e) => void choose(e.target.files?.[0])}
-                  />
-                </label>
-                {preparing && <p role="status">Đang xử lý ảnh…</p>}
-                {preview && (
-                  <img
-                    className="account-preview"
-                    src={preview}
-                    alt="Xem trước ảnh đại diện"
-                  />
+            <header className="crm-avatar-heading">
+              {mode === "avatar" ? <Camera /> : <LockKeyhole />}
+              <h2 id={titleId}>
+                {mode === "avatar" ? "Đổi ảnh đại diện" : "Đổi mật khẩu"}
+              </h2>
+              <button
+                type="button"
+                className="crm-avatar-close"
+                aria-label="Đóng"
+                onClick={close}
+                disabled={busy}
+              >
+                <X />
+              </button>
+            </header>
+            <form ref={formRef} onSubmit={submit} aria-busy={busy || preparing}>
+              <fieldset
+                className={mode === "avatar" ? "crm-avatar-body" : ""}
+                disabled={busy}
+              >
+                {mode === "avatar" ? (
+                  <>
+                    {preview ? (
+                      <img
+                        className="crm-avatar-preview"
+                        src={preview}
+                        alt="Xem trước ảnh đại diện"
+                      />
+                    ) : (
+                      <AccountAvatar
+                        className="crm-avatar-preview"
+                        name={name || "EC"}
+                      />
+                    )}
+                    <label className="crm-avatar-upload">
+                      Chọn ảnh
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => void choose(e.target.files?.[0])}
+                      />
+                    </label>
+                    <small>
+                      JPG, PNG hoặc WebP · Tối đa 10 MB · Cắt vuông ở giữa
+                    </small>
+                    {preparing && <p role="status">Đang xử lý ảnh…</p>}
+                  </>
+                ) : (
+                  <>
+                    <p>Mật khẩu mới có ít nhất 8 ký tự.</p>
+                    {[
+                      ["current", "Mật khẩu hiện tại"],
+                      ["password", "Mật khẩu mới"],
+                      ["confirmation", "Nhập lại mật khẩu mới"],
+                    ].map(([name, label]) => (
+                      <label key={name} className="password-field">
+                        <span>{label}</span>
+                        <input
+                          placeholder=" "
+                          name={name}
+                          type={visible ? "text" : "password"}
+                          autoComplete={
+                            name === "current"
+                              ? "current-password"
+                              : "new-password"
+                          }
+                          required
+                          minLength={name === "current" ? 1 : 8}
+                          maxLength={name === "current" ? 1024 : 72}
+                        />
+                      </label>
+                    ))}
+                    <button
+                      className="account-visibility"
+                      type="button"
+                      aria-pressed={visible}
+                      onClick={() => setVisible(!visible)}
+                    >
+                      {visible ? <EyeOff size={16} /> : <Eye size={16} />}{" "}
+                      {visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    </button>
+                  </>
                 )}
-                <small>Ảnh được lưu trong tài khoản của bạn.</small>
-              </>
-            ) : (
-              <>
-                <p>Mật khẩu mới có ít nhất 8 ký tự.</p>
-                {[
-                  ["current", "Mật khẩu hiện tại"],
-                  ["password", "Mật khẩu mới"],
-                  ["confirmation", "Nhập lại mật khẩu mới"],
-                ].map(([name, label]) => (
-                  <label key={name}>
-                    {label}
-                    <input
-                      name={name}
-                      type={visible ? "text" : "password"}
-                      autoComplete={
-                        name === "current" ? "current-password" : "new-password"
-                      }
-                      required
-                      minLength={name === "current" ? 1 : 8}
-                      maxLength={name === "current" ? 1024 : 72}
-                    />
-                  </label>
-                ))}
-                <button
-                  className="account-visibility"
+              </fieldset>
+              {error && (
+                <p className="account-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <footer className="crm-avatar-actions">
+                <Button
                   type="button"
-                  aria-pressed={visible}
-                  onClick={() => setVisible(!visible)}
+                  variant="outline"
+                  onClick={close}
+                  disabled={busy}
                 >
-                  {visible ? <EyeOff size={16} /> : <Eye size={16} />}{" "}
-                  {visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                </button>
-              </>
-            )}
-          </fieldset>
-          {error && (
-            <p className="account-error" role="alert">
-              {error}
-            </p>
-          )}
-          <footer>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={close}
-              disabled={busy}
-            >
-              Hủy
-            </Button>
-            <Button
-              type="submit"
-              disabled={busy || preparing || (mode === "avatar" && !file)}
-            >
-              {busy ? "Đang lưu…" : "Lưu thay đổi"}
-            </Button>
-          </footer>
-        </form>
-      </dialog>
+                  Hủy
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={busy || preparing || (mode === "avatar" && !file)}
+                >
+                  {busy ? "Đang lưu…" : "Lưu thay đổi"}
+                </Button>
+              </footer>
+            </form>
+          </dialog>,
+          document.body,
+        )}
     </>
   );
 }

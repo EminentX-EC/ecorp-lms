@@ -1,0 +1,417 @@
+.crm-account-menu {
+  inset: auto;
+  margin: 0;
+  width: min(294px, calc(100vw - 20px));
+  padding: 6px;
+  border: 1px solid #d4e3fa;
+  border-radius: 14px;
+  background: #fff;
+  color: #18365f;
+  box-shadow:
+    0 4px 12px #0e306c32,
+    0 18px 38px #0e306c50,
+    0 30px 60px #0e306c24;
+  opacity: 0;
+  transform: translateY(-5px) scale(0.96);
+  transform-origin: clamp(8px, var(--account-origin, 22px), calc(100% - 8px)) 0;
+}
+.crm-account-menu:popover-open {
+  opacity: 1;
+  transform: none;
+}
+.crm-account-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  padding: 6px 8px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #e7eef8;
+}
+.crm-account-identity img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  background: #e1edff;
+}
+.crm-account-details {
+  min-width: 0;
+  flex: 1;
+}
+.crm-account-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.crm-account-role {
+  flex: none;
+  padding: 2px 5px;
+  border: 1px solid #d1e2f9;
+  border-radius: 5px;
+  background: #eef5ff;
+  color: #194f98;
+  font-size: 10px;
+  font-weight: 730;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.crm-account-code {
+  display: block;
+  margin-top: 3px;
+  color: #526c90;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.crm-account-identity strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.crm-account-items {
+  position: relative;
+  isolation: isolate;
+}
+.crm-account-highlight {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  border-radius: 8px;
+  pointer-events: none;
+  background: #edf5ff;
+  transition:
+    transform 0.21s cubic-bezier(0.2, 0.82, 0.24, 1),
+    height 0.19s ease,
+    background-color 0.16s;
+}
+.crm-account-highlight[data-tone="danger"] {
+  background: #fff0f2;
+}
+.crm-account-divider {
+  height: 1px;
+  margin: 4px 2px;
+  border: 0;
+  background: #e7eef8;
+}
+.crm-account-menu button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font:
+    600 13px/1.3 Inter,
+    Arial,
+    sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.16s,
+    transform 0.16s;
+}
+.crm-account-menu button:is(:hover, :focus-visible) {
+  color: #0c4fb3;
+}
+.crm-account-menu button:active {
+  transform: scale(0.98);
+}
+.crm-account-menu [data-account-logout] {
+  color: #9d3042;
+}
+.crm-account-icon {
+  width: 21px;
+  height: 21px;
+  padding: 3px;
+  flex: none;
+  background: #deebff;
+  color: #2456a2;
+  border-radius: 6px;
+}
+[data-account-logout] .crm-account-icon {
+  background: #ffe5ea;
+  color: #9d3042;
+}
+dialog.account-dialog {
+  width: min(420px, calc(100% - 28px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid #d4e3fa;
+  border-radius: 18px;
+  color: #18365f;
+  background: #fff;
+  box-shadow: 0 24px 64px #091b4860;
+  opacity: 0;
+  overflow: auto;
+  transform: translateY(10px) scale(0.97);
+}
+dialog.account-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+dialog.account-dialog::backdrop {
+  background: #14264d91;
+  opacity: 0;
+}
+dialog.account-dialog[open]::backdrop {
+  opacity: 1;
+}
+.crm-avatar-heading {
+  margin: 0;
+  padding: 9px 16px 9px 20px;
+  min-height: 62px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #0c4fb3;
+  color: #fff;
+  border: 0;
+}
+.crm-avatar-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.crm-avatar-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff40;
+  border-radius: 10px;
+  background: #fff1;
+  color: #fff;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+.crm-avatar-body {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 23px 16px 12px;
+  background: radial-gradient(ellipse at top, #eaf3ff, #fff 58%);
+}
+.crm-avatar-body .crm-avatar-preview {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  background: #e2edff;
+  box-shadow:
+    0 2px 5px #294a8d25,
+    0 9px 18px #294a8d25;
+}
+.crm-avatar-upload {
+  position: relative;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0 15px;
+  color: #0c4fb3;
+  border: 1px solid #bed4f3;
+  background: #fff;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.crm-avatar-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.crm-avatar-upload:focus-within {
+  outline: 2px solid #0c4fb3;
+  outline-offset: 2px;
+}
+.crm-avatar-body small {
+  font-size: 11px;
+  color: #536c8c;
+}
+.crm-avatar-status {
+  min-height: 18px;
+  margin: 0;
+  color: #9d3042;
+  text-align: center;
+  font-size: 12px;
+}
+.crm-avatar-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 11px 17px 15px;
+  border-top: 1px solid #e6eef9;
+}
+.crm-avatar-actions button {
+  min-height: 44px;
+  min-width: 70px;
+}
+.crm-account-menu button:focus-visible,
+.crm-account-trigger:focus-visible,
+dialog.account-dialog button:focus-visible {
+  outline: 2px solid #3776cb;
+  outline-offset: 2px;
+}
+dialog.account-dialog .crm-avatar-close:focus-visible {
+  outline-color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crm-account-menu,
+  dialog.account-dialog {
+    transition:
+      opacity 0.16s ease,
+      transform 0.21s cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 0.21s allow-discrete,
+      display 0.21s allow-discrete;
+  }
+  dialog.account-dialog::backdrop {
+    transition:
+      opacity 0.18s ease,
+      overlay 0.21s allow-discrete,
+      display 0.21s allow-discrete;
+  }
+  @starting-style {
+    .crm-account-menu:popover-open {
+      opacity: 0;
+      transform: translateY(-5px) scale(0.96);
+    }
+    dialog.account-dialog[open] {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+    dialog.account-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-account-trigger,
+  .crm-account-menu button,
+  .crm-account-highlight {
+    transition: none;
+  }
+  .crm-account-trigger:active,
+  .crm-account-menu button:active {
+    transform: none;
+  }
+}
+button.crm-account-trigger {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  flex: none;
+}
+.crm-account-menu {
+  text-align: left;
+  white-space: normal;
+}
+.crm-account-menu .crm-account-identity {
+  color: #18365f;
+  text-decoration: none;
+}
+.crm-menu-photo,
+.account-avatar.crm-avatar-preview {
+  display: grid;
+  place-items: center;
+  background: #e1edff;
+  color: #164792;
+  font-weight: 700;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+.crm-account-highlight {
+  height: 44px;
+  opacity: 0;
+}
+.crm-account-items:has(button:is(:hover, :focus-visible))
+  .crm-account-highlight {
+  opacity: 1;
+}
+.crm-account-items:has(button:nth-of-type(2):is(:hover, :focus-visible))
+  .crm-account-highlight {
+  transform: translateY(44px);
+}
+.crm-account-items:has(button:last-child:is(:hover, :focus-visible))
+  .crm-account-highlight {
+  transform: translateY(97px);
+  background: #fff0f2;
+}
+dialog.account-dialog {
+  margin: auto;
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog.account-dialog .crm-avatar-heading {
+  background: #0c4fb3;
+  padding: 9px 16px;
+}
+dialog.account-dialog .crm-avatar-heading h2 {
+  flex: 1;
+  color: white;
+  font-weight: 700;
+}
+dialog.account-dialog .crm-avatar-close {
+  border-radius: 10px;
+}
+dialog.account-dialog form {
+  padding: 0;
+}
+dialog.account-dialog fieldset {
+  padding: 22px 18px;
+}
+dialog.account-dialog .crm-avatar-preview {
+  width: 138px;
+  height: 138px;
+  font-size: 32px;
+}
+dialog.account-dialog footer {
+  margin: 0;
+}
+dialog.account-dialog .account-error {
+  padding: 0 18px 14px;
+}
+.account-dialog .password-field {
+  position: relative;
+}
+.account-dialog .password-field span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: all 0.16s;
+  pointer-events: none;
+}
+.account-dialog
+  .password-field:is(:focus-within, :has(input:not(:placeholder-shown)))
+  span {
+  top: 11px;
+  font-size: 10px;
+  color: #496684;
+}
+.account-dialog .password-field input {
+  padding: 18px 12px 4px;
+  height: 46px;
+}
+.account-toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #075b45;
+  color: white;
+  border-radius: 12px;
+  padding: 12px;
+  z-index: 1000;
+  font-size: 13px;
+}
