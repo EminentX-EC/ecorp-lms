@@ -1073,12 +1073,26 @@ body.lms-theme .live-portal .profile-class-actions a svg {width:17px;height:17px
 }
 .teaching-index .care-summary-list .care-reasons small {
   white-space:nowrap;
+  color:#475d7c;
   margin:0;
   font-size:12px;
   line-height:1.45;
 }
-.teaching-index .care-reasons small[data-reason="absence"] {color:#a5354b;}
-.teaching-index .care-reasons small[data-reason="low"] {color:#245590;}
+.teaching-index .care-reasons b {color:#203858;}
+.teaching-index .class-card-shell .teacher-class-pills {padding-right:0;gap:8px;}
+.teaching-index .teacher-class-pills .teacher-pill {margin-right:auto;}
+.class-start-date {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  white-space:nowrap;
+  font-size:11.5px;
+  color:#475d7c;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width: 767px) {
+  .teaching-index .class-start-date {display:none;}
+}
 .teaching-index .care-summary-list {container-type:inline-size;}
 .teaching-index .teacher-care-row:has(.care-class-links a:only-child) {
   grid-template-columns:30px minmax(0,1fr) auto;

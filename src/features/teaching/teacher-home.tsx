@@ -269,6 +269,13 @@ export function TeacherHome({
                       <span className="teacher-pill" data-track={c.track}>
                         {c.track}
                       </span>
+                      {!management && c.startsOn && (
+                        <time className="class-start-date" dateTime={c.startsOn} title="Ngày bắt đầu">
+                          <CalendarDays size={13} aria-hidden="true" />
+                          <span className="sr-only">Ngày bắt đầu </span>
+                          {c.startsOn.split("-").reverse().join("/")}
+                        </time>
+                      )}
                       <span className="teacher-status" data-ended={c.ended}>
                         {c.ended
                           ? "Đã kết thúc"

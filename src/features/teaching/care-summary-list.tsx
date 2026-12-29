@@ -52,7 +52,7 @@ export function CareSummary({
               <strong>{c.name}</strong>
               <div className="care-reasons">
                 {careReasons(c).map(({ key, label, count }) => (
-                  <small key={key} data-reason={key}>
+                  <small key={key}>
                     {label}: <b>{count}</b>
                   </small>
                 ))}
