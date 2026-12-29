@@ -40,6 +40,9 @@ export const overviewSchema = z.object({
       teacher_flags: count,
       ecorp_flags: count,
       care_flags: count,
+      care_count: count,
+      unhappy_count: count,
+      last_care_date: z.string().nullable(),
     }),
   ),
 });

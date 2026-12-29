@@ -28,14 +28,14 @@ export function OverviewFollowUp({
   return (
     <section
       className="teacher-card overview-follow-up"
-      aria-label="Học viên cần theo dõi"
+      aria-label="Học viên cần chú ý"
     >
       <header>
         <span className="overview-follow-icon">
           <TriangleAlert size={22} />
         </span>
         <div>
-          <h3>Cần theo dõi</h3>
+          <h3>Học viên cần chú ý</h3>
           <p>Theo dõi và hỗ trợ từng học viên</p>
         </div>
         <span className="overview-follow-total">{records.length} học viên</span>
@@ -43,13 +43,16 @@ export function OverviewFollowUp({
       {records.length === 0 ? (
         <div className="overview-empty">
           <CheckCircle2 size={28} />
-          <p>Chưa ghi nhận học viên cần theo dõi.</p>
+          <p>Chưa ghi nhận học viên cần chú ý.</p>
         </div>
       ) : (
         <>
           <div className="overview-follow-head">
             <span>Học viên</span>
-            <span>Nội dung cần theo dõi</span>
+            <span>Cần theo dõi</span>
+            <span>Số lần CS</span>
+            <span>Không hài lòng</span>
+            <span>Ngày CS cuối</span>
             <span>Thao tác</span>
           </div>
           <div className="overview-follow-rows">
@@ -70,13 +73,27 @@ export function OverviewFollowUp({
                       Thiếu {r.missing} bài tập
                     </span>
                   )}
-                  {r.care_flags > 0 && (
-                    <span>{r.care_flags} phiếu chăm sóc không hài lòng</span>
-                  )}
-                  {r.teacher_flags + r.ecorp_flags > 0 && (
-                    <span>
-                      {r.teacher_flags + r.ecorp_flags} phản hồi cần xem
-                    </span>
+                  {r.care_flags > 0 && <span>Chăm sóc</span>}
+                  {r.teacher_flags > 0 && <span>Giáo viên</span>}
+                  {r.ecorp_flags > 0 && <span>Ecorp</span>}
+                </div>
+                <div className="follow-stat" data-label="Số lần CS">
+                  {r.care_count}
+                </div>
+                <div className="follow-stat" data-label="Không hài lòng">
+                  <span
+                    className={r.unhappy_count ? "follow-negative" : undefined}
+                  >
+                    {r.unhappy_count}
+                  </span>
+                </div>
+                <div className="follow-stat" data-label="Ngày CS cuối">
+                  {r.last_care_date ? (
+                    <time dateTime={r.last_care_date}>
+                      {r.last_care_date.split("-").reverse().join("/")}
+                    </time>
+                  ) : (
+                    "—"
                   )}
                 </div>
                 <div className="overview-follow-actions">
@@ -85,7 +102,7 @@ export function OverviewFollowUp({
                     className={className}
                     students={students}
                     selected={r.id}
-                    buttonLabel="Chăm sóc"
+                    iconOnly
                   />
                 </div>
               </article>
@@ -94,7 +111,7 @@ export function OverviewFollowUp({
           {pages > 1 && (
             <nav
               className="overview-follow-pagination"
-              aria-label="Phân trang học viên cần theo dõi"
+              aria-label="Phân trang học viên cần chú ý"
             >
               <button
                 disabled={current === 0}
