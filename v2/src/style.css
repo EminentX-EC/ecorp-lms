@@ -940,7 +940,15 @@ header.compact > .wrap { min-height: 62px; }
 }
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 
-header.compact .greeting { margin: 0; }
+header.compact .greeting { margin: 0; font-weight: 500; white-space: nowrap; }
+header.compact > .wrap { gap: 9px; }
+header.compact .date { margin-left: auto; display: flex; }
+@media (max-width: 700px) {
+  header.compact { background-image: linear-gradient(90deg, #edf5ff 10%, #edf5ffde 90%), url("../../public/images/ec-banner-bg.webp"); }
+  header.compact > .wrap { flex-wrap: wrap; gap: 4px 7px; }
+  header.compact .date { font-size: 11px; padding: 4px 8px; }
+  header.compact .grow { min-width: min(120px, 40%); }
+}
 nav a:hover{color:white}
 }
 
@@ -1087,8 +1095,13 @@ body.lms-theme .compact-home-banner :is(.portal-avatar,.account-compact-avatar,.
   border-radius:12px;
   overflow:hidden;
 }
-#dashboard header.compact .greeting strong,
-body.lms-theme .compact-home-banner .compact-welcome strong {font-weight:750}
+#dashboard header.compact .topbar-name,
+body.lms-theme .compact-home-banner .topbar-name {font-weight:750;overflow-wrap:anywhere}
+body.lms-theme .compact-home-banner .compact-welcome > span {font-weight:500;white-space:nowrap}
+body.lms-theme .compact-home-banner .compact-account {margin-left:auto}
+@media(max-width:750px) {
+  body.lms-theme .compact-home-banner .compact-date {left:auto;right:15px}
+}
 #dashboard header.compact .avatar {display:grid;place-items:center}
 @media(max-width:750px) {
   #dashboard header.compact .avatar {width:38px;height:38px;font-size:13px}

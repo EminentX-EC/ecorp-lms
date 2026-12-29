@@ -69,13 +69,7 @@ export function PortalHeader({
       <div className="compact-banner-inner">
         <div className="compact-welcome">
           <Icon size={21} aria-hidden="true" />
-          <div>
-            <span>{clock?.greeting ?? "Chào bạn,"}</span>
-            <strong>{name}</strong>
-          </div>
-        </div>
-        <div className="compact-account">
-          <div className="compact-date">{date}</div>
+          <span>{clock?.greeting ?? "Chào bạn,"}</span>
           <AccountMenu
             name={name}
             profileHref={profileHref}
@@ -84,6 +78,10 @@ export function PortalHeader({
           >
             <AccountAvatar className="account-compact-avatar" name={name} />
           </AccountMenu>
+          <strong className="topbar-name">{name}</strong>
+        </div>
+        <div className="compact-account">
+          <div className="compact-date">{date}</div>
         </div>
       </div>
     </header>

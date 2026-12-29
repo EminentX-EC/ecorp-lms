@@ -669,22 +669,10 @@ export function DashboardFrame({
               >
                 <Menu />
               </button>
-              <div className="grow">
-                <div className="greeting">
-                  <GreetingIcon size={18} aria-hidden="true" />
-                  <span>{clock?.greeting ?? "Chào bạn,"} <strong>{name}</strong></span>
-                </div>
-                <h1 className="sr-only">{currentMenu[1]}</h1>
+              <div className="greeting">
+                <GreetingIcon size={18} aria-hidden="true" />
+                <span>{clock?.greeting ?? "Chào bạn,"}</span>
               </div>
-              {demo && (
-                <Link to="/" className="demo">
-                  Dữ liệu mẫu
-                </Link>
-              )}
-              <span className="date">
-                <CalendarDays size={16} />
-                {clock?.dateLabel}
-              </span>
               {demo ? (
                 <AccountAvatar
                   name={name}
@@ -701,6 +689,19 @@ export function DashboardFrame({
                   />
                 </AccountMenu>
               )}
+              <div className="grow min-w-0">
+                <strong className="topbar-name">{name}</strong>
+                <h1 className="sr-only">{currentMenu[1]}</h1>
+              </div>
+              {demo && (
+                <Link to="/" className="demo">
+                  Dữ liệu mẫu
+                </Link>
+              )}
+              <span className="date">
+                <CalendarDays size={16} />
+                {clock?.dateLabel}
+              </span>
             </div>
           </header>
         )}
