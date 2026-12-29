@@ -1,3 +1,4 @@
+import { LearnerCondition, showCondition } from "./learner-condition";
 import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
 import { Suspense, useState } from "react";
@@ -199,11 +200,12 @@ export function ClassPanel({
                 >
                   <table
                     className="portal-table"
-                    style={{ width: Math.max(1, sessions.length) * 58 }}
+                    style={{ width: Math.max(1, sessions.length) * 58 + (showCondition(data.permissions) ? 172 : 0) }}
                     aria-label="Điểm từng Lesson"
                   >
                     <thead>
                       <tr>
+                        {showCondition(data.permissions) && <th style={{width:172}}>Tình trạng</th>}
                         {sessions.map((s) => (
                           <th key={s.id}>
                             <span className="teacher-grade-lesson-label">
@@ -226,11 +228,15 @@ export function ClassPanel({
                       </tr>
                     </thead>
                     <tbody>
-                      {students.map((e) => (
+                      {students.map((e, index) => (
                         <tr
                           key={e.id}
                           data-alert={ownCare.some((c) => c.id === e.id)}
                         >
+                          {showCondition(data.permissions) && <td>
+                            <LearnerCondition cid={id} eid={e.id} name={careStudents[index].name}
+                              editable={has("care.create")} />
+                          </td>}
                           {sessions.map((s) => (
                             <td
                               key={s.id}
@@ -388,12 +394,12 @@ export function ClassPanel({
                                   href={`/teacher/assignments/${a.id}/preview?key=1`}
                                   prefetch={false}
                                   className="teacher-assignment-preview-link"
-                                  aria-label="Key Answers"
-                                  title="Key Answers"
+                                  aria-label="Answer Key"
+                                  title="Answer Key"
                                 >
                                   <KeyRound size={16} aria-hidden="true" />
                                   <span className="teacher-assignment-action-label">
-                                    Key Answers
+                                    Answer Key
                                   </span>
                                 </PortalLink>
                               </div>
@@ -409,12 +415,12 @@ export function ClassPanel({
                               type="button"
                               className="teacher-assignment-preview-link"
                               disabled
-                              aria-label="Key Answers"
-                              title="Key Answers"
+                              aria-label="Answer Key"
+                              title="Answer Key"
                             >
                               <KeyRound size={16} aria-hidden="true" />
                               <span className="teacher-assignment-action-label">
-                                Key Answers
+                                Answer Key
                               </span>
                             </button>
                           </div>

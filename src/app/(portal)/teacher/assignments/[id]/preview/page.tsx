@@ -102,7 +102,7 @@ export default async function TeacherAssignmentPreview({
         )}
         <p className="assignment-summary">
           {answerKey
-            ? "Key Answers · Chỉ xem đáp án."
+            ? "Answer Key · Chỉ xem đáp án."
             : "Làm thử · Kết quả đúng/sai không lưu vào lớp."}
         </p>
       </section>

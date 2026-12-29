@@ -515,7 +515,7 @@ export function ExercisePreview({
             aria-expanded={showKey}
             onClick={() => toggleKey(!showKey)}
           >
-            {showKey ? "Ẩn đáp án" : "Key Answers"}
+            {showKey ? "Ẩn đáp án" : "Answer Key"}
           </button>
           <small>{task.format}</small>
         </div>

@@ -859,7 +859,7 @@ export function ExerciseTypesDemo({
               </button>
               <span role="status">
                 <Save size={14} />
-                {live?.answerKey ? "Key Answers" : submitted
+                {live?.answerKey ? "Answer Key" : submitted
                   ? (live?.preview ? "Preview · Read only" : "Submitted · Read only")
                   : live?.preview ? "Teacher preview" : saved
                     ? "Draft saved on this device"

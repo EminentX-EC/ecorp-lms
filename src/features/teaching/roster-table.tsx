@@ -1,3 +1,4 @@
+import { LearnerCondition, showCondition } from "./learner-condition";
 import type { TeacherClassData } from "./class-data";
 import { RosterEditor } from "./roster-editor";
 export function RosterTable({
@@ -21,6 +22,7 @@ export function RosterTable({
         <thead>
           <tr>
             <th>Họ và tên</th>
+            {showCondition(data.permissions) && <th>Tình trạng</th>}
             <th>Số điện thoại</th>
             <th>Email</th>
             <th>Phụ huynh</th>
@@ -42,6 +44,10 @@ export function RosterTable({
             return (
               <tr key={e.id}>
                 <td className="learner-name">{student.displayName}</td>
+                {showCondition(data.permissions) && <td>
+                  <LearnerCondition cid={classId} eid={e.id} name={student.displayName}
+                    editable={!!data.permissions?.includes("care.create")} />
+                </td>}
                 <td>{student.phone || "—"}</td>
                 <td className="roster-email">{student.email || "—"}</td>
                 <td>{student.parent_name || "—"}</td>

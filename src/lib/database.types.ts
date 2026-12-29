@@ -1053,6 +1053,14 @@ export type Database = {
         Returns: undefined;
       };
       publish_scores: { Args: { eid: string }; Returns: undefined };
+      class_learner_conditions: {
+        Args: { cid: string };
+        Returns: Json;
+      };
+      set_learner_condition: {
+        Args: { cid: string; eid: string; code: string };
+        Returns: undefined;
+      };
       save_assessments: {
         Args: { eid: string; values_json: Json };
         Returns: undefined;

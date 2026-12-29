@@ -31,7 +31,7 @@ Tổng dung lượng tối đa 4 MB. Kiểm tra lại ảnh, âm thanh, gạch c
 
 Khi dùng AI, văn bản được gửi tới dịch vụ đã cấu hình. Loại bỏ dữ liệu cá nhân trước khi gửi. Đối chiếu lại nội dung và đáp án. Chỉ người biên soạn được cấp quyền mới mở được tính năng này.
 
-Chọn Key Answers trong bản xem trước để đối chiếu. Nhấn từng đáp án để sửa. AI chỉnh sửa chỉ đề xuất thay đổi nội dung chữ. Bấm Áp dụng sau khi xem khác biệt. Có thể hoàn tác trước lần chỉnh tiếp theo. Lưu bản nháp không phát bài cho lớp.
+Chọn Answer Key trong bản xem trước để đối chiếu. Nhấn từng đáp án để sửa. AI chỉnh sửa chỉ đề xuất thay đổi nội dung chữ. Bấm Áp dụng sau khi xem khác biệt. Có thể hoàn tác trước lần chỉnh tiếp theo. Lưu bản nháp không phát bài cho lớp.
 
 Tạo lại mẫu bằng lệnh `python3 scripts/exercise-template.py` từ thư mục gốc sau khi cài python-docx.
 
