@@ -1,4 +1,3 @@
-import { LearnerCondition, showCondition } from "./learner-condition";
 import "@/features/attendance/attendance.css";
 import { ClassOverview } from "./class-overview";
 import { Suspense, useState } from "react";
@@ -200,12 +199,11 @@ export function ClassPanel({
                 >
                   <table
                     className="portal-table"
-                    style={{ width: Math.max(1, sessions.length) * 58 + (showCondition(data.permissions) ? 172 : 0) }}
+                    style={{ width: Math.max(1, sessions.length) * 58 }}
                     aria-label="Điểm từng Lesson"
                   >
                     <thead>
                       <tr>
-                        {showCondition(data.permissions) && <th style={{width:172}}>Tình trạng</th>}
                         {sessions.map((s) => (
                           <th key={s.id}>
                             <span className="teacher-grade-lesson-label">
@@ -228,15 +226,11 @@ export function ClassPanel({
                       </tr>
                     </thead>
                     <tbody>
-                      {students.map((e, index) => (
+                      {students.map((e) => (
                         <tr
                           key={e.id}
                           data-alert={ownCare.some((c) => c.id === e.id)}
                         >
-                          {showCondition(data.permissions) && <td>
-                            <LearnerCondition cid={id} eid={e.id} name={careStudents[index].name}
-                              editable={has("care.create")} />
-                          </td>}
                           {sessions.map((s) => (
                             <td
                               key={s.id}
