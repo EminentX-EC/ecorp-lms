@@ -908,14 +908,15 @@ body.lms-theme .live-portal .teacher-impact-card[data-kind="students"] .teacher-
 body.lms-theme .live-portal .teacher-impact-card h2 { font-size:15.5px; }
 @media(max-width:500px) { body.lms-theme .live-portal .teacher-impact-card h2 { font-size:13px;min-height:64px; } }
 
-/* Shared gradebook action: one compact, unavailable entry beside each exam score. */
-.teacher-assessment-cell {display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;}
-body.lms-theme .live-portal button.teacher-assessment-entry {
-  display:inline-grid;place-items:center;width:24px;height:24px;min-width:24px;
-  padding:0;border-radius:50%;border:1px solid #bfd2ed;
-  background:linear-gradient(145deg,#fff,#deebff);color:#0c4fb3;
-  box-shadow:0 2px 5px #174a9315;opacity:.65;cursor:not-allowed;
-}
+.teacher-gradebook .exam-warning {display:none}
+.teacher-gradebook:has(input[data-exam][aria-invalid=true]) .exam-warning {display:block;color:#a01022;font-size:13px}
+.teacher-assessment-cell {position:relative;display:inline-flex;align-items:center}
+.teacher-assessment-cell svg {position:absolute;right:5px;color:#2058a8;pointer-events:none}
+.teacher-assessment-cell input {width:60px;height:32px;padding:0 17px 0 2px;border:1px solid #cedefa;border-radius:8px;background:#f6faff;color:#103b78;font:inherit;text-align:center}
+.teacher-assessment-cell input:focus {padding:0;outline:2px solid #1167e8;background:white}
+.teacher-assessment-cell input:focus + svg {display:none}
+.teacher-assessment-cell input[aria-invalid=true] {background:#ffe7e7;border-color:#b11931;color:#a01022}
+.teacher-assessment-cell input:disabled {opacity:.55}
 /* Shared profile actions keep adequate spacing without stretching a class row. */
 .profile-class-actions {display:flex;align-items:center;gap:8px;flex:none;}
 body.lms-theme .live-portal .profile-class-actions a {width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;}

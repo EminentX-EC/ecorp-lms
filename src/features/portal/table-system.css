@@ -265,16 +265,30 @@ body.lms-theme
   container-type: inline-size;
 }
 @container (max-width:720px) {
-  body.lms-theme .live-portal .teacher-grade-grid {
-    grid-template-columns:
-      calc(var(--portal-table-name-width) + var(--portal-table-absence-width))
-      minmax(44px, 1fr);
+  body.lms-theme .live-portal .teacher-grade-viewport { overflow-x:auto; }
+  body.lms-theme .live-portal .teacher-grade-grid[data-view="grades"] {
+    width:max-content; min-width:100%;
+    grid-template-columns: calc(var(--portal-table-name-width) + var(--portal-table-absence-width)) max-content max-content;
   }
-  body.lms-theme .live-portal .teacher-grade-grid .teacher-grade-totals {
-    display: none;
+  body.lms-theme .live-portal .teacher-grade-grid .teacher-grade-totals {display:block}
+  body.lms-theme .live-portal .teacher-grade-grid .teacher-grade-names {
+    position:sticky;left:0;z-index:10;background:white;
   }
-  body.lms-theme .live-portal .teacher-mobile-totals {
-    display: block;
+  body.lms-theme .live-portal .teacher-grade-names thead {background:#0c4fb3}
+  body.lms-theme .live-portal .teacher-grade-totals table.portal-table {
+    width:auto !important;
+    table-layout:fixed;
+  }
+  body.lms-theme .live-portal .teacher-grade-totals table.portal-table :is(th,td) {
+    padding-inline:2px;
+    min-width:clamp(68px, (100cqw - var(--portal-table-name-width) - var(--portal-table-absence-width) - 2px) / 2, 76px);
+    white-space:normal;
+  }
+  .teacher-grade-totals input {scroll-margin-left:calc(var(--portal-table-name-width) + var(--portal-table-absence-width))}
+}
+@container (max-width:290px) {
+  body.lms-theme .live-portal .teacher-grade-totals table.portal-table :is(th,td) {
+    min-width:calc(100cqw - var(--portal-table-name-width) - var(--portal-table-absence-width) - 2px);
   }
 }
 @container (max-width:520px) {

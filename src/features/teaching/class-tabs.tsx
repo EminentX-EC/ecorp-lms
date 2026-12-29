@@ -209,6 +209,7 @@ export function ClassTabs({
       });
     // Reconcile on reconnect and periodically in case a signal was missed.
     let ticks = 0;
+    window.addEventListener("ecorp-exam-saved", schedule);
     const fallback = setInterval(() => { if (!connected || ++ticks % 6 === 0) schedule(); }, 10000);
     document.addEventListener("visibilitychange", schedule);
     if (cached && visitedGrades.current) schedule();
@@ -216,6 +217,7 @@ export function ClassTabs({
     return () => {
       active = false;
       clearTimeout(timer);
+      window.removeEventListener("ecorp-exam-saved", schedule);
       clearInterval(fallback);
       document.removeEventListener("visibilitychange", schedule);
       if (channel) void db?.removeChannel(channel);

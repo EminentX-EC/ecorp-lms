@@ -3,6 +3,7 @@ import { ClassOverview } from "./class-overview";
 import { Suspense, useState } from "react";
 import { ClassReportView } from "@v2/Dashboard";
 import { StudentImport } from "./student-import";
+import { AssessmentCell } from "./assessment-cell";
 import { HomeworkReset } from "./homework-reset";
 import { PortalLink } from "@/features/portal/portal-link";
 import {
@@ -10,7 +11,7 @@ import {
   ClipboardList,
   Info,
   Users,
-  Pencil,
+
   KeyRound,
 } from "lucide-react";
 import { CarePanel } from "./care-panel";
@@ -107,24 +108,6 @@ export function ClassPanel({
       published?.overall,
     ];
   };
-  const assessmentCell = (
-    value: number | null | undefined,
-    column: string,
-    name: string,
-  ) => (
-    <span className="teacher-assessment-cell">
-      <span>{displayScore(value)}</span>
-      <button
-        type="button"
-        className="teacher-assessment-entry"
-        disabled
-        aria-label={`Nhập điểm ${column} · ${name}`}
-        title={`Nhập điểm ${column}`}
-      >
-        <Pencil size={12} aria-hidden="true" />
-      </button>
-    </span>
-  );
   const ownCare = data.care.filter((c) => c.classId === id);
   return (
     <>
@@ -314,13 +297,8 @@ export function ClassPanel({
                               ) : ["Midterm", "Final"].includes(
                                   scoreColumns[i],
                                 ) ? (
-                                assessmentCell(
-                                  v,
-                                  scoreColumns[i],
-                                  careStudents.find(
-                                    (s) => s.enrollmentId === e.id,
-                                  )?.name ?? "Học viên",
-                                )
+                                has("grades.manage") ? <AssessmentCell eid={e.id} column={scoreColumns[i]} value={v}
+                                  name={careStudents.find(s=>s.enrollmentId===e.id)?.name ?? "Học viên"} /> : displayScore(v)
                               ) : (
                                 displayScore(v)
                               )}
@@ -333,40 +311,12 @@ export function ClassPanel({
                 </div>
               </div>
             </div>
-            <p className="grade-explainer"><span>↔ Cuộn ngang để xem các Lesson. </span>
+            <p className="exam-warning">Ô màu đỏ chưa được lưu. Nhập điểm từ 0 đến 10 rồi nhấn Enter để thử lại.</p>
+            <p className="grade-explainer"><span>↔ Cuộn ngang để xem đủ các cột. </span>
+              {has("grades.manage") && "Midterm và Final tự lưu khi rời ô. Enter xuống dòng, Esc hủy. "}
               Điểm từng Lesson tính trên thang 10. HW là trung bình điểm tổng kết các Lesson có bài tập. Bài đúng dưới 50% số câu hoặc quá hạn chưa nộp được tính 0.
             </p>
-            <details className="teacher-mobile-totals">
-              <summary>Điểm tổng hợp</summary>
-              {students.map((e) => (
-                <div className="teacher-mobile-score" key={e.id}>
-                  <strong>
-                    {
-                      data.students.find((s) => s.id === e.student_id)
-                        ?.displayName
-                    }
-                  </strong>
-                  <dl>
-                    {summaryScores(e.id).map((v, i) => (
-                      <div key={i}>
-                        <dt>{scoreColumns[i]}</dt>
-                        <dd>
-                          {["Midterm", "Final"].includes(scoreColumns[i])
-                            ? assessmentCell(
-                                v,
-                                scoreColumns[i],
-                                careStudents.find(
-                                  (s) => s.enrollmentId === e.id,
-                                )?.name ?? "Học viên",
-                              )
-                            : displayScore(v)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ))}
-            </details>
+
           </>
         ) : tab === "attendance" ? (
           <AttendanceTable
