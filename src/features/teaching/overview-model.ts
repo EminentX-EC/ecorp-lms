@@ -50,8 +50,8 @@ export function percent(numerator: number, denominator: number): number | null {
     : null;
 }
 export function routeProgress(
-  sessions: { id: string; is_vlog?: boolean }[],
-  windows: { session_id: string; cancelled: boolean; closes_at: string }[],
+  sessions: { id: string; is_vlog?: boolean; starts_at?: string }[],
+  windows: { session_id: string; cancelled: boolean; opened_at?: string; closes_at: string }[],
   now = Date.now(),
 ) {
   const teaching = sessions.filter((s) => !s.is_vlog),
@@ -61,7 +61,7 @@ export function routeProgress(
       (w) =>
         w.session_id === s.id &&
         !w.cancelled &&
-        new Date(w.closes_at).getTime() <= now,
+        new Date(w.opened_at ?? w.closes_at).getTime() <= now,
     ),
   ).length;
   return {
@@ -69,6 +69,6 @@ export function routeProgress(
     teaching: teaching.length,
     vlogs,
     taught,
-    vlogsCompleted: null,
+    vlogsCompleted: sessions.filter(s => s.is_vlog && s.starts_at && Date.parse(s.starts_at) <= now).length,
   };
 }

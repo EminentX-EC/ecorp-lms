@@ -218,7 +218,7 @@ export function AdminDashboard({
                     {branch === "all" ? "Toàn công ty" : scope[0]?.name} ·{" "}
                     {period}
                   </span>
-                  <span title="Sĩ số là tổng ghi danh hiện tại của các lớp hoạt động trong kỳ. HV nghỉ và Thiếu BT là lượt; % theo mẫu số HV hiện tại × buổi dạy, trung bình theo sheet MBO. Buổi dạy chỉ ghi nhận từ phiên điểm danh đã kết thúc.">
+                  <span title="Sĩ số là tổng ghi danh hiện tại của các lớp hoạt động trong kỳ. HV nghỉ và Thiếu BT là lượt; % theo mẫu số HV hiện tại × buổi dạy, trung bình theo sheet MBO. Buổi dạy được ghi nhận khi mở điểm danh. Phiên đã hủy không được tính.">
                     <Info size={14} />
                     Theo dữ liệu hiện có
                   </span>

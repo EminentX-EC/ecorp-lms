@@ -1,8 +1,8 @@
 import { z } from "zod";
 export const attendanceLabels: Record<number, string> = {
   1: "Không hài lòng",
-  2: "Đạt",
-  3: "Hài lòng",
+  2: "Hài lòng",
+  3: "Rất hài lòng",
 };
 export const attendanceOption = z.object({
   enrollment_id: z.string(),

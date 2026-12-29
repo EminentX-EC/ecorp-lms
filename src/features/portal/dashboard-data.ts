@@ -13,6 +13,7 @@ export async function loadStudentStats() {
       z.object({
         classId: z.string(),
         missed: z.number().nullable(),
+        vlogs: z.number().default(0),
         averageMissed: z.number().nullable(),
         lessons: z.record(z.string(), z.number()).nullable(),
         averages: z.array(z.number().nullable()).nullable(),

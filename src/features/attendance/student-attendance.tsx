@@ -5,7 +5,7 @@ import { attendanceChoices } from "./student-options";
 import { ContentLoader } from "@/components/loading";
 import "./attendance.css";
 import { useRef, useState, type FormEvent } from "react";
-import { CalendarDays, X } from "lucide-react";
+import { CalendarDays, X, CheckCircle2, Clock3, Smile, Meh, Frown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loadAttendanceOptions, submitAttendance } from "./actions";
 import { attendanceLabels, type AttendanceOption } from "./model";
@@ -94,7 +94,7 @@ export function StudentAttendance({ classId }: { classId?: string } = {}) {
       </button>
       <dialog
         ref={ref}
-        className="care-dialog attendance-dialog"
+        className="care-dialog attendance-dialog student-checkin"
         aria-label="Điểm danh"
         onCancel={(e) => {
           if (busy) e.preventDefault();
@@ -104,7 +104,7 @@ export function StudentAttendance({ classId }: { classId?: string } = {}) {
           <CalendarDays />
           <div>
             <h2>Điểm danh</h2>
-            <p>Thông tin buổi học và phản hồi</p>
+
           </div>
           <button
             aria-label="Đóng điểm danh"
@@ -121,7 +121,7 @@ export function StudentAttendance({ classId }: { classId?: string } = {}) {
             ) : rows.length ? (
               <>
                 <label className="care-student-field">
-                  Lớp và buổi học
+                  <span className="sr-only">Lớp và buổi học</span>
                   <select
                     value={selected}
                     onChange={(e) =>
@@ -130,69 +130,41 @@ export function StudentAttendance({ classId }: { classId?: string } = {}) {
                   >
                     {rows.map((r) => (
                       <option key={r.session_id} value={r.session_id}>
-                        {r.class_name} | Lesson {r.number} | {date(r.starts_at)}
+                        {r.class_name} · Lesson {r.number} · {r.title}
                       </option>
                     ))}
                   </select>
                 </label>
                 {current && (
                   <>
-                    <div className="attendance-session">
-                      <strong>
-                        Lesson {current.number} · {current.title}
-                      </strong>
-                      <p>
-                        {current.class_name} | {date(current.starts_at)}
-                      </p>
+                    <div className="checkin-time">
+                      <span><Clock3 size={15}/>{date(current.starts_at)}</span>
                       {current.checked_at ? (
-                        <p>Đã điểm danh: {date(current.checked_at)}</p>
+                        <span className="checked"><CheckCircle2 size={15}/>Đã điểm danh · {date(current.checked_at)}</span>
                       ) : current.is_open ? (
-                        <p>Điểm danh đến: {date(current.closes_at!)}</p>
-                      ) : (
-                        <p role="status">
-                          Giáo viên chưa mở điểm danh cho buổi học này hoặc
-                          phiên đã đóng.
-                        </p>
-                      )}
+                        <span>Hạn điểm danh · {date(current.closes_at!)}</span>
+                      ) : <span role="status">Chưa mở hoặc đã hết giờ điểm danh</span>}
                     </div>
-                    <fieldset
-                      className="care-form-fields"
-                      disabled={!!current.checked_at || !current.is_open}
-                    >
-                      {[
-                        {
-                          label: "Cảm nhận về giáo viên buổi trước",
-                          value: teacher,
-                          set: setTeacher,
-                        },
-                        {
-                          label: "Cảm nhận về ECORP buổi trước",
-                          value: ecorp,
-                          set: setEcorp,
-                        },
-                      ].map((x) => (
-                        <label
-                          className="care-question care-student-field"
-                          key={x.label}
-                        >
-                          {x.label}
-                          <select
-                            required
-                            value={x.value}
-                            onChange={(e) => x.set(e.target.value)}
-                          >
-                            <option value="" disabled>
-                              Chọn cảm nhận
-                            </option>
-                            {[2, 3, 1].map((n) => (
-                              <option key={n} value={n}>
-                                {attendanceLabels[n]}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      ))}
-                    </fieldset>
+                    {(current.is_open || current.checked_at) && (
+                      <div className="attendance-ratings">
+                        {[
+                          {subject:"Giáo viên", value:teacher, set:setTeacher},
+                          {subject:"Ecorp", value:ecorp, set:setEcorp},
+                        ].map(x=>(
+                          <fieldset key={x.subject} disabled={!!current.checked_at || !current.is_open}>
+                            <legend>Cảm nhận về <strong>{x.subject}</strong></legend>
+                            {[3,2,1].map(n=>{
+                              const Icon = n===3 ? Smile : n===2 ? Meh : Frown;
+                              return <label key={n}>
+                                <input type="radio" required name={x.subject} value={n}
+                                  checked={x.value===String(n)} onChange={()=>x.set(String(n))}/>
+                                <Icon size={16}/>{attendanceLabels[n]}
+                              </label>
+                            })}
+                          </fieldset>
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
               </>
@@ -209,28 +181,11 @@ export function StudentAttendance({ classId }: { classId?: string } = {}) {
             </p>
           )}
           <footer>
-            <div>
-              <Button
-                variant="outline"
-                type="button"
-                disabled={busy}
-                onClick={() => ref.current?.close()}
-              >
-                Đóng
-              </Button>
-              <Button
-                type="submit"
-                disabled={
-                  loading || busy || !current?.is_open || !!current?.checked_at
-                }
-              >
-                {current?.checked_at
-                  ? "Đã điểm danh"
-                  : busy
-                    ? "Đang điểm danh…"
-                    : "Điểm danh"}
-              </Button>
-            </div>
+            {current?.is_open && !current.checked_at ?
+              <Button type="submit" disabled={loading || busy || !teacher || !ecorp}>
+                {busy ? "Đang điểm danh…" : "Điểm danh"}
+              </Button> :
+              <Button type="button" variant="outline" onClick={()=>ref.current?.close()}>Đóng</Button>}
           </footer>
         </form>
       </dialog>

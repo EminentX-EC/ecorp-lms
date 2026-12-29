@@ -478,3 +478,10 @@ body.lms-theme .live-portal .teacher-attendance-grid thead :is(.teacher-grade-le
     --portal-table-absence-width:44px;
   }
 }
+body.lms-theme .live-portal .teacher-attendance-grid {
+  grid-template-columns:calc(var(--portal-table-name-width) + 54px) minmax(0,1fr);
+}
+body.lms-theme .live-portal .teacher-attendance-grid .teacher-grade-names th:last-child:not(:first-child),
+body.lms-theme .live-portal .teacher-attendance-grid .teacher-grade-names td {
+  width:54px;padding-inline:2px;text-align:center;font-weight:600;
+}

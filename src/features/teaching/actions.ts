@@ -114,7 +114,7 @@ export async function openAttendance(
       error: error.code === "P0001" ? error.message : "Không thể mở điểm danh.",
     };
   revalidatePath("/", "layout");
-  return { success: "Đã mở điểm danh trong 3 tiếng." };
+  return { success: "Đã mở điểm danh đến 24:00 và mở các bài tập sẵn sàng của buổi này." };
 }
 export async function closeAttendance(
   windowId: string,
@@ -131,5 +131,5 @@ export async function closeAttendance(
         error.code === "P0001" ? error.message : "Không thể đóng điểm danh.",
     };
   revalidatePath("/", "layout");
-  return { success: "Đã đóng phiên điểm danh." };
+  return { success: "Đã hủy phiên điểm danh." };
 }

@@ -75,7 +75,7 @@ export function ClassRouteProgress({ data }: { data: TeacherClassData }) {
         <span style={{ width: `${percent(r.taught, r.teaching) ?? 0}%` }} />
       </div>
       <p className="overview-route-caption">
-        Buổi dạy có phiên điểm danh đã kết thúc
+        Buổi dạy được ghi nhận khi mở điểm danh
       </p>
       <dl>
         <div>
@@ -95,8 +95,8 @@ export function ClassRouteProgress({ data }: { data: TeacherClassData }) {
             <Play size={16} />
             Vlog hoàn thành
           </dt>
-          <dd title="Chưa có dữ liệu xác nhận hoàn thành Vlog">
-            —/{r.vlogs} buổi
+          <dd>
+            {r.vlogsCompleted}/{r.vlogs} buổi
           </dd>
         </div>
       </dl>

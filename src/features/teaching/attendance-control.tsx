@@ -56,7 +56,7 @@ export function AttendanceControl({
       </button>
       <dialog
         ref={dialog}
-        className="teacher-dialog"
+        className="teacher-dialog teacher-checkin"
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
         }}
@@ -99,7 +99,7 @@ export function AttendanceControl({
             </small>
             <ActionForm
               action={closeAttendance.bind(null, active.id)}
-              label="Đóng điểm danh"
+              label="Hủy phiên điểm danh"
             >
               <input type="hidden" name="window" value={active.id} />
             </ActionForm>
@@ -107,8 +107,9 @@ export function AttendanceControl({
         ) : (
           <ActionForm
             action={openAttendance.bind(null, classId)}
-            label="Bắt đầu điểm danh"
+            label="Mở điểm danh và bài tập về nhà"
           >
+            <p>Mở điểm danh sẽ ghi nhận buổi dạy. Phiên tự đóng lúc 24:00 hôm nay.</p>
             <label>
               Buổi học
               <select name="session" defaultValue="" required>

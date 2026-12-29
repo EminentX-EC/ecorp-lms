@@ -78,7 +78,7 @@ export async function StaffProfile() {
               kind: "students",
               detail: management
                 ? "Học viên của các lớp đang chạy"
-                : "Học viên đã đồng hành",
+                : "Học viên đã và đang đồng hành",
             },
           ].map(({ icon: Icon, value, title, kind, detail }) => (
             <section

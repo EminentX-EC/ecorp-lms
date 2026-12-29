@@ -38,7 +38,7 @@ async function renderCare({
             (w) =>
               w.session_id === s.id &&
               !w.cancelled &&
-              Date.parse(w.closes_at) <= Date.now(),
+              Date.parse(w.opened_at) <= Date.now(),
           ),
       )
     : undefined;

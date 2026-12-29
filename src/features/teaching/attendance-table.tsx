@@ -2,6 +2,14 @@ import { AttendanceDetail } from "@/features/attendance/attendance-detail";
 import { Check, X } from "lucide-react";
 import type { TeacherClassData } from "./class-data";
 export function AttendanceTable({ data }: { data: TeacherClassData }) {
+  const totals = new Map<string, {present: number; total: number}>();
+  for (const row of data.attendance) {
+    if (row.status !== "present" && row.status !== "absent") continue;
+    const count = totals.get(row.enrollment_id) ?? {present:0,total:0};
+    count.total++;
+    if (row.status === "present") count.present++;
+    totals.set(row.enrollment_id,count);
+  }
   return (
     <div className="teacher-grade-viewport">
       <div className="teacher-attendance-grid">
@@ -9,7 +17,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
           <table className="portal-table" aria-label="Học viên cố định">
             <thead>
               <tr>
-                <th>Họ và tên</th>
+                <th>Họ và tên</th><th title="Số buổi có mặt trên số buổi đã ghi nhận">Tổng</th>
               </tr>
             </thead>
             <tbody>
@@ -21,6 +29,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
                         ?.displayName
                     }
                   </th>
+                  <td>{totals.get(e.id)?.present ?? 0}/{totals.get(e.id)?.total ?? 0}</td>
                 </tr>
               ))}
             </tbody>
@@ -61,9 +70,7 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
               {data.enrollments.map((e) => (
                 <tr key={e.id}>
                   {data.sessions.map((s) => {
-                    const status = s.is_vlog
-                      ? "vlog"
-                      : (data.attendance.find(
+                    const status = (data.attendance.find(
                           (a) =>
                             a.enrollment_id === e.id && a.session_id === s.id,
                         )?.status ?? "pending");
@@ -77,11 +84,13 @@ export function AttendanceTable({ data }: { data: TeacherClassData }) {
                             : status === "absent"
                               ? "Vắng"
                               : status === "vlog"
-                                ? "Vlog, không điểm danh"
+                                ? "Vlog chưa đến giờ"
                                 : "Chưa ghi nhận"
                         }
                       >
-                        {status === "present" ? (
+                        {s.is_vlog && status === "present" ? (
+                          <Check size={18} color="#087650" aria-label="Vlog đã tự điểm danh" style={{margin:"auto"}}/>
+                        ) : status === "present" ? (
                           <AttendanceDetail
                             eid={e.id}
                             sid={s.id}

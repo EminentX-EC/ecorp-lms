@@ -135,7 +135,7 @@ export function StudentDashboard(
       .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
   const attended =
     demo?.attended ??
-    attendance.filter((a) => a.checked_at && !a.is_open).length;
+    attendance.filter((a) => a.checked_at && !a.is_open).length + (stats && "vlogs" in stats ? Number(stats.vlogs) : 0);
   const total =
     stats?.missed == null || (!data.attendance && !demo)
       ? 0

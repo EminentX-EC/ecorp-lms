@@ -89,8 +89,8 @@ export function AttendanceDetail({
                 </p>
                 <dl>
                   {[
-                    ["Cảm nhận về giáo viên buổi trước", data.teacher_rating],
-                    ["Cảm nhận về ECORP buổi trước", data.ecorp_rating],
+                    ["Cảm nhận về giáo viên", data.teacher_rating],
+                    ["Cảm nhận về Ecorp", data.ecorp_rating],
                   ].map(([label, value]) => (
                     <div className="care-question" key={label}>
                       <dt>{label}</dt>

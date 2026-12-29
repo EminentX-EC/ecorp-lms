@@ -1029,3 +1029,12 @@ body.lms-theme .live-portal .profile-class-actions a svg {width:17px;height:17px
 .learner-condition[data-condition="paused"] {--condition-bg:#e7ebf1;--condition-ink:#475569}
 .learner-condition option {background:white;color:#173b70}
 .live-portal .portal-table .condition-error {color:#a4142b;font-size:12px}
+.teacher-checkin form > button {margin-top:16px}
+.teacher-checkin form > p:first-child {padding:10px 12px;color:#264e85;background:#eaf3ff;border-radius:10px;line-height:1.5}
+@media(max-width:500px){
+  .live-portal .profile-page .teacher-impact-card {justify-content:flex-start}
+  .teacher-impact-card p {text-wrap:balance}
+  .teacher-checkin.teacher-dialog {padding:18px}
+  .teacher-checkin .teacher-dialog-date {margin-bottom:12px}
+  .teacher-checkin form > button {padding-inline:8px}
+}
